@@ -11,7 +11,7 @@ import CurrencyEntryField from "@/framework/forms/CurrencyEntryField";
 import type { Fund } from "@/funds/types";
 import FundEntryField from "@/funds/FundEntryField";
 import InsetFrame from "@/framework/view/InsetFrame";
-import React from "react";
+import type React from "react";
 import { compareCurrencyAmounts } from "@/framework/currencyHelpers";
 
 /**
