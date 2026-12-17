@@ -1,0 +1,4 @@
+# shadow-utils LPE (login/passwd) in the Ubuntu 24.04 base of the ASP.NET runtime image.
+# No Ubuntu fix exists yet; the exploit path needs AccountsService, which the image
+# does not ship, and the app runs as non-root. Expires so the scan re-checks.
+CVE-2026-150246 exp:2027-01-16
