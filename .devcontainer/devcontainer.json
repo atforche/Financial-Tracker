@@ -5,7 +5,7 @@
   "image": "mcr.microsoft.com/devcontainers/dotnet:10.0-noble",
   "features": {
     "ghcr.io/devcontainers/features/node:1": {
-      "version": "24.19.0"
+      "version": "24.24.0"
     },
     "ghcr.io/devcontainers/features/python:1": {
       "version": "3.14",
