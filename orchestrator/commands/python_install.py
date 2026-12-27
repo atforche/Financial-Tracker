@@ -17,6 +17,7 @@ def run(context: Context, _args: Namespace) -> int:
                 required_python(context),
                 "-m",
                 "venv",
+                "--clear",
                 str(context.paths.python_environment),
             ],
             cwd=context.root,
