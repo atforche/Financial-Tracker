@@ -26,18 +26,16 @@ import type { JSX } from "react";
 import { useTheme } from "@mui/material/styles";
 
 /**
- * Shows how one goal's bounds, balance, and optional contributions changed across periods.
+ * Shows how one goal's bounds and balance changed across periods.
  */
 const GoalHistory = function ({
   subject,
   hasData,
   points,
-  showContribution,
 }: {
-  readonly subject: string;
+  readonly subject: "account" | "fund";
   readonly hasData: boolean;
   readonly points: readonly HistoryPoint[];
-  readonly showContribution: boolean;
 }): JSX.Element {
   const theme = useTheme();
   const isPhone = useMediaQuery(theme.breakpoints.down("sm"));
@@ -292,7 +290,7 @@ const GoalHistory = function ({
           </ComposedChart>
         </ResponsiveContainer>
       </ChartFrame>
-      <GoalHistoryTable points={points} showContribution={showContribution} />
+      <GoalHistoryTable points={points} isFund={subject === "fund"} />
     </Stack>
   );
 };

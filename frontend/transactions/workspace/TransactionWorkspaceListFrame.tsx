@@ -155,10 +155,8 @@ const filterParamNames = [
   "accountNames",
   "transactionTypes",
   "fullyPosted",
-  "startDate",
-  "endDate",
-  "startAccountingPeriodId",
-  "endAccountingPeriodId",
+  "dateRange",
+  "periodRange",
   "page",
 ] as const;
 

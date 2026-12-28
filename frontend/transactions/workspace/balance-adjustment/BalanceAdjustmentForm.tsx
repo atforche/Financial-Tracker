@@ -38,12 +38,14 @@ const BalanceAdjustmentForm = function <RequestPayload>({
   postedBalanceFailed,
   change,
   preview,
+  isPreviewStale,
   ...formProps
 }: BalanceAdjustmentFormProps<RequestPayload>): JSX.Element {
   const date = (formProps.date ?? formProps.defaultDate)?.format("YYYY-MM-DD");
   return (
     <TransactionForm<RequestPayload>
       {...formProps}
+      balancesUpdating={isPreviewStale}
       content={
         <BalanceAdjustmentFrame
           accounts={accounts}

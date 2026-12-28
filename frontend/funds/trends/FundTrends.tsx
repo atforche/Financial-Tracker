@@ -2,6 +2,8 @@ import type {
   FundsInAccountingPeriodRange,
   FundsInDateRange,
 } from "@/funds/types";
+import { dateTab, periodTab } from "@/balance-events/resolveEntityHistory";
+import { getDates, getPeriods } from "@/framework/routes/dateRange";
 import {
   getPageOffset,
   normalizePageValue,
@@ -24,7 +26,6 @@ import type { JSX } from "react";
 import PageLayout from "@/framework/view/PageLayout";
 import createApiClient from "@/framework/data/createApiClient";
 import getTrendSnapshot from "@/framework/charts/getTrendSnapshot";
-import { periodTab } from "@/balance-events/resolveEntityHistory";
 import { redirect } from "next/navigation";
 import routes from "@/funds/routes";
 import { toRepeatedSearchParams } from "@/framework/routes/helpers";
@@ -96,9 +97,10 @@ const FundTrends = async function ({
     FundsInDateRange | FundsInAccountingPeriodRange
   > {
     if (range.mode === "date") {
+      const dates = getDates(range.dateRange);
       const rangeQuery = {
-        "Range.Start": range.startDate,
-        "Range.End": range.endDate,
+        "Range.Start": dates.start,
+        "Range.End": dates.end,
       };
       return unwrapApiResponse(
         await apiClient.GET("/funds/date-range", {
@@ -107,10 +109,11 @@ const FundTrends = async function ({
         "Failed to load fund trends",
       );
     }
-    const rangeQuery = {
-      "Range.Start": range.startAccountingPeriodId,
-      "Range.End": range.endAccountingPeriodId,
-    };
+    const periods = getPeriods(range.periodRange, accountingPeriods.items);
+    const rangeQuery =
+      periods === null
+        ? {}
+        : { "Range.Start": periods.start, "Range.End": periods.end };
     return unwrapApiResponse(
       await apiClient.GET("/funds/accounting-period-range", {
         params: { query: { ...fundQuery, ...rangeQuery } },
@@ -120,11 +123,8 @@ const FundTrends = async function ({
   })();
   const currentRange =
     range.mode === "date"
-      ? { startDate: range.startDate, endDate: range.endDate }
-      : {
-          startAccountingPeriodId: range.startAccountingPeriodId,
-          endAccountingPeriodId: range.endAccountingPeriodId,
-        };
+      ? { dateRange: range.dateRange }
+      : { periodRange: range.periodRange };
   const trendsUrl = routes.trends({
     returnUrl,
     mode: currentMode,
@@ -136,7 +136,7 @@ const FundTrends = async function ({
     "accountingPeriods" in trends ? trends.accountingPeriods : [],
     "dates" in trends ? trends.dates : [],
     "dates" in trends ? (trends.openingBalance ?? null) : null,
-    range.mode === "date" ? range.startDate : null,
+    range.mode === "date" ? getDates(range.dateRange).start : null,
     { totalBalance: 0, totalAssignedBalance: 0, totalUnassignedBalance: 0 },
   );
 
@@ -156,7 +156,7 @@ const FundTrends = async function ({
       <FundTrendsListFrame
         detailParams={{
           ...currentRange,
-          ...(range.mode === "date" ? {} : { tab: periodTab }),
+          tab: range.mode === "date" ? dateTab : periodTab,
           returnUrl: trendsUrl,
         }}
         data={trends.funds.items}

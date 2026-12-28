@@ -26,7 +26,8 @@ const TransactionSourceDestinationLayout = function ({
         gap: 2,
         alignItems: "start",
         gridTemplateColumns: {
-          xs: "1fr",
+          // Lets a long row shrink to the screen instead of widening the page
+          xs: "minmax(0, 1fr)",
           lg: "minmax(280px, 0.95fr) auto minmax(320px, 1.15fr)",
         },
         // Wide screens give the source its own top row so the arrow centers on it beside the destinations

@@ -46,17 +46,18 @@ const usePostingDateReporter = function (): ReportPostingDate | null {
 };
 
 /**
- * A preview, and the saved transaction it was produced for.
+ * A preview, and the saved transaction and postings it was produced for.
  */
 interface PostingPreview {
   readonly transactionKey: string;
+  readonly postingsKey: string;
   readonly transaction: Transaction;
 }
 
 /**
  * Previews the transaction with every unposted account posted on its reported posting date, starting from the provided
- * preview, which has them posted on the transaction's date. The last preview stays in place while the next one loads
- * and when the chosen dates can't be posted on, so the balances don't disappear while a date is being changed.
+ * preview, which has them posted on the transaction's date. The last preview stays in place, as
+ * stale, while the next one loads and when the chosen dates can't be posted on.
  */
 const useTransactionPostingPreview = function (
   transaction: Transaction,
@@ -64,6 +65,7 @@ const useTransactionPostingPreview = function (
 ): {
   readonly reportPostingDate: ReportPostingDate;
   readonly preview: Transaction;
+  readonly isPreviewStale: boolean;
 } {
   const transactionId = transaction.id;
   // Previews depend on which accounts are already posted, so any change to the saved transaction needs a new one
@@ -98,7 +100,7 @@ const useTransactionPostingPreview = function (
       })
         .then((preview) => {
           if (!cancelled && preview !== null) {
-            setLatest({ transactionKey, transaction: preview });
+            setLatest({ transactionKey, postingsKey, transaction: preview });
           }
         })
         .catch(() => {
@@ -128,6 +130,10 @@ const useTransactionPostingPreview = function (
       usesTransactionDate || latest?.transactionKey !== transactionKey
         ? fullyPostedTransaction
         : latest.transaction,
+    isPreviewStale:
+      !usesTransactionDate &&
+      (latest?.transactionKey !== transactionKey ||
+        latest.postingsKey !== postingsKey),
   };
 };
 

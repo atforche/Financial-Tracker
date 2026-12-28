@@ -4,19 +4,15 @@
 interface DetailViewParams {
   returnUrl?: string;
   tab?: string;
-  startDate?: string;
-  endDate?: string;
-  startAccountingPeriodId?: string;
-  endAccountingPeriodId?: string;
+  dateRange?: string;
+  periodRange?: string;
 }
 
 const detailViewParamNames = [
   "returnUrl",
   "tab",
-  "startDate",
-  "endDate",
-  "startAccountingPeriodId",
-  "endAccountingPeriodId",
+  "dateRange",
+  "periodRange",
 ] as const;
 
 /**

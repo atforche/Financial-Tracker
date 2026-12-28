@@ -52,6 +52,7 @@ interface TransactionEditorFormProps<RequestPayload> {
   readonly pending: boolean;
   readonly request: RequestPayload | null;
   readonly preview: Transaction | null;
+  readonly isPreviewStale: boolean;
   readonly onReset: () => void;
   readonly onSubmit: (request: RequestPayload) => void;
 }
@@ -92,7 +93,7 @@ const useCreateTransactionEditor = function ({
   const { accountingPeriod, date, note } = details;
   const defaultDate = getDefaultDate(accountingPeriod);
   const request = buildRequest(accountingPeriod, date, defaultDate, note);
-  const preview = useTransactionPreview(
+  const { preview, isPreviewStale } = useTransactionPreview(
     request === null ? null : { transactionId: null, request },
   );
 
@@ -111,6 +112,7 @@ const useCreateTransactionEditor = function ({
     pending,
     request,
     preview,
+    isPreviewStale,
     onReset: (): void => {
       details.reset();
       resetDraft();
@@ -172,7 +174,7 @@ const useUpdateTransactionEditor = function ({
   }, [redirectUrl, router, state.success]);
 
   const request = buildRequest(transactionAccountingPeriod, date, note);
-  const preview = useTransactionPreview(
+  const { preview, isPreviewStale } = useTransactionPreview(
     request === null ? null : { transactionId: transaction.id, request },
     savedPreview,
   );
@@ -192,6 +194,7 @@ const useUpdateTransactionEditor = function ({
     pending,
     request,
     preview,
+    isPreviewStale,
     onReset: (): void => {
       setDate(dayjs(transaction.date));
       setNote(transaction.note ?? "");

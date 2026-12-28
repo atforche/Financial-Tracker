@@ -4,10 +4,12 @@ import type {
 } from "@/funds/types";
 import type { FundGoal, FundGoalProgress } from "@/fund-goals/types";
 import resolveEntityHistory, {
+  dateTab,
   periodTab,
 } from "@/balance-events/resolveEntityHistory";
+import BalanceDateRangeFilter from "@/balance-events/BalanceDateRangeFilter";
 import type { BalanceEventTotals } from "@/balance-events/types";
-import BalanceHistoryFilter from "@/balance-events/BalanceHistoryFilter";
+import BalancePeriodRangeFilter from "@/balance-events/BalancePeriodRangeFilter";
 import BalanceTrendChart from "@/framework/charts/BalanceTrendChart";
 import EntityHistoryLayout from "@/balance-events/EntityHistoryLayout";
 import EntityTransactionList from "@/balance-events/EntityTransactionList";
@@ -52,7 +54,10 @@ interface DateActivity {
  * A fund's totals, balances, and goals across an accounting period range.
  */
 interface PeriodActivity {
-  readonly totals: Pick<BalanceEventTotals, "totalInflow" | "totalOutflow">;
+  readonly totals: Pick<
+    BalanceEventTotals,
+    "totalInflow" | "totalOutflow" | "accountingPeriods"
+  >;
   readonly balances: FundsInAccountingPeriodRange["accountingPeriods"];
   readonly entries: readonly {
     readonly goal: FundGoal;
@@ -66,22 +71,38 @@ interface PeriodActivity {
 const getDateActivity = async function (
   apiClient: ApiClient,
   fundId: string,
-  dates: { readonly start: string; readonly end: string },
+  dates: {
+    readonly start: string;
+    readonly end: string;
+    readonly afterEnd: string;
+  },
 ): Promise<DateActivity> {
-  const { events, totals } = unwrapApiResponse(
-    await apiClient.GET("/funds/balance-events/date-range/with-totals", {
+  const query = { "Filter.Ids": [fundId] };
+  // Later activity is kept apart so the chart and totals still end today
+  const [response, laterResponse] = await Promise.all([
+    apiClient.GET("/funds/balance-events/date-range/with-totals", {
       params: {
         query: {
+          ...query,
           "Range.Start": dates.start,
           "Range.End": dates.end,
-          "Filter.Ids": [fundId],
           IncludePending: true,
         },
       },
     }),
+    apiClient.GET("/funds/balance-events/date-range/with-totals", {
+      params: { query: { ...query, "Range.Start": dates.afterEnd } },
+    }),
+  ]);
+  const { events, totals } = unwrapApiResponse(
+    response,
     "Failed to fetch fund activity",
   );
-  return { events, totals };
+  const { events: laterEvents } = unwrapApiResponse(
+    laterResponse,
+    "Failed to fetch later fund activity",
+  );
+  return { events: [...laterEvents, ...events], totals };
 };
 
 /**
@@ -138,15 +159,15 @@ const FundWorkspaceDetailPage = async function ({
     redirect(workspaceUrl);
   }
   const apiClient = await createApiClient();
-  // Only the By Period view needs every period, for its range picker and default range
+  // Only the By Period view needs the accounting periods
   const [periodsResponse, fundsResponse] = await Promise.all([
-    resolvedSearchParams.tab === periodTab
-      ? apiClient.GET("/accounting-periods", {
+    resolvedSearchParams.tab === dateTab
+      ? null
+      : apiClient.GET("/accounting-periods", {
           params: {
             query: { Limit: 500 },
           },
-        })
-      : null,
+        }),
     apiClient.GET("/funds/with-balances", {
       params: { query: { "Filter.Ids": [fundId] } },
     }),
@@ -170,14 +191,16 @@ const FundWorkspaceDetailPage = async function ({
   });
   const {
     view,
+    dateRange,
     dates,
-    periods: periodRange,
-  } = resolveEntityHistory(resolvedSearchParams, periods);
+    periodRange,
+    periods: selectedPeriods,
+  } = resolveEntityHistory(resolvedSearchParams, periods, periodTab);
   const dateActivity =
     view === "date" ? await getDateActivity(apiClient, fundId, dates) : null;
   const periodActivity =
-    view === "period" && periodRange !== null
-      ? await getPeriodActivity(apiClient, fund, periodRange)
+    view === "period" && selectedPeriods !== null
+      ? await getPeriodActivity(apiClient, fund, selectedPeriods)
       : null;
   const firstPeriod = periodActivity?.balances.at(0);
   const lastPeriod = periodActivity?.balances.at(-1);
@@ -215,14 +238,11 @@ const FundWorkspaceDetailPage = async function ({
         />
       }
       view={view}
-      dateFilter={<BalanceHistoryFilter start={dates.start} end={dates.end} />}
+      defaultView={periodTab}
+      dateFilter={<BalanceDateRangeFilter value={dateRange} />}
       periodFilter={
-        periodRange === null ? null : (
-          <BalanceHistoryFilter
-            start={periodRange.start}
-            end={periodRange.end}
-            accountingPeriods={periods}
-          />
+        selectedPeriods === null ? null : (
+          <BalancePeriodRangeFilter value={periodRange} />
         )
       }
       summary={summary}
@@ -247,6 +267,7 @@ const FundWorkspaceDetailPage = async function ({
       {periodActivity === null ? null : (
         <FundGoalHistory
           entries={periodActivity.entries}
+          totals={periodActivity.totals.accountingPeriods ?? []}
           changes={
             new Map(
               periodActivity.balances.map((item) => [

@@ -6,14 +6,6 @@ import type { components } from "@/framework/data/api";
 type AccountingPeriod = components["schemas"]["AccountingPeriodModel"];
 
 /**
- * Type representing a range of accounting periods.
- */
-interface AccountingPeriodRange {
-  readonly start: string;
-  readonly end: string;
-}
-
-/**
  * Type representing an Accounting Period along with its balance.
  */
 type AccountingPeriodWithBalance =
@@ -57,7 +49,6 @@ type ExpectedIncomeSourceRequest =
 
 export {
   type AccountingPeriod,
-  type AccountingPeriodRange,
   type AccountingPeriodWithBalance,
   type AccountingPeriodWithExpectedIncomeSources,
   type CreateAccountingPeriodRequest,

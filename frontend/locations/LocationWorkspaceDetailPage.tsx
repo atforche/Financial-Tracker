@@ -18,6 +18,7 @@ import createApiClient from "@/framework/data/createApiClient";
 import { formatCurrency } from "@/framework/currencyHelpers";
 import { formatNamesAndNote } from "@/balance-events/helpers";
 import { formatShortDate } from "@/framework/dateHelpers";
+import { getDates } from "@/framework/routes/dateRange";
 import isEntityId from "@/framework/data/isEntityId";
 import { redirect } from "next/navigation";
 import resolveLocationRange from "@/locations/resolveLocationRange";
@@ -44,7 +45,7 @@ const LocationWorkspaceDetailPage = async function ({
   if (!isEntityId(locationId)) {
     redirect(workspaceUrl);
   }
-  const { accountingPeriods, range } = await resolveLocationRange(
+  const { accountingPeriods, range, periods } = await resolveLocationRange(
     resolvedSearchParams,
     (canonicalRange) =>
       routes.workspaceDetail(locationId, {
@@ -64,8 +65,10 @@ const LocationWorkspaceDetailPage = async function ({
           params: {
             path,
             query: {
-              "Range.Start": range.startDate,
-              "Range.End": range.endDate,
+              "Range.Start": getDates(range.dateRange).start,
+              "Range.End": getDates(range.dateRange).end,
+              // Matches the transaction lists, which include later dates
+              IncludeLater: true,
             },
           },
         })
@@ -73,8 +76,8 @@ const LocationWorkspaceDetailPage = async function ({
           params: {
             path,
             query: {
-              "Range.Start": range.startAccountingPeriodId,
-              "Range.End": range.endAccountingPeriodId,
+              "Range.Start": periods.start,
+              "Range.End": periods.end,
             },
           },
         }),
@@ -83,8 +86,8 @@ const LocationWorkspaceDetailPage = async function ({
           params: {
             query: {
               ...transactionQuery,
-              "Range.Start": range.startDate,
-              "Range.End": range.endDate,
+              // No end, so transactions dated after today are listed too
+              "Range.Start": getDates(range.dateRange).start,
             },
           },
         })
@@ -92,8 +95,8 @@ const LocationWorkspaceDetailPage = async function ({
           params: {
             query: {
               ...transactionQuery,
-              "Range.Start": range.startAccountingPeriodId,
-              "Range.End": range.endAccountingPeriodId,
+              "Range.Start": periods.start,
+              "Range.End": periods.end,
             },
           },
         }),
@@ -180,11 +183,8 @@ const LocationWorkspaceDetailPage = async function ({
                 href={transactionRoutes.workspace({
                   locationIds: [locationId],
                   ...(range.mode === "date"
-                    ? { startDate: range.startDate, endDate: range.endDate }
-                    : {
-                        startAccountingPeriodId: range.startAccountingPeriodId,
-                        endAccountingPeriodId: range.endAccountingPeriodId,
-                      }),
+                    ? { dateRange: range.dateRange }
+                    : { periodRange: range.periodRange }),
                   returnUrl: currentUrl,
                 })}
                 style={{ textDecoration: "none" }}

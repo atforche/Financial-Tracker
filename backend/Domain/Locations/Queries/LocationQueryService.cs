@@ -16,14 +16,15 @@ public sealed class LocationQueryService(
         locationQueryRepository.GetAsync(query, cancellationToken);
 
     /// <summary>
-    /// Gets the Locations' activity over a date range.
+    /// Gets the Locations' activity over a date range, optionally with transactions dated after it.
     /// </summary>
     public Task<LocationRange> GetDateRangeAsync(
         DateOnly start,
         DateOnly end,
+        bool includeLater,
         LocationRangeQuery query,
         CancellationToken cancellationToken = default) =>
-        BuildRangeAsync(new LocationFlowScope(start, end, null, null), query, cancellationToken);
+        BuildRangeAsync(new LocationFlowScope(start, includeLater ? null : end, null, null), query, cancellationToken);
 
     /// <summary>
     /// Gets the Locations' activity over an Accounting Period range.
@@ -46,13 +47,14 @@ public sealed class LocationQueryService(
     }
 
     /// <summary>
-    /// Gets one Location's activity over a date range, by month, and how it was paid for. Returns null when the
-    /// Location does not exist.
+    /// Gets one Location's activity over a date range, by month, and how it was paid for. Including transactions
+    /// dated after the range adds months to reach the latest one. Returns null when the Location does not exist.
     /// </summary>
     public async Task<LocationDetailRange?> GetDetailDateRangeAsync(
         Guid locationId,
         DateOnly start,
         DateOnly end,
+        bool includeLater,
         CancellationToken cancellationToken = default)
     {
         Location? location = await GetLocationAsync(locationId, cancellationToken);
@@ -60,14 +62,10 @@ public sealed class LocationQueryService(
         {
             return null;
         }
-        IEnumerable<(int Year, int Month)> months = Enumerable
-            .Range(0, ((end.Year - start.Year) * 12) + end.Month - start.Month + 1)
-            .Select(start.AddMonths)
-            .Select(date => (date.Year, date.Month));
         return await BuildDetailAsync(
             location,
-            new LocationFlowScope(start, end, null, location.Id),
-            months,
+            new LocationFlowScope(start, includeLater ? null : end, null, location.Id),
+            flows => GetMonths(start, flows.Select(flow => flow.Date).Append(end).Max()),
             flow => (flow.Date.Year, flow.Date.Month),
             cancellationToken);
     }
@@ -97,7 +95,7 @@ public sealed class LocationQueryService(
             await BuildDetailAsync(
                 location,
                 new LocationFlowScope(null, null, periodMonths.Keys.ToList(), location.Id),
-                periodMonths.Values,
+                _ => periodMonths.Values,
                 flow => periodMonths[flow.AccountingPeriodId],
                 cancellationToken),
             AccountingPeriodRangeQueryFailure.None);
@@ -110,6 +108,15 @@ public sealed class LocationQueryService(
         (await locationQueryRepository.GetAsync(
             new LocationQuery(new LocationFilter(null, [locationId]), 0, 1),
             cancellationToken)).Items.SingleOrDefault();
+
+    /// <summary>
+    /// Lists the months from one date through another.
+    /// </summary>
+    private static IEnumerable<(int Year, int Month)> GetMonths(DateOnly start, DateOnly end) =>
+        Enumerable
+            .Range(0, ((end.Year - start.Year) * 12) + end.Month - start.Month + 1)
+            .Select(start.AddMonths)
+            .Select(date => (date.Year, date.Month));
 
     /// <summary>
     /// Summarizes a Location's flows over a range.
@@ -166,7 +173,7 @@ public sealed class LocationQueryService(
     private async Task<LocationDetailRange> BuildDetailAsync(
         Location location,
         LocationFlowScope scope,
-        IEnumerable<(int Year, int Month)> months,
+        Func<IReadOnlyCollection<LocationFlow>, IEnumerable<(int Year, int Month)>> getMonths,
         Func<LocationFlow, (int Year, int Month)> getMonth,
         CancellationToken cancellationToken)
     {
@@ -175,7 +182,7 @@ public sealed class LocationQueryService(
         LocationPaymentShares payments = await locationQueryRepository.GetPaymentSharesAsync(scope, cancellationToken);
         return new LocationDetailRange(
             Summarize(location, flows),
-            months
+            getMonths(flows)
                 .Select(month => new LocationMonth(
                     month.Year,
                     month.Month,

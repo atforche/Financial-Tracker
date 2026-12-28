@@ -1,3 +1,4 @@
+import { getPeriods, parsePeriodRange } from "@/framework/routes/dateRange";
 import AccountingPeriodCard from "@/accounting-periods/workspace/AccountingPeriodCard";
 import AccountingPeriodProgressCard from "@/accounting-periods/workspace/AccountingPeriodProgressCard";
 import AccountingPeriodTrendsFilter from "@/accounting-periods/trends/AccountingPeriodTrendsFilter";
@@ -9,7 +10,6 @@ import PageLayout from "@/framework/view/PageLayout";
 import SignedChange from "@/framework/view/SignedChange";
 import createApiClient from "@/framework/data/createApiClient";
 import { getCurrencyDifference } from "@/framework/currencyHelpers";
-import { resolveTrendRange } from "@/framework/routes/trendRange";
 import routes from "@/accounting-periods/routes";
 import { sumProgress } from "@/accounting-periods/trends/helpers";
 import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
@@ -18,8 +18,7 @@ import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
  * Search parameters for the AccountingPeriodTrends component.
  */
 interface AccountingPeriodTrendsSearchParams {
-  startAccountingPeriodId?: string;
-  endAccountingPeriodId?: string;
+  periodRange?: string;
 }
 
 /**
@@ -36,7 +35,7 @@ interface AccountingPeriodTrendsProps {
 const AccountingPeriodTrends = async function ({
   searchParams,
 }: AccountingPeriodTrendsProps): Promise<JSX.Element> {
-  const { startAccountingPeriodId, endAccountingPeriodId } = await searchParams;
+  const periodRange = parsePeriodRange((await searchParams).periodRange);
   const apiClient = await createApiClient();
   const accountingPeriods = unwrapApiResponse(
     await apiClient.GET("/accounting-periods", {
@@ -47,45 +46,18 @@ const AccountingPeriodTrends = async function ({
     "Failed to fetch accounting periods",
   ).items;
 
-  const selectedRange = resolveTrendRange(
-    {
-      mode: "accounting-period",
-      ...(startAccountingPeriodId === undefined
-        ? {}
-        : { startAccountingPeriodId }),
-      ...(endAccountingPeriodId === undefined ? {} : { endAccountingPeriodId }),
-    },
-    accountingPeriods,
-  );
-  const [start, end] =
-    selectedRange.mode === "accounting-period"
-      ? [
-          selectedRange.startAccountingPeriodId,
-          selectedRange.endAccountingPeriodId,
-        ]
-      : ["", ""];
-  const startIndex = accountingPeriods.findIndex(({ id }) => id === start);
-  const endIndex = accountingPeriods.findIndex(({ id }) => id === end);
-  const selectedIds =
-    startIndex < 0 || endIndex < 0
-      ? []
-      : accountingPeriods
-          .slice(
-            Math.min(startIndex, endIndex),
-            Math.max(startIndex, endIndex) + 1,
-          )
-          .map(({ id }) => id);
+  const periods = getPeriods(periodRange, accountingPeriods);
   const filter = (
     <AccountingPeriodTrendsFilter
-      accountingPeriods={accountingPeriods}
-      disabled={accountingPeriods.length === 0}
+      periodRange={periodRange}
+      hasPeriods={periods !== null}
     />
   );
-  if (selectedIds.length === 0) {
+  if (periods === null) {
     return <PageLayout>{filter}</PageLayout>;
   }
 
-  const query = { "Range.Start": start, "Range.End": end };
+  const query = { "Range.Start": periods.start, "Range.End": periods.end };
   const [rangeResponse, accountsResponse, fundsResponse] = await Promise.all([
     apiClient.GET("/accounting-periods/range", { params: { query } }),
     apiClient.GET("/accounts/accounting-period-range", {
@@ -147,10 +119,7 @@ const AccountingPeriodTrends = async function ({
           <AccountingPeriodCard
             key={period.id}
             period={period}
-            returnUrl={routes.trends({
-              startAccountingPeriodId: start,
-              endAccountingPeriodId: end,
-            })}
+            returnUrl={routes.trends({ periodRange })}
           />
         ))}
       </CardResponsiveGrid>

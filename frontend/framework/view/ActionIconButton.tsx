@@ -4,6 +4,7 @@ import { IconButton, Tooltip } from "@mui/material";
 import Add from "@mui/icons-material/Add";
 import DeleteOutline from "@mui/icons-material/DeleteOutline";
 import EditOutlined from "@mui/icons-material/EditOutlined";
+import EventAvailable from "@mui/icons-material/EventAvailable";
 import type { JSX } from "react";
 import Link from "next/link";
 
@@ -14,6 +15,7 @@ const actions = {
   add: { Icon: Add, color: "primary" },
   edit: { Icon: EditOutlined, color: "primary" },
   delete: { Icon: DeleteOutline, color: "error" },
+  post: { Icon: EventAvailable, color: "primary" },
 } as const;
 
 /**
@@ -32,7 +34,7 @@ type ActionIconButtonProps = {
 );
 
 /**
- * An add, edit, or delete action shown as just its icon, for places where the surrounding page already says what it
+ * An add, edit, delete, or post action shown as just its icon, for places where the surrounding page already says what it
  * acts on.
  */
 const ActionIconButton = function ({

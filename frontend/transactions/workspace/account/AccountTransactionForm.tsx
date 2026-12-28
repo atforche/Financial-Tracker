@@ -58,6 +58,7 @@ interface AccountTransactionFormProps<RequestPayload> {
   readonly pending: boolean;
   readonly request: RequestPayload | null;
   readonly preview?: Transaction | null;
+  readonly isPreviewStale?: boolean;
   readonly onReset: () => void;
   readonly onSubmit: (request: RequestPayload) => void;
 }
@@ -85,6 +86,7 @@ const AccountTransactionForm = function <RequestPayload>({
   pending,
   request,
   preview = null,
+  isPreviewStale = false,
   onReset,
   onSubmit,
 }: AccountTransactionFormProps<RequestPayload>): JSX.Element {
@@ -141,6 +143,7 @@ const AccountTransactionForm = function <RequestPayload>({
       defaultDate={defaultDate}
       note={note}
       setNote={setNote}
+      balancesUpdating={isPreviewStale}
       sourceContent={
         <AccountTransactionSourceFrame
           accountBalanceEvent={transactionPreview?.source.account ?? null}

@@ -7,10 +7,8 @@ import type { TrendRangeMode } from "@/framework/routes/trendRange";
  */
 interface LocationRangeSearchParams {
   mode?: TrendRangeMode;
-  startDate?: string;
-  endDate?: string;
-  startAccountingPeriodId?: string;
-  endAccountingPeriodId?: string;
+  dateRange?: string;
+  periodRange?: string;
 }
 
 /**

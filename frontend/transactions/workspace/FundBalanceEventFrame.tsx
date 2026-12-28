@@ -8,7 +8,9 @@ import type {
 import BalanceChangeChip from "@/framework/view/BalanceChangeChip";
 import FundEntryField from "@/funds/FundEntryField";
 import type { JSX } from "react";
+import { createPortal } from "react-dom";
 import { getSelectedTransactionFundDraft } from "@/transactions/workspace/fundBalanceEventDraft";
+import { useRowFooterSlot } from "@/transactions/workspace/EntityAmountRow";
 
 /**
  * Props for the FundBalanceEventFrame component.
@@ -39,8 +41,26 @@ const FundBalanceEventFrame = function ({
   autoFocus = false,
 }: FundBalanceEventFrameProps): JSX.Element {
   const selectedFund = funds.find(({ id }) => id === fund?.fundId) ?? null;
-  const previousBalance = balanceEvent?.previousBalance ?? null;
-  const newBalance = balanceEvent?.newBalance ?? null;
+  // Balances from before the last edit can belong to a fund that is no longer the one chosen
+  const matchingEvent =
+    balanceEvent?.fund.id === fund?.fundId ? balanceEvent : null;
+  const previousBalance = matchingEvent?.previousBalance ?? null;
+  const newBalance = matchingEvent?.newBalance ?? null;
+
+  const rowFooterSlot = useRowFooterSlot();
+  const balanceContent =
+    previousBalance === null || newBalance === null ? null : (
+      <Box
+        // Sits closer to the row above than the frame's other content does
+        sx={{ marginTop: setFund === null && rowFooterSlot !== null ? -1 : 0 }}
+      >
+        <BalanceChangeChip
+          label="Balance"
+          previousValue={previousBalance.postedBalance}
+          newValue={newBalance.postedBalance}
+        />
+      </Box>
+    );
 
   return (
     <Stack spacing={0.75}>
@@ -58,15 +78,9 @@ const FundBalanceEventFrame = function ({
         filter={fundFilter}
         autoFocus={autoFocus}
       />
-      {previousBalance === null || newBalance === null ? null : (
-        <Box>
-          <BalanceChangeChip
-            label="Balance"
-            previousValue={previousBalance.postedBalance}
-            newValue={newBalance.postedBalance}
-          />
-        </Box>
-      )}
+      {balanceContent !== null && setFund === null && rowFooterSlot !== null
+        ? createPortal(balanceContent, rowFooterSlot)
+        : balanceContent}
     </Stack>
   );
 };

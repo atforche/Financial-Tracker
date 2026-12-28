@@ -32,6 +32,12 @@ interface HistoryPoint {
   readonly span: number | null;
   readonly balance: number | null;
   readonly change: number | null;
+
+  /**
+   * Posted money in and out, given only for funds.
+   */
+  readonly inflow: number | null;
+  readonly outflow: number | null;
   readonly expected: number | null;
   readonly assigned: number | null;
   readonly satisfied: boolean | null;
@@ -56,14 +62,15 @@ const getResultLabel = function (point: HistoryPoint): string {
 };
 
 /**
- * Lists each accounting period's goal and result, newest first.
+ * Lists each accounting period's goal and result, newest first. A fund's goal range rarely changes, so its rows show
+ * the period's activity instead.
  */
 const GoalHistoryTable = function ({
   points,
-  showContribution,
+  isFund,
 }: {
   readonly points: readonly HistoryPoint[];
-  readonly showContribution: boolean;
+  readonly isFund: boolean;
 }): JSX.Element {
   const sorted = [...points].sort(
     (first, second) => second.periodOrder - first.periodOrder,
@@ -85,17 +92,31 @@ const GoalHistoryTable = function ({
           <TableHead>
             <TableRow>
               <TableCell>Period</TableCell>
-              <TableCell align="right" sx={phoneHiddenSx}>
-                Minimum
-              </TableCell>
-              <TableCell align="right" sx={phoneHiddenSx}>
-                Maximum
-              </TableCell>
+              {isFund ? null : (
+                <>
+                  <TableCell align="right" sx={phoneHiddenSx}>
+                    Minimum
+                  </TableCell>
+                  <TableCell align="right" sx={phoneHiddenSx}>
+                    Maximum
+                  </TableCell>
+                </>
+              )}
               <TableCell align="right">Balance</TableCell>
+              {isFund ? (
+                <>
+                  <TableCell align="right" sx={phoneHiddenSx}>
+                    Inflow
+                  </TableCell>
+                  <TableCell align="right" sx={phoneHiddenSx}>
+                    Outflow
+                  </TableCell>
+                </>
+              ) : null}
               <TableCell align="right" sx={phoneHiddenSx}>
                 Change
               </TableCell>
-              {showContribution ? (
+              {isFund ? (
                 <TableCell align="right" sx={phoneHiddenSx}>
                   Contribution
                 </TableCell>
@@ -113,19 +134,39 @@ const GoalHistoryTable = function ({
                     {point.isOpen ? " (open)" : ""}
                   </Box>
                 </TableCell>
-                <TableCell align="right" sx={phoneHiddenSx}>
-                  {point.minimum === null ? "—" : formatCurrency(point.minimum)}
-                </TableCell>
-                <TableCell align="right" sx={phoneHiddenSx}>
-                  {point.minimum === null
-                    ? "—"
-                    : point.maximum === null
-                      ? "No maximum"
-                      : formatCurrency(point.maximum)}
-                </TableCell>
+                {isFund ? null : (
+                  <>
+                    <TableCell align="right" sx={phoneHiddenSx}>
+                      {point.minimum === null
+                        ? "—"
+                        : formatCurrency(point.minimum)}
+                    </TableCell>
+                    <TableCell align="right" sx={phoneHiddenSx}>
+                      {point.minimum === null
+                        ? "—"
+                        : point.maximum === null
+                          ? "No maximum"
+                          : formatCurrency(point.maximum)}
+                    </TableCell>
+                  </>
+                )}
                 <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
                   {point.balance === null ? "—" : formatCurrency(point.balance)}
                 </TableCell>
+                {isFund ? (
+                  <>
+                    <TableCell align="right" sx={phoneHiddenSx}>
+                      {point.inflow === null
+                        ? "—"
+                        : formatCurrency(point.inflow)}
+                    </TableCell>
+                    <TableCell align="right" sx={phoneHiddenSx}>
+                      {point.outflow === null
+                        ? "—"
+                        : formatCurrency(point.outflow)}
+                    </TableCell>
+                  </>
+                ) : null}
                 <TableCell align="right" sx={phoneHiddenSx}>
                   {point.change === null ? (
                     "—"
@@ -133,7 +174,7 @@ const GoalHistoryTable = function ({
                     <SignedChange amount={point.change} />
                   )}
                 </TableCell>
-                {showContribution ? (
+                {isFund ? (
                   <TableCell align="right" sx={phoneHiddenSx}>
                     {point.expected === null
                       ? "—"

@@ -47,6 +47,8 @@ const AccountGoalHistory = function ({
             : maximumBalance - minimumBalance,
         balance: currentBalance,
         change: changes.get(period.id) ?? null,
+        inflow: null,
+        outflow: null,
         satisfied: progress.isSatisfied,
       },
     ];
@@ -56,7 +58,6 @@ const AccountGoalHistory = function ({
       subject="account"
       hasData={points.length > 0}
       points={points}
-      showContribution={false}
     />
   );
 };
