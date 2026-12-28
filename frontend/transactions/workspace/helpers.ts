@@ -57,13 +57,8 @@ const validateDetails = function (
   accountingPeriod: AccountingPeriod | null,
   date: Dayjs | null,
   defaultDate: Dayjs | null,
-  description: string,
 ): boolean {
-  return (
-    accountingPeriod !== null &&
-    (date !== null || defaultDate !== null) &&
-    description.trim() !== ""
-  );
+  return accountingPeriod !== null && (date !== null || defaultDate !== null);
 };
 
 /**

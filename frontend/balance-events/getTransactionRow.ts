@@ -1,7 +1,10 @@
+import {
+  formatBalanceEventCounterparty,
+  formatFundsAndNote,
+} from "@/balance-events/helpers";
 import type { AccountType } from "@/accounts/types";
 import { BalanceEventType } from "@/balance-events/types";
 import type { Route } from "next";
-import { formatBalanceEventCounterparty } from "@/balance-events/helpers";
 import { formatShortDate } from "@/framework/dateHelpers";
 import { formatSignedCurrency } from "@/framework/currencyHelpers";
 import { isDebtAccountType } from "@/accounts/helpers";
@@ -14,7 +17,12 @@ interface EntityEvent {
   readonly transactionId: string;
   readonly transactionDate: string;
   readonly eventDate?: string | null;
-  readonly description: string;
+  readonly note?: string | null;
+
+  /**
+   * Funds the transaction is assigned to, for lists that do not already belong to one.
+   */
+  readonly fundNames?: readonly string[];
   readonly type: BalanceEventType;
   readonly amount: number;
   readonly isPosted: boolean;
@@ -53,8 +61,8 @@ const getTransactionRow = function (
     leading: formatShortDate(
       new Date(`${event.eventDate ?? event.transactionDate}T00:00:00`),
     ),
-    title: event.description,
-    detail: formatBalanceEventCounterparty(event),
+    title: formatBalanceEventCounterparty(event),
+    detail: formatFundsAndNote(event.fundNames ?? [], event.note),
     value: formatSignedCurrency(raisesBalance ? event.amount : -event.amount),
     ...(isCredit ? { valueColor: "success.main" } : {}),
   };

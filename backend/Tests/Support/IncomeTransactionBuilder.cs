@@ -57,7 +57,7 @@ internal sealed class IncomeTransactionBuilder(TestApiClient apiClient) : Transa
     {
         AccountingPeriodId = PeriodId,
         Date = Date,
-        Description = GetDescription(),
+        Note = GetDescription(),
         Amount = Amount,
         Source = CreateSource(),
         Destinations = CreateDestinations(),
@@ -68,7 +68,7 @@ internal sealed class IncomeTransactionBuilder(TestApiClient apiClient) : Transa
     public override UpdateTransactionModel UpdateRequest() => new UpdateIncomeTransactionModel
     {
         Date = Date,
-        Description = GetDescription(),
+        Note = GetDescription(),
         Amount = Amount,
         Source = CreateSource(),
         Destinations = CreateDestinations(),

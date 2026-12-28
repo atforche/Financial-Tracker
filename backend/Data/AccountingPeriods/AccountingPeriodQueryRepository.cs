@@ -170,7 +170,7 @@ public sealed class AccountingPeriodQueryRepository(DatabaseContext databaseCont
                 transaction.Id,
                 transaction.Date,
                 transaction.Sequence,
-                transaction.Description,
+                transaction.Note,
                 Fact = new FinancialRangeIncomeFact(
                     destination.Amount,
                     destination.Account.Type,
@@ -179,13 +179,13 @@ public sealed class AccountingPeriodQueryRepository(DatabaseContext databaseCont
             })
             .ToListAsync(cancellationToken);
         return new ExpectedIncomeSourceDetail(period, source, destinations
-            .GroupBy(destination => (destination.Id, destination.Date, destination.Sequence, destination.Description), destination => destination.Fact)
+            .GroupBy(destination => (destination.Id, destination.Date, destination.Sequence, destination.Note), destination => destination.Fact)
             .OrderBy(group => group.Key.Date)
             .ThenBy(group => group.Key.Sequence)
             .Select(group => new ExpectedIncomeSourceIncome(
                 group.Key.Id.Value,
                 group.Key.Date,
-                group.Key.Description,
+                group.Key.Note,
                 group.Sum(fact => fact.Amount),
                 ReceivedIncome.From(group)))
             .ToList());

@@ -274,7 +274,7 @@ public sealed class FundGoalBalanceEventQueryService(
         return new FundGoalBalanceEvent(
             period,
             transaction.Id,
-            transaction.Description,
+            transaction.Note,
             transaction.Date,
             transaction.Sequence,
             postedDate,

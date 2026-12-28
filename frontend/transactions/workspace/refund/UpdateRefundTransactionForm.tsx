@@ -56,14 +56,8 @@ const UpdateRefundTransactionForm = function ({
       setSources(getSourcesFromTransaction(transaction));
       setDestination(getDestinationFromTransaction(transaction));
     },
-    buildRequest: (accountingPeriod, date, description) =>
-      buildUpdateRequest(
-        accountingPeriod,
-        date,
-        description,
-        sources,
-        destination,
-      ),
+    buildRequest: (accountingPeriod, date, note) =>
+      buildUpdateRequest(accountingPeriod, date, note, sources, destination),
   });
 
   return (

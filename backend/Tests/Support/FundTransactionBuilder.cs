@@ -34,7 +34,7 @@ internal sealed class FundTransactionBuilder(TestApiClient apiClient) : Transact
     {
         AccountingPeriodId = PeriodId,
         Date = Date,
-        Description = "Fund transfer",
+        Note = "Fund transfer",
         Amount = Amount,
         Source = CreateSource(),
         Destinations = CreateDestinations()
@@ -44,7 +44,7 @@ internal sealed class FundTransactionBuilder(TestApiClient apiClient) : Transact
     public override UpdateTransactionModel UpdateRequest() => new UpdateFundTransactionModel
     {
         Date = Date,
-        Description = "Fund transfer",
+        Note = "Fund transfer",
         Amount = Amount,
         Source = CreateSource(),
         Destinations = CreateDestinations()

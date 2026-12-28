@@ -3764,6 +3764,8 @@ export interface components {
             source: components["schemas"]["AccountBalanceEventPartyModel"];
             /** @description Destinations of the transaction associated with the balance event. */
             destinations: components["schemas"]["AccountBalanceEventPartyModel"][];
+            /** @description Names of the Funds a spending or refund transaction is assigned to, empty for other transactions. */
+            fundNames: string[];
             previousBalance: null | components["schemas"]["AccountBalanceModel"];
             newBalance: null | components["schemas"]["AccountBalanceModel"];
             /** @description Accounting Period for the balance event. */
@@ -3773,8 +3775,8 @@ export interface components {
              * @description Transaction for the balance event.
              */
             transactionId: string;
-            /** @description Description for the transaction associated with the balance event. */
-            description: string;
+            /** @description Optional note on the transaction associated with the balance event, or null when it has none. */
+            note?: null | string;
             /**
              * Format: date
              * @description Date on which the Transaction was created.
@@ -4729,8 +4731,8 @@ export interface components {
              * @description Date for the Transaction.
              */
             date: string;
-            /** @description Description for the Transaction. */
-            description: string;
+            /** @description Optional note for the Transaction. */
+            note?: null | string;
             /**
              * Format: double
              * @description Amount for the Transaction.
@@ -4759,8 +4761,8 @@ export interface components {
              * @description Date for the Transaction.
              */
             date: string;
-            /** @description Description for the Transaction. */
-            description: string;
+            /** @description Optional note for the Transaction. */
+            note?: null | string;
             /**
              * Format: double
              * @description Amount for the Transaction.
@@ -4785,8 +4787,8 @@ export interface components {
              * @description Date for the Transaction.
              */
             date: string;
-            /** @description Description for the Transaction. */
-            description: string;
+            /** @description Optional note for the Transaction. */
+            note?: null | string;
             /**
              * Format: double
              * @description Amount for the Transaction.
@@ -4816,8 +4818,8 @@ export interface components {
              * @description Date for the Transaction.
              */
             date: string;
-            /** @description Description for the Transaction. */
-            description: string;
+            /** @description Optional note for the Transaction. */
+            note?: null | string;
             /**
              * Format: double
              * @description Amount for the Transaction.
@@ -4842,8 +4844,8 @@ export interface components {
              * @description Date for the Transaction.
              */
             date: string;
-            /** @description Description for the Transaction. */
-            description: string;
+            /** @description Optional note for the Transaction. */
+            note?: null | string;
             /**
              * Format: double
              * @description Amount for the Transaction.
@@ -4868,8 +4870,8 @@ export interface components {
              * @description Date for the Transaction.
              */
             date: string;
-            /** @description Description for the Transaction. */
-            description: string;
+            /** @description Optional note for the Transaction. */
+            note?: null | string;
             /**
              * Format: double
              * @description Amount for the Transaction.
@@ -4916,8 +4918,8 @@ export interface components {
              * @description Date of the Income Transaction.
              */
             date: string;
-            /** @description Description of the Income Transaction. */
-            description: string;
+            /** @description Optional note on the Income Transaction, or null when it has none. */
+            note?: null | string;
             /**
              * Format: double
              * @description Amount the Income Transaction sends to its destination Accounts.
@@ -5007,8 +5009,8 @@ export interface components {
              * @description Transaction for the balance event.
              */
             transactionId: string;
-            /** @description Description for the transaction associated with the balance event. */
-            description: string;
+            /** @description Optional note on the transaction associated with the balance event, or null when it has none. */
+            note?: null | string;
             /**
              * Format: date
              * @description Date on which the Transaction was created.
@@ -5124,8 +5126,8 @@ export interface components {
              * @description Transaction for the balance event.
              */
             transactionId: string;
-            /** @description Description for the transaction associated with the balance event. */
-            description: string;
+            /** @description Optional note on the transaction associated with the balance event, or null when it has none. */
+            note?: null | string;
             /**
              * Format: date
              * @description Date on which the Transaction was created.
@@ -5958,8 +5960,8 @@ export interface components {
              * @description Sequence number for the Transaction.
              */
             sequence: number;
-            /** @description Description for the Transaction. */
-            description: string;
+            /** @description Optional note for the Transaction, or null when it has none. */
+            note?: null | string;
             /**
              * Format: double
              * @description Amount for the Transaction.
@@ -5998,8 +6000,8 @@ export interface components {
              * @description Sequence number for the Transaction.
              */
             sequence: number;
-            /** @description Description for the Transaction. */
-            description: string;
+            /** @description Optional note for the Transaction, or null when it has none. */
+            note?: null | string;
             /**
              * Format: double
              * @description Amount for the Transaction.
@@ -6040,8 +6042,8 @@ export interface components {
              * @description Sequence number for the Transaction.
              */
             sequence: number;
-            /** @description Description for the Transaction. */
-            description: string;
+            /** @description Optional note for the Transaction, or null when it has none. */
+            note?: null | string;
             /**
              * Format: double
              * @description Amount for the Transaction.
@@ -6092,8 +6094,8 @@ export interface components {
              * @description Sequence number for the Transaction.
              */
             sequence: number;
-            /** @description Description for the Transaction. */
-            description: string;
+            /** @description Optional note for the Transaction, or null when it has none. */
+            note?: null | string;
             /**
              * Format: double
              * @description Amount for the Transaction.
@@ -6134,8 +6136,8 @@ export interface components {
              * @description Sequence number for the Transaction.
              */
             sequence: number;
-            /** @description Description for the Transaction. */
-            description: string;
+            /** @description Optional note for the Transaction, or null when it has none. */
+            note?: null | string;
             /**
              * Format: double
              * @description Amount for the Transaction.
@@ -6176,8 +6178,8 @@ export interface components {
              * @description Sequence number for the Transaction.
              */
             sequence: number;
-            /** @description Description for the Transaction. */
-            description: string;
+            /** @description Optional note for the Transaction, or null when it has none. */
+            note?: null | string;
             /**
              * Format: double
              * @description Amount for the Transaction.
@@ -6317,8 +6319,8 @@ export interface components {
              * @description Date for the Transaction.
              */
             date: string;
-            /** @description Description for the Transaction. */
-            description: string;
+            /** @description Optional note for the Transaction. */
+            note?: null | string;
             /**
              * Format: double
              * @description Amount for the Transaction.
@@ -6342,8 +6344,8 @@ export interface components {
              * @description Date for the Transaction.
              */
             date: string;
-            /** @description Description for the Transaction. */
-            description: string;
+            /** @description Optional note for the Transaction. */
+            note?: null | string;
             /**
              * Format: double
              * @description Amount for the Transaction.
@@ -6363,8 +6365,8 @@ export interface components {
              * @description Date for the Transaction.
              */
             date: string;
-            /** @description Description for the Transaction. */
-            description: string;
+            /** @description Optional note for the Transaction. */
+            note?: null | string;
             /**
              * Format: double
              * @description Amount for the Transaction.
@@ -6389,8 +6391,8 @@ export interface components {
              * @description Date for the Transaction.
              */
             date: string;
-            /** @description Description for the Transaction. */
-            description: string;
+            /** @description Optional note for the Transaction. */
+            note?: null | string;
             /**
              * Format: double
              * @description Amount for the Transaction.
@@ -6410,8 +6412,8 @@ export interface components {
              * @description Date for the Transaction.
              */
             date: string;
-            /** @description Description for the Transaction. */
-            description: string;
+            /** @description Optional note for the Transaction. */
+            note?: null | string;
             /**
              * Format: double
              * @description Amount for the Transaction.
@@ -6431,8 +6433,8 @@ export interface components {
              * @description Date for the Transaction.
              */
             date: string;
-            /** @description Description for the Transaction. */
-            description: string;
+            /** @description Optional note for the Transaction. */
+            note?: null | string;
             /**
              * Format: double
              * @description Amount for the Transaction.
@@ -6670,8 +6672,6 @@ export enum TransactionModelSpendingTransactionModelType {
 export enum TransactionSortModel {
     Date = "Date",
     DateDescending = "DateDescending",
-    Description = "Description",
-    DescriptionDescending = "DescriptionDescending",
     Source = "Source",
     SourceDescending = "SourceDescending",
     Destination = "Destination",

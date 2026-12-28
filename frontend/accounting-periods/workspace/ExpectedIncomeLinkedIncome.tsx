@@ -7,6 +7,7 @@ import {
 import type { ExpectedIncomeSourceIncome } from "@/accounting-periods/types";
 import Link from "next/link";
 import { formatShortDate } from "@/framework/dateHelpers";
+import { isNotNullOrUndefined } from "@/framework/nullHelpers";
 import transactionRoutes from "@/transactions/routes";
 
 /**
@@ -53,11 +54,13 @@ const ExpectedIncomeLinkedIncome = function ({
             >
               <Stack sx={{ minWidth: 0 }}>
                 <Typography variant="body2" fontWeight={600} noWrap>
-                  {item.description}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
                   {formatShortDate(new Date(`${item.date}T00:00:00`))}
                 </Typography>
+                {isNotNullOrUndefined(item.note) && (
+                  <Typography variant="caption" color="text.secondary" noWrap>
+                    {item.note}
+                  </Typography>
+                )}
               </Stack>
               <Stack sx={{ alignItems: "flex-end" }}>
                 <Typography variant="body2" fontWeight={600}>

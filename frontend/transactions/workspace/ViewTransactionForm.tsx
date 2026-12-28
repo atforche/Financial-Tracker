@@ -409,8 +409,8 @@ const ViewTransactionForm = function ({
             date={dayjs(transaction.date)}
             setDate={null}
             defaultDate={null}
-            description={transaction.description}
-            setDescription={null}
+            note={transaction.note ?? ""}
+            setNote={null}
             content={
               balanceAdjustment === null ? undefined : (
                 <BalanceAdjustmentFrame

@@ -25,9 +25,9 @@ public abstract class CreateTransactionModel
     public required DateOnly Date { get; init; }
 
     /// <summary>
-    /// Description for the Transaction.
+    /// Optional note for the Transaction.
     /// </summary>
-    public required string Description { get; init; }
+    public string? Note { get; init; }
 
     /// <summary>
     /// Amount for the Transaction.

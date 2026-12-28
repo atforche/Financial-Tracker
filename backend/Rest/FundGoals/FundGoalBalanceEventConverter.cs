@@ -33,7 +33,7 @@ public sealed class FundGoalBalanceEventConverter
     {
         AccountingPeriod = AccountingPeriodConverter.ToModel(balanceEvent.AccountingPeriod),
         TransactionId = balanceEvent.TransactionId.Value,
-        Description = balanceEvent.Description,
+        Note = balanceEvent.Note,
         TransactionDate = balanceEvent.TransactionDate,
         TransactionSequence = balanceEvent.TransactionSequence,
         EventDate = balanceEvent.EventDate,

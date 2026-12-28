@@ -192,7 +192,7 @@ public sealed class FundBalanceEventQueryService(
         return new FundBalanceEvent(
             period,
             transaction.Id,
-            transaction.Description,
+            transaction.Note,
             transaction.Date,
             transaction.Sequence,
             postedDate,

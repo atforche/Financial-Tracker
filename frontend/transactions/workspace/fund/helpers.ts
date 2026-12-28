@@ -86,7 +86,6 @@ const validateRequest = function (
   accountingPeriod: AccountingPeriod | null,
   date: Dayjs | null,
   defaultDate: Dayjs | null,
-  description: string,
   source: FundSourceDraft,
   destinations: FundDestinationDraft[],
 ): boolean {
@@ -103,7 +102,7 @@ const validateRequest = function (
   );
 
   return (
-    validateDetails(accountingPeriod, date, defaultDate, description) &&
+    validateDetails(accountingPeriod, date, defaultDate) &&
     validateSource(source) &&
     validateSummary(destinationTotal, destinationTotal, destinations.length) &&
     hasUniqueDestinationFunds &&
@@ -118,7 +117,7 @@ const buildCreateRequest = function (
   accountingPeriod: AccountingPeriod | null,
   date: Dayjs | null,
   defaultDate: Dayjs | null,
-  description: string,
+  note: string,
   source: FundSourceDraft,
   destinations: FundDestinationDraft[],
 ): CreateTransactionRequest | null {
@@ -126,21 +125,14 @@ const buildCreateRequest = function (
     destinations.map((destination) => destination.amount),
   );
   if (
-    validateRequest(
-      accountingPeriod,
-      date,
-      defaultDate,
-      description,
-      source,
-      destinations,
-    )
+    validateRequest(accountingPeriod, date, defaultDate, source, destinations)
   ) {
     return {
       type: CreateTransactionModelCreateFundTransactionModelType.Fund,
       accountingPeriodId: accountingPeriod?.id ?? "",
       date:
         date?.format("YYYY-MM-DD") ?? defaultDate?.format("YYYY-MM-DD") ?? "",
-      description,
+      note,
       amount: destinationTotal,
       source: {
         fundId: source.fund?.fundId ?? "",
@@ -160,27 +152,18 @@ const buildCreateRequest = function (
 const buildUpdateRequest = function (
   accountingPeriod: AccountingPeriod | null,
   date: Dayjs | null,
-  description: string,
+  note: string,
   source: FundSourceDraft,
   destinations: FundDestinationDraft[],
 ): UpdateTransactionRequest | null {
   const destinationTotal = getCurrencyTotal(
     destinations.map((destination) => destination.amount),
   );
-  if (
-    validateRequest(
-      accountingPeriod,
-      date,
-      null,
-      description,
-      source,
-      destinations,
-    )
-  ) {
+  if (validateRequest(accountingPeriod, date, null, source, destinations)) {
     return {
       type: UpdateTransactionModelUpdateFundTransactionModelType.Fund,
       date: date?.format("YYYY-MM-DD") ?? "",
-      description,
+      note,
       amount: destinationTotal,
       source: {
         fundId: source.fund?.fundId ?? "",

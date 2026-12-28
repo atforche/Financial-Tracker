@@ -250,8 +250,6 @@ public sealed class TransactionQueryRepository(DatabaseContext databaseContext) 
     {
         TransactionSort.Date => transactions.OrderBy(transaction => transaction.Date).ThenBy(transaction => transaction.Sequence).ThenBy(transaction => transaction.Id),
         TransactionSort.DateDescending => transactions.OrderByDescending(transaction => transaction.Date).ThenByDescending(transaction => transaction.Sequence).ThenBy(transaction => transaction.Id),
-        TransactionSort.Description => transactions.OrderBy(transaction => transaction.Description).ThenByDescending(transaction => transaction.Date).ThenByDescending(transaction => transaction.Sequence).ThenBy(transaction => transaction.Id),
-        TransactionSort.DescriptionDescending => transactions.OrderByDescending(transaction => transaction.Description).ThenByDescending(transaction => transaction.Date).ThenByDescending(transaction => transaction.Sequence).ThenBy(transaction => transaction.Id),
         TransactionSort.Amount => transactions.OrderBy(transaction => transaction.Amount).ThenBy(transaction => transaction.Date).ThenBy(transaction => transaction.Sequence).ThenBy(transaction => transaction.Id),
         TransactionSort.AmountDescending => transactions.OrderByDescending(transaction => transaction.Amount).ThenByDescending(transaction => transaction.Date).ThenByDescending(transaction => transaction.Sequence).ThenBy(transaction => transaction.Id),
         TransactionSort.Source or TransactionSort.SourceDescending
@@ -275,7 +273,6 @@ public sealed class TransactionQueryRepository(DatabaseContext databaseContext) 
             TransactionSort.FullyPosted => transactions.OrderBy(IsFullyPosted).ThenByDescending(transaction => transaction.Date).ThenByDescending(transaction => transaction.Sequence).ThenBy(transaction => transaction.Id),
             TransactionSort.FullyPostedDescending => transactions.OrderByDescending(IsFullyPosted).ThenByDescending(transaction => transaction.Date).ThenByDescending(transaction => transaction.Sequence).ThenBy(transaction => transaction.Id),
             TransactionSort.Date or TransactionSort.DateDescending
-                or TransactionSort.Description or TransactionSort.DescriptionDescending
                 or TransactionSort.Amount or TransactionSort.AmountDescending =>
                 transactions.OrderByDescending(transaction => transaction.Date).ThenByDescending(transaction => transaction.Sequence).ThenBy(transaction => transaction.Id),
             _ => throw new ArgumentOutOfRangeException(nameof(sort), sort, null),

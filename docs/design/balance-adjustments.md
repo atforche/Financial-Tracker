@@ -75,7 +75,8 @@ Balance adjustment
   it was saved, the starting balance differs from what was originally entered. That is expected, because only the
   change is stored.
 - Pending transactions on the account are not included in the posted balance, and the form does not call them out.
-- The description defaults to the last one used for the chosen account.
+- The description originally defaulted to the last one used for the chosen account. Transactions now have an optional note
+  instead of a description (2026-12-28), so nothing is filled in.
 - A change of $0.00 disables Save.
 
 ### Existing data: migrate and remove the mirror locations

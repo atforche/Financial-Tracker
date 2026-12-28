@@ -1,10 +1,11 @@
 "use client";
 
-import { Button, Chip } from "@mui/material";
+import { Box, Button, Chip, Typography } from "@mui/material";
 import PagedTable, { type PagedTableColumn } from "@/framework/view/PagedTable";
 import { type Transaction, TransactionSort } from "@/transactions/types";
 import {
   getTransactionDestinationLabel,
+  getTransactionFundNames,
   getTransactionSourceLabel,
 } from "@/transactions/transactionListHelpers";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -13,10 +14,51 @@ import type { JSX } from "react";
 import type { Route } from "next";
 import { buildUrl } from "@/framework/routes/helpers";
 import { formatCurrency } from "@/framework/currencyHelpers";
+import { formatFundsAndNote } from "@/balance-events/helpers";
 import { formatShortDate } from "@/framework/dateHelpers";
 import routes from "@/transactions/routes";
 import useSearchParamUpdater from "@/framework/routes/useSearchParamUpdater";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
+
+/**
+ * The transaction's destination over a line of further detail, when there is any.
+ */
+const DestinationWithDetail = function ({
+  transaction,
+  detail,
+}: {
+  readonly transaction: Transaction;
+  readonly detail: string;
+}): JSX.Element {
+  return (
+    <Box sx={{ minWidth: 0 }}>
+      <Typography variant="body2" noWrap>
+        {getTransactionDestinationLabel(transaction)}
+      </Typography>
+      {detail === "" ? null : (
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          noWrap
+          component="div"
+        >
+          {detail}
+        </Typography>
+      )}
+    </Box>
+  );
+};
+
+/**
+ * Gets the detail shown on phones, which have no From column: the funds or, for types without them, the source.
+ */
+const getMobileDetail = function (transaction: Transaction): string {
+  const fundNames = getTransactionFundNames(transaction);
+  return formatFundsAndNote(
+    fundNames.length > 0 ? fundNames : [getTransactionSourceLabel(transaction)],
+    transaction.note,
+  );
+};
 
 const columns: readonly PagedTableColumn<Transaction>[] = [
   {
@@ -25,17 +67,22 @@ const columns: readonly PagedTableColumn<Transaction>[] = [
     getValue: (transaction) =>
       formatShortDate(new Date(`${transaction.date}T00:00:00`)),
     width: "minmax(0, 0.9fr)",
-    // Keeps the whole date on phones, where the description gives up the space instead
+    // Keeps the whole date on phones, where the transaction column gives up the space instead
     mobileWidth: "max-content",
     sort: [TransactionSort.Date, TransactionSort.DateDescending],
     descendingFirst: true,
   },
   {
-    name: "description",
-    header: "Description",
-    getValue: (transaction) => transaction.description,
+    name: "transaction",
+    header: "Transaction",
+    getValue: (transaction) => (
+      <DestinationWithDetail
+        transaction={transaction}
+        detail={getMobileDetail(transaction)}
+      />
+    ),
     width: "minmax(0, 1.6fr)",
-    sort: [TransactionSort.Description, TransactionSort.DescriptionDescending],
+    mobileOnly: true,
   },
   {
     name: "source",
@@ -48,8 +95,16 @@ const columns: readonly PagedTableColumn<Transaction>[] = [
   {
     name: "destination",
     header: "To",
-    getValue: getTransactionDestinationLabel,
-    width: "minmax(0, 1.2fr)",
+    getValue: (transaction) => (
+      <DestinationWithDetail
+        transaction={transaction}
+        detail={formatFundsAndNote(
+          getTransactionFundNames(transaction),
+          transaction.note,
+        )}
+      />
+    ),
+    width: "minmax(0, 1.8fr)",
     hideOnMobile: true,
     sort: [TransactionSort.Destination, TransactionSort.DestinationDescending],
   },
@@ -58,6 +113,7 @@ const columns: readonly PagedTableColumn<Transaction>[] = [
     header: "Amount",
     getValue: (transaction) => formatCurrency(transaction.amount),
     width: "minmax(0, 1fr)",
+    mobileWidth: "max-content",
     alignment: "right",
     sort: [TransactionSort.Amount, TransactionSort.AmountDescending],
     descendingFirst: true,

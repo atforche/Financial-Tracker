@@ -16,16 +16,6 @@ public enum TransactionSortModel
     DateDescending,
 
     /// <summary>
-    /// Transactions are sorted by description in ascending order
-    /// </summary>
-    Description,
-
-    /// <summary>
-    /// Transactions are sorted by description in descending order
-    /// </summary>
-    DescriptionDescending,
-
-    /// <summary>
     /// Transactions are sorted by source in ascending order
     /// </summary>
     Source,

@@ -12,7 +12,7 @@ namespace Domain.FundGoals.Queries;
 public sealed record FundGoalBalanceEvent(
     AccountingPeriod AccountingPeriod,
     TransactionId TransactionId,
-    string Description,
+    string? Note,
     DateOnly TransactionDate,
     int TransactionSequence,
     DateOnly? EventDate,

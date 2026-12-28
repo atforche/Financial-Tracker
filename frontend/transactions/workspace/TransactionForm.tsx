@@ -8,6 +8,7 @@ import {
   type RefObject,
   type SetStateAction,
   startTransition,
+  useState,
 } from "react";
 import {
   validateDetails,
@@ -42,8 +43,8 @@ interface TransactionDetails {
   >;
   readonly date: Dayjs | null;
   readonly setDate: Dispatch<SetStateAction<Dayjs | null>>;
-  readonly description: string;
-  readonly setDescription: Dispatch<SetStateAction<string>>;
+  readonly note: string;
+  readonly setNote: Dispatch<SetStateAction<string>>;
   readonly reset: () => void;
 }
 
@@ -61,8 +62,8 @@ interface TransactionFormProps<RequestPayload> {
   readonly date: Dayjs | null;
   readonly setDate?: Dispatch<SetStateAction<Dayjs | null>> | null;
   readonly defaultDate: Dayjs | null;
-  readonly description: string;
-  readonly setDescription?: Dispatch<SetStateAction<string>> | null;
+  readonly note: string;
+  readonly setNote?: Dispatch<SetStateAction<string>> | null;
   readonly headerContent?: ReactNode;
 
   /**
@@ -100,8 +101,8 @@ const TransactionForm = function <RequestPayload>({
   date,
   setDate = null,
   defaultDate,
-  description,
-  setDescription = null,
+  note,
+  setNote = null,
   headerContent,
   content,
   sourceContent,
@@ -118,9 +119,11 @@ const TransactionForm = function <RequestPayload>({
   onReset = null,
   onSubmit = null,
 }: TransactionFormProps<RequestPayload>): JSX.Element {
+  // Stays set while a note is edited, so clearing the text does not remove the field under the user
+  const [isNoteOpen, setIsNoteOpen] = useState(false);
   const detailsAreValid = readOnly
     ? true
-    : validateDetails(accountingPeriod, date, defaultDate, description);
+    : validateDetails(accountingPeriod, date, defaultDate);
 
   const summaryIsComplete = validateSummary(
     sourceAmount,
@@ -138,8 +141,19 @@ const TransactionForm = function <RequestPayload>({
             setAccountingPeriod={readOnly ? null : setAccountingPeriod}
             date={date ?? defaultDate}
             setDate={readOnly ? null : setDate}
-            descriptionValue={description}
-            setDescriptionValue={readOnly ? null : setDescription}
+            note={note}
+            setNote={
+              readOnly || setNote === null
+                ? null
+                : (nextNote): void => {
+                    setIsNoteOpen(true);
+                    setNote(nextNote);
+                  }
+            }
+            isNoteOpen={isNoteOpen}
+            onAddNote={() => {
+              setIsNoteOpen(true);
+            }}
             headerContent={headerContent}
             color={detailsAreValid ? "info" : "error"}
           />
@@ -178,7 +192,10 @@ const TransactionForm = function <RequestPayload>({
                 {actionsContent}
                 <Button
                   variant="outlined"
-                  onClick={onReset ?? ((): null => null)}
+                  onClick={() => {
+                    setIsNoteOpen(false);
+                    onReset?.();
+                  }}
                 >
                   Reset
                 </Button>

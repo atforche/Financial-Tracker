@@ -135,7 +135,7 @@ public sealed class AccountingPeriodQueryConverter(
         {
             TransactionId = income.TransactionId,
             Date = income.Date,
-            Description = income.Description,
+            Note = income.Note,
             Amount = income.Amount,
             ReceivedAmount = new IncomeAmountModel
             {

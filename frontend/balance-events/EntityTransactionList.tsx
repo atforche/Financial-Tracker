@@ -8,6 +8,10 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import {
+  formatBalanceEventCounterparty,
+  formatFundsAndNote,
+} from "@/balance-events/helpers";
 import getTransactionRow, {
   type EntityEvent,
 } from "@/balance-events/getTransactionRow";
@@ -21,7 +25,6 @@ import ExpandMore from "@mui/icons-material/ExpandMore";
 import type { JSX } from "react";
 import RowList from "@/framework/view/RowList";
 import dayjs from "dayjs";
-import { formatBalanceEventCounterparty } from "@/balance-events/helpers";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
 
 /**
@@ -74,8 +77,10 @@ const EntityTransactionList = function ({
   const term = search.trim().toLowerCase();
   const matches = events.filter(
     (event) =>
-      event.description.toLowerCase().includes(term) ||
-      formatBalanceEventCounterparty(event).toLowerCase().includes(term),
+      formatBalanceEventCounterparty(event).toLowerCase().includes(term) ||
+      formatFundsAndNote(event.fundNames ?? [], event.note)
+        .toLowerCase()
+        .includes(term),
   );
   const pending = matches.filter((event) => !event.isPosted);
   const months = groupByMonth(matches.filter((event) => event.isPosted));

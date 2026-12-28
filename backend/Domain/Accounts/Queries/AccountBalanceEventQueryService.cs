@@ -1,6 +1,8 @@
 using Domain.AccountingPeriods;
 using Domain.AccountingPeriods.Queries;
 using Domain.BalanceEvents;
+using Domain.Funds;
+using Domain.Funds.Queries;
 using Domain.Transactions;
 using Domain.Transactions.Accounts;
 using Domain.Transactions.BalanceAdjustments;
@@ -17,6 +19,7 @@ namespace Domain.Accounts.Queries;
 public sealed class AccountBalanceEventQueryService(
     IAccountQueryRepository accountQueryRepository,
     IAccountBalanceEventQueryRepository repository,
+    IFundBalanceEventQueryRepository fundRepository,
     ITransactionBalanceEventQueryRepository transactionQueryRepository,
     IAccountingPeriodQueryRepository accountingPeriodRepository)
 {
@@ -45,7 +48,10 @@ public sealed class AccountBalanceEventQueryService(
             .SelectMany(transaction => GetEvents(transaction, periods[transaction.AccountingPeriodId], historiesByAccount))
             .Where(balanceEvent => accountIds.Contains(balanceEvent.Account.Id)).ToList();
         var requestedIds = requestedTransactions.Select(transaction => transaction.Id).ToHashSet();
-        return events.Where(balanceEvent => requestedIds.Contains(balanceEvent.TransactionId)).ToList();
+        return await AddFundNamesAsync(
+            events.Where(balanceEvent => requestedIds.Contains(balanceEvent.TransactionId)).ToList(),
+            requestedTransactions,
+            cancellationToken);
     }
 
     /// <summary>
@@ -75,7 +81,7 @@ public sealed class AccountBalanceEventQueryService(
         IReadOnlyCollection<AccountingPeriodId> periodIds = transactions.Select(transaction => transaction.AccountingPeriodId).Distinct().ToList();
         IReadOnlyCollection<AccountingPeriod> periods = await accountingPeriodRepository.GetByIdsAsync(periodIds, cancellationToken);
         IReadOnlyCollection<AccountBalanceHistory> histories = await repository.GetAccountHistoriesAsync([accountId], cancellationToken);
-        return GetAccountEvents(
+        QueryPage<AccountBalanceEvent> page = GetAccountEvents(
             recentTransactions,
             pendingTransactions,
             periods.ToDictionary(period => period.Id),
@@ -87,6 +93,9 @@ public sealed class AccountBalanceEventQueryService(
             requestedPeriodIds == null ? query.End : null,
             requestedPeriodIds == null,
             query.IncludePending);
+        return new QueryPage<AccountBalanceEvent>(
+            await AddFundNamesAsync(page.Items, transactions, cancellationToken),
+            page.TotalCount);
     }
 
     /// <summary>
@@ -100,7 +109,7 @@ public sealed class AccountBalanceEventQueryService(
     {
         IReadOnlyCollection<Transaction> transactions = await transactionQueryRepository.GetForAccountAsync(account.Id, null, null, [accountingPeriod.Id], cancellationToken);
         IReadOnlyCollection<AccountBalanceHistory> histories = await repository.GetAccountHistoriesAsync([account.Id], cancellationToken);
-        return GetAccountEvents(
+        QueryPage<AccountBalanceEvent> page = GetAccountEvents(
             transactions,
             [],
             new Dictionary<AccountingPeriodId, AccountingPeriod> { [accountingPeriod.Id] = accountingPeriod },
@@ -111,8 +120,43 @@ public sealed class AccountBalanceEventQueryService(
             null,
             null,
             false,
-            true).Items;
+            true);
+        return await AddFundNamesAsync(page.Items, transactions, cancellationToken);
     }
+
+    /// <summary>
+    /// Adds the names of the Funds each event's Spending or Refund Transaction is assigned to.
+    /// </summary>
+    private async Task<IReadOnlyList<AccountBalanceEvent>> AddFundNamesAsync(
+        IReadOnlyCollection<AccountBalanceEvent> events,
+        IReadOnlyCollection<Transaction> transactions,
+        CancellationToken cancellationToken)
+    {
+        var eventTransactionIds = events.Select(balanceEvent => balanceEvent.TransactionId).ToHashSet();
+        var fundIdsByTransaction = transactions
+            .Where(transaction => eventTransactionIds.Contains(transaction.Id))
+            .ToDictionary(transaction => transaction.Id, GetAssignedFundIds);
+        var fundIds = fundIdsByTransaction.Values.SelectMany(ids => ids).Distinct().ToList();
+        if (fundIds.Count == 0)
+        {
+            return events.ToList();
+        }
+        var names = (await fundRepository.GetFundsAsync(fundIds, cancellationToken)).ToDictionary(fund => fund.Id, fund => fund.Name);
+        return events.Select(balanceEvent => balanceEvent with
+        {
+            FundNames = fundIdsByTransaction[balanceEvent.TransactionId].Select(id => names[id]).ToList(),
+        }).ToList();
+    }
+
+    /// <summary>
+    /// Gets the Funds a Spending or Refund Transaction is assigned to, in assignment order.
+    /// </summary>
+    private static List<FundId> GetAssignedFundIds(Transaction transaction) => (transaction switch
+    {
+        SpendingTransaction spending => spending.Destinations.SelectMany(destination => destination.FundAssignments),
+        RefundTransaction refund => refund.Sources.SelectMany(source => source.FundAssignments),
+        _ => [],
+    }).Select(assignment => assignment.FundId).Distinct().ToList();
 
     /// <summary>
     /// Builds a recent posted ledger and the current pending projection for one Account.
@@ -180,7 +224,9 @@ public sealed class AccountBalanceEventQueryService(
             transaction, period, source.Account!, source.PostedDate, source.Amount, BalanceEventType.Debit,
             ToParty(source.Account, source.Location?.Name, null), [ToParty(refund.Destination.Account, null, transaction.Amount)], histories));
         return sourceEvents.Append(Create(transaction, period, refund.Destination.Account, refund.Destination.PostedDate,
-            transaction.Amount, BalanceEventType.Credit, ToParty(refund.Destination.Account, null, null), sourceParties, histories));
+            transaction.Amount, BalanceEventType.Credit,
+            ToParty(null, string.Join(", ", sourceParties.Select(party => party.DisplayName).Distinct()), null),
+            [ToParty(refund.Destination.Account, null, transaction.Amount)], histories));
     }
 
     private static IEnumerable<AccountBalanceEvent> GetSpendingEvents(
@@ -332,7 +378,7 @@ public sealed class AccountBalanceEventQueryService(
         return new AccountBalanceEvent(
             period,
             transaction.Id,
-            transaction.Description,
+            transaction.Note,
             transaction.Date,
             transaction.Sequence,
             postedDate,

@@ -5,6 +5,8 @@ import TransactionSection, {
 import { getMaximumDate, getMinimumDate } from "@/accounting-periods/helpers";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import AccountingPeriodEntryField from "@/accounting-periods/AccountingPeriodEntryField";
+import Add from "@mui/icons-material/Add";
+import { Button } from "@mui/material";
 import ConstrainedContent from "@/framework/view/ConstrainedContent";
 import DateEntryField from "@/framework/forms/DateEntryField";
 import type { Dayjs } from "dayjs";
@@ -22,14 +24,21 @@ interface TransactionDetailsFrameProps {
     ((accountingPeriod: AccountingPeriod | null) => void) | null;
   readonly date: Dayjs | null;
   readonly setDate: ((date: Dayjs | null) => void) | null;
-  readonly descriptionValue: string;
-  readonly setDescriptionValue: ((description: string) => void) | null;
+  readonly note: string;
+  readonly setNote: ((note: string) => void) | null;
+
+  /**
+   * Whether to show the entry field for a note that is still empty.
+   */
+  readonly isNoteOpen?: boolean;
+  readonly onAddNote?: () => void;
   readonly headerContent?: ReactNode;
   readonly color?: FrameColor;
 }
 
 /**
- * Displays the shared type, accounting period, date, and description fields for transaction forms.
+ * Displays the shared type, accounting period, and date fields for transaction forms. Most transactions need no note, so its field
+ * appears only once the user asks for it or the transaction already has one.
  */
 const TransactionDetailsFrame = function ({
   accountingPeriods,
@@ -37,11 +46,15 @@ const TransactionDetailsFrame = function ({
   setAccountingPeriod,
   date,
   setDate,
-  descriptionValue,
-  setDescriptionValue,
+  note,
+  setNote,
+  isNoteOpen = false,
+  onAddNote,
   headerContent,
   color = "info",
 }: TransactionDetailsFrameProps): JSX.Element {
+  const showNote = note !== "" || isNoteOpen;
+  const canAddNote = setNote !== null && !showNote;
   return (
     <ConstrainedContent maxWidth={1200}>
       <TransactionSection
@@ -69,11 +82,24 @@ const TransactionDetailsFrame = function ({
             maxDate={accountingPeriod ? getMaximumDate(accountingPeriod) : null}
           />
         </ResponsiveGrid>
-        <StringEntryField
-          label="Description"
-          value={descriptionValue}
-          setValue={setDescriptionValue}
-        />
+        {showNote ? (
+          <StringEntryField
+            label="Note"
+            value={note}
+            setValue={setNote}
+            autoFocus={isNoteOpen}
+          />
+        ) : null}
+        {canAddNote ? (
+          <Button
+            size="small"
+            startIcon={<Add />}
+            onClick={onAddNote}
+            sx={{ alignSelf: "flex-start" }}
+          >
+            Add note
+          </Button>
+        ) : null}
       </TransactionSection>
     </ConstrainedContent>
   );

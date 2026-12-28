@@ -45,7 +45,7 @@ internal sealed class SpendingTransactionBuilder(TestApiClient apiClient) : Tran
     {
         AccountingPeriodId = PeriodId,
         Date = Date,
-        Description = GetDescription(),
+        Note = GetNote(),
         Amount = Amount,
         Source = CreateSource(),
         Destinations = CreateDestinations()
@@ -55,13 +55,13 @@ internal sealed class SpendingTransactionBuilder(TestApiClient apiClient) : Tran
     public override UpdateTransactionModel UpdateRequest() => new UpdateSpendingTransactionModel
     {
         Date = Date,
-        Description = GetDescription(),
+        Note = GetNote(),
         Amount = Amount,
         Source = CreateSource(),
         Destinations = CreateDestinations()
     };
 
-    private string GetDescription() => _destinations.FirstOrDefault().Location ?? "Spending";
+    private string GetNote() => _destinations.FirstOrDefault().Location ?? "Spending";
 
     private CreateSpendingTransactionSourceModel CreateSource() => new()
     {

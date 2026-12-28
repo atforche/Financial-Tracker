@@ -24,6 +24,6 @@ public sealed record ExpectedIncomeSourceDetail(
 public sealed record ExpectedIncomeSourceIncome(
     Guid TransactionId,
     DateOnly Date,
-    string Description,
+    string? Note,
     decimal Amount,
     ReceivedIncome Received);
