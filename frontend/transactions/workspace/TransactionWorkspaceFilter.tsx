@@ -15,6 +15,11 @@ import {
 } from "@/transactions/fullyPostedFilter";
 import { type JSX, useEffect, useState } from "react";
 import {
+  allDates,
+  parseTransactionDateRange,
+  transactionDateRangeOptions,
+} from "@/transactions/transactionDateRange";
+import {
   normalizeAccountTypes,
   shouldPersistAccountTypes,
 } from "@/accounts/accountTypeFilterHelpers";
@@ -30,12 +35,12 @@ import {
 import usePageState, { isBoolean } from "@/framework/routes/usePageState";
 import AccountTypeFilter from "@/accounts/AccountTypeFilter";
 import type { AccountingPeriod } from "@/accounting-periods/types";
-import DateRangeFilter from "@/framework/forms/DateRangeFilter";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import type { Fund } from "@/funds/types";
 import type { Location } from "@/locations/types";
 import MultiSelectAutocompleteFilter from "@/framework/forms/MultiSelectAutocompleteFilter";
 import PageFilterFrame from "@/framework/view/PageFilterFrame";
+import SegmentedControl from "@/framework/view/SegmentedControl";
 import TransactionFilterControl from "@/transactions/workspace/TransactionFilterControl";
 import type { TransactionType } from "@/transactions/types";
 import type { TransactionWorkspaceSearchParams } from "@/transactions/workspace/TransactionWorkspace";
@@ -94,14 +99,10 @@ const TransactionWorkspaceFilter = function ({
     propertyName<TransactionWorkspaceSearchParams>("transactionTypes");
   const fullyPostedParamName =
     propertyName<TransactionWorkspaceSearchParams>("fullyPosted");
-  const startDateParamName =
-    propertyName<TransactionWorkspaceSearchParams>("startDate");
-  const endDateParamName =
-    propertyName<TransactionWorkspaceSearchParams>("endDate");
-  const startAccountingPeriodIdParamName =
-    propertyName<TransactionWorkspaceSearchParams>("startAccountingPeriodId");
-  const endAccountingPeriodIdParamName =
-    propertyName<TransactionWorkspaceSearchParams>("endAccountingPeriodId");
+  const dateRangeParamName =
+    propertyName<TransactionWorkspaceSearchParams>("dateRange");
+  const periodRangeParamName =
+    propertyName<TransactionWorkspaceSearchParams>("periodRange");
 
   const initialAccountingPeriods = selectAvailableSearchParamValues(
     normalizeStringSearchParams(searchParams.getAll(accountingPeriodParamName)),
@@ -136,8 +137,6 @@ const TransactionWorkspaceFilter = function ({
   const initialFullyPosted = normalizeFullyPosted(
     searchParams.get(fullyPostedParamName),
   );
-  const initialStartDate = searchParams.get(startDateParamName) ?? "";
-  const initialEndDate = searchParams.get(endDateParamName) ?? "";
 
   const [currentAccountingPeriods, setCurrentAccountingPeriods] = useState<
     readonly AccountingPeriod[]
@@ -155,8 +154,12 @@ const TransactionWorkspaceFilter = function ({
   );
   const [currentFullyPosted, setCurrentFullyPosted] =
     useState<FullyPostedFilterValue | null>(initialFullyPosted);
-  const [currentStartDate, setCurrentStartDate] = useState(initialStartDate);
-  const [currentEndDate, setCurrentEndDate] = useState(initialEndDate);
+  const [currentDateRange, setCurrentDateRange] = useState(() =>
+    parseTransactionDateRange(
+      searchParams.get(dateRangeParamName),
+      searchParams.get(periodRangeParamName),
+    ),
+  );
 
   const currentSearchParams = searchParams.toString();
   useEffect(() => {
@@ -202,8 +205,12 @@ const TransactionWorkspaceFilter = function ({
     setCurrentFullyPosted(
       normalizeFullyPosted(params.get(fullyPostedParamName)),
     );
-    setCurrentStartDate(params.get(startDateParamName) ?? "");
-    setCurrentEndDate(params.get(endDateParamName) ?? "");
+    setCurrentDateRange(
+      parseTransactionDateRange(
+        params.get(dateRangeParamName),
+        params.get(periodRangeParamName),
+      ),
+    );
   }, [
     accountingPeriodParamName,
     accountingPeriods,
@@ -218,8 +225,8 @@ const TransactionWorkspaceFilter = function ({
     selectedAccountIds,
     selectedFundIds,
     transactionTypeParamName,
-    startDateParamName,
-    endDateParamName,
+    dateRangeParamName,
+    periodRangeParamName,
   ]);
 
   const updateParams = useSearchParamUpdater([pageParamName]);
@@ -236,10 +243,7 @@ const TransactionWorkspaceFilter = function ({
         accountNameParamName,
         transactionTypeParamName,
         fullyPostedParamName,
-        startDateParamName,
-        endDateParamName,
-        startAccountingPeriodIdParamName,
-        endAccountingPeriodIdParamName,
+        dateRangeParamName,
       ].forEach((paramName) => {
         params.delete(paramName);
       });
@@ -268,11 +272,11 @@ const TransactionWorkspaceFilter = function ({
       if (currentFullyPosted !== null) {
         params.set(fullyPostedParamName, currentFullyPosted);
       }
-      if (currentStartDate !== "") {
-        params.set(startDateParamName, currentStartDate);
-      }
-      if (currentEndDate !== "") {
-        params.set(endDateParamName, currentEndDate);
+      // A link's accounting period range stays until a date range is chosen
+      if (currentDateRange !== null) {
+        // Always set, since leaving it out with no other filters asks for the default range
+        params.set(dateRangeParamName, currentDateRange);
+        params.delete(periodRangeParamName);
       }
       params.delete(pageParamName);
     });
@@ -287,10 +291,8 @@ const TransactionWorkspaceFilter = function ({
     shouldPersistAccountTypes(currentAccountTypes) ||
     shouldPersistTransactionTypes(currentTransactionTypes) ||
     currentFullyPosted !== null ||
-    currentStartDate !== "" ||
-    currentEndDate !== "" ||
-    searchParams.has(startAccountingPeriodIdParamName) ||
-    searchParams.has(endAccountingPeriodIdParamName);
+    currentDateRange !== allDates ||
+    searchParams.has(periodRangeParamName);
   const hasAppliedFilters = [
     accountingPeriodParamName,
     accountParamName,
@@ -301,10 +303,8 @@ const TransactionWorkspaceFilter = function ({
     accountNameParamName,
     transactionTypeParamName,
     fullyPostedParamName,
-    startDateParamName,
-    endDateParamName,
-    startAccountingPeriodIdParamName,
-    endAccountingPeriodIdParamName,
+    dateRangeParamName,
+    periodRangeParamName,
   ].some((paramName) => searchParams.has(paramName));
   // Counts the applied filters beyond the date range, which every search has
   const appliedFilterCount = [
@@ -354,17 +354,6 @@ const TransactionWorkspaceFilter = function ({
     setCurrentTransactionTypes(nextTransactionTypes);
   };
 
-  const handleDateRangeChange = function ({
-    start,
-    end,
-  }: {
-    start: string;
-    end: string;
-  }): void {
-    setCurrentStartDate(start);
-    setCurrentEndDate(end);
-  };
-
   const clearView = function (): void {
     setCurrentAccountingPeriods([]);
     setCurrentAccounts([]);
@@ -373,8 +362,7 @@ const TransactionWorkspaceFilter = function ({
     setCurrentAccountTypes([]);
     setCurrentTransactionTypes([]);
     setCurrentFullyPosted(null);
-    setCurrentStartDate("");
-    setCurrentEndDate("");
+    setCurrentDateRange(allDates);
     updateParams((params) => {
       params.delete(accountingPeriodParamName);
       params.delete(accountParamName);
@@ -385,10 +373,8 @@ const TransactionWorkspaceFilter = function ({
       params.delete(accountNameParamName);
       params.delete(transactionTypeParamName);
       params.delete(fullyPostedParamName);
-      params.delete(startDateParamName);
-      params.delete(endDateParamName);
-      params.delete(startAccountingPeriodIdParamName);
-      params.delete(endAccountingPeriodIdParamName);
+      params.delete(dateRangeParamName);
+      params.delete(periodRangeParamName);
     });
   };
 
@@ -431,9 +417,11 @@ const TransactionWorkspaceFilter = function ({
         }}
       >
         <TransactionFilterControl>
-          <DateRangeFilter
-            value={{ start: currentStartDate, end: currentEndDate }}
-            onChange={handleDateRangeChange}
+          <SegmentedControl
+            label="Date range"
+            value={currentDateRange}
+            options={transactionDateRangeOptions}
+            onChange={setCurrentDateRange}
           />
         </TransactionFilterControl>
         <TransactionFilterControl>
@@ -539,11 +527,7 @@ const TransactionWorkspaceFilter = function ({
           />
         </TransactionFilterControl>
         <TransactionFilterControl expand={false}>
-          <Button
-            variant="contained"
-            onClick={submitSearch}
-            disabled={!hasActiveView}
-          >
+          <Button variant="contained" onClick={submitSearch}>
             Search
           </Button>
           <Button

@@ -4,6 +4,15 @@ import type {
   ExpectedIncomeSourcesByPeriod,
 } from "@/accounting-periods/types";
 import {
+  allDates,
+  parseTransactionDateRange,
+} from "@/transactions/transactionDateRange";
+import {
+  getDates,
+  getPeriods,
+  parsePeriodRange,
+} from "@/framework/routes/dateRange";
+import {
   getPageOffset,
   normalizePageValue,
   rowsPerPage,
@@ -230,13 +239,14 @@ const getTransactionWorkspaceListData = async function (
     accountNames,
     transactionTypes,
     fullyPosted,
-    startDate,
-    endDate,
-    startAccountingPeriodId,
-    endAccountingPeriodId,
+    periodRange,
     sort,
     page,
   } = searchParams;
+  const dateRange = parseTransactionDateRange(
+    searchParams.dateRange,
+    periodRange,
+  );
   const apiClient = await createApiClient();
   const currentPage = normalizePageValue(page);
   const normalizedAccountingPeriodIds = normalizeStringSearchParams(
@@ -319,36 +329,32 @@ const getTransactionWorkspaceListData = async function (
           items: Transaction[];
           totalCount: number;
         }> {
-          if (
-            typeof startDate !== "undefined" ||
-            typeof endDate !== "undefined"
-          ) {
+          if (dateRange !== null && dateRange !== allDates) {
             return unwrapApiResponse(
               await apiClient.GET("/transactions/date-range", {
                 params: {
-                  query: {
-                    ...query,
-                    ...(startDate === undefined
-                      ? {}
-                      : { "Range.Start": startDate }),
-                    ...(endDate === undefined ? {} : { "Range.End": endDate }),
-                  },
+                  // No end, so transactions dated after today are listed too
+                  query: { ...query, "Range.Start": getDates(dateRange).start },
                 },
               }),
               "Failed to fetch transactions",
             ).transactions;
           }
-          if (
-            typeof startAccountingPeriodId !== "undefined" &&
-            typeof endAccountingPeriodId !== "undefined"
-          ) {
+          const periods =
+            dateRange === null
+              ? getPeriods(
+                  parsePeriodRange(periodRange),
+                  choices.accountingPeriods,
+                )
+              : null;
+          if (periods !== null) {
             return unwrapApiResponse(
               await apiClient.GET("/transactions/accounting-period-range", {
                 params: {
                   query: {
                     ...query,
-                    "Range.Start": startAccountingPeriodId,
-                    "Range.End": endAccountingPeriodId,
+                    "Range.Start": periods.start,
+                    "Range.End": periods.end,
                   },
                 },
               }),

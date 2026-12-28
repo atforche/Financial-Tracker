@@ -1,19 +1,19 @@
 "use client";
 
 import {
-  defaultOverviewHistory,
-  overviewHistoryOptions,
-} from "@/overview/helpers";
+  type DateRange,
+  dateRangeOptions,
+  defaultDateRange,
+} from "@/framework/routes/dateRange";
 import type { JSX } from "react";
-import type { OverviewHistoryRangeModel } from "@/framework/data/api";
-import ToggleButtonSelector from "@/framework/forms/ToggleButtonSelector";
+import SegmentedControl from "@/framework/view/SegmentedControl";
 import useSearchParamUpdater from "@/framework/routes/useSearchParamUpdater";
 
 /**
  * Props for the OverviewHistoryRangeSelector component.
  */
 interface OverviewHistoryRangeSelectorProps {
-  readonly value: OverviewHistoryRangeModel;
+  readonly value: DateRange;
 }
 
 /**
@@ -24,13 +24,14 @@ const OverviewHistoryRangeSelector = function ({
 }: OverviewHistoryRangeSelectorProps): JSX.Element {
   const updateParams = useSearchParamUpdater([]);
   return (
-    <ToggleButtonSelector
+    <SegmentedControl
+      label="Balance history range"
       value={value}
-      options={overviewHistoryOptions}
+      options={dateRangeOptions}
       onChange={(history) => {
         updateParams((params) => {
           // The default range is left out, matching the URL from getOverviewUrl
-          if (history === defaultOverviewHistory) {
+          if (history === defaultDateRange) {
             params.delete("history");
           } else {
             params.set("history", history);

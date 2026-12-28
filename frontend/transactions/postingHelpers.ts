@@ -5,7 +5,10 @@ import {
   asRefundTransaction,
   asSpendingTransaction,
 } from "@/transactions/types";
+import dayjs, { type Dayjs } from "dayjs";
 import type { AccountBalanceEvent } from "@/accounts/types";
+import type { AccountingPeriod } from "@/accounting-periods/types";
+import { getMaximumDate } from "@/accounting-periods/helpers";
 import { isNotNullOrUndefined } from "@/framework/nullHelpers";
 
 /**
@@ -107,4 +110,37 @@ const getUnpostedAccountIds = function (transaction: Transaction): string[] {
     .map((account) => account.accountId);
 };
 
-export { getPostedTransactionAccounts, getUnpostedAccountIds };
+/**
+ * Gets the dates a transaction can be posted on: from its own date to the last date its accounting period allows.
+ */
+const getPostingDateLimits = function (
+  transactionDate: string | null,
+  accountingPeriod: AccountingPeriod | null,
+): { readonly minDate: Dayjs | null; readonly maxDate: Dayjs | null } {
+  return {
+    minDate: transactionDate === null ? null : dayjs(transactionDate),
+    maxDate:
+      accountingPeriod === null ? null : getMaximumDate(accountingPeriod),
+  };
+};
+
+/**
+ * Determines whether a transaction can be posted on the provided date.
+ */
+const isPostingDateValid = function (
+  date: Dayjs | null,
+  { minDate, maxDate }: ReturnType<typeof getPostingDateLimits>,
+): date is Dayjs {
+  return (
+    date?.isValid() === true &&
+    (minDate === null || !date.isBefore(minDate, "day")) &&
+    (maxDate === null || !date.isAfter(maxDate, "day"))
+  );
+};
+
+export {
+  getPostedTransactionAccounts,
+  getPostingDateLimits,
+  getUnpostedAccountIds,
+  isPostingDateValid,
+};

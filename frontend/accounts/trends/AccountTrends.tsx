@@ -2,6 +2,7 @@ import type {
   AccountsInAccountingPeriodRange,
   AccountsInDateRange,
 } from "@/accounts/types";
+import { getDates, getPeriods } from "@/framework/routes/dateRange";
 import {
   getPageOffset,
   normalizePageValue,
@@ -110,9 +111,10 @@ const AccountTrends = async function ({
     AccountsInDateRange | AccountsInAccountingPeriodRange
   > {
     if (range.mode === "date") {
+      const dates = getDates(range.dateRange);
       const rangeQuery = {
-        "Range.Start": range.startDate,
-        "Range.End": range.endDate,
+        "Range.Start": dates.start,
+        "Range.End": dates.end,
       };
       return unwrapApiResponse(
         await apiClient.GET("/accounts/date-range", {
@@ -121,10 +123,11 @@ const AccountTrends = async function ({
         "Failed to load account trends",
       );
     }
-    const rangeQuery = {
-      "Range.Start": range.startAccountingPeriodId,
-      "Range.End": range.endAccountingPeriodId,
-    };
+    const periods = getPeriods(range.periodRange, accountingPeriods.items);
+    const rangeQuery =
+      periods === null
+        ? {}
+        : { "Range.Start": periods.start, "Range.End": periods.end };
     return unwrapApiResponse(
       await apiClient.GET("/accounts/accounting-period-range", {
         params: { query: { ...accountQuery, ...rangeQuery } },
@@ -134,11 +137,8 @@ const AccountTrends = async function ({
   })();
   const currentRange =
     range.mode === "date"
-      ? { startDate: range.startDate, endDate: range.endDate }
-      : {
-          startAccountingPeriodId: range.startAccountingPeriodId,
-          endAccountingPeriodId: range.endAccountingPeriodId,
-        };
+      ? { dateRange: range.dateRange }
+      : { periodRange: range.periodRange };
   const trendsUrl = routes.trends({
     returnUrl,
     mode: currentMode,
@@ -150,7 +150,7 @@ const AccountTrends = async function ({
     "accountingPeriods" in trends ? trends.accountingPeriods : [],
     "dates" in trends ? trends.dates : [],
     "dates" in trends ? (trends.openingBalance ?? null) : null,
-    range.mode === "date" ? range.startDate : null,
+    range.mode === "date" ? getDates(range.dateRange).start : null,
     {
       totalBalance: 0,
       totalTrackedBalance: 0,

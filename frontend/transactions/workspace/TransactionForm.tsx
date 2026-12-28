@@ -15,6 +15,7 @@ import {
   validateSummary,
 } from "@/transactions/workspace/helpers";
 import type { AccountingPeriod } from "@/accounting-periods/types";
+import BalancesUpdatingContext from "@/framework/view/BalancesUpdatingContext";
 import ConstrainedContent from "@/framework/view/ConstrainedContent";
 import type { Dayjs } from "dayjs";
 import ErrorAlert from "@/framework/alerts/ErrorAlert";
@@ -81,6 +82,11 @@ interface TransactionFormProps<RequestPayload> {
   readonly state?: TransactionFormState;
   readonly pending?: boolean;
   readonly request?: RequestPayload | null;
+
+  /**
+   * Whether the balances shown are from before the latest edit.
+   */
+  readonly balancesUpdating?: boolean;
   readonly onReset?: (() => void) | null;
   readonly onSubmit?: ((request: RequestPayload) => void) | null;
 }
@@ -116,6 +122,7 @@ const TransactionForm = function <RequestPayload>({
   state = defaultState,
   pending = false,
   request = null,
+  balancesUpdating = false,
   onReset = null,
   onSubmit = null,
 }: TransactionFormProps<RequestPayload>): JSX.Element {
@@ -157,14 +164,16 @@ const TransactionForm = function <RequestPayload>({
             headerContent={headerContent}
             color={detailsAreValid ? "info" : "error"}
           />
-          {content === undefined ? (
-            <TransactionSourceDestinationLayout
-              sourceFrame={sourceContent ?? emptyFrame}
-              destinationFrames={destinationContent ?? emptyFrame}
-            />
-          ) : (
-            <ConstrainedContent maxWidth={1200}>{content}</ConstrainedContent>
-          )}
+          <BalancesUpdatingContext.Provider value={balancesUpdating}>
+            {content === undefined ? (
+              <TransactionSourceDestinationLayout
+                sourceFrame={sourceContent ?? emptyFrame}
+                destinationFrames={destinationContent ?? emptyFrame}
+              />
+            ) : (
+              <ConstrainedContent maxWidth={1200}>{content}</ConstrainedContent>
+            )}
+          </BalancesUpdatingContext.Provider>
           {showSummary && typeof destinationAmount === "number" ? (
             <ConstrainedContent maxWidth={1200}>
               <TransactionSection

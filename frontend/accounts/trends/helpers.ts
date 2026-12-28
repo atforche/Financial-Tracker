@@ -13,10 +13,8 @@ interface AccountTrendsSearchParams {
   mode?: TrendRangeMode;
   accountType?: AccountType | readonly AccountType[];
   accountName?: string | readonly string[];
-  startAccountingPeriodId?: string;
-  endAccountingPeriodId?: string;
-  startDate?: string;
-  endDate?: string;
+  periodRange?: string;
+  dateRange?: string;
   returnUrl?: string | undefined;
 }
 
@@ -29,10 +27,8 @@ const accountTrendsParamNames = {
   mode: "mode",
   accountType: "accountType",
   accountName: "accountName",
-  startAccountingPeriodId: "startAccountingPeriodId",
-  endAccountingPeriodId: "endAccountingPeriodId",
-  startDate: "startDate",
-  endDate: "endDate",
+  periodRange: "periodRange",
+  dateRange: "dateRange",
   returnUrl: "returnUrl",
 } as const satisfies Record<keyof AccountTrendsSearchParams, string>;
 

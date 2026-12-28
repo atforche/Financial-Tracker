@@ -1,6 +1,7 @@
 "use client";
 
 import type { FundGoal, FundGoalProgress } from "@/fund-goals/types";
+import type { BalanceEventTotals } from "@/balance-events/types";
 import GoalHistory from "@/framework/goals/GoalHistory";
 import type { HistoryPoint } from "@/framework/goals/GoalHistoryTable";
 import type { JSX } from "react";
@@ -13,6 +14,7 @@ import isFundGoalMet from "@/fund-goals/isFundGoalMet";
 const FundGoalHistory = function ({
   entries,
   changes,
+  totals,
   redirectUrl,
 }: {
   readonly entries: readonly {
@@ -20,6 +22,7 @@ const FundGoalHistory = function ({
     readonly progress: FundGoalProgress;
   }[];
   readonly changes: ReadonlyMap<string, number>;
+  readonly totals: NonNullable<BalanceEventTotals["accountingPeriods"]>;
   readonly redirectUrl: string;
 }): JSX.Element {
   const points = entries.flatMap(({ goal, progress }): HistoryPoint[] => {
@@ -27,6 +30,9 @@ const FundGoalHistory = function ({
     if (period === null || period === undefined) {
       return [];
     }
+    const periodTotals = totals.find(
+      ({ accountingPeriodId }) => accountingPeriodId === period.id,
+    );
     const { minimumBalance, maximumBalance, endingBalance } =
       progress.endingBalance;
     return [
@@ -48,17 +54,15 @@ const FundGoalHistory = function ({
             : maximumBalance - minimumBalance,
         balance: endingBalance,
         change: changes.get(period.id) ?? null,
+        // Periods without posted activity are left out of the totals
+        inflow: periodTotals?.totalInflow ?? 0,
+        outflow: periodTotals?.totalOutflow ?? 0,
         satisfied: isFundGoalMet(progress),
       },
     ];
   });
   return (
-    <GoalHistory
-      subject="fund"
-      hasData={points.length > 0}
-      points={points}
-      showContribution
-    />
+    <GoalHistory subject="fund" hasData={points.length > 0} points={points} />
   );
 };
 

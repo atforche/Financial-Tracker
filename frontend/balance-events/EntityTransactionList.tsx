@@ -17,9 +17,11 @@ import usePageState, {
   isStringArray,
 } from "@/framework/routes/usePageState";
 import ActionIconButton from "@/framework/view/ActionIconButton";
+import { BalanceEventType } from "@/balance-events/types";
 import ContentSurface from "@/framework/view/ContentSurface";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import type { JSX } from "react";
+import PostTransactionButton from "@/transactions/workspace/PostTransactionButton";
 import RowList from "@/framework/view/RowList";
 import dayjs from "dayjs";
 import { formatBalanceEventCounterparty } from "@/balance-events/helpers";
@@ -51,7 +53,8 @@ const groupByMonth = function (events: readonly EntityEvent[]): MonthGroup[] {
 
 /**
  * Lists how transactions affected an account or fund across a date range: pending ones first, then posted ones by
- * month. Only the newest month starts open, and a search opens every month with a match.
+ * month. Transactions pending on an account can be posted to it from here. Only the newest month starts open, and a
+ * search opens every month with a match.
  */
 const EntityTransactionList = function ({
   entityName,
@@ -94,6 +97,29 @@ const EntityTransactionList = function ({
     items: readonly EntityEvent[],
   ): ReturnType<typeof getTransactionRow>[] =>
     items.map((event, index) => getTransactionRow(event, index, returnUrl));
+
+  const pendingRows = getRows(pending).map((row, index) => {
+    const event = pending[index];
+    return canWrite &&
+      event?.account !== undefined &&
+      event.accountingPeriod !== undefined
+      ? {
+          ...row,
+          action: (
+            <PostTransactionButton
+              transactionId={event.transactionId}
+              transactionDate={event.transactionDate}
+              accountingPeriod={event.accountingPeriod}
+              account={event.account}
+              otherParty={formatBalanceEventCounterparty(event)}
+              isIncoming={event.type === BalanceEventType.Credit}
+              amount={event.amount}
+              redirectUrl={returnUrl}
+            />
+          ),
+        }
+      : row;
+  });
 
   return (
     <ContentSurface>
@@ -141,7 +167,7 @@ const EntityTransactionList = function ({
             <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
               Pending
             </Typography>
-            <RowList rows={getRows(pending)} initialRowCount={pending.length} />
+            <RowList rows={pendingRows} initialRowCount={pending.length} />
           </Box>
         )}
         {months.map((month) => {

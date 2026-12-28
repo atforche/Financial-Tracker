@@ -266,6 +266,8 @@ const PagedTable = function <T>({
             {data.map((item, index) => (
               <ButtonBase
                 key={getKey(item)}
+                // Safari gives a subgrid row its own column widths once a ripple is added to it, so highlight it instead
+                disableRipple
                 {...(getHref === undefined
                   ? {
                       onClick: (): void => {
@@ -281,6 +283,8 @@ const PagedTable = function <T>({
                   borderColor: "divider",
                   textAlign: "left",
                   "&:hover": { bgcolor: "action.hover" },
+                  "&:active": { bgcolor: "action.selected" },
+                  "&.Mui-focusVisible": { bgcolor: "action.focus" },
                 }}
               >
                 {columns.map((column) => (

@@ -1,3 +1,8 @@
+import {
+  type EntityHistoryView,
+  dateTab,
+  periodTab,
+} from "@/balance-events/resolveEntityHistory";
 import type { JSX, ReactNode } from "react";
 import { Stack, Typography } from "@mui/material";
 import {
@@ -12,7 +17,7 @@ import type { Route } from "next";
 import SignedChange from "@/framework/view/SignedChange";
 import StatCard from "@/framework/view/StatCard";
 import UrlTabs from "@/framework/view/UrlTabs";
-import { periodTab } from "@/balance-events/resolveEntityHistory";
+import WorkspaceEmptyState from "@/framework/view/WorkspaceEmptyState";
 
 /**
  * Balances and activity across the selected range, or null when there is nothing to summarize.
@@ -35,7 +40,12 @@ interface EntityHistoryLayoutProps {
   readonly returnUrl: string | undefined;
   readonly isIncreaseGood?: boolean;
   readonly actions: ReactNode;
-  readonly view: "date" | "period";
+  readonly view: EntityHistoryView;
+
+  /**
+   * The view shown first and when none is chosen.
+   */
+  readonly defaultView: EntityHistoryView;
   readonly dateFilter: ReactNode;
   readonly periodFilter: ReactNode;
   readonly summary: EntityHistorySummary | null;
@@ -54,6 +64,7 @@ const EntityHistoryLayout = function ({
   isIncreaseGood = true,
   actions,
   view,
+  defaultView,
   dateFilter,
   periodFilter,
   summary,
@@ -109,9 +120,28 @@ const EntityHistoryLayout = function ({
           )}
         </ResponsiveGrid>
       )}
+      {view === periodTab && periodFilter === null ? (
+        <WorkspaceEmptyState
+          title="No accounting periods yet"
+          message={`Create an accounting period to see this ${entityName} by period.`}
+        />
+      ) : null}
       {children}
     </Stack>
   );
+
+  const dateView = {
+    value: dateTab,
+    label: "By Date",
+    content: view === dateTab ? content : null,
+    controls: dateFilter,
+  };
+  const periodView = {
+    value: periodTab,
+    label: "By Period",
+    content: view === periodTab ? content : null,
+    controls: periodFilter,
+  };
 
   return (
     <PageLayout>
@@ -138,20 +168,11 @@ const EntityHistoryLayout = function ({
       <UrlTabs
         label={`${entityName === "account" ? "Account" : "Fund"} views`}
         paramName="tab"
-        tabs={[
-          {
-            value: "date",
-            label: "By Date",
-            content: view === "date" ? content : null,
-            controls: dateFilter,
-          },
-          {
-            value: periodTab,
-            label: "By Period",
-            content: view === "period" ? content : null,
-            controls: periodFilter,
-          },
-        ]}
+        tabs={
+          defaultView === dateTab
+            ? [dateView, periodView]
+            : [periodView, dateView]
+        }
       />
     </PageLayout>
   );

@@ -1,7 +1,8 @@
 "use client";
 
-import { Box, Stack, Tab, Tabs } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 import { type JSX, type ReactNode, useId } from "react";
+import SegmentedControl from "@/framework/view/SegmentedControl";
 import useSearchParamUpdater from "@/framework/routes/useSearchParamUpdater";
 import { useSearchParams } from "next/navigation";
 
@@ -53,9 +54,11 @@ const UrlTabs = function ({
           mb: 2,
         }}
       >
-        <Tabs
+        <SegmentedControl
+          label={label}
           value={activeTab.value}
-          onChange={(_, value: string) => {
+          options={tabs}
+          onChange={(value) => {
             updateParams((params) => {
               if (value === tabs[0].value) {
                 params.delete(paramName);
@@ -64,55 +67,19 @@ const UrlTabs = function ({
               }
             });
           }}
-          aria-label={label}
-          variant="scrollable"
-          scrollButtons="auto"
-          sx={{
-            width: { xs: "100%", sm: "fit-content" },
-            maxWidth: "100%",
-            minHeight: 0,
-            p: 0.5,
-            borderRadius: 2,
-            bgcolor: "action.hover",
-            "& .MuiTabs-indicator": { display: "none" },
-            "& .MuiTabs-flexContainer": { gap: 0.5 },
-            "& .MuiTab-root": {
-              flex: { xs: 1, sm: "none" },
-              minHeight: { xs: 44, sm: 34 },
-              px: 2,
-              py: 0.5,
-              borderRadius: 1.5,
-              color: "text.secondary",
-              fontSize: "0.875rem",
-              fontWeight: 500,
-              textTransform: "none",
-            },
-            "& .MuiTab-root:hover": { color: "text.primary" },
-            "& .MuiTab-root.Mui-selected": {
-              bgcolor: "background.paper",
-              boxShadow: 1,
-              color: "primary.main",
-              fontWeight: 600,
-            },
-          }}
-        >
-          {tabs.map((tab) => (
-            <Tab
-              key={tab.value}
-              value={tab.value}
-              label={tab.label}
-              id={`${id}-${tab.value}-tab`}
-              aria-controls={`${id}-${tab.value}-panel`}
-            />
-          ))}
-        </Tabs>
+          getTabIds={(value) => ({
+            tab: `${id}-${value}-tab`,
+            panel: `${id}-${value}-panel`,
+          })}
+        />
         {activeTab.controls === undefined ? null : (
-          // Keeps a pair of range fields side by side on phones
+          // Sits at the far side, so it doesn't read as more tabs
           <Box
             sx={{
               display: "flex",
               flex: { sm: 1 },
               flexWrap: "wrap",
+              justifyContent: "flex-end",
               gap: 1.5,
               minWidth: 0,
             }}

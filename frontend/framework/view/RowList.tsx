@@ -8,9 +8,9 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import type { JSX, ReactNode } from "react";
 import usePageState, { isBoolean } from "@/framework/routes/usePageState";
 import ChevronRight from "@mui/icons-material/ChevronRight";
-import type { JSX } from "react";
 import Link from "next/link";
 import type { Route } from "next";
 
@@ -26,6 +26,11 @@ interface RowListItem {
   readonly value: string;
   readonly valueColor?: string;
   readonly tag?: string;
+
+  /**
+   * Icon button shown in place of the row's arrow. It overlays the link, since a link can't contain a button.
+   */
+  readonly action?: ReactNode;
 }
 
 /**
@@ -55,74 +60,109 @@ const RowList = function ({
   return (
     <Stack>
       {visibleRows.map((row, index) => (
-        <ButtonBase
+        <Stack
           key={row.key}
-          component={Link}
-          href={row.href}
           sx={{
-            display: "grid",
-            alignItems: "center",
-            columnGap: 2,
-            rowGap: 0.25,
-            gridTemplateColumns: {
-              xs: "6rem minmax(0, 1fr) auto auto",
-              md: "6rem minmax(0, 2fr) minmax(0, 1.5fr) 7.5rem auto",
-            },
-            gridTemplateAreas: {
-              xs: `"title title value chevron" "leading detail detail chevron"`,
-              md: `"leading title detail value chevron"`,
-            },
-            px: 1,
-            py: 1,
+            position: "relative",
             borderTop: index === 0 ? "none" : "1px solid",
             borderColor: "divider",
-            textAlign: "left",
-            "&:hover": { bgcolor: "action.hover" },
           }}
         >
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{ gridArea: "leading", whiteSpace: "nowrap" }}
-          >
-            {row.leading}
-          </Typography>
-          <Stack
-            direction="row"
-            spacing={1}
-            sx={{ gridArea: "title", alignItems: "center", minWidth: 0 }}
-          >
-            <Typography variant="body2" noWrap sx={{ fontWeight: 500 }}>
-              {row.title}
-            </Typography>
-            {row.tag === undefined ? null : (
-              <Chip label={row.tag} size="small" variant="outlined" />
-            )}
-          </Stack>
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            noWrap
-            sx={{ gridArea: "detail" }}
-          >
-            {row.detail}
-          </Typography>
-          <Typography
-            variant="body2"
+          <ButtonBase
+            component={Link}
+            href={row.href}
             sx={{
-              gridArea: "value",
-              color: row.valueColor,
-              fontWeight: 600,
-              textAlign: "right",
-              whiteSpace: "nowrap",
+              display: "grid",
+              alignItems: "center",
+              columnGap: 2,
+              rowGap: 0.25,
+              gridTemplateColumns: {
+                xs: "6rem minmax(0, 1fr) auto auto",
+                md: "6rem minmax(0, 2fr) minmax(0, 1.5fr) 7.5rem auto",
+              },
+              gridTemplateAreas: {
+                xs: `"title title value chevron" "leading detail detail chevron"`,
+                md: `"leading title detail value chevron"`,
+              },
+              px: 1,
+              py: 1,
+              width: "100%",
+              textAlign: "left",
+              "&:hover": { bgcolor: "action.hover" },
             }}
           >
-            {row.value}
-          </Typography>
-          <Box sx={{ gridArea: "chevron", display: "flex" }}>
-            <ChevronRight fontSize="small" color="action" />
-          </Box>
-        </ButtonBase>
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ gridArea: "leading", whiteSpace: "nowrap" }}
+            >
+              {row.leading}
+            </Typography>
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={{ gridArea: "title", alignItems: "center", minWidth: 0 }}
+            >
+              <Typography variant="body2" noWrap sx={{ fontWeight: 500 }}>
+                {row.title}
+              </Typography>
+              {row.tag === undefined ? null : (
+                <Chip label={row.tag} size="small" variant="outlined" />
+              )}
+            </Stack>
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              noWrap
+              sx={{ gridArea: "detail" }}
+            >
+              {row.detail}
+            </Typography>
+            <Typography
+              variant="body2"
+              sx={{
+                gridArea: "value",
+                color: row.valueColor,
+                fontWeight: 600,
+                textAlign: "right",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {row.value}
+            </Typography>
+            <Box sx={{ gridArea: "chevron", display: "flex" }}>
+              <ChevronRight
+                fontSize="small"
+                color="action"
+                // Still takes its space behind an action, so the columns line up with other rows
+                sx={{
+                  visibility: row.action === undefined ? "visible" : "hidden",
+                }}
+              />
+            </Box>
+          </ButtonBase>
+          {row.action === undefined ? null : (
+            <Box
+              sx={{
+                position: "absolute",
+                top: 0,
+                bottom: 0,
+                // Centers the button where the arrow would be
+                right: 0,
+                width: 36,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                // Leaves the space around the button to the link underneath
+                pointerEvents: "none",
+                "& > *": { pointerEvents: "auto" },
+                "& > button": { p: 0.75 },
+              }}
+            >
+              {row.action}
+            </Box>
+          )}
+        </Stack>
       ))}
       {!showAll && rows.length > initialRowCount ? (
         <Button

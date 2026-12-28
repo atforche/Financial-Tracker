@@ -1,6 +1,9 @@
+"use client";
+
 import { Box, Chip, type ChipProps } from "@mui/material";
+import { type JSX, useContext } from "react";
 import { ArrowForward } from "@mui/icons-material";
-import type { JSX } from "react";
+import BalancesUpdatingContext from "@/framework/view/BalancesUpdatingContext";
 import { formatCurrency } from "@/framework/currencyHelpers";
 
 /**
@@ -14,7 +17,7 @@ interface BalanceChangeChipProps {
 }
 
 /**
- * Displays a compact currency change from a previous value to a new value.
+ * Displays a compact currency change from a previous value to a new value, dimmed while its values are out of date.
  */
 const BalanceChangeChip = function ({
   label,
@@ -22,6 +25,7 @@ const BalanceChangeChip = function ({
   newValue,
   color,
 }: BalanceChangeChipProps): JSX.Element {
+  const isUpdating = useContext(BalancesUpdatingContext);
   return (
     <Chip
       variant="outlined"
@@ -31,6 +35,8 @@ const BalanceChangeChip = function ({
         height: "auto",
         minHeight: 32,
         maxWidth: "100%",
+        opacity: isUpdating ? 0.5 : 1,
+        transition: "opacity 0.15s",
         "& .MuiChip-label": { whiteSpace: "normal", py: 0.5 },
       }}
       label={

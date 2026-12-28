@@ -1221,6 +1221,8 @@ export interface paths {
                 query?: {
                     "Range.Start"?: string;
                     "Range.End"?: string;
+                    /** @description Whether to also include transactions dated after the range. */
+                    IncludeLater?: boolean;
                     /** @description Text that Location names must contain. */
                     NameSearch?: string;
                     /** @description Order of the Locations. Defaults to most spent first. */
@@ -1337,6 +1339,8 @@ export interface paths {
                 query?: {
                     "Range.Start"?: string;
                     "Range.End"?: string;
+                    /** @description Whether to also include transactions dated after the range. */
+                    IncludeLater?: boolean;
                 };
                 header?: never;
                 path: {
@@ -3965,6 +3969,24 @@ export interface components {
             closingBalance: number;
             goalProgress?: null | components["schemas"]["AccountGoalProgressModel"];
         };
+        /** @description Totals of posted balance events in one Accounting Period. */
+        AccountingPeriodBalanceEventTotalsModel: {
+            /**
+             * Format: uuid
+             * @description Accounting Period the events' Transactions belong to.
+             */
+            accountingPeriodId: string;
+            /**
+             * Format: double
+             * @description Sum of posted credits.
+             */
+            totalInflow: number;
+            /**
+             * Format: double
+             * @description Sum of posted debits.
+             */
+            totalOutflow: number;
+        };
         /** @description Model representing the earliest and latest Accounting Periods */
         AccountingPeriodBoundsModel: {
             first: null | components["schemas"]["AccountingPeriodModel"];
@@ -4304,6 +4326,8 @@ export interface components {
              */
             dates?: null | components["schemas"]["BalanceEventDateBalanceModel"][];
             granularity?: null | components["schemas"]["BalanceGranularityModel"];
+            /** @description Totals for each Accounting Period with posted events, given when an Accounting Period range is requested. */
+            accountingPeriods?: null | components["schemas"]["AccountingPeriodBalanceEventTotalsModel"][];
         };
         /**
          * @description Model representing the type of a balance event.

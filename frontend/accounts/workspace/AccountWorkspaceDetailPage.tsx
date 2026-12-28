@@ -1,12 +1,14 @@
 import resolveEntityHistory, {
+  dateTab,
   periodTab,
 } from "@/balance-events/resolveEntityHistory";
 import AccountDetailActions from "@/accounts/workspace/AccountDetailActions";
 import AccountGoalHistory from "@/account-goals/AccountGoalHistory";
 import { AccountType } from "@/accounts/types";
 import type { AccountWorkspaceSearchParams } from "@/accounts/workspace/types";
-import BalanceHistoryFilter from "@/balance-events/BalanceHistoryFilter";
+import BalanceDateRangeFilter from "@/balance-events/BalanceDateRangeFilter";
 import BalancePeriodList from "@/balance-events/BalancePeriodList";
+import BalancePeriodRangeFilter from "@/balance-events/BalancePeriodRangeFilter";
 import BalanceTrendChart from "@/framework/charts/BalanceTrendChart";
 import EntityHistoryLayout from "@/balance-events/EntityHistoryLayout";
 import EntityTransactionList from "@/balance-events/EntityTransactionList";
@@ -53,7 +55,7 @@ const AccountWorkspaceDetailPage = async function ({
     redirect(workspaceUrl);
   }
   const apiClient = await createApiClient();
-  // Only the By Period view needs every period, for its range picker and default range
+  // Only the By Period view needs the accounting periods
   const [periodsResponse, accountsResponse] = await Promise.all([
     resolvedSearchParams.tab === periodTab
       ? apiClient.GET("/accounting-periods", {
@@ -87,9 +89,11 @@ const AccountWorkspaceDetailPage = async function ({
   });
   const {
     view,
+    dateRange,
     dates,
-    periods: periodRange,
-  } = resolveEntityHistory(resolvedSearchParams, periods);
+    periodRange,
+    periods: selectedPeriods,
+  } = resolveEntityHistory(resolvedSearchParams, periods, dateTab);
   const isIncreaseGood = !isDebtAccountType(account.type);
   // Range summaries are net balances for adding accounts together, where debt is negative. One account shows what it holds.
   const toAccountBalance = (balance: number): number =>
@@ -114,16 +118,35 @@ const AccountWorkspaceDetailPage = async function ({
           "Failed to fetch account activity",
         )
       : null;
-  const events = dateActivity?.events ?? [];
+  // Kept apart from the range's activity so the chart and totals still end today
+  const laterActivity =
+    view === "date"
+      ? unwrapApiResponse(
+          await apiClient.GET(
+            "/accounts/{accountId}/balance-events/with-totals",
+            {
+              params: {
+                path: { accountId },
+                query: { "Range.Start": dates.afterEnd },
+              },
+            },
+          ),
+          "Failed to fetch later account activity",
+        )
+      : null;
+  const events = [
+    ...(laterActivity?.events ?? []),
+    ...(dateActivity?.events ?? []),
+  ];
   const netTotals =
     dateActivity?.totals ??
-    (periodRange === null
+    (selectedPeriods === null
       ? null
       : unwrapApiResponse(
           await apiClient.GET("/accounts/{accountId}/balance-events/totals", {
             params: {
               path: { accountId },
-              query: { AccountingPeriodIds: [...periodRange.ids] },
+              query: { AccountingPeriodIds: [...selectedPeriods.ids] },
             },
           }),
           "Failed to fetch account activity totals",
@@ -145,14 +168,14 @@ const AccountWorkspaceDetailPage = async function ({
         };
 
   const [balancesResponse, goalsResponse] =
-    view === "date" || periodRange === null
+    view === "date" || selectedPeriods === null
       ? [null, null]
       : await Promise.all([
           apiClient.GET("/accounts/accounting-period-range", {
             params: {
               query: {
-                "Range.Start": periodRange.start,
-                "Range.End": periodRange.end,
+                "Range.Start": selectedPeriods.start,
+                "Range.End": selectedPeriods.end,
                 "Filter.Ids": [accountId],
               },
             },
@@ -162,8 +185,8 @@ const AccountWorkspaceDetailPage = async function ({
                 params: {
                   path: { accountId },
                   query: {
-                    "Range.Start": periodRange.start,
-                    "Range.End": periodRange.end,
+                    "Range.Start": selectedPeriods.start,
+                    "Range.End": selectedPeriods.end,
                   },
                 },
               })
@@ -234,14 +257,11 @@ const AccountWorkspaceDetailPage = async function ({
         />
       }
       view={view}
-      dateFilter={<BalanceHistoryFilter start={dates.start} end={dates.end} />}
+      defaultView={dateTab}
+      dateFilter={<BalanceDateRangeFilter value={dateRange} />}
       periodFilter={
-        periodRange === null ? null : (
-          <BalanceHistoryFilter
-            start={periodRange.start}
-            end={periodRange.end}
-            accountingPeriods={periods}
-          />
+        selectedPeriods === null ? null : (
+          <BalancePeriodRangeFilter value={periodRange} />
         )
       }
       summary={summary}

@@ -1,4 +1,5 @@
 import { Box, IconButton, Stack, Typography } from "@mui/material";
+import { DateRange, parseDateRange } from "@/framework/routes/dateRange";
 import OverviewAddTransactionButton, {
   OverviewAddTransactionButtonSpacer,
 } from "@/overview/OverviewAddTransactionButton";
@@ -6,7 +7,6 @@ import {
   type OverviewSearchParams,
   describeAttentionGroup,
   getOverviewUrl,
-  parseOverviewHistoryRange,
 } from "@/overview/helpers";
 import AttentionList from "@/framework/view/AttentionList";
 import BalanceStatCards from "@/accounts/BalanceStatCards";
@@ -14,7 +14,6 @@ import BalanceTrendChart from "@/framework/charts/BalanceTrendChart";
 import ChevronRight from "@mui/icons-material/ChevronRight";
 import type { JSX } from "react";
 import Link from "next/link";
-import { OverviewHistoryRangeModel } from "@/framework/data/api";
 import OverviewHistoryRangeSelector from "@/overview/OverviewHistoryRangeSelector";
 import OverviewPeriodCard from "@/overview/OverviewPeriodCard";
 import PageLayout from "@/framework/view/PageLayout";
@@ -38,10 +37,10 @@ interface OverviewViewProps {
  * Describes each history length in the net worth change caption.
  */
 const historyDescriptions = {
-  [OverviewHistoryRangeModel.ThreeMonths]: "the last 3 months",
-  [OverviewHistoryRangeModel.OneYear]: "the last year",
-  [OverviewHistoryRangeModel.FiveYears]: "the last 5 years",
-} as const satisfies Record<OverviewHistoryRangeModel, string>;
+  [DateRange.ThreeMonths]: "the last 3 months",
+  [DateRange.OneYear]: "the last year",
+  [DateRange.FiveYears]: "the last 5 years",
+} as const satisfies Record<DateRange, string>;
 
 /**
  * Displays where balances stand today, what needs attention, the current accounting period, and balance history.
@@ -49,7 +48,7 @@ const historyDescriptions = {
 const OverviewView = async function ({
   searchParams,
 }: OverviewViewProps): Promise<JSX.Element> {
-  const history = parseOverviewHistoryRange((await searchParams).history);
+  const history = parseDateRange((await searchParams).history);
   const asOf = dayjs().format("YYYY-MM-DD");
   const apiClient = await createApiClient();
   const overview = unwrapApiResponse(
@@ -62,8 +61,7 @@ const OverviewView = async function ({
   const overviewUrl = getOverviewUrl(history);
   const trendsRange = {
     mode: "date",
-    startDate: overview.historyStart,
-    endDate: asOf,
+    dateRange: history,
     returnUrl: overviewUrl,
   } as const;
 

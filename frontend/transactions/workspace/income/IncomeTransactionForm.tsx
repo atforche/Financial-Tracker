@@ -89,6 +89,7 @@ interface IncomeTransactionFormProps<RequestPayload> {
   readonly pending: boolean;
   readonly request: RequestPayload | null;
   readonly preview?: Transaction | null;
+  readonly isPreviewStale?: boolean;
   readonly onReset: () => void;
   readonly onSubmit: (request: RequestPayload) => void;
 }
@@ -166,6 +167,7 @@ const IncomeTransactionForm = function <RequestPayload>({
   pending,
   request,
   preview = null,
+  isPreviewStale = false,
   onReset,
   onSubmit,
 }: IncomeTransactionFormProps<RequestPayload>): JSX.Element {
@@ -268,6 +270,7 @@ const IncomeTransactionForm = function <RequestPayload>({
       defaultDate={defaultDate}
       note={note}
       setNote={setNote}
+      balancesUpdating={isPreviewStale}
       sourceContent={
         <IncomeTransactionSourceFrame
           accountBalanceEvent={transactionPreview?.source.account ?? null}
@@ -319,7 +322,17 @@ const IncomeTransactionForm = function <RequestPayload>({
           items={destinations}
           label="Destinations"
           setItems={setDestinations}
-          createItem={createEmptyDestination}
+          onAdd={(): void => {
+            setDestinations((currentDestinations) => [
+              // A single destination always receives the full net income, which has to be divided once there are two
+              ...(currentDestinations.length === 1
+                ? currentDestinations.map((destination) =>
+                    setDestinationAmount(destination, null, unassignedFund),
+                  )
+                : currentDestinations),
+              createEmptyDestination(),
+            ]);
+          }}
           addLabel="Add another destination"
           canDeleteItem={(_, __, items) => items.length > 1}
           renderItem={(destination, index, controls) => (

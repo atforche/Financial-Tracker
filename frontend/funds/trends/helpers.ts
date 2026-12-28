@@ -9,10 +9,8 @@ interface FundTrendsSearchParams {
   page?: number | string | null;
   mode?: TrendRangeMode;
   fundName?: string | readonly string[];
-  startAccountingPeriodId?: string;
-  endAccountingPeriodId?: string;
-  startDate?: string;
-  endDate?: string;
+  periodRange?: string;
+  dateRange?: string;
   returnUrl?: string | undefined;
 }
 
@@ -24,10 +22,8 @@ const fundTrendsParamNames = {
   page: "page",
   mode: "mode",
   fundName: "fundName",
-  startAccountingPeriodId: "startAccountingPeriodId",
-  endAccountingPeriodId: "endAccountingPeriodId",
-  startDate: "startDate",
-  endDate: "endDate",
+  periodRange: "periodRange",
+  dateRange: "dateRange",
   returnUrl: "returnUrl",
 } as const satisfies Record<keyof FundTrendsSearchParams, string>;
 

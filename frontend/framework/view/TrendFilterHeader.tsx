@@ -1,21 +1,23 @@
 "use client";
 
+import { Divider, Stack } from "@mui/material";
 import type { JSX, ReactNode } from "react";
 import {
   type TrendRangeMode,
-  getDefaultTrendAccountingPeriodRange,
-  getDefaultTrendDateRange,
   getTrendRangeModeOptions,
-  maximumTrendRangeYears,
   setTrendRangeMode,
 } from "@/framework/routes/trendRange";
+import {
+  dateRangeOptions,
+  defaultDateRange,
+  defaultPeriodRange,
+  parseDateRange,
+  parsePeriodRange,
+} from "@/framework/routes/dateRange";
 import type { AccountingPeriod } from "@/accounting-periods/types";
-import AccountingPeriodRangeFilter from "@/accounting-periods/AccountingPeriodRangeFilter";
-import DateRangeFilter from "@/framework/forms/DateRangeFilter";
 import ResetFiltersButton from "@/framework/view/ResetFiltersButton";
 import ReturnLink from "@/framework/view/ReturnLink";
-import { Stack } from "@mui/material";
-import ToggleButtonSelector from "@/framework/forms/ToggleButtonSelector";
+import SegmentedControl from "@/framework/view/SegmentedControl";
 import WorkspaceHeader from "@/framework/view/WorkspaceHeader";
 import useSearchParamUpdater from "@/framework/routes/useSearchParamUpdater";
 import { useSearchParams } from "next/navigation";
@@ -50,15 +52,6 @@ const TrendFilterHeader = function ({
   action = null,
   children,
 }: TrendFilterHeaderProps): JSX.Element {
-  const defaultRange = getDefaultTrendAccountingPeriodRange(accountingPeriods);
-  const { start: defaultStartDate, end: defaultEndDate } =
-    getDefaultTrendDateRange();
-  const defaults = {
-    defaultStartAccountingPeriodId: defaultRange?.start ?? null,
-    defaultEndAccountingPeriodId: defaultRange?.end ?? null,
-    defaultStartDate,
-    defaultEndDate,
-  };
   const searchParams = useSearchParams();
   const updateParams = useSearchParamUpdater(["page"]);
 
@@ -66,55 +59,56 @@ const TrendFilterHeader = function ({
     searchParams.get("mode") === "accounting-period"
       ? "accounting-period"
       : "date";
-  const startAccountingPeriodId =
-    searchParams.get("startAccountingPeriodId") ?? defaultRange?.start ?? "";
-  const endAccountingPeriodId =
-    searchParams.get("endAccountingPeriodId") ?? defaultRange?.end ?? "";
-  const startDate = searchParams.get("startDate") ?? defaultStartDate;
-  const endDate = searchParams.get("endDate") ?? defaultEndDate;
+  const dateRange = parseDateRange(searchParams.get("dateRange"));
+  const periodRange = parsePeriodRange(searchParams.get("periodRange"));
   // The Dates and Accounting Periods tabs are views, so only a range away from that view's default counts as a filter
   const hasActiveView =
     hasActiveFilters ||
     (mode === "date"
-      ? startDate !== defaultStartDate || endDate !== defaultEndDate
-      : startAccountingPeriodId !== (defaultRange?.start ?? "") ||
-        endAccountingPeriodId !== (defaultRange?.end ?? ""));
+      ? dateRange !== defaultDateRange
+      : periodRange !== defaultPeriodRange);
 
   return (
     <Stack spacing={2}>
       <ReturnLink returnUrl={returnUrl} />
       <WorkspaceHeader title={title} action={action}>
-        <ToggleButtonSelector
+        <SegmentedControl
+          label="Range type"
           value={mode}
           onChange={(nextMode: TrendRangeMode) => {
             updateParams((params) => {
-              setTrendRangeMode(params, nextMode, defaults);
+              setTrendRangeMode(params, nextMode);
             });
           }}
-          options={getTrendRangeModeOptions(defaultRange !== null)}
+          options={getTrendRangeModeOptions(accountingPeriods.length > 0)}
+        />
+        <Divider
+          orientation="vertical"
+          flexItem
+          // Keeps the range from reading as more range types; phones give each control its own row
+          sx={{ display: { xs: "none", sm: "block" }, my: 0.5 }}
         />
         {mode === "accounting-period" ? (
-          <AccountingPeriodRangeFilter
-            accountingPeriods={accountingPeriods}
-            startValue={startAccountingPeriodId}
-            endValue={endAccountingPeriodId}
-            onChange={(range) => {
+          <SegmentedControl
+            label="Accounting period range"
+            value={periodRange}
+            options={dateRangeOptions}
+            onChange={(nextPeriodRange) => {
               updateParams((params) => {
-                params.set("startAccountingPeriodId", range.start);
-                params.set("endAccountingPeriodId", range.end);
+                params.set("periodRange", nextPeriodRange);
               });
             }}
           />
         ) : (
-          <DateRangeFilter
-            value={{ start: startDate, end: endDate }}
-            onChange={(range) => {
+          <SegmentedControl
+            label="Date range"
+            value={dateRange}
+            options={dateRangeOptions}
+            onChange={(nextDateRange) => {
               updateParams((params) => {
-                params.set("startDate", range.start);
-                params.set("endDate", range.end);
+                params.set("dateRange", nextDateRange);
               });
             }}
-            maxYears={maximumTrendRangeYears}
           />
         )}
         {children}
@@ -125,13 +119,11 @@ const TrendFilterHeader = function ({
               clearFilters(params);
               // Restores the default range of the view being shown
               if (mode === "date") {
-                params.set("startDate", defaultStartDate);
-                params.set("endDate", defaultEndDate);
+                params.delete("dateRange");
               } else {
-                params.delete("startAccountingPeriodId");
-                params.delete("endAccountingPeriodId");
+                params.delete("periodRange");
               }
-              setTrendRangeMode(params, mode, defaults);
+              setTrendRangeMode(params, mode);
             });
           }}
         />

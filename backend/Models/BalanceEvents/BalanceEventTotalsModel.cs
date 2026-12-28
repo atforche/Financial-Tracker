@@ -30,6 +30,32 @@ public sealed class BalanceEventTotalsModel
     /// Spacing between the dates when a date range is requested, or null when the dates are event dates.
     /// </summary>
     public BalanceGranularityModel? Granularity { get; init; }
+
+    /// <summary>
+    /// Totals for each Accounting Period with posted events, given when an Accounting Period range is requested.
+    /// </summary>
+    public IReadOnlyCollection<AccountingPeriodBalanceEventTotalsModel>? AccountingPeriods { get; init; }
+}
+
+/// <summary>
+/// Totals of posted balance events in one Accounting Period.
+/// </summary>
+public sealed class AccountingPeriodBalanceEventTotalsModel
+{
+    /// <summary>
+    /// Accounting Period the events' Transactions belong to.
+    /// </summary>
+    public required Guid AccountingPeriodId { get; init; }
+
+    /// <summary>
+    /// Sum of posted credits.
+    /// </summary>
+    public required decimal TotalInflow { get; init; }
+
+    /// <summary>
+    /// Sum of posted debits.
+    /// </summary>
+    public required decimal TotalOutflow { get; init; }
 }
 
 /// <summary>

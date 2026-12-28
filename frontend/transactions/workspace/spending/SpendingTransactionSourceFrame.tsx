@@ -4,11 +4,13 @@ import type {
   AccountBalanceEventDraft,
   AccountWithBalance,
 } from "@/accounts/types";
+import EntityAmountRow, {
+  viewedAmountWidth,
+} from "@/transactions/workspace/EntityAmountRow";
 import AccountBalanceEventFrame from "@/transactions/workspace/AccountBalanceEventFrame";
 import CurrencyEntryField from "@/framework/forms/CurrencyEntryField";
 import type { FrameColor } from "@/transactions/workspace/TransactionSection";
 import type { JSX } from "react";
-import { Stack } from "@mui/material";
 import type { Transaction } from "@/transactions/types";
 import TransactionSourceOrDestinationFrame from "@/transactions/workspace/TransactionSourceOrDestinationFrame";
 
@@ -50,15 +52,7 @@ const SpendingTransactionSourceFrame = function ({
 }: SpendingTransactionSourceFrameProps): JSX.Element {
   return (
     <TransactionSourceOrDestinationFrame title={title} color={color}>
-      <Stack
-        // Viewing keeps the name and amount on one row on phones, since neither needs an input's width
-        direction={{ xs: readOnly ? "row" : "column", sm: "row" }}
-        spacing={2}
-        alignItems={{
-          xs: readOnly ? "flex-start" : "stretch",
-          sm: "flex-start",
-        }}
-      >
+      <EntityAmountRow readOnly={readOnly}>
         <AccountBalanceEventFrame
           accounts={accounts}
           transaction={transaction}
@@ -74,13 +68,13 @@ const SpendingTransactionSourceFrame = function ({
           value={amount}
           setValue={readOnly ? null : setAmount}
           sx={{
-            width: { xs: readOnly ? "auto" : "100%", sm: 220 },
+            width: { xs: readOnly ? viewedAmountWidth : "100%", sm: 220 },
             // Keeps a viewed amount whole beside a long name or balance chips
             flexShrink: 0,
             whiteSpace: "nowrap",
           }}
         />
-      </Stack>
+      </EntityAmountRow>
     </TransactionSourceOrDestinationFrame>
   );
 };

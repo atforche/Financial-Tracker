@@ -67,6 +67,35 @@ public sealed class LocationRangeTests
     }
 
     /// <summary>
+    /// Leaves out transactions dated after the range unless asked for, then adds the months that reach them.
+    /// </summary>
+    [Fact]
+    public async Task DateRangeCanIncludeLaterTransactions()
+    {
+        await using FinancialTrackerTestContext test = await FinancialTrackerTestContext.CreateAsync();
+        AccountHandle cash = await test.Accounts.Onboard("Cash").WithOpeningBalance(1000m).CreateAsync();
+        AccountingPeriodHandle june = await test.Periods.Create(2026, 6).CreateAsync();
+        AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
+        FundHandle groceries = await test.Funds.Create("Groceries").In(june).CreateAsync();
+        _ = await test.Transactions.Spending().In(june).On(new DateOnly(2026, 6, 10)).For(40m).From(cash).To("Market", groceries).CreateAsync();
+        _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 10)).For(60m).From(cash).To("Market", groceries).CreateAsync();
+        const string range = "range.start=2026-05-15&range.end=2026-06-30";
+
+        LocationsInRangeModel within = await test.Api.GetAsync<LocationsInRangeModel>($"/locations/date-range?{range}");
+        LocationsInRangeModel later = await test.Api.GetAsync<LocationsInRangeModel>($"/locations/date-range?{range}&includeLater=true");
+        Assert.Equal(40m, within.TotalSpent);
+        Assert.Equal(100m, later.TotalSpent);
+
+        Guid marketId = Assert.Single(later.Locations.Items).Id;
+        LocationDetailRangeModel detailWithin = await test.Api.GetAsync<LocationDetailRangeModel>($"/locations/{marketId}/date-range?{range}");
+        LocationDetailRangeModel detailLater = await test.Api.GetAsync<LocationDetailRangeModel>($"/locations/{marketId}/date-range?{range}&includeLater=true");
+        Assert.Equal([0m, 40m], detailWithin.Months.Select(month => month.Spent));
+        Assert.Equal([0m, 40m, 60m], detailLater.Months.Select(month => month.Spent));
+        Assert.Equal(2, detailLater.Summary.TransactionCount);
+        Assert.Equal(100m, Assert.Single(detailLater.Accounts).Amount);
+    }
+
+    /// <summary>
     /// Summarizes one Location by period, with the Accounts and Funds that paid it.
     /// </summary>
     [Fact]

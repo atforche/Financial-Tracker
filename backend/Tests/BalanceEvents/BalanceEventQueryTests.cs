@@ -249,6 +249,43 @@ public sealed class BalanceEventQueryTests
     }
 
     /// <summary>
+    /// A fund's period range totals are also split by the period each transaction belongs to, leaving out pending ones.
+    /// </summary>
+    [Fact]
+    public async Task FundPeriodRangeTotalsAreSplitByAccountingPeriod()
+    {
+        await using FinancialTrackerTestContext test = await FinancialTrackerTestContext.CreateAsync();
+        AccountHandle cash = await test.Accounts.Onboard("Cash").WithOpeningBalance(100m).CreateAsync();
+        AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
+        FundHandle groceries = await test.Funds.Create("Groceries").In(july).CreateAsync();
+        FundHandle travel = await test.Funds.Create("Travel").In(july).CreateAsync();
+        AccountingPeriodHandle august = await test.Periods.Create(2026, 8).CreateAsync();
+        // Belongs to July even though it posts in August
+        TransactionHandle julyPurchase = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 31)).For(10m).From(cash).To("Store", groceries).CreateAsync();
+        TransactionHandle augustIncome = await test.Transactions.Income().In(august).On(new DateOnly(2026, 8, 2)).For(30m).From("Employer").To(cash, groceries, 30m).CreateAsync();
+        TransactionHandle augustPurchase = await test.Transactions.Spending().In(august).On(new DateOnly(2026, 8, 3)).For(5m).From(cash).To("Store", groceries).CreateAsync();
+        TransactionHandle otherFund = await test.Transactions.Spending().In(august).On(new DateOnly(2026, 8, 3)).For(7m).From(cash).To("Train", travel).CreateAsync();
+        _ = await test.Transactions.Spending().In(august).On(new DateOnly(2026, 8, 4)).For(20m).From(cash).To("Store", groceries).CreateAsync();
+        await test.Transactions.PostAsync(julyPurchase, cash, new DateOnly(2026, 8, 1));
+        await test.Transactions.PostAsync(augustIncome, cash, new DateOnly(2026, 8, 2));
+        await test.Transactions.PostAsync(augustPurchase, cash, new DateOnly(2026, 8, 3));
+        await test.Transactions.PostAsync(otherFund, cash, new DateOnly(2026, 8, 3));
+
+        BalanceEventTotalsModel totals = await test.Api.GetAsync<BalanceEventTotalsModel>(
+            $"/fund-goals/balance-events/accounting-period-range/totals?range.start={july.Id}&range.end={august.Id}&filter.fundIds={groceries.Id}");
+
+        Assert.Equal(30m, totals.TotalInflow);
+        Assert.Equal(15m, totals.TotalOutflow);
+        Assert.Equal(2, totals.AccountingPeriods!.Count);
+        AccountingPeriodBalanceEventTotalsModel julyTotals = totals.AccountingPeriods.Single(period => period.AccountingPeriodId == july.Id);
+        Assert.Equal(0m, julyTotals.TotalInflow);
+        Assert.Equal(10m, julyTotals.TotalOutflow);
+        AccountingPeriodBalanceEventTotalsModel augustTotals = totals.AccountingPeriods.Single(period => period.AccountingPeriodId == august.Id);
+        Assert.Equal(30m, augustTotals.TotalInflow);
+        Assert.Equal(5m, augustTotals.TotalOutflow);
+    }
+
+    /// <summary>
     /// Keeps pending events from other periods out of an account's period-scoped event list.
     /// </summary>
     [Fact]
