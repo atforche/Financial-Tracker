@@ -23,6 +23,11 @@ public class AccountBalanceEventModel : BalanceEventModel
     public required IReadOnlyList<AccountBalanceEventPartyModel> Destinations { get; init; }
 
     /// <summary>
+    /// Names of the Funds a spending or refund transaction is assigned to, empty for other transactions.
+    /// </summary>
+    public required IReadOnlyCollection<string> FundNames { get; init; }
+
+    /// <summary>
     /// Account balance prior to the balance event.
     /// Null until the event posts.
     /// </summary>

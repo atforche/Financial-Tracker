@@ -53,8 +53,8 @@ interface SpendingTransactionFormProps<RequestPayload> {
   readonly date: Dayjs | null;
   readonly setDate: Dispatch<SetStateAction<Dayjs | null>>;
   readonly defaultDate: Dayjs | null;
-  readonly description: string;
-  readonly setDescription: Dispatch<SetStateAction<string>>;
+  readonly note: string;
+  readonly setNote: Dispatch<SetStateAction<string>>;
   readonly source: SpendingSourceDraft;
   readonly setSource: Dispatch<SetStateAction<SpendingSourceDraft>>;
   readonly destinations: SpendingDestinationDraft[];
@@ -84,8 +84,8 @@ const SpendingTransactionForm = function <RequestPayload>({
   date,
   setDate,
   defaultDate,
-  description,
-  setDescription,
+  note,
+  setNote,
   source,
   setSource,
   destinations,
@@ -145,8 +145,8 @@ const SpendingTransactionForm = function <RequestPayload>({
       date={date}
       setDate={setDate}
       defaultDate={defaultDate}
-      description={description}
-      setDescription={setDescription}
+      note={note}
+      setNote={setNote}
       sourceContent={
         <SpendingTransactionSourceFrame
           accountBalanceEvent={transactionPreview?.source.account ?? null}

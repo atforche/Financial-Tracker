@@ -34,4 +34,16 @@ const formatBalanceEventCounterparty = function (
   return sources.map((source) => source.displayName).join(", ");
 };
 
-export { formatBalanceEventCounterparty };
+/**
+ * Formats what a list row adds to its title: the funds or accounts it does not already name, then the transaction's note.
+ */
+const formatNamesAndNote = function (
+  names: readonly string[],
+  note: string | null | undefined,
+): string {
+  return [names.join(", "), note ?? ""]
+    .filter((part) => part !== "")
+    .join(" · ");
+};
+
+export { formatBalanceEventCounterparty, formatNamesAndNote };

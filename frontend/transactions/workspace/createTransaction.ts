@@ -19,7 +19,7 @@ interface ActionState extends ActionErrorState {
   readonly locationErrors?: string | null;
   readonly sourceLocationErrors?: string | null;
   readonly destinationLocationErrors?: string | null;
-  readonly descriptionErrors?: string | null;
+  readonly noteErrors?: string | null;
   readonly amountErrors?: string | null;
   readonly debitAccountErrors?: string | null;
   readonly creditAccountErrors?: string | null;
@@ -64,8 +64,7 @@ const createTransaction = async function (
         "sourceLocationErrors",
       [propertyName<TransactionValidationFields>("destinationLocation")]:
         "destinationLocationErrors",
-      [propertyName<CreateTransactionRequest>("description")]:
-        "descriptionErrors",
+      [propertyName<CreateTransactionRequest>("note")]: "noteErrors",
       [propertyName<CreateTransactionRequest>("amount")]: "amountErrors",
     });
   }

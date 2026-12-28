@@ -45,9 +45,9 @@ public abstract class TransactionModel
     public required int Sequence { get; init; }
 
     /// <summary>
-    /// Description for the Transaction.
+    /// Optional note for the Transaction, or null when it has none.
     /// </summary>
-    public required string Description { get; init; }
+    public string? Note { get; init; }
 
     /// <summary>
     /// Amount for the Transaction.

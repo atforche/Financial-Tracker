@@ -24,7 +24,7 @@ internal sealed class BalanceAdjustmentBuilder(TestApiClient apiClient) : Transa
     {
         AccountingPeriodId = PeriodId,
         Date = Date,
-        Description = "Change in value",
+        Note = "Change in value",
         Amount = Amount,
         AccountId = AccountId,
     };
@@ -33,7 +33,7 @@ internal sealed class BalanceAdjustmentBuilder(TestApiClient apiClient) : Transa
     public override UpdateTransactionModel UpdateRequest() => new UpdateBalanceAdjustmentModel
     {
         Date = Date,
-        Description = "Change in value",
+        Note = "Change in value",
         Amount = Amount,
         AccountId = AccountId,
     };

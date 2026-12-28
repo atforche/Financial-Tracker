@@ -54,12 +54,12 @@ const CreateRefundTransactionForm = function ({
       setSources([createEmptySource()]);
       setDestination(createEmptyDestination());
     },
-    buildRequest: (accountingPeriod, date, defaultDate, description) =>
+    buildRequest: (accountingPeriod, date, defaultDate, note) =>
       buildCreateRequest(
         accountingPeriod,
         date,
         defaultDate,
-        description,
+        note,
         sources,
         destination,
       ),

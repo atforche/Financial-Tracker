@@ -49,8 +49,8 @@ interface Props<RequestPayload> {
   readonly date: Dayjs | null;
   readonly setDate: Dispatch<SetStateAction<Dayjs | null>>;
   readonly defaultDate: Dayjs | null;
-  readonly description: string;
-  readonly setDescription: Dispatch<SetStateAction<string>>;
+  readonly note: string;
+  readonly setNote: Dispatch<SetStateAction<string>>;
   readonly sources: RefundSourceDraft[];
   readonly setSources: Dispatch<SetStateAction<RefundSourceDraft[]>>;
   readonly destination: RefundDestinationDraft;
@@ -78,8 +78,8 @@ const RefundTransactionForm = function <RequestPayload>({
   date,
   setDate,
   defaultDate,
-  description,
-  setDescription,
+  note,
+  setNote,
   sources,
   setSources,
   destination,
@@ -117,8 +117,8 @@ const RefundTransactionForm = function <RequestPayload>({
       date={date}
       setDate={setDate}
       defaultDate={defaultDate}
-      description={description}
-      setDescription={setDescription}
+      note={note}
+      setNote={setNote}
       sourceContent={
         <CollectionEditor
           items={sources}

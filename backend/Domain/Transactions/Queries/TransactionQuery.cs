@@ -37,16 +37,6 @@ public enum TransactionSort
     DateDescending,
 
     /// <summary>
-    /// Sorts by description ascending.
-    /// </summary>
-    Description,
-
-    /// <summary>
-    /// Sorts by description descending.
-    /// </summary>
-    DescriptionDescending,
-
-    /// <summary>
     /// Sorts by amount ascending.
     /// </summary>
     Amount,

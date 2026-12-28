@@ -224,7 +224,7 @@ public sealed class IncomeTransactionTests
             ExpectedIncomeSourceId = null,
             AccountingPeriodId = july.Id,
             Date = new DateOnly(2026, 7, 15),
-            Description = "Paycheck",
+            Note = "Paycheck",
             Amount = 100m,
             Source = new CreateIncomeTransactionSourceModel
             {
@@ -248,7 +248,7 @@ public sealed class IncomeTransactionTests
         {
             ExpectedIncomeSourceId = null,
             Date = new DateOnly(2026, 7, 16),
-            Description = "Updated paycheck",
+            Note = "Updated paycheck",
             Amount = 150m,
             Source = new CreateIncomeTransactionSourceModel
             {

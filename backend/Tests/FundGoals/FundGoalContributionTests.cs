@@ -29,7 +29,7 @@ public sealed class FundGoalContributionTests
             ExpectedIncomeSourceId = null,
             AccountingPeriodId = july.Id,
             Date = new DateOnly(2026, 7, 10),
-            Description = "Birthday gift",
+            Note = "Birthday gift",
             Amount = 50m,
             Source = new CreateIncomeTransactionSourceModel
             {
@@ -158,7 +158,7 @@ public sealed class FundGoalContributionTests
             ExpectedIncomeSourceId = employer,
             AccountingPeriodId = july.Id,
             Date = new DateOnly(2026, 7, 10),
-            Description = "Pay",
+            Note = "Pay",
             Amount = 105m,
             Source = new CreateIncomeTransactionSourceModel
             {

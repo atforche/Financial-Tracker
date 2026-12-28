@@ -56,14 +56,8 @@ const UpdateSpendingTransactionForm = function ({
       setSource(getSourceFromTransaction(transaction));
       setDestinations(getDestinationsFromTransaction(transaction));
     },
-    buildRequest: (accountingPeriod, date, description) =>
-      buildUpdateRequest(
-        accountingPeriod,
-        date,
-        description,
-        source,
-        destinations,
-      ),
+    buildRequest: (accountingPeriod, date, note) =>
+      buildUpdateRequest(accountingPeriod, date, note, source, destinations),
   });
 
   return (

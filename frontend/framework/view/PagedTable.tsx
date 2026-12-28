@@ -42,6 +42,11 @@ interface PagedTableColumn<T> {
   readonly hideOnMobile?: boolean;
 
   /**
+   * Shows the column only on phone-width screens.
+   */
+  readonly mobileOnly?: boolean;
+
+  /**
    * The server's ascending and descending sorts for the column.
    */
   readonly sort?: readonly [string, string];
@@ -100,7 +105,11 @@ const getGridColumns = function <T>(
 ): string {
   return [
     ...columns
-      .filter((column) => includeMobileHidden || column.hideOnMobile !== true)
+      .filter((column) =>
+        includeMobileHidden
+          ? column.mobileOnly !== true
+          : column.hideOnMobile !== true,
+      )
       .map((column) =>
         includeMobileHidden
           ? column.width
@@ -167,7 +176,7 @@ const PagedTable = function <T>({
     return {
       display: {
         xs: column.hideOnMobile === true ? "none" : "flex",
-        md: "flex",
+        md: column.mobileOnly === true ? "none" : "flex",
       },
       justifyContent: column.alignment === "right" ? "flex-end" : "flex-start",
       minWidth: 0,

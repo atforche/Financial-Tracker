@@ -10,6 +10,7 @@ import {
 } from "@mui/material";
 import getTransactionRow, {
   type EntityEvent,
+  getEventDetail,
 } from "@/balance-events/getTransactionRow";
 import usePageState, {
   isString,
@@ -74,8 +75,8 @@ const EntityTransactionList = function ({
   const term = search.trim().toLowerCase();
   const matches = events.filter(
     (event) =>
-      event.description.toLowerCase().includes(term) ||
-      formatBalanceEventCounterparty(event).toLowerCase().includes(term),
+      formatBalanceEventCounterparty(event).toLowerCase().includes(term) ||
+      getEventDetail(event).toLowerCase().includes(term),
   );
   const pending = matches.filter((event) => !event.isPosted);
   const months = groupByMonth(matches.filter((event) => event.isPosted));

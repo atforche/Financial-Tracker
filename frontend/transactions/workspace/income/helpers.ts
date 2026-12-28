@@ -223,7 +223,6 @@ const validateRequest = function (
   accountingPeriod: AccountingPeriod | null,
   date: Dayjs | null,
   defaultDate: Dayjs | null,
-  description: string,
   source: IncomeSourceDraft,
   destinations: IncomeDestinationDraft[],
 ): boolean {
@@ -231,7 +230,7 @@ const validateRequest = function (
     destinations.map((destination) => destination.amount),
   );
   return (
-    validateDetails(accountingPeriod, date, defaultDate, description) &&
+    validateDetails(accountingPeriod, date, defaultDate) &&
     validateSource(source) &&
     destinations.every(validateDestination) &&
     validateSummary(
@@ -248,13 +247,13 @@ const validateRequest = function (
 const buildRequestFields = function (
   date: Dayjs | null,
   defaultDate: Dayjs | null,
-  description: string,
+  note: string,
   source: IncomeSourceDraft,
   destinations: IncomeDestinationDraft[],
 ): IncomeRequestFields {
   return {
     date: date?.format("YYYY-MM-DD") ?? defaultDate?.format("YYYY-MM-DD") ?? "",
-    description,
+    note,
     amount: getNetIncomeAmount(source),
     source: {
       accountId: source.account?.accountId ?? null,
@@ -290,26 +289,19 @@ const buildCreateRequest = function (
   accountingPeriod: AccountingPeriod | null,
   date: Dayjs | null,
   defaultDate: Dayjs | null,
-  description: string,
+  note: string,
   source: IncomeSourceDraft,
   destinations: IncomeDestinationDraft[],
 ): CreateTransactionRequest | null {
   if (
-    !validateRequest(
-      accountingPeriod,
-      date,
-      defaultDate,
-      description,
-      source,
-      destinations,
-    )
+    !validateRequest(accountingPeriod, date, defaultDate, source, destinations)
   ) {
     return null;
   }
   return {
     type: CreateTransactionModelCreateIncomeTransactionModelType.Income,
     accountingPeriodId: accountingPeriod?.id ?? "",
-    ...buildRequestFields(date, defaultDate, description, source, destinations),
+    ...buildRequestFields(date, defaultDate, note, source, destinations),
   };
 };
 
@@ -320,25 +312,18 @@ const buildUpdateRequest = function (
   accountingPeriod: AccountingPeriod | null,
   date: Dayjs | null,
   defaultDate: Dayjs | null,
-  description: string,
+  note: string,
   source: IncomeSourceDraft,
   destinations: IncomeDestinationDraft[],
 ): UpdateTransactionRequest | null {
   if (
-    !validateRequest(
-      accountingPeriod,
-      date,
-      defaultDate,
-      description,
-      source,
-      destinations,
-    )
+    !validateRequest(accountingPeriod, date, defaultDate, source, destinations)
   ) {
     return null;
   }
   return {
     type: UpdateTransactionModelUpdateIncomeTransactionModelType.Income,
-    ...buildRequestFields(date, defaultDate, description, source, destinations),
+    ...buildRequestFields(date, defaultDate, note, source, destinations),
   };
 };
 

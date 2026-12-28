@@ -139,13 +139,12 @@ const validateRequest = function (
   period: AccountingPeriod | null,
   date: Dayjs | null,
   fallback: Dayjs | null,
-  description: string,
   sources: RefundSourceDraft[],
   destination: RefundDestinationDraft,
 ): boolean {
   const total = getCurrencyTotal(sources.map((source) => source.amount));
   return (
-    validateDetails(period, date, fallback, description) &&
+    validateDetails(period, date, fallback) &&
     sources.every(validateSource) &&
     validateDestination(destination, sources) &&
     validateSummary(total, total, sources.length)
@@ -158,13 +157,13 @@ const validateRequest = function (
 const buildRequestFields = function (
   date: Dayjs | null,
   fallback: Dayjs | null,
-  description: string,
+  note: string,
   sources: RefundSourceDraft[],
   destination: RefundDestinationDraft,
 ): RefundRequestFields {
   return {
     date: date?.format("YYYY-MM-DD") ?? fallback?.format("YYYY-MM-DD") ?? "",
-    description,
+    note,
     amount: getCurrencyTotal(sources.map((source) => source.amount)),
     sources: sources.map((source) => ({
       accountId: source.account?.accountId ?? null,
@@ -186,28 +185,15 @@ const buildCreateRequest = function (
   period: AccountingPeriod | null,
   date: Dayjs | null,
   fallback: Dayjs | null,
-  description: string,
+  note: string,
   sources: RefundSourceDraft[],
   destination: RefundDestinationDraft,
 ): CreateTransactionRequest | null {
-  return validateRequest(
-    period,
-    date,
-    fallback,
-    description,
-    sources,
-    destination,
-  )
+  return validateRequest(period, date, fallback, sources, destination)
     ? {
         type: CreateTransactionModelCreateRefundTransactionModelType.Refund,
         accountingPeriodId: period?.id ?? "",
-        ...buildRequestFields(
-          date,
-          fallback,
-          description,
-          sources,
-          destination,
-        ),
+        ...buildRequestFields(date, fallback, note, sources, destination),
       }
     : null;
 };
@@ -218,14 +204,14 @@ const buildCreateRequest = function (
 const buildUpdateRequest = function (
   period: AccountingPeriod | null,
   date: Dayjs | null,
-  description: string,
+  note: string,
   sources: RefundSourceDraft[],
   destination: RefundDestinationDraft,
 ): UpdateTransactionRequest | null {
-  return validateRequest(period, date, null, description, sources, destination)
+  return validateRequest(period, date, null, sources, destination)
     ? {
         type: UpdateTransactionModelUpdateRefundTransactionModelType.Refund,
-        ...buildRequestFields(date, null, description, sources, destination),
+        ...buildRequestFields(date, null, note, sources, destination),
       }
     : null;
 };

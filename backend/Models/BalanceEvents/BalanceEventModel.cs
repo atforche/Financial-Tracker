@@ -18,9 +18,9 @@ public class BalanceEventModel
     public required Guid TransactionId { get; init; }
 
     /// <summary>
-    /// Description for the transaction associated with the balance event.
+    /// Optional note on the transaction associated with the balance event, or null when it has none.
     /// </summary>
-    public required string Description { get; init; }
+    public string? Note { get; init; }
 
     /// <summary>
     /// Date on which the Transaction was created.

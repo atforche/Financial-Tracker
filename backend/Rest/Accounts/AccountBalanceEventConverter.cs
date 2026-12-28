@@ -33,7 +33,7 @@ public sealed class AccountBalanceEventConverter
     {
         AccountingPeriod = AccountingPeriodConverter.ToModel(balanceEvent.AccountingPeriod),
         TransactionId = balanceEvent.TransactionId.Value,
-        Description = balanceEvent.Description,
+        Note = balanceEvent.Note,
         TransactionDate = balanceEvent.TransactionDate,
         TransactionSequence = balanceEvent.TransactionSequence,
         EventDate = balanceEvent.EventDate,
@@ -50,6 +50,7 @@ public sealed class AccountBalanceEventConverter
         },
         Source = ToModel(balanceEvent.Source),
         Destinations = balanceEvent.Destinations.Select(ToModel).ToList(),
+        FundNames = balanceEvent.FundNames,
         PreviousBalance = balanceEvent.PreviousBalance == null ? null : ToModel(balanceEvent.PreviousBalance),
         NewBalance = balanceEvent.NewBalance == null ? null : ToModel(balanceEvent.NewBalance),
     };
