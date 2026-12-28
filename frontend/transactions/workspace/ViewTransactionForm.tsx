@@ -99,10 +99,8 @@ const ViewTransactionForm = function ({
   const fundTransaction = asFundTransaction(transaction);
   const balanceAdjustment = asBalanceAdjustment(transaction);
   const postedAccountCount = getPostedTransactionAccounts(transaction).length;
-  const { reportPostingDate, preview } = useTransactionPostingPreview(
-    transaction,
-    fullyPostedTransaction,
-  );
+  const { reportPostingDate, preview, isPreviewStale } =
+    useTransactionPostingPreview(transaction, fullyPostedTransaction);
 
   let sourceContent: JSX.Element | JSX.Element[] | null = null;
   let destinationContent: JSX.Element[] = [];
@@ -351,6 +349,7 @@ const ViewTransactionForm = function ({
       >
         <PostingDateReporterContext.Provider value={reportPostingDate}>
           <TransactionForm
+            balancesUpdating={isPreviewStale}
             readOnly
             accountingPeriods={[]}
             accountingPeriod={transactionAccountingPeriod}

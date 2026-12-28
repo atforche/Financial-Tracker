@@ -47,6 +47,11 @@ public sealed class LocationsInDateRangeQueryParameterModel : PaginationModel
     public required DateRangeModel Range { get; init; }
 
     /// <summary>
+    /// Whether to also include transactions dated after the range.
+    /// </summary>
+    public bool IncludeLater { get; init; }
+
+    /// <summary>
     /// Text that Location names must contain.
     /// </summary>
     public string? NameSearch { get; init; }
@@ -87,6 +92,11 @@ public sealed class LocationDateRangeQueryParameterModel
     /// Dates to summarize, inclusive.
     /// </summary>
     public required DateRangeModel Range { get; init; }
+
+    /// <summary>
+    /// Whether to also include transactions dated after the range.
+    /// </summary>
+    public bool IncludeLater { get; init; }
 }
 
 /// <summary>

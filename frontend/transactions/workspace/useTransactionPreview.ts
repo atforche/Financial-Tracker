@@ -21,14 +21,17 @@ interface TransactionPreview {
 
 /**
  * Previews the transaction the provided payload would produce once saved, including its balances.
- * Returns null while there is no valid payload or the latest preview does not match the current payload,
- * so callers only ever display balances that match what is being edited. When editing a saved
+ * While a new preview is loading, the previous one is returned as stale so its balances don't disappear between
+ * edits. The preview is null when there is no valid payload or it cannot be previewed. When editing a saved
  * transaction, the saved preview is used for the initial payload, since that payload reproduces it.
  */
 const useTransactionPreview = function (
   payload: TransactionPreviewPayload | null,
   savedPreview: Transaction | null = null,
-): Transaction | null {
+): {
+  readonly preview: Transaction | null;
+  readonly isPreviewStale: boolean;
+} {
   const payloadKey = payload === null ? null : JSON.stringify(payload);
   const [preview, setPreview] = useState<TransactionPreview | null>(() =>
     payloadKey === null || savedPreview === null
@@ -56,12 +59,16 @@ const useTransactionPreview = function (
     const timeout = setTimeout(() => {
       previewTransaction(requestedPayload)
         .then((transaction) => {
-          if (!cancelled && transaction !== null) {
-            setPreview({ payloadKey, transaction });
+          if (!cancelled) {
+            setPreview(
+              transaction === null ? null : { payloadKey, transaction },
+            );
           }
         })
         .catch(() => {
-          // The form keeps showing current balances when a preview cannot be produced.
+          if (!cancelled) {
+            setPreview(null);
+          }
         });
     }, previewDelayMilliseconds);
     return (): void => {
@@ -70,7 +77,12 @@ const useTransactionPreview = function (
     };
   }, [payloadKey]);
 
-  return preview?.payloadKey === payloadKey ? preview.transaction : null;
+  return payloadKey === null || preview === null
+    ? { preview: null, isPreviewStale: false }
+    : {
+        preview: preview.transaction,
+        isPreviewStale: preview.payloadKey !== payloadKey,
+      };
 };
 
 export default useTransactionPreview;

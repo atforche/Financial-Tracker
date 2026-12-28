@@ -1,6 +1,6 @@
+import { type DateRange, defaultDateRange } from "@/framework/routes/dateRange";
 import {
   OverviewAttentionKindModel,
-  OverviewHistoryRangeModel,
   type components,
 } from "@/framework/data/api";
 import {
@@ -8,11 +8,9 @@ import {
   formatSignedCurrency,
 } from "@/framework/currencyHelpers";
 import type { Route } from "next";
-import type { ToggleButtonSelectorOption } from "@/framework/forms/ToggleButtonSelector";
 import accountingPeriodRoutes from "@/accounting-periods/routes";
 import { expectedIncomeSourcesId } from "@/accounting-periods/workspace/helpers";
 import { formatShortDate } from "@/framework/dateHelpers";
-import parseEnumValue from "@/framework/data/parseEnumValue";
 import transactionRoutes from "@/transactions/routes";
 
 /**
@@ -29,39 +27,11 @@ interface OverviewSearchParams {
 }
 
 /**
- * Options for choosing the length of the balance history.
- */
-const overviewHistoryOptions: readonly ToggleButtonSelectorOption<OverviewHistoryRangeModel>[] =
-  [
-    { value: OverviewHistoryRangeModel.ThreeMonths, label: "3 months" },
-    { value: OverviewHistoryRangeModel.OneYear, label: "1 year" },
-    { value: OverviewHistoryRangeModel.FiveYears, label: "5 years" },
-  ];
-
-/**
- * Balance history length shown when the search params don't choose one.
- */
-const defaultOverviewHistory = OverviewHistoryRangeModel.ThreeMonths;
-
-/**
  * Gets the overview URL showing the provided balance history length. The default length is left out, so the URL
  * matches a direct visit to the overview.
  */
-const getOverviewUrl = function (history: OverviewHistoryRangeModel): Route {
-  return history === defaultOverviewHistory ? "/" : `/?history=${history}`;
-};
-
-/**
- * Reads the balance history length from a search param, falling back to the default.
- */
-const parseOverviewHistoryRange = function (
-  value: string | undefined,
-): OverviewHistoryRangeModel {
-  return (
-    (typeof value === "string"
-      ? parseEnumValue(OverviewHistoryRangeModel, value)
-      : null) ?? defaultOverviewHistory
-  );
+const getOverviewUrl = function (history: DateRange): Route {
+  return history === defaultDateRange ? "/" : `/?history=${history}`;
 };
 
 /**
@@ -185,11 +155,5 @@ const describeAttentionGroup = function (
   }
 };
 
-export {
-  describeAttentionGroup,
-  defaultOverviewHistory,
-  getOverviewUrl,
-  overviewHistoryOptions,
-  parseOverviewHistoryRange,
-};
+export { describeAttentionGroup, getOverviewUrl };
 export type { OverviewSearchParams };

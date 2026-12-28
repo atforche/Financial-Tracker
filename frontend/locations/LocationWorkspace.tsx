@@ -13,6 +13,7 @@ import ResponsiveGrid from "@/framework/view/ResponsiveGrid";
 import StatCard from "@/framework/view/StatCard";
 import createApiClient from "@/framework/data/createApiClient";
 import { formatCurrency } from "@/framework/currencyHelpers";
+import { getDates } from "@/framework/routes/dateRange";
 import parseEnumValue from "@/framework/data/parseEnumValue";
 import resolveLocationRange from "@/locations/resolveLocationRange";
 import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
@@ -32,7 +33,7 @@ const LocationWorkspace = async function ({
     ...(search === undefined ? {} : { search }),
     ...(sort === undefined ? {} : { sort }),
   };
-  const { accountingPeriods, range } = await resolveLocationRange(
+  const { accountingPeriods, range, periods } = await resolveLocationRange(
     resolvedSearchParams,
     (canonicalRange) => routes.workspace({ ...listParams, ...canonicalRange }),
   );
@@ -50,8 +51,10 @@ const LocationWorkspace = async function ({
           params: {
             query: {
               ...query,
-              "Range.Start": range.startDate,
-              "Range.End": range.endDate,
+              "Range.Start": getDates(range.dateRange).start,
+              "Range.End": getDates(range.dateRange).end,
+              // Matches the transaction lists, which include later dates
+              IncludeLater: true,
             },
           },
         })
@@ -59,8 +62,8 @@ const LocationWorkspace = async function ({
           params: {
             query: {
               ...query,
-              "Range.Start": range.startAccountingPeriodId,
-              "Range.End": range.endAccountingPeriodId,
+              "Range.Start": periods.start,
+              "Range.End": periods.end,
             },
           },
         }),

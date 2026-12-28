@@ -46,6 +46,7 @@ public sealed class LocationController(
             : Ok(locationConverter.ToModel(await locationQueryService.GetDateRangeAsync(
                 query.Range.Start!.Value,
                 query.Range.End!.Value,
+                query.IncludeLater,
                 locationConverter.ToDomain(query.NameSearch, query.Sort, query),
                 cancellationToken)));
 
@@ -89,6 +90,7 @@ public sealed class LocationController(
             locationId,
             query.Range.Start!.Value,
             query.Range.End!.Value,
+            query.IncludeLater,
             cancellationToken);
         return range == null ? NotFound() : Ok(locationConverter.ToModel(range));
     }

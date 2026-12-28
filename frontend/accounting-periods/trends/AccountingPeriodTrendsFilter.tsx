@@ -1,97 +1,56 @@
 "use client";
 
-import type { AccountingPeriod } from "@/accounting-periods/types";
-import AccountingPeriodRangeFilter from "@/accounting-periods/AccountingPeriodRangeFilter";
-import type { AccountingPeriodTrendsSearchParams } from "@/accounting-periods/trends/AccountingPeriodTrends";
+import {
+  type DateRange,
+  dateRangeOptions,
+  defaultPeriodRange,
+} from "@/framework/routes/dateRange";
 import type { JSX } from "react";
 import ResetFiltersButton from "@/framework/view/ResetFiltersButton";
+import SegmentedControl from "@/framework/view/SegmentedControl";
 import WorkspaceHeader from "@/framework/view/WorkspaceHeader";
-import { getDefaultTrendAccountingPeriodRange } from "@/framework/routes/trendRange";
-import propertyName from "@/framework/data/propertyName";
 import useSearchParamUpdater from "@/framework/routes/useSearchParamUpdater";
-import { useSearchParams } from "next/navigation";
 
 /**
  * Props for the AccountingPeriodTrendsFilter component.
  */
 interface AccountingPeriodTrendsFilterProps {
-  readonly accountingPeriods: readonly AccountingPeriod[];
-  readonly disabled?: boolean;
+  readonly periodRange: DateRange;
+  readonly hasPeriods: boolean;
 }
 
 /**
- * Renders the trends filter card for the Accounting Periods view.
+ * Shows the accounting period trends page's title with its range controls, which need a period to choose from.
  */
 const AccountingPeriodTrendsFilter = function ({
-  accountingPeriods,
-  disabled = false,
+  periodRange,
+  hasPeriods,
 }: AccountingPeriodTrendsFilterProps): JSX.Element {
-  const defaultRange = getDefaultTrendAccountingPeriodRange(accountingPeriods);
-  const defaultStartAccountingPeriodId = defaultRange?.start ?? null;
-  const defaultEndAccountingPeriodId = defaultRange?.end ?? null;
-  const searchParams = useSearchParams();
-
-  const startAccountingPeriodIdParamName =
-    propertyName<AccountingPeriodTrendsSearchParams>("startAccountingPeriodId");
-  const endAccountingPeriodIdParamName =
-    propertyName<AccountingPeriodTrendsSearchParams>("endAccountingPeriodId");
-
-  const currentStartAccountingPeriodId =
-    searchParams.get(startAccountingPeriodIdParamName) ??
-    defaultStartAccountingPeriodId ??
-    "";
-  const currentEndAccountingPeriodId =
-    searchParams.get(endAccountingPeriodIdParamName) ??
-    defaultEndAccountingPeriodId ??
-    "";
-
   const updateParams = useSearchParamUpdater([]);
-
-  const hasActiveView =
-    currentStartAccountingPeriodId !== (defaultStartAccountingPeriodId ?? "") ||
-    currentEndAccountingPeriodId !== (defaultEndAccountingPeriodId ?? "");
-
-  const handleAccountingPeriodRangeChange = function (range: {
-    readonly start: string;
-    readonly end: string;
-  }): void {
-    updateParams((params) => {
-      params.set(startAccountingPeriodIdParamName, range.start);
-      params.set(endAccountingPeriodIdParamName, range.end);
-    });
-  };
-
-  const clearView = function (): void {
-    updateParams((params) => {
-      if (
-        defaultStartAccountingPeriodId !== null &&
-        defaultEndAccountingPeriodId !== null
-      ) {
-        params.set(
-          startAccountingPeriodIdParamName,
-          defaultStartAccountingPeriodId,
-        );
-        params.set(
-          endAccountingPeriodIdParamName,
-          defaultEndAccountingPeriodId,
-        );
-      } else {
-        params.delete(startAccountingPeriodIdParamName);
-        params.delete(endAccountingPeriodIdParamName);
-      }
-    });
-  };
-
   return (
     <WorkspaceHeader title="Accounting Period Trends" action={null}>
-      <AccountingPeriodRangeFilter
-        accountingPeriods={accountingPeriods}
-        startValue={currentStartAccountingPeriodId}
-        endValue={currentEndAccountingPeriodId}
-        onChange={handleAccountingPeriodRangeChange}
-        disabled={disabled}
-      />
-      <ResetFiltersButton active={hasActiveView} onClick={clearView} />
+      {hasPeriods ? (
+        <>
+          <SegmentedControl
+            label="Accounting period range"
+            value={periodRange}
+            options={dateRangeOptions}
+            onChange={(nextPeriodRange) => {
+              updateParams((params) => {
+                params.set("periodRange", nextPeriodRange);
+              });
+            }}
+          />
+          <ResetFiltersButton
+            active={periodRange !== defaultPeriodRange}
+            onClick={() => {
+              updateParams((params) => {
+                params.delete("periodRange");
+              });
+            }}
+          />
+        </>
+      ) : null}
     </WorkspaceHeader>
   );
 };

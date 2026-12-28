@@ -22,6 +22,10 @@ import {
 } from "@/transactions/workspace/useTransactionPostingPreview";
 import type { SxProps, Theme } from "@mui/material/styles";
 import dayjs, { type Dayjs } from "dayjs";
+import {
+  getPostingDateLimits,
+  isPostingDateValid,
+} from "@/transactions/postingHelpers";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import AccountEntryField from "@/accounts/AccountEntryField";
 import BalanceChangeChip from "@/framework/view/BalanceChangeChip";
@@ -30,11 +34,11 @@ import ErrorAlert from "@/framework/alerts/ErrorAlert";
 import UnpostTransactionForm from "@/transactions/workspace/UnpostTransactionForm";
 import { buildUrl } from "@/framework/routes/helpers";
 import { createPortal } from "react-dom";
-import { getMaximumDate } from "@/accounting-periods/helpers";
 import { getSelectedTransactionAccountDraft } from "@/transactions/workspace/accountBalanceEventDraft";
 import { isNotNullOrUndefined } from "@/framework/nullHelpers";
 import postTransaction from "@/transactions/workspace/postTransaction";
 import { useFrameHeaderSlot } from "@/transactions/workspace/TransactionSourceOrDestinationFrame";
+import { useRowFooterSlot } from "@/transactions/workspace/EntityAmountRow";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
 
 /**
@@ -101,8 +105,11 @@ const AccountBalanceEventFrame = function ({
         };
 
   const postedDate = account?.postedDate ?? null;
-  const previousBalance = balanceEvent?.previousBalance ?? null;
-  const newBalance = balanceEvent?.newBalance ?? null;
+  // Balances from before the last edit can belong to an account that is no longer the one chosen
+  const matchingEvent =
+    balanceEvent?.account.id === account?.accountId ? balanceEvent : null;
+  const previousBalance = matchingEvent?.previousBalance ?? null;
+  const newBalance = matchingEvent?.newBalance ?? null;
   const reportPostingDate = usePostingDateReporter();
   const postingAccountId =
     postedDate === null && canWrite && setAccount === null
@@ -141,17 +148,13 @@ const AccountBalanceEventFrame = function ({
     selectedAccount !== null || readOnlyAccount !== null;
   let helperContent = null;
   const headerSlot = useFrameHeaderSlot();
+  const rowFooterSlot = useRowFooterSlot();
   const accountingPeriod = useContext(PostingAccountingPeriodContext);
   const canUnpost = accountingPeriod?.isOpen ?? true;
-  const minimumPostingDate =
-    transaction === null ? null : dayjs(transaction.date);
-  const maximumPostingDate =
-    accountingPeriod === null ? null : getMaximumDate(accountingPeriod);
-  const isPostingDateValid =
-    date?.isValid() === true &&
-    (minimumPostingDate === null ||
-      !date.isBefore(minimumPostingDate, "day")) &&
-    (maximumPostingDate === null || !date.isAfter(maximumPostingDate, "day"));
+  const postingDateLimits = getPostingDateLimits(
+    transaction?.date ?? null,
+    accountingPeriod,
+  );
   const unpostAction =
     postedDate !== null &&
     canWrite &&
@@ -192,14 +195,13 @@ const AccountBalanceEventFrame = function ({
             label="Posted Date"
             value={date}
             setValue={setDate}
-            minDate={minimumPostingDate}
-            maxDate={maximumPostingDate}
+            {...postingDateLimits}
             errorMessage={state.dateErrors ?? null}
           />
           <Button
             variant="contained"
             loading={pending}
-            disabled={!isPostingDateValid || pending}
+            disabled={!isPostingDateValid(date, postingDateLimits) || pending}
             sx={{ minWidth: 120 }}
             onClick={() => {
               if (request === null) {
@@ -250,6 +252,33 @@ const AccountBalanceEventFrame = function ({
     />
   );
 
+  const hasBalances = previousBalance !== null && newBalance !== null;
+  const balanceContent = (
+    <Stack
+      spacing={1}
+      // Sits closer to the row above than the frame's other content does
+      sx={{ marginTop: isReadOnly && rowFooterSlot !== null ? -1 : 0 }}
+    >
+      <Stack
+        direction="row"
+        flexWrap="wrap"
+        useFlexGap
+        spacing={0.75}
+        alignItems="center"
+      >
+        {previousBalance === null || newBalance === null ? null : (
+          <BalanceChangeChip
+            label="Balance"
+            previousValue={previousBalance.postedBalance}
+            newValue={newBalance.postedBalance}
+          />
+        )}
+        {postedDate !== null ? helperContent : null}
+      </Stack>
+      {postedDate === null ? helperContent : null}
+    </Stack>
+  );
+
   return (
     <Stack spacing={1} sx={sx}>
       {unpostAction}
@@ -265,27 +294,13 @@ const AccountBalanceEventFrame = function ({
       ) : showAccountEntry ? (
         accountEntryField
       ) : null}
-      {hasSelectedAccount ? (
-        <>
-          <Stack
-            direction="row"
-            flexWrap="wrap"
-            useFlexGap
-            spacing={0.75}
-            alignItems="center"
-          >
-            {previousBalance === null || newBalance === null ? null : (
-              <BalanceChangeChip
-                label="Balance"
-                previousValue={previousBalance.postedBalance}
-                newValue={newBalance.postedBalance}
-              />
-            )}
-            {postedDate !== null ? helperContent : null}
-          </Stack>
-          {postedDate === null ? helperContent : null}
-        </>
-      ) : null}
+      {!hasSelectedAccount
+        ? null
+        : isReadOnly && rowFooterSlot !== null
+          ? hasBalances || helperContent !== null
+            ? createPortal(balanceContent, rowFooterSlot)
+            : null
+          : balanceContent}
     </Stack>
   );
 };

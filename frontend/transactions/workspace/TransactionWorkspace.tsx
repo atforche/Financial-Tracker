@@ -7,7 +7,7 @@ import ReturnLink from "@/framework/view/ReturnLink";
 import TransactionWorkspaceFilter from "@/transactions/workspace/TransactionWorkspaceFilter";
 import TransactionWorkspaceListFrame from "@/transactions/workspace/TransactionWorkspaceListFrame";
 import { Typography } from "@mui/material";
-import { getDefaultTrendDateRange } from "@/framework/routes/trendRange";
+import { defaultDateRange } from "@/framework/routes/dateRange";
 import { getTransactionWorkspaceListData } from "@/transactions/workspace/getTransactionWorkspaceData";
 import { normalizeFullyPosted } from "@/transactions/fullyPostedFilter";
 import { redirect } from "next/navigation";
@@ -26,10 +26,8 @@ interface TransactionWorkspaceSearchParams {
   accountNames?: string | readonly string[];
   transactionTypes?: TransactionType | readonly TransactionType[];
   fullyPosted?: string | readonly string[];
-  startDate?: string;
-  endDate?: string;
-  startAccountingPeriodId?: string;
-  endAccountingPeriodId?: string;
+  dateRange?: string;
+  periodRange?: string;
   sort?: TransactionSort | null;
   page?: number | string | null;
   selectedTransactionId?: string;
@@ -70,18 +68,14 @@ const TransactionWorkspace = async function ({
     !hasFilter &&
     [
       resolvedSearchParams.accountingPeriodIds,
-      resolvedSearchParams.startDate,
-      resolvedSearchParams.endDate,
-      resolvedSearchParams.startAccountingPeriodId,
-      resolvedSearchParams.endAccountingPeriodId,
+      resolvedSearchParams.dateRange,
+      resolvedSearchParams.periodRange,
     ].every((value) => typeof value === "undefined")
   ) {
-    const defaultRange = getDefaultTrendDateRange();
     redirect(
       routes.workspace({
         ...resolvedSearchParams,
-        startDate: defaultRange.start,
-        endDate: defaultRange.end,
+        dateRange: defaultDateRange,
       }),
     );
   }

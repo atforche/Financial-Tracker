@@ -1,17 +1,33 @@
 "use client";
 
-import {
-  Stack,
-  ToggleButton,
-  ToggleButtonGroup,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import { Stack, Typography } from "@mui/material";
 import DarkModeOutlined from "@mui/icons-material/DarkModeOutlined";
 import type { JSX } from "react";
 import LightModeOutlined from "@mui/icons-material/LightModeOutlined";
+import SegmentedControl from "@/framework/view/SegmentedControl";
 import SettingsBrightnessOutlined from "@mui/icons-material/SettingsBrightnessOutlined";
 import { useColorScheme } from "@mui/material/styles";
+
+const colorSchemeOptions = [
+  {
+    value: "system",
+    label: <SettingsBrightnessOutlined fontSize="small" />,
+    ariaLabel: "Use system color scheme",
+    tooltip: "System",
+  },
+  {
+    value: "light",
+    label: <LightModeOutlined fontSize="small" />,
+    ariaLabel: "Use light color scheme",
+    tooltip: "Light",
+  },
+  {
+    value: "dark",
+    label: <DarkModeOutlined fontSize="small" />,
+    ariaLabel: "Use dark color scheme",
+    tooltip: "Dark",
+  },
+] as const;
 
 /**
  * Selects whether the application follows the system color scheme or uses a fixed scheme.
@@ -28,34 +44,13 @@ const ColorSchemeSelector = function (): JSX.Element | null {
       <Typography variant="caption" color="text.secondary">
         Color scheme
       </Typography>
-      <ToggleButtonGroup
-        aria-label="Color scheme"
-        exclusive
-        fullWidth
-        size="small"
+      <SegmentedControl
+        label="Color scheme"
         value={mode}
-        onChange={(_, nextMode: typeof mode | null) => {
-          if (nextMode !== null) {
-            setMode(nextMode);
-          }
-        }}
-      >
-        <ToggleButton value="system" aria-label="Use system color scheme">
-          <Tooltip title="System">
-            <SettingsBrightnessOutlined fontSize="small" />
-          </Tooltip>
-        </ToggleButton>
-        <ToggleButton value="light" aria-label="Use light color scheme">
-          <Tooltip title="Light">
-            <LightModeOutlined fontSize="small" />
-          </Tooltip>
-        </ToggleButton>
-        <ToggleButton value="dark" aria-label="Use dark color scheme">
-          <Tooltip title="Dark">
-            <DarkModeOutlined fontSize="small" />
-          </Tooltip>
-        </ToggleButton>
-      </ToggleButtonGroup>
+        options={colorSchemeOptions}
+        onChange={setMode}
+        fullWidth
+      />
     </Stack>
   );
 };

@@ -1,8 +1,5 @@
-import type {
-  AccountingPeriod,
-  AccountingPeriodRange,
-} from "@/accounting-periods/types";
 import dayjs, { type Dayjs } from "dayjs";
+import type { AccountingPeriod } from "@/accounting-periods/types";
 import type { ComboBoxOption } from "@/framework/forms/ComboBoxEntryField";
 
 /**
@@ -54,34 +51,6 @@ const compareAccountingPeriods = function (
   second: AccountingPeriod,
 ): number {
   return getAccountingPeriodOrder(first) - getAccountingPeriodOrder(second);
-};
-
-/**
- * Updates one boundary of an accounting period range while preserving its order.
- */
-const updateAccountingPeriodRange = function (
-  range: AccountingPeriodRange,
-  boundary: keyof AccountingPeriodRange,
-  value: string,
-  accountingPeriods: readonly AccountingPeriod[],
-): AccountingPeriodRange {
-  const nextRange = { ...range, [boundary]: value };
-  const startPeriod = accountingPeriods.find(
-    (accountingPeriod) => accountingPeriod.id === nextRange.start,
-  );
-  const endPeriod = accountingPeriods.find(
-    (accountingPeriod) => accountingPeriod.id === nextRange.end,
-  );
-
-  if (
-    typeof startPeriod === "undefined" ||
-    typeof endPeriod === "undefined" ||
-    compareAccountingPeriods(startPeriod, endPeriod) > 0
-  ) {
-    return { start: value, end: value };
-  }
-
-  return nextRange;
 };
 
 /**
@@ -148,5 +117,4 @@ export {
   getMaximumDate,
   getDefaultDate,
   getNextAccountingPeriod,
-  updateAccountingPeriodRange,
 };

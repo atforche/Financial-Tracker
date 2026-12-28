@@ -48,7 +48,25 @@ public sealed class FundGoalController(
         }
         var totals = BalanceEventTotals.Calculate(result.Range,
             item => item.IsPosted, item => item.Type, item => item.Amount);
-        return Ok(new BalanceEventTotalsModel { TotalInflow = totals.TotalInflow, TotalOutflow = totals.TotalOutflow });
+        return Ok(new BalanceEventTotalsModel
+        {
+            TotalInflow = totals.TotalInflow,
+            TotalOutflow = totals.TotalOutflow,
+            AccountingPeriods = result.Range
+                .Where(item => item.IsPosted)
+                .GroupBy(item => item.AccountingPeriod.Id)
+                .Select(period =>
+                {
+                    var periodTotals = BalanceEventTotals.Calculate(period,
+                        item => item.IsPosted, item => item.Type, item => item.Amount);
+                    return new AccountingPeriodBalanceEventTotalsModel
+                    {
+                        AccountingPeriodId = period.Key.Value,
+                        TotalInflow = periodTotals.TotalInflow,
+                        TotalOutflow = periodTotals.TotalOutflow,
+                    };
+                }).ToList(),
+        });
     }
 
     /// <summary>

@@ -3,6 +3,7 @@ import {
   formatNamesAndNote,
 } from "@/balance-events/helpers";
 import type { AccountType } from "@/accounts/types";
+import type { AccountingPeriod } from "@/accounting-periods/types";
 import { BalanceEventType } from "@/balance-events/types";
 import type { Route } from "next";
 import { formatShortDate } from "@/framework/dateHelpers";
@@ -35,7 +36,12 @@ interface EntityEvent {
     | { readonly displayName: string }
     | readonly { readonly displayName: string }[];
   readonly destinations: readonly { readonly displayName: string }[];
-  readonly account?: { readonly type: AccountType };
+  readonly account?: {
+    readonly id: string;
+    readonly name: string;
+    readonly type: AccountType;
+  };
+  readonly accountingPeriod?: AccountingPeriod;
 }
 
 /**
