@@ -5,7 +5,6 @@ import {
   addFundAssignment as appendFundAssignment,
   autoAssignIncomeFundAssignments,
   createFundAssignmentDraft,
-  getContributionRemainingAmount,
   getExplicitFundAssignments,
   getFundOptionSecondaryLabel,
   getSuggestedAmount,
@@ -37,11 +36,12 @@ interface IncomeFundAssignmentPlannerProps {
   readonly fundAssignments: FundAssignmentDraft[];
   readonly setFundAssignments:
     ((fundAssignments: FundAssignmentDraft[]) => void) | null;
-  readonly baselineFundAssignments: FundAssignmentDraft[];
+  readonly remainingContributions?: ReadonlyMap<string, number> | undefined;
   readonly isPlanned: boolean;
   readonly readOnly?: boolean;
 }
 
+const noRemainingContributions: ReadonlyMap<string, number> = new Map();
 const emptyFundBalanceEvents: FundBalanceEvent[] = [];
 const emptyFundGoalBalanceEvents: FundGoalBalanceEvent[] = [];
 
@@ -58,7 +58,7 @@ const IncomeFundAssignmentPlanner = function ({
   totalAmountToAssign,
   fundAssignments,
   setFundAssignments,
-  baselineFundAssignments,
+  remainingContributions = noRemainingContributions,
   isPlanned,
   readOnly = false,
 }: IncomeFundAssignmentPlannerProps): JSX.Element {
@@ -101,12 +101,10 @@ const IncomeFundAssignmentPlanner = function ({
   };
 
   const sortFunds = function (left: Fund, right: Fund): number {
-    return sortFundsByRemainingAmount(left, right, (fundId: string) =>
-      getContributionRemainingAmount(
-        fundId,
-        fundGoals,
-        baselineFundAssignments,
-      ),
+    return sortFundsByRemainingAmount(
+      left,
+      right,
+      (fundId: string) => remainingContributions.get(fundId) ?? null,
     );
   };
 
@@ -125,8 +123,7 @@ const IncomeFundAssignmentPlanner = function ({
     const nextFundAssignments = autoAssignIncomeFundAssignments(
       totalAmountToAssign,
       funds,
-      fundGoals,
-      baselineFundAssignments,
+      remainingContributions,
       unassignedFund,
     );
     const assignmentsChanged =
@@ -175,11 +172,7 @@ const IncomeFundAssignmentPlanner = function ({
             totalAmountToAssign,
             fundAssignments,
             getExplicitAssignmentIndex(index),
-            getContributionRemainingAmount(
-              newFund.id,
-              fundGoals,
-              baselineFundAssignments,
-            ) ?? 0,
+            remainingContributions.get(newFund.id) ?? 0,
           );
           return {
             fundId: newFund.id,
@@ -292,11 +285,7 @@ const IncomeFundAssignmentPlanner = function ({
         getFundOptionSecondaryLabel={(fund) =>
           getFundOptionSecondaryLabel(
             "Remaining to assign",
-            getContributionRemainingAmount(
-              fund.id,
-              fundGoals,
-              baselineFundAssignments,
-            ),
+            remainingContributions.get(fund.id) ?? null,
           )
         }
         sortFunds={sortFunds}

@@ -1,5 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Domain.AccountingPeriods;
+using Domain.Funds;
+using Domain.Transactions;
 using Domain.Validation;
 
 namespace Domain.FundGoals;
@@ -9,7 +11,8 @@ namespace Domain.FundGoals;
 /// </summary>
 public sealed class FundGoalService(
     IAccountingPeriodBalanceHistoryRepository accountingPeriodBalanceHistoryRepository,
-    IFundGoalRepository fundGoalRepository)
+    IFundGoalRepository fundGoalRepository,
+    ITransactionRepository transactionRepository)
 {
     /// <summary>
     /// Attempts to create a Fund Goal.
@@ -152,6 +155,18 @@ public sealed class FundGoalService(
         }
         return results;
     }
+
+    /// <summary>
+    /// Gets the amount each Fund will receive toward its expected contribution once the planned income in the
+    /// Accounting Period has posted. Funds without any such income are omitted.
+    /// </summary>
+    public IReadOnlyDictionary<FundId, decimal> GetPendingContributions(AccountingPeriod accountingPeriod) =>
+        transactionRepository.GetUnpostedPlannedIncome(accountingPeriod.Id)
+            .SelectMany(transaction => transaction.Destinations)
+            .Where(destination => destination.PostedDate == null)
+            .SelectMany(destination => destination.FundAssignments)
+            .GroupBy(assignment => assignment.FundId)
+            .ToDictionary(assignments => assignments.Key, assignments => assignments.Sum(assignment => assignment.Amount));
 
     /// <summary>
     /// Validates configurable Fund Goal quantities.

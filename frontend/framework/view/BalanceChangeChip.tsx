@@ -26,21 +26,38 @@ const BalanceChangeChip = function ({
     <Chip
       variant="outlined"
       color={color}
+      // Wraps the amounts below the label where there is no room for both, rather than cutting them off
+      sx={{
+        height: "auto",
+        minHeight: 32,
+        maxWidth: "100%",
+        "& .MuiChip-label": { whiteSpace: "normal", py: 0.5 },
+      }}
       label={
         <Box
           component="span"
           sx={{
             display: "inline-flex",
+            flexWrap: "wrap",
             alignItems: "center",
             lineHeight: 1.2,
-            gap: 0.5,
+            columnGap: 0.5,
           }}
         >
-          <span>
-            {label}: {formatCurrency(previousValue)}
-          </span>
-          <ArrowForward aria-hidden="true" sx={{ fontSize: 16 }} />
-          <span>{formatCurrency(newValue)}</span>
+          <span>{label}:</span>
+          <Box
+            component="span"
+            sx={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 0.5,
+              whiteSpace: "nowrap",
+            }}
+          >
+            <span>{formatCurrency(previousValue)}</span>
+            <ArrowForward aria-hidden="true" sx={{ fontSize: 16 }} />
+            <span>{formatCurrency(newValue)}</span>
+          </Box>
         </Box>
       }
     />

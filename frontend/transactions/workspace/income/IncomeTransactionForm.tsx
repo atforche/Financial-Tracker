@@ -18,6 +18,11 @@ import {
 } from "react";
 import type { Fund, FundWithBalance } from "@/funds/types";
 import {
+  type FundAssignmentDraft,
+  getRemainingContributions,
+  updateUnassignedFundAmount,
+} from "@/funds/assignmentPlanner/helpers";
+import {
   type IncomeDestinationDraft,
   type IncomeSourceDraft,
   buildDestinationAccountFilter,
@@ -41,9 +46,9 @@ import IncomeTransactionSourceFrame from "@/transactions/workspace/income/Income
 import TransactionForm from "@/transactions/workspace/TransactionForm";
 import { getUnassignedFund } from "@/funds/helpers";
 import { isTrackedAccount } from "@/accounts/helpers";
-import { updateUnassignedFundAmount } from "@/funds/assignmentPlanner/helpers";
 
 const noExpectedIncomeSources: readonly ExpectedIncomeSource[] = [];
+const noFundAssignments: FundAssignmentDraft[] = [];
 
 /**
  * Represents the state of the income transaction form.
@@ -78,6 +83,7 @@ interface IncomeTransactionFormProps<RequestPayload> {
   readonly setSource: Dispatch<SetStateAction<IncomeSourceDraft>>;
   readonly destinations: IncomeDestinationDraft[];
   readonly setDestinations: Dispatch<SetStateAction<IncomeDestinationDraft[]>>;
+  readonly replacedFundAssignments?: FundAssignmentDraft[];
   readonly submitLabel: string;
   readonly state: TransactionFormState;
   readonly pending: boolean;
@@ -154,6 +160,7 @@ const IncomeTransactionForm = function <RequestPayload>({
   setSource,
   destinations,
   setDestinations,
+  replacedFundAssignments = noFundAssignments,
   submitLabel,
   state,
   pending,
@@ -190,6 +197,20 @@ const IncomeTransactionForm = function <RequestPayload>({
       ),
     );
   };
+
+  // Destinations share one set of goals, so each only fills what the others in this transaction leave over
+  const getDestinationRemainingContributions = (
+    index: number,
+  ): ReadonlyMap<string, number> =>
+    getRemainingContributions(
+      currentFundGoals,
+      replacedFundAssignments,
+      isPlanned
+        ? destinations.flatMap((destination, otherIndex) =>
+            otherIndex === index ? [] : destination.fundAssignments,
+          )
+        : [],
+    );
 
   const setSourceAccount = function (
     account: AccountBalanceEventDraft | null,
@@ -353,7 +374,9 @@ const IncomeTransactionForm = function <RequestPayload>({
                   fundAssignments,
                 }));
               }}
-              baselineFundAssignments={destination.baselineFundAssignments}
+              remainingContributions={getDestinationRemainingContributions(
+                index,
+              )}
               filter={buildDestinationAccountFilter(
                 accounts,
                 destinations,

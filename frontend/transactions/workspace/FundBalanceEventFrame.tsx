@@ -1,13 +1,13 @@
+import { Box, Stack } from "@mui/material";
 import type {
   Fund,
   FundBalanceEvent,
   FundBalanceEventDraft,
   FundWithBalance,
 } from "@/funds/types";
+import BalanceChangeChip from "@/framework/view/BalanceChangeChip";
 import FundEntryField from "@/funds/FundEntryField";
 import type { JSX } from "react";
-import { Stack } from "@mui/material";
-import TransactionBalanceDetails from "@/transactions/workspace/TransactionBalanceDetails";
 import { getSelectedTransactionFundDraft } from "@/transactions/workspace/fundBalanceEventDraft";
 
 /**
@@ -59,10 +59,13 @@ const FundBalanceEventFrame = function ({
         autoFocus={autoFocus}
       />
       {previousBalance === null || newBalance === null ? null : (
-        <TransactionBalanceDetails
-          previousPostedBalance={previousBalance.postedBalance}
-          newPostedBalance={newBalance.postedBalance}
-        />
+        <Box>
+          <BalanceChangeChip
+            label="Balance"
+            previousValue={previousBalance.postedBalance}
+            newValue={newBalance.postedBalance}
+          />
+        </Box>
       )}
     </Stack>
   );

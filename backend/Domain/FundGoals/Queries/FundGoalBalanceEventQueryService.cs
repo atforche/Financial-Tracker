@@ -49,9 +49,13 @@ public sealed class FundGoalBalanceEventQueryService(
         IReadOnlyCollection<FundGoalBalanceEvent> events = transactions
             .SelectMany(transaction => GetEvents(transaction, periods[transaction.AccountingPeriodId], funds, historiesByFundAndPeriod))
             .Where(balanceEvent => requestedFundIds.Contains(balanceEvent.Fund.Id)).ToList();
-        events = AddRemainingAmountToAssignToExpectedContribution(events);
         var requestedIds = requestedTransactions.Select(transaction => transaction.Id).ToHashSet();
-        return events.Where(balanceEvent => requestedIds.Contains(balanceEvent.TransactionId)).ToList();
+        IReadOnlyCollection<FundGoalBalanceEvent> requestedEvents = events.Where(balanceEvent => requestedIds.Contains(balanceEvent.TransactionId)).ToList();
+        IReadOnlyCollection<Transaction> periodTransactions = await transactionQueryRepository.GetForFundsAsync(
+            requestedTransactions.Select(transaction => transaction.AccountingPeriodId).Distinct().ToList(),
+            requestedFundIds,
+            cancellationToken);
+        return AddRemainingAmountToAssignToExpectedContribution(requestedEvents, periodTransactions);
     }
 
     /// <summary>
@@ -105,7 +109,7 @@ public sealed class FundGoalBalanceEventQueryService(
         IReadOnlyCollection<FundGoalBalanceEvent> events = transactions
             .SelectMany(transaction => GetEvents(transaction, accountingPeriod, funds, historiesByFundAndPeriod))
             .Where(balanceEvent => balanceEvent.Fund.Id == fundId).ToList();
-        return AddRemainingAmountToAssignToExpectedContribution(events, (fundGoal, balanceHistory))
+        return AddRemainingAmountToAssignToExpectedContribution(events, transactions, (fundGoal, balanceHistory))
             .OrderByDescending(item => !item.IsPosted)
             .ThenByDescending(item => item.IsPosted ? item.EventDate : item.TransactionDate)
             .ThenByDescending(item => item.IsPosted ? item.EventDateSequence : item.TransactionSequence)
@@ -120,10 +124,13 @@ public sealed class FundGoalBalanceEventQueryService(
         transactions.SelectMany(transaction => transaction.GetAllAffectedFundIds(null)).Distinct().ToList();
 
     /// <summary>
-    /// Enriches each event's historical totals with the remaining expected monthly contribution amounts.
+    /// Enriches each event's historical totals with the remaining expected monthly contribution amounts. These count the
+    /// contributions of every Transaction up to the event's own in Transaction order, posted or not, so they don't
+    /// change as Transactions post.
     /// </summary>
     private List<FundGoalBalanceEvent> AddRemainingAmountToAssignToExpectedContribution(
         IReadOnlyCollection<FundGoalBalanceEvent> events,
+        IReadOnlyCollection<Transaction> periodTransactions,
         (FundGoal? Goal, AccountingPeriodBalanceHistory History)? loaded = null)
     {
         var remainingByFundAndPeriod = new Dictionary<(FundId FundId, AccountingPeriodId PeriodId), decimal>();
@@ -164,22 +171,27 @@ public sealed class FundGoalBalanceEventQueryService(
 
         return events.Select(balanceEvent =>
         {
-            decimal expectedAmount = GetExpectedAmount(balanceEvent);
+            decimal previousRemaining = GetExpectedAmount(balanceEvent) - periodTransactions
+                .Where(transaction => transaction.AccountingPeriodId == balanceEvent.AccountingPeriod.Id
+                    && (transaction.Date, transaction.Sequence).CompareTo((balanceEvent.TransactionDate, balanceEvent.TransactionSequence)) < 0)
+                .Sum(transaction => transaction.GetExpectedContribution(balanceEvent.Fund.Id));
+            decimal newRemaining = previousRemaining - periodTransactions
+                .Where(transaction => transaction.Id == balanceEvent.TransactionId)
+                .Sum(transaction => transaction.GetExpectedContribution(balanceEvent.Fund.Id));
             return balanceEvent with
             {
-                PreviousTotals = AddRemainingAmount(balanceEvent.PreviousTotals, expectedAmount),
-                NewTotals = AddRemainingAmount(balanceEvent.NewTotals, expectedAmount),
+                PreviousTotals = AddRemainingAmount(balanceEvent.PreviousTotals, previousRemaining),
+                NewTotals = AddRemainingAmount(balanceEvent.NewTotals, newRemaining),
             };
         }).ToList();
     }
 
     /// <summary>
-    /// Calculates remaining expected monthly contribution amounts for a totals snapshot.
+    /// Adds the remaining expected monthly contribution amount, which is never negative, to a totals snapshot.
     /// </summary>
     private static FundGoalTotals? AddRemainingAmount(
         FundGoalTotals? totals,
-        decimal expectedAmount) => totals?.WithRemainingAmountToAssignToExpectedContribution(
-            Math.Max(expectedAmount - totals.AmountAssignedToExpectedContribution, 0));
+        decimal remainingAmount) => totals?.WithRemainingAmountToAssignToExpectedContribution(Math.Max(remainingAmount, 0));
 
     /// <summary>
     /// Retrieves interpreted Fund Goal balance events for a Transaction.

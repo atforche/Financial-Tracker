@@ -8,10 +8,6 @@ import type {
 } from "@/accounts/types";
 import { Button, Chip, Stack, Typography } from "@mui/material";
 import {
-  CanUnpostContext,
-  usePostingDateReporter,
-} from "@/transactions/workspace/useTransactionPostingPreviews";
-import {
   type JSX,
   startTransition,
   useActionState,
@@ -20,6 +16,10 @@ import {
   useState,
 } from "react";
 import type { PostTransactionRequest, Transaction } from "@/transactions/types";
+import {
+  PostingAccountingPeriodContext,
+  usePostingDateReporter,
+} from "@/transactions/workspace/useTransactionPostingPreview";
 import type { SxProps, Theme } from "@mui/material/styles";
 import dayjs, { type Dayjs } from "dayjs";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -30,6 +30,7 @@ import ErrorAlert from "@/framework/alerts/ErrorAlert";
 import UnpostTransactionForm from "@/transactions/workspace/UnpostTransactionForm";
 import { buildUrl } from "@/framework/routes/helpers";
 import { createPortal } from "react-dom";
+import { getMaximumDate } from "@/accounting-periods/helpers";
 import { getSelectedTransactionAccountDraft } from "@/transactions/workspace/accountBalanceEventDraft";
 import { isNotNullOrUndefined } from "@/framework/nullHelpers";
 import postTransaction from "@/transactions/workspace/postTransaction";
@@ -140,7 +141,17 @@ const AccountBalanceEventFrame = function ({
     selectedAccount !== null || readOnlyAccount !== null;
   let helperContent = null;
   const headerSlot = useFrameHeaderSlot();
-  const canUnpost = useContext(CanUnpostContext);
+  const accountingPeriod = useContext(PostingAccountingPeriodContext);
+  const canUnpost = accountingPeriod?.isOpen ?? true;
+  const minimumPostingDate =
+    transaction === null ? null : dayjs(transaction.date);
+  const maximumPostingDate =
+    accountingPeriod === null ? null : getMaximumDate(accountingPeriod);
+  const isPostingDateValid =
+    date?.isValid() === true &&
+    (minimumPostingDate === null ||
+      !date.isBefore(minimumPostingDate, "day")) &&
+    (maximumPostingDate === null || !date.isAfter(maximumPostingDate, "day"));
   const unpostAction =
     postedDate !== null &&
     canWrite &&
@@ -181,12 +192,14 @@ const AccountBalanceEventFrame = function ({
             label="Posted Date"
             value={date}
             setValue={setDate}
+            minDate={minimumPostingDate}
+            maxDate={maximumPostingDate}
             errorMessage={state.dateErrors ?? null}
           />
           <Button
             variant="contained"
             loading={pending}
-            disabled={request === null || pending}
+            disabled={!isPostingDateValid || pending}
             sx={{ minWidth: 120 }}
             onClick={() => {
               if (request === null) {

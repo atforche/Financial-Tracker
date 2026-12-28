@@ -14,10 +14,12 @@ type FundGoal = components["schemas"]["FundGoalModel"];
 type FundGoalProgress = components["schemas"]["FundGoalProgressModel"];
 
 /**
- * A Fund Goal paired with its calculated progress for the selected period.
+ * A Fund Goal paired with its calculated progress for the selected period, and the contribution it will receive once
+ * the period's planned income has posted.
  */
 interface FundGoalWithProgress extends FundGoal {
   readonly progress: FundGoalProgress;
+  readonly pendingContribution: number;
 }
 
 /**

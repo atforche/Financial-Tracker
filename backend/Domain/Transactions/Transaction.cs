@@ -211,6 +211,11 @@ public abstract class Transaction : Entity<TransactionId>
     }
 
     /// <summary>
+    /// Gets the amount this Transaction contributes toward the Fund's expected contribution, whether or not it has posted.
+    /// </summary>
+    public virtual decimal GetExpectedContribution(FundId fundId) => 0;
+
+    /// <summary>
     /// Constructs a new instance of this class
     /// </summary>
     internal Transaction(CreateTransactionRequest request, int sequence, TransactionType type)

@@ -79,6 +79,13 @@ public class IncomeTransaction : Transaction
         return [];
     }
 
+    /// <inheritdoc/>
+    public override decimal GetExpectedContribution(FundId fundId) => ExpectedIncomeSourceId == null
+        ? 0
+        : Destinations.SelectMany(destination => destination.FundAssignments)
+            .Where(assignment => assignment.FundId == fundId)
+            .Sum(assignment => assignment.Amount);
+
     /// <summary>
     /// Constructs a new instance of this class
     /// </summary>

@@ -24,14 +24,19 @@ const getDefaultAccountingPeriod = function (
 };
 
 /**
- * Gets the default date from an accounting period.
+ * Gets the default date from an accounting period: today during the period's own month, or otherwise its first day.
  */
 const getDefaultDate = function (
   accountingPeriod: AccountingPeriod | null,
 ): Dayjs | null {
-  return accountingPeriod !== null
-    ? dayjs(`${accountingPeriod.year}-${accountingPeriod.month}-01`)
-    : null;
+  if (accountingPeriod === null) {
+    return null;
+  }
+  const firstDay = dayjs(
+    `${accountingPeriod.year}-${accountingPeriod.month}-01`,
+  );
+  const today = dayjs().startOf("day");
+  return today.isSame(firstDay, "month") ? today : firstDay;
 };
 
 /**

@@ -9,6 +9,7 @@ import {
 } from "@/transactions/workspace/account/helpers";
 import type {
   AccountTransaction,
+  Transaction,
   UpdateTransactionRequest,
 } from "@/transactions/types";
 import { type JSX, useState } from "react";
@@ -22,6 +23,7 @@ import { useUpdateTransactionEditor } from "@/transactions/workspace/useTransact
  */
 interface UpdateAccountTransactionFormProps {
   readonly transaction: AccountTransaction;
+  readonly fullyPostedTransaction: Transaction;
   readonly transactionAccountingPeriod: AccountingPeriod;
   readonly accounts: AccountWithBalance[];
   readonly redirectUrl: string;
@@ -32,6 +34,7 @@ interface UpdateAccountTransactionFormProps {
  */
 const UpdateAccountTransactionForm = function ({
   transaction,
+  fullyPostedTransaction,
   transactionAccountingPeriod,
   accounts,
   redirectUrl,
@@ -44,6 +47,7 @@ const UpdateAccountTransactionForm = function ({
   );
   const formProps = useUpdateTransactionEditor({
     transaction,
+    savedPreview: fullyPostedTransaction,
     transactionAccountingPeriod,
     redirectUrl,
     resetDraft: (): void => {

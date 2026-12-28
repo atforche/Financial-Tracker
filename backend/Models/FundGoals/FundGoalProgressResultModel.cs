@@ -14,4 +14,9 @@ public sealed class FundGoalProgressResultModel
     /// Gets the calculated progress for the Fund Goal.
     /// </summary>
     public required FundGoalProgressModel Progress { get; init; }
+
+    /// <summary>
+    /// Gets the amount assigned to the Fund by planned income that has not posted, which the progress excludes.
+    /// </summary>
+    public required decimal PendingContribution { get; init; }
 }

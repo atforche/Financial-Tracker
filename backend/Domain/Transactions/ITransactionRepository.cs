@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Domain.AccountingPeriods;
 using Domain.Accounts;
 using Domain.Funds;
+using Domain.Transactions.Income;
 
 namespace Domain.Transactions;
 
@@ -39,6 +40,11 @@ public interface ITransactionRepository
     /// Attempts to get the Transaction with the specified ID.
     /// </summary>
     bool TryGetById(Guid id, [NotNullWhen(true)] out Transaction? transaction);
+
+    /// <summary>
+    /// Gets the planned Income Transactions in the specified Accounting Period with a Destination that has not posted.
+    /// </summary>
+    IReadOnlyCollection<IncomeTransaction> GetUnpostedPlannedIncome(AccountingPeriodId accountingPeriodId);
 
     /// <summary>
     /// Adds the provided Transaction to the repository
