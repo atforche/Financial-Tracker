@@ -99,6 +99,36 @@ public sealed class FundGoalContributionTests
     }
 
     /// <summary>
+    /// Planned income is a pending contribution until it posts, so other income in the period can plan around it.
+    /// Unplanned income and income in other periods never are.
+    /// </summary>
+    [Fact]
+    public async Task PlannedIncomeIsAPendingContributionUntilItPosts()
+    {
+        await using FinancialTrackerTestContext test = await FinancialTrackerTestContext.CreateAsync();
+        AccountHandle cash = await test.Accounts.Onboard("Cash").CreateAsync();
+        AccountHandle savings = await test.Accounts.Onboard("Savings").CreateAsync();
+        AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
+        FundHandle groceries = await test.Funds.Create("Groceries").In(july).WithGoal(200m).CreateAsync();
+        FundHandle travel = await test.Funds.Create("Travel").In(july).WithGoal(50m).CreateAsync();
+        AccountingPeriodHandle august = await test.Periods.Create(2026, 8).CreateAsync();
+        Guid employer = await test.Api.AddExpectedIncomeSourceAsync(july, "Employer", 100m);
+        TransactionHandle paycheck = await test.Transactions.Income().In(july).On(new DateOnly(2026, 7, 10)).For(100m).From("Employer").PlannedAs(employer)
+            .To(cash, groceries, 70m).To(savings, groceries, 30m).CreateAsync();
+        _ = await test.Transactions.Income().In(july).On(new DateOnly(2026, 7, 11)).For(40m).From("Family").To(cash, groceries).CreateAsync();
+
+        await AssertPendingAsync(test, july, groceries, 0m, 100m);
+        await AssertPendingAsync(test, july, travel, 0m, 0m);
+        await AssertPendingAsync(test, august, groceries, 0m, 0m);
+
+        await test.Transactions.PostAsync(paycheck, cash, new DateOnly(2026, 7, 10));
+        await AssertPendingAsync(test, july, groceries, 70m, 30m);
+
+        await test.Transactions.PostAsync(paycheck, savings, new DateOnly(2026, 7, 10));
+        await AssertPendingAsync(test, july, groceries, 100m, 0m);
+    }
+
+    /// <summary>
     /// Assigned and planned monthly contribution totals remain distinct across income, spending, fund transfers,
     /// and lifecycle actions. Transfers between two non-Unassigned funds move balances without counting as contributions.
     /// </summary>
@@ -193,6 +223,15 @@ public sealed class FundGoalContributionTests
         await AssertContributionTotalAsync(test, july, unassigned, 5m);
         await AssertAssignedAsync(test, july, phone, 100m);
         Assert.Equal(105m, (await test.Api.GetAsync<AccountingPeriodWithBalanceModel>($"/accounting-periods/{july.Id}")).ActualGoalContributions);
+    }
+
+    private static async Task AssertPendingAsync(FinancialTrackerTestContext test, AccountingPeriodHandle period, FundHandle fund, decimal assigned, decimal pending)
+    {
+        FundGoalProgressResultModel result = Assert.Single(
+            await test.Api.GetAsync<IReadOnlyCollection<FundGoalProgressResultModel>>($"/fund-goals/progress?accountingPeriodIds={period.Id}"),
+            item => item.FundGoal.Fund.Id == fund.Id);
+        Assert.Equal(assigned, result.Progress.Contribution?.AssignedAmount);
+        Assert.Equal(pending, result.PendingContribution);
     }
 
     private static async Task AssertAssignedAsync(FinancialTrackerTestContext test, AccountingPeriodHandle period, FundHandle fund, decimal assigned)

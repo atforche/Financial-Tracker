@@ -20,8 +20,6 @@ import type { Transaction } from "@/transactions/types";
 import TransactionSourceOrDestinationFrame from "@/transactions/workspace/TransactionSourceOrDestinationFrame";
 import { isTrackedAccount } from "@/accounts/helpers";
 
-const emptyFundAmounts: FundAssignmentDraft[] = [];
-
 /**
  * Props for the IncomeTransactionDestinationFrame component.
  */
@@ -39,7 +37,7 @@ interface IncomeTransactionDestinationFrameProps {
   readonly fundAssignments: FundAssignmentDraft[];
   readonly setFundAssignments:
     ((fundAssignments: FundAssignmentDraft[]) => void) | null;
-  readonly baselineFundAssignments?: FundAssignmentDraft[];
+  readonly remainingContributions?: ReadonlyMap<string, number> | undefined;
   readonly filter?: ((account: Account) => boolean) | null;
   readonly onRemove?: (() => void) | null;
   readonly color?: FrameColor;
@@ -70,7 +68,7 @@ const IncomeTransactionDestinationFrame = function ({
   setAmount,
   fundAssignments,
   setFundAssignments,
-  baselineFundAssignments = emptyFundAmounts,
+  remainingContributions,
   filter = null,
   onRemove = null,
   color = "info",
@@ -132,7 +130,7 @@ const IncomeTransactionDestinationFrame = function ({
           totalAmountToAssign={amount}
           fundAssignments={fundAssignments}
           setFundAssignments={readOnly ? null : setFundAssignments}
-          baselineFundAssignments={baselineFundAssignments}
+          remainingContributions={remainingContributions}
           isPlanned={isPlanned}
           readOnly={readOnly}
         />

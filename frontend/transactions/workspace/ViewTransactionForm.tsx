@@ -1,10 +1,11 @@
 "use client";
 
 import {
-  type AccountTransaction,
-  type IncomeTransaction,
-  type RefundTransaction,
-  type SpendingTransaction,
+  PostingAccountingPeriodContext,
+  PostingDateReporterContext,
+  useTransactionPostingPreview,
+} from "@/transactions/workspace/useTransactionPostingPreview";
+import {
   type Transaction,
   TransactionType,
   asAccountTransaction,
@@ -14,11 +15,6 @@ import {
   asRefundTransaction,
   asSpendingTransaction,
 } from "@/transactions/types";
-import {
-  CanUnpostContext,
-  PostingDateReporterContext,
-  useTransactionPostingPreviews,
-} from "@/transactions/workspace/useTransactionPostingPreviews";
 import {
   getDestinationsFromTransaction as getAccountDestinationsFromTransaction,
   getSourceFromTransaction as getAccountSourceFromTransaction,
@@ -67,6 +63,7 @@ import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
  */
 interface ViewTransactionFormProps {
   readonly transaction: Transaction;
+  readonly fullyPostedTransaction: Transaction;
   readonly transactionAccountingPeriod: AccountingPeriodWithExpectedIncomeSources;
   readonly funds: FundWithBalance[];
   readonly fundGoals: FundGoalWithProgress[];
@@ -82,6 +79,7 @@ const emptyFunds: FundWithBalance[] = [];
  */
 const ViewTransactionForm = function ({
   transaction,
+  fullyPostedTransaction,
   transactionAccountingPeriod,
   funds,
   fundGoals,
@@ -101,18 +99,10 @@ const ViewTransactionForm = function ({
   const fundTransaction = asFundTransaction(transaction);
   const balanceAdjustment = asBalanceAdjustment(transaction);
   const postedAccountCount = getPostedTransactionAccounts(transaction).length;
-  const { reportPostingDate, previews } =
-    useTransactionPostingPreviews(transaction);
-
-  /**
-   * Gets the transaction as it would be after posting the provided account on its chosen posting date,
-   * or the saved transaction when that posting is not being previewed.
-   */
-  const getPostingView = function (accountId: string | undefined): Transaction {
-    return (
-      (accountId === undefined ? undefined : previews[accountId]) ?? transaction
-    );
-  };
+  const { reportPostingDate, preview } = useTransactionPostingPreview(
+    transaction,
+    fullyPostedTransaction,
+  );
 
   let sourceContent: JSX.Element | JSX.Element[] | null = null;
   let destinationContent: JSX.Element[] = [];
@@ -124,16 +114,8 @@ const ViewTransactionForm = function ({
     spendingTransaction !== null
   ) {
     const source = getSpendingSourceFromTransaction(spendingTransaction);
-    const sourceAccountId = spendingTransaction.source.account.account.id;
-    const getSpendingView = (
-      accountId: string | undefined,
-    ): SpendingTransaction =>
-      asSpendingTransaction(getPostingView(accountId)) ?? spendingTransaction;
-    const getDestinationView = (index: number): SpendingTransaction =>
-      getSpendingView(
-        spendingTransaction.destinations[index]?.account?.account.id ??
-          sourceAccountId,
-      );
+    const spendingPreview =
+      asSpendingTransaction(preview) ?? spendingTransaction;
     const destinations =
       getSpendingDestinationsFromTransaction(spendingTransaction);
 
@@ -147,7 +129,7 @@ const ViewTransactionForm = function ({
         accounts={[]}
         transaction={spendingTransaction}
         account={source.account}
-        accountBalanceEvent={getSpendingView(sourceAccountId).source.account}
+        accountBalanceEvent={spendingPreview.source.account}
         setAccount={null}
         amount={source.amount}
         setAmount={null}
@@ -164,11 +146,9 @@ const ViewTransactionForm = function ({
         transaction={spendingTransaction}
         account={destination.account}
         accountBalanceEvent={
-          getDestinationView(index).destinations[index]?.account ?? null
+          spendingPreview.destinations[index]?.account ?? null
         }
-        fundBalanceEvents={
-          getDestinationView(index).destinations[index]?.fundAssignments
-        }
+        fundBalanceEvents={spendingPreview.destinations[index]?.fundAssignments}
         setAccount={null}
         location={destination.location}
         setLocation={null}
@@ -184,15 +164,7 @@ const ViewTransactionForm = function ({
   ) {
     const sources = getRefundSourcesFromTransaction(refundTransaction);
     const destination = getRefundDestinationFromTransaction(refundTransaction);
-    const destinationAccountId =
-      refundTransaction.destination.account.account.id;
-    const getRefundView = (accountId: string | undefined): RefundTransaction =>
-      asRefundTransaction(getPostingView(accountId)) ?? refundTransaction;
-    const getSourceView = (index: number): RefundTransaction =>
-      getRefundView(
-        refundTransaction.sources[index]?.account?.account.id ??
-          destinationAccountId,
-      );
+    const refundPreview = asRefundTransaction(preview) ?? refundTransaction;
     sourceAmount = getCurrencyTotal(sources.map((source) => source.amount));
     destinationAmount = sourceAmount;
     sourceContent = sources.map((source, index) => (
@@ -205,10 +177,8 @@ const ViewTransactionForm = function ({
         fundGoals={currentFundGoals}
         transaction={refundTransaction}
         account={source.account}
-        accountBalanceEvent={
-          getSourceView(index).sources[index]?.account ?? null
-        }
-        fundBalanceEvents={getSourceView(index).sources[index]?.fundAssignments}
+        accountBalanceEvent={refundPreview.sources[index]?.account ?? null}
+        fundBalanceEvents={refundPreview.sources[index]?.fundAssignments}
         setAccount={null}
         location={source.location}
         setLocation={null}
@@ -234,9 +204,7 @@ const ViewTransactionForm = function ({
         setAmount={null}
         title="Destination"
         accountLabel="Destination Account"
-        accountBalanceEvent={
-          getRefundView(destinationAccountId).destination.account
-        }
+        accountBalanceEvent={refundPreview.destination.account}
       />,
     ];
   } else if (
@@ -244,10 +212,7 @@ const ViewTransactionForm = function ({
     incomeTransaction !== null
   ) {
     const source = getIncomeSourceFromTransaction(incomeTransaction);
-    const getIncomeView = (accountId: string | undefined): IncomeTransaction =>
-      asIncomeTransaction(getPostingView(accountId)) ?? incomeTransaction;
-    const getDestinationView = (index: number): IncomeTransaction =>
-      getIncomeView(incomeTransaction.destinations[index]?.account.account.id);
+    const incomePreview = asIncomeTransaction(preview) ?? incomeTransaction;
     const destinations =
       getIncomeDestinationsFromTransaction(incomeTransaction);
 
@@ -261,10 +226,7 @@ const ViewTransactionForm = function ({
         accounts={[]}
         transaction={incomeTransaction}
         account={source.account}
-        accountBalanceEvent={
-          getIncomeView(incomeTransaction.source.account?.account.id).source
-            .account ?? null
-        }
+        accountBalanceEvent={incomePreview.source.account ?? null}
         setAccount={null}
         location={source.location}
         setLocation={null}
@@ -290,21 +252,14 @@ const ViewTransactionForm = function ({
         isPlanned={source.expectedIncomeSourceId !== null}
         transaction={incomeTransaction}
         account={destination.account}
-        accountBalanceEvent={
-          getDestinationView(index).destinations[index]?.account ?? null
-        }
-        fundBalanceEvents={
-          getDestinationView(index).destinations[index]?.fundAssignments
-        }
-        fundGoalBalanceEvents={
-          getDestinationView(index).destinations[index]?.fundGoals
-        }
+        accountBalanceEvent={incomePreview.destinations[index]?.account ?? null}
+        fundBalanceEvents={incomePreview.destinations[index]?.fundAssignments}
+        fundGoalBalanceEvents={incomePreview.destinations[index]?.fundGoals}
         setAccount={null}
         amount={destination.amount}
         setAmount={null}
         fundAssignments={destination.fundAssignments}
         setFundAssignments={null}
-        baselineFundAssignments={destination.baselineFundAssignments}
       />
     ));
   } else if (
@@ -312,10 +267,7 @@ const ViewTransactionForm = function ({
     accountTransaction !== null
   ) {
     const source = getAccountSourceFromTransaction(accountTransaction);
-    const getAccountView = (
-      accountId: string | undefined,
-    ): AccountTransaction =>
-      asAccountTransaction(getPostingView(accountId)) ?? accountTransaction;
+    const accountPreview = asAccountTransaction(preview) ?? accountTransaction;
     const destinations =
       getAccountDestinationsFromTransaction(accountTransaction);
 
@@ -329,10 +281,7 @@ const ViewTransactionForm = function ({
         accounts={[]}
         transaction={accountTransaction}
         account={source.account}
-        accountBalanceEvent={
-          getAccountView(accountTransaction.source.account?.account.id).source
-            .account ?? null
-        }
+        accountBalanceEvent={accountPreview.source.account ?? null}
         setAccount={null}
         location={source.location}
         setLocation={null}
@@ -349,9 +298,7 @@ const ViewTransactionForm = function ({
         transaction={accountTransaction}
         account={destination.account}
         accountBalanceEvent={
-          getAccountView(
-            accountTransaction.destinations[index]?.account?.account.id,
-          ).destinations[index]?.account ?? null
+          accountPreview.destinations[index]?.account ?? null
         }
         setAccount={null}
         location={destination.location}
@@ -399,7 +346,9 @@ const ViewTransactionForm = function ({
 
   return (
     <TransactionTypeProvider type={transaction.transactionType}>
-      <CanUnpostContext.Provider value={transactionAccountingPeriod.isOpen}>
+      <PostingAccountingPeriodContext.Provider
+        value={transactionAccountingPeriod}
+      >
         <PostingDateReporterContext.Provider value={reportPostingDate}>
           <TransactionForm
             readOnly
@@ -451,7 +400,7 @@ const ViewTransactionForm = function ({
             showSummary={transaction.transactionType === TransactionType.Income}
           />
         </PostingDateReporterContext.Provider>
-      </CanUnpostContext.Provider>
+      </PostingAccountingPeriodContext.Provider>
     </TransactionTypeProvider>
   );
 };

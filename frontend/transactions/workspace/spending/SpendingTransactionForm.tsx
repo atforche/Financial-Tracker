@@ -26,6 +26,7 @@ import SpendingTransactionSourceFrame from "@/transactions/workspace/spending/Sp
 import TransactionForm from "@/transactions/workspace/TransactionForm";
 import { getCurrencyTotal } from "@/framework/currencyHelpers";
 import { updateUnassignedFundAmount } from "@/funds/assignmentPlanner/helpers";
+import useFundBalancesOnDate from "@/funds/useFundBalancesOnDate";
 
 /**
  * Represents the state of the spending transaction form.
@@ -100,6 +101,9 @@ const SpendingTransactionForm = function <RequestPayload>({
 }: SpendingTransactionFormProps<RequestPayload>): JSX.Element {
   const transactionPreview =
     preview === null ? null : asSpendingTransaction(preview);
+  const fundBalancesOnDate = useFundBalancesOnDate(
+    (date ?? defaultDate)?.format("YYYY-MM-DD") ?? null,
+  );
   const unassignedFund =
     funds.find((fund) => fund.name === "Unassigned") ?? null;
   const currentFundGoals = fundGoals.filter(
@@ -191,6 +195,7 @@ const SpendingTransactionForm = function <RequestPayload>({
               }
               accounts={accounts}
               funds={funds}
+              fundBalancesOnDate={fundBalancesOnDate}
               fundGoals={currentFundGoals}
               transaction={null}
               account={destination.account}

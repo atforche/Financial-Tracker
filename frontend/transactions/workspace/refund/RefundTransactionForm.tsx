@@ -22,6 +22,7 @@ import SpendingTransactionSourceFrame from "@/transactions/workspace/spending/Sp
 import TransactionForm from "@/transactions/workspace/TransactionForm";
 import { getCurrencyTotal } from "@/framework/currencyHelpers";
 import { updateUnassignedFundAmount } from "@/funds/assignmentPlanner/helpers";
+import useFundBalancesOnDate from "@/funds/useFundBalancesOnDate";
 
 /**
  * Represents the state of the refund transaction form.
@@ -97,6 +98,9 @@ const RefundTransactionForm = function <RequestPayload>({
   const currentGoals = fundGoals.filter(
     (goal) => goal.accountingPeriod?.id === accountingPeriod?.id,
   );
+  const fundBalancesOnDate = useFundBalancesOnDate(
+    (date ?? defaultDate)?.format("YYYY-MM-DD") ?? null,
+  );
   const unassigned = funds.find((fund) => fund.name === "Unassigned") ?? null;
   const total = getCurrencyTotal(sources.map((source) => source.amount));
   const updateSource = (
@@ -139,6 +143,7 @@ const RefundTransactionForm = function <RequestPayload>({
               }
               accounts={accounts}
               funds={funds}
+              fundBalancesOnDate={fundBalancesOnDate}
               fundGoals={currentGoals}
               account={source.account}
               setAccount={(account) => {

@@ -32,6 +32,7 @@ import UpdateSpendingTransactionForm from "@/transactions/workspace/spending/Upd
  */
 interface UpdateTransactionFormProps {
   readonly transaction: Transaction;
+  readonly fullyPostedTransaction: Transaction;
   readonly transactionAccountingPeriod: AccountingPeriod;
   readonly accounts: AccountWithBalance[];
   readonly funds: FundWithBalance[];
@@ -46,6 +47,7 @@ interface UpdateTransactionFormProps {
  */
 const UpdateTransactionForm = function ({
   transaction,
+  fullyPostedTransaction,
   transactionAccountingPeriod,
   accounts,
   funds,
@@ -59,6 +61,7 @@ const UpdateTransactionForm = function ({
     form = (
       <UpdateIncomeTransactionForm
         transaction={transaction}
+        fullyPostedTransaction={fullyPostedTransaction}
         transactionAccountingPeriod={transactionAccountingPeriod}
         accounts={accounts}
         funds={funds}
@@ -71,6 +74,7 @@ const UpdateTransactionForm = function ({
     form = (
       <UpdateSpendingTransactionForm
         transaction={transaction}
+        fullyPostedTransaction={fullyPostedTransaction}
         transactionAccountingPeriod={transactionAccountingPeriod}
         accounts={accounts}
         funds={funds}
@@ -82,6 +86,7 @@ const UpdateTransactionForm = function ({
     form = (
       <UpdateRefundTransactionForm
         transaction={transaction}
+        fullyPostedTransaction={fullyPostedTransaction}
         transactionAccountingPeriod={transactionAccountingPeriod}
         accounts={accounts}
         funds={funds}
@@ -93,6 +98,7 @@ const UpdateTransactionForm = function ({
     form = (
       <UpdateAccountTransactionForm
         transaction={transaction}
+        fullyPostedTransaction={fullyPostedTransaction}
         transactionAccountingPeriod={transactionAccountingPeriod}
         accounts={accounts}
         redirectUrl={redirectUrl}

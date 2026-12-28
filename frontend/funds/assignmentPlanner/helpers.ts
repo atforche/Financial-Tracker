@@ -173,35 +173,38 @@ const deleteFundAssignment = function (
 };
 
 /**
- * Determines the remaining amount for a fund before the current assignment is applied.
+ * Gets what each fund with a planned contribution still needs, by fund ID. Planned income that hasn't posted counts as
+ * received, except for the saved assignments that the current transaction is replacing.
  */
-const getRemainingAmount = function (
-  remainingAmount: number | null | undefined,
-  baselineFundAssignments: readonly FundAssignmentDraft[],
-  fundId: string,
-): number | null {
-  if (isNullOrUndefined(remainingAmount)) {
-    return null;
-  }
-  const baselineAssignedAmount =
-    baselineFundAssignments.find((assignment) => assignment.fundId === fundId)
-      ?.amount ?? 0;
-  return getCurrencyTotal([remainingAmount, baselineAssignedAmount]);
-};
-
-/**
- * Gets the remaining contribution for a Fund Goal.
- */
-const getContributionRemainingAmount = function (
-  fundId: string,
-  fundGoals: FundGoalWithProgress[],
-  baselineFundAssignments: readonly FundAssignmentDraft[],
-): number | null {
-  const fundGoal = fundGoals.find((goal) => goal.fund.id === fundId);
-  return getRemainingAmount(
-    fundGoal?.progress.contribution?.remainingAmount,
-    baselineFundAssignments,
-    fundId,
+const getRemainingContributions = function (
+  fundGoals: readonly FundGoalWithProgress[],
+  replacedFundAssignments: readonly FundAssignmentDraft[],
+  otherFundAssignments: readonly FundAssignmentDraft[],
+): ReadonlyMap<string, number> {
+  const getAmount = (
+    fundAssignments: readonly FundAssignmentDraft[],
+    fundId: string,
+  ): number =>
+    getCurrencyTotal(
+      fundAssignments
+        .filter((assignment) => assignment.fundId === fundId)
+        .map((assignment) => assignment.amount),
+    );
+  return new Map(
+    fundGoals.flatMap(({ fund, progress, pendingContribution }) => {
+      const { contribution } = progress;
+      if (isNullOrUndefined(contribution)) {
+        return [];
+      }
+      const remainingAmount = getCurrencyTotal([
+        contribution.expectedAmount,
+        -contribution.assignedAmount,
+        -pendingContribution,
+        getAmount(replacedFundAssignments, fund.id),
+        -getAmount(otherFundAssignments, fund.id),
+      ]);
+      return [[fund.id, getMaximumCurrencyAmount(remainingAmount, 0)]];
+    }),
   );
 };
 
@@ -358,8 +361,7 @@ const addFundAssignment = function (
 const autoAssignIncomeFundAssignments = function (
   totalAmountToAssign: number | null,
   funds: readonly FundWithBalance[],
-  fundGoals: FundGoalWithProgress[],
-  baselineFundAssignments: readonly FundAssignmentDraft[],
+  remainingContributions: ReadonlyMap<string, number>,
   unassignedFund: Fund | null,
 ): FundAssignmentDraft[] {
   if (
@@ -369,27 +371,17 @@ const autoAssignIncomeFundAssignments = function (
     return updateUnassignedFundAmount(unassignedFund, totalAmountToAssign, []);
   }
 
-  const eligibleFunds = funds.filter((fund) => {
-    if (isUnassignedFund(fund.name)) {
-      return false;
-    }
-    const remainingAmount = getContributionRemainingAmount(
-      fund.id,
-      fundGoals,
-      baselineFundAssignments,
-    );
-    return (
-      remainingAmount !== null && compareCurrencyAmounts(remainingAmount, 0) > 0
-    );
-  });
+  const eligibleFunds = funds.filter(
+    (fund) =>
+      !isUnassignedFund(fund.name) &&
+      compareCurrencyAmounts(remainingContributions.get(fund.id) ?? 0, 0) > 0,
+  );
 
   const sortedFunds = [...eligibleFunds].sort((left, right) =>
-    sortFundsByRemainingAmount(left, right, (fundId) =>
-      getContributionRemainingAmount(
-        fundId,
-        fundGoals,
-        baselineFundAssignments,
-      ),
+    sortFundsByRemainingAmount(
+      left,
+      right,
+      (fundId) => remainingContributions.get(fundId) ?? null,
     ),
   );
   let remainingAmount = totalAmountToAssign;
@@ -402,11 +394,7 @@ const autoAssignIncomeFundAssignments = function (
 
     const amount = getMinimumCurrencyAmount(
       remainingAmount,
-      getContributionRemainingAmount(
-        fund.id,
-        fundGoals,
-        baselineFundAssignments,
-      ) ?? 0,
+      remainingContributions.get(fund.id) ?? 0,
     );
 
     assignments.push({
@@ -433,7 +421,7 @@ export {
   getAvailableFundCount,
   getExplicitFundAssignments,
   getFundOptionSecondaryLabel,
-  getContributionRemainingAmount,
+  getRemainingContributions,
   getEndingBalanceVariance,
   getUnassignedFundAmount,
   getSpendingGoalRemainingAmount,

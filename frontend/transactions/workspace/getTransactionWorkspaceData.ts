@@ -111,7 +111,11 @@ const getFundGoalsWithProgress = async function (
     params: { query: { accountingPeriodIds } },
   });
   return unwrapApiResponse(response, "Failed to fetch Fund Goal progress").map(
-    ({ fundGoal, progress }) => ({ ...fundGoal, progress }),
+    ({ fundGoal, progress, pendingContribution }) => ({
+      ...fundGoal,
+      progress,
+      pendingContribution,
+    }),
   );
 };
 

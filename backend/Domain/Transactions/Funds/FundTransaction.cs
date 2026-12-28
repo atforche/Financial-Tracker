@@ -50,6 +50,10 @@ public class FundTransaction : Transaction
         return [Source.Fund.Id, .. Destinations.Select(destination => destination.Fund.Id)];
     }
 
+    /// <inheritdoc/>
+    public override decimal GetExpectedContribution(FundId fundId) =>
+        AddToFundGoalTotals(new FundGoalTotals(fundId, 0, 0), reverse: false).AmountAssignedToExpectedContribution;
+
     /// <summary>
     /// Constructs a new instance of this class
     /// </summary>

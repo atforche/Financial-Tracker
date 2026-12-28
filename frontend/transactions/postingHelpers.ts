@@ -98,4 +98,13 @@ const getPostedTransactionAccounts = function (
     }));
 };
 
-export { getPostedTransactionAccounts };
+/**
+ * Gets the IDs of the accounts involved in the provided transaction that have not been posted.
+ */
+const getUnpostedAccountIds = function (transaction: Transaction): string[] {
+  return collectTransactionPostingAccounts(transaction)
+    .filter((account) => account.postedDate === null)
+    .map((account) => account.accountId);
+};
+
+export { getPostedTransactionAccounts, getUnpostedAccountIds };

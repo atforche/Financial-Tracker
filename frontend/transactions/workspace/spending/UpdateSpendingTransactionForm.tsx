@@ -10,6 +10,7 @@ import {
 } from "@/transactions/workspace/spending/helpers";
 import type {
   SpendingTransaction,
+  Transaction,
   UpdateTransactionRequest,
 } from "@/transactions/types";
 import type { AccountWithBalance } from "@/accounts/types";
@@ -24,6 +25,7 @@ import { useUpdateTransactionEditor } from "@/transactions/workspace/useTransact
  */
 interface UpdateSpendingTransactionFormProps {
   readonly transaction: SpendingTransaction;
+  readonly fullyPostedTransaction: Transaction;
   readonly transactionAccountingPeriod: AccountingPeriod;
   readonly accounts: AccountWithBalance[];
   readonly funds: FundWithBalance[];
@@ -36,6 +38,7 @@ interface UpdateSpendingTransactionFormProps {
  */
 const UpdateSpendingTransactionForm = function ({
   transaction,
+  fullyPostedTransaction,
   transactionAccountingPeriod,
   accounts,
   funds,
@@ -50,6 +53,7 @@ const UpdateSpendingTransactionForm = function ({
   );
   const formProps = useUpdateTransactionEditor({
     transaction,
+    savedPreview: fullyPostedTransaction,
     transactionAccountingPeriod,
     redirectUrl,
     resetDraft: (): void => {

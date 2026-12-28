@@ -4,6 +4,7 @@ using Domain.AccountingPeriods.Queries;
 using Domain.BalanceEvents;
 using Domain.FundGoals;
 using Domain.FundGoals.Queries;
+using Domain.Funds;
 using Domain.Validation;
 using Microsoft.AspNetCore.Mvc;
 using Models;
@@ -83,12 +84,14 @@ public sealed class FundGoalController(
             IReadOnlyDictionary<FundGoalId, FundGoalProgress> progressByFundGoalId = fundGoalService.GetProgresses(
                 fundGoals,
                 accountingPeriod);
+            IReadOnlyDictionary<FundId, decimal> pendingContributions = fundGoalService.GetPendingContributions(accountingPeriod);
             results.AddRange(fundGoals
                 .Where(fundGoal => progressByFundGoalId.ContainsKey(fundGoal.Id))
                 .Select(fundGoal => new FundGoalProgressResultModel
                 {
                     FundGoal = fundGoalConverter.ToModel(fundGoal),
                     Progress = fundGoalConverter.ToModel(progressByFundGoalId[fundGoal.Id]),
+                    PendingContribution = pendingContributions.GetValueOrDefault(fundGoal.Fund.Id),
                 }));
         }
         return Ok(results.OrderBy(result => result.FundGoal.Fund.Name).ThenBy(result => result.FundGoal.Id).ToList());

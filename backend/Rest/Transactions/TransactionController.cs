@@ -114,8 +114,7 @@ public sealed class TransactionController(
         CreateTransactionModel createTransactionModel,
         CancellationToken cancellationToken) =>
         await PreviewAsync(
-            () => TryCreate(createTransactionModel, "Unable to preview Transaction."),
-            postOnTransactionDate: true,
+            () => PostOnTransactionDateAsync(TryCreate(createTransactionModel, "Unable to preview Transaction.")),
             cancellationToken);
 
     /// <summary>
@@ -147,8 +146,7 @@ public sealed class TransactionController(
         UpdateTransactionModel updateTransactionModel,
         CancellationToken cancellationToken) =>
         await PreviewAsync(
-            () => TryUpdate(transactionId, updateTransactionModel, "Unable to preview Transaction."),
-            postOnTransactionDate: true,
+            () => PostOnTransactionDateAsync(TryUpdate(transactionId, updateTransactionModel, "Unable to preview Transaction.")),
             cancellationToken);
 
     /// <summary>
@@ -169,19 +167,18 @@ public sealed class TransactionController(
     }
 
     /// <summary>
-    /// Previews the provided Transaction as it would be immediately after posting it, including its
-    /// balance events, without saving the posting
+    /// Previews the provided Transaction as it would be immediately after posting it to each of the provided
+    /// Accounts, including its balance events, without saving the postings
     /// </summary>
     [HttpPost("{transactionId}/post/preview")]
     [ProducesResponseType(typeof(TransactionModel), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> PreviewPostAsync(
         Guid transactionId,
-        PostTransactionModel postTransactionModel,
+        IReadOnlyCollection<PostTransactionModel> postTransactionModels,
         CancellationToken cancellationToken) =>
         await PreviewAsync(
-            () => TryPost(transactionId, postTransactionModel, "Unable to preview posting Transaction."),
-            postOnTransactionDate: false,
+            () => PostAllAsync(transactionId, postTransactionModels, "Unable to preview posting Transaction."),
             cancellationToken);
 
     /// <summary>
@@ -360,26 +357,19 @@ public sealed class TransactionController(
     }
 
     /// <summary>
-    /// Applies a change and returns the resulting Transaction without keeping the change. Saving rewrites the
+    /// Saves a change and returns the resulting Transaction without keeping the change. Saving rewrites the
     /// balance histories, so the change is saved inside a database transaction, read back through this
-    /// request's context, and then rolled back. Unposted Transactions have no balances, so when requested,
-    /// each unposted Account is first posted on the Transaction's date.
+    /// request's context, and then rolled back.
     /// </summary>
     private async Task<IActionResult> PreviewAsync(
-        Func<TransactionChangeResult> applyChange,
-        bool postOnTransactionDate,
+        Func<Task<TransactionChangeResult>> saveChange,
         CancellationToken cancellationToken)
     {
         await using IDbContextTransaction databaseTransaction = await unitOfWork.BeginTransactionAsync(cancellationToken: cancellationToken);
-        TransactionChangeResult result = applyChange();
+        TransactionChangeResult result = await saveChange();
         if (result.Problem != null)
         {
             return new UnprocessableEntityObjectResult(result.Problem);
-        }
-        await unitOfWork.SaveChangesAsync();
-        if (postOnTransactionDate)
-        {
-            await PostUnpostedAccountsOnTransactionDateAsync(result.Transaction);
         }
         TransactionDetails details = await transactionQueryService.GetDetailsByIdInCurrentContextAsync(
                 result.Transaction.Id.Value,
@@ -387,6 +377,46 @@ public sealed class TransactionController(
             ?? throw new InvalidOperationException("The previewed Transaction could not be read back.");
         await databaseTransaction.RollbackAsync(cancellationToken);
         return Ok(transactionConverter.ToModel(details));
+    }
+
+    /// <summary>
+    /// Saves a successful change and then posts each unposted Account on the Transaction's date, since unposted
+    /// Transactions have no balances.
+    /// </summary>
+    private async Task<TransactionChangeResult> PostOnTransactionDateAsync(TransactionChangeResult result)
+    {
+        if (result.Problem == null)
+        {
+            await unitOfWork.SaveChangesAsync();
+            await PostUnpostedAccountsOnTransactionDateAsync(result.Transaction);
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// Saves posting the Transaction to each of the provided Accounts, stopping at the first that is not valid.
+    /// </summary>
+    private async Task<TransactionChangeResult> PostAllAsync(
+        Guid transactionId,
+        IReadOnlyCollection<PostTransactionModel> postTransactionModels,
+        string title)
+    {
+        TransactionChangeResult result = transactionRepository.TryGetById(transactionId, out Transaction? transaction)
+            ? TransactionChangeResult.Success(transaction)
+            : TransactionChangeResult.NotFound(title, transactionId);
+        foreach (PostTransactionModel postTransactionModel in postTransactionModels)
+        {
+            if (result.Problem != null)
+            {
+                break;
+            }
+            result = TryPost(transactionId, postTransactionModel, title);
+            if (result.Problem == null)
+            {
+                await unitOfWork.SaveChangesAsync();
+            }
+        }
+        return result;
     }
 
     private static string ResolveValidationErrorPath(string path) => path switch

@@ -7,6 +7,7 @@ import PageLayout from "@/framework/view/PageLayout";
 import TransactionWorkspacePageHeader from "@/transactions/workspace/TransactionWorkspacePageHeader";
 import type { TransactionWorkspaceSearchParams } from "@/transactions/workspace/TransactionWorkspace";
 import ViewTransactionForm from "@/transactions/workspace/ViewTransactionForm";
+import getFullyPostedTransaction from "@/transactions/workspace/getFullyPostedTransaction";
 import getTransactionPageBackLink from "@/transactions/workspace/getTransactionPageBackLink";
 import { redirect } from "next/navigation";
 import routes from "@/transactions/routes";
@@ -46,9 +47,10 @@ const TransactionWorkspaceDetailPage = async function ({
     redirect(back.href);
   }
 
-  const referenceData = await getTransactionWorkspaceDetailReferenceData(
-    transaction.accountingPeriodId,
-  );
+  const [referenceData, fullyPostedTransaction] = await Promise.all([
+    getTransactionWorkspaceDetailReferenceData(transaction.accountingPeriodId),
+    getFullyPostedTransaction(transaction),
+  ]);
 
   return (
     <PageLayout>
@@ -59,6 +61,7 @@ const TransactionWorkspaceDetailPage = async function ({
       />
       <ViewTransactionForm
         transaction={transaction}
+        fullyPostedTransaction={fullyPostedTransaction}
         transactionAccountingPeriod={referenceData.accountingPeriod}
         funds={referenceData.funds}
         fundGoals={referenceData.fundGoals}
