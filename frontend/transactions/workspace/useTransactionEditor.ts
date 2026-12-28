@@ -132,6 +132,7 @@ const useUpdateTransactionEditor = function ({
   resetDraft,
   buildRequest,
   dateState,
+  savedPreview = transaction,
 }: {
   readonly transaction: Transaction;
   readonly transactionAccountingPeriod: AccountingPeriod;
@@ -150,6 +151,11 @@ const useUpdateTransactionEditor = function ({
     readonly date: Dayjs | null;
     readonly setDate: Dispatch<SetStateAction<Dayjs | null>>;
   };
+
+  /**
+   * The saved transaction with its accounts posted, for transactions that have no balances until they are.
+   */
+  readonly savedPreview?: Transaction;
 }): TransactionEditorFormProps<UpdateTransactionRequest> {
   const router = useRouter();
   const formRef = useRef<HTMLDivElement | null>(null);
@@ -168,7 +174,7 @@ const useUpdateTransactionEditor = function ({
   const request = buildRequest(transactionAccountingPeriod, date, note);
   const preview = useTransactionPreview(
     request === null ? null : { transactionId: transaction.id, request },
-    transaction,
+    savedPreview,
   );
 
   return {

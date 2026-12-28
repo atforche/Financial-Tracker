@@ -9,10 +9,12 @@ import {
   type IncomeSourceDraft,
   buildUpdateRequest,
   getDestinationsFromTransaction,
+  getPlannedFundAssignments,
   getSourceFromTransaction,
 } from "@/transactions/workspace/income/helpers";
 import type {
   IncomeTransaction,
+  Transaction,
   UpdateTransactionRequest,
 } from "@/transactions/types";
 import { type JSX, useState } from "react";
@@ -27,6 +29,7 @@ import { useUpdateTransactionEditor } from "@/transactions/workspace/useTransact
  */
 interface UpdateIncomeTransactionFormProps {
   readonly transaction: IncomeTransaction;
+  readonly fullyPostedTransaction: Transaction;
   readonly transactionAccountingPeriod: AccountingPeriod;
   readonly accounts: AccountWithBalance[];
   readonly funds: FundWithBalance[];
@@ -40,6 +43,7 @@ interface UpdateIncomeTransactionFormProps {
  */
 const UpdateIncomeTransactionForm = function ({
   transaction,
+  fullyPostedTransaction,
   transactionAccountingPeriod,
   accounts,
   funds,
@@ -55,6 +59,7 @@ const UpdateIncomeTransactionForm = function ({
   );
   const formProps = useUpdateTransactionEditor({
     transaction,
+    savedPreview: fullyPostedTransaction,
     transactionAccountingPeriod,
     redirectUrl,
     resetDraft: (): void => {
@@ -84,6 +89,7 @@ const UpdateIncomeTransactionForm = function ({
       setSource={setSource}
       destinations={destinations}
       setDestinations={setDestinations}
+      replacedFundAssignments={getPlannedFundAssignments(transaction)}
     />
   );
 };

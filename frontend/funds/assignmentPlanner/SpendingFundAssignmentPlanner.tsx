@@ -14,6 +14,7 @@ import {
 import { type JSX, useEffect } from "react";
 import BalanceChangeChip from "@/framework/view/BalanceChangeChip";
 import FundAssignmentPlanner from "@/funds/assignmentPlanner/FundAssignmentPlanner";
+import type { FundBalancesOnDate } from "@/funds/useFundBalancesOnDate";
 import type { FundGoalWithProgress } from "@/fund-goals/types";
 import { Stack } from "@mui/material";
 import { compareCurrencyAmounts } from "@/framework/currencyHelpers";
@@ -25,6 +26,7 @@ import { getUnassignedFund } from "@/funds/helpers";
 interface SpendingFundAssignmentPlannerProps {
   readonly funds: FundWithBalance[];
   readonly fundGoals: FundGoalWithProgress[];
+  readonly fundBalancesOnDate?: FundBalancesOnDate | null;
   readonly fundBalanceEvents?: FundBalanceEvent[];
   readonly totalAmountToAssign: number | null;
   readonly fundAssignments: FundAssignmentDraft[];
@@ -37,11 +39,12 @@ const emptyFundBalanceEvents: FundBalanceEvent[] = [];
 
 /**
  * Displays the fund assignment planner for spending transactions. Shows each fund's goal change from its
- * balance event once it has posted.
+ * balance event once it has posted, and what each fund could spend on the transaction's date while choosing one.
  */
 const SpendingFundAssignmentPlanner = function ({
   funds,
   fundGoals,
+  fundBalancesOnDate = null,
   fundBalanceEvents = emptyFundBalanceEvents,
   totalAmountToAssign,
   fundAssignments,
@@ -88,14 +91,13 @@ const SpendingFundAssignmentPlanner = function ({
       : explicitFundAssignments;
 
   const sortFunds = function (left: Fund, right: Fund): number {
-    return sortFundsByRemainingAmount(left, right, (fundId: string) => {
-      const fund = funds.find((candidate) => candidate.id === fundId);
-      return getEndingBalanceVariance(
+    return sortFundsByRemainingAmount(left, right, (fundId: string) =>
+      getEndingBalanceVariance(
         fundId,
         fundGoals,
-        fund?.currentBalance.postedBalance ?? 0,
-      );
-    });
+        fundBalancesOnDate?.balances[fundId] ?? 0,
+      ),
+    );
   };
 
   const addFundAssignment = function (): void {
@@ -206,15 +208,15 @@ const SpendingFundAssignmentPlanner = function ({
       singleAssignmentAmountReadOnly
       fundLabel="Fund Assignment"
       getFundOptionSecondaryLabel={(fund) => {
-        const fundWithBalance = funds.find(
-          (candidate) => candidate.id === fund.id,
-        );
+        if (fundBalancesOnDate === null) {
+          return null;
+        }
         return getFundOptionSecondaryLabel(
           "Remaining to spend",
           getEndingBalanceVariance(
             fund.id,
             fundGoals,
-            fundWithBalance?.currentBalance.postedBalance ?? 0,
+            fundBalancesOnDate.balances[fund.id] ?? 0,
           ),
         );
       }}

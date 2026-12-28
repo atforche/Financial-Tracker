@@ -30,6 +30,7 @@ import type { FundAssignmentDraft } from "@/funds/assignmentPlanner/helpers";
 import type { FundBalanceEvent } from "@/funds/types";
 import { getTransactionAccountDraftFromTransactionAccount } from "@/transactions/workspace/accountBalanceEventDraft";
 import { hasIncompleteFundAssignments } from "@/funds/helpers";
+import { isNullOrUndefined } from "@/framework/nullHelpers";
 import { isTrackedAccountType } from "@/accounts/helpers";
 
 /**
@@ -66,7 +67,6 @@ interface IncomeDestinationDraft {
   readonly account: AccountBalanceEventDraft | null;
   readonly amount: number | null;
   readonly fundAssignments: FundAssignmentDraft[];
-  readonly baselineFundAssignments: FundAssignmentDraft[];
 }
 
 /**
@@ -118,7 +118,6 @@ const createEmptyDestination = function (): IncomeDestinationDraft {
     account: null,
     amount: null,
     fundAssignments: [],
-    baselineFundAssignments: [],
   };
 };
 
@@ -425,16 +424,21 @@ const getDestinationsFromTransaction = function (
       fundAssignments: destination.fundAssignments.map(
         getFundAssignmentFromTransactionFund,
       ),
-      // Only planned income counted toward Fund Goals, so only it is added back to their remaining contributions
-      baselineFundAssignments:
-        transaction.expectedIncomeSourceId === null ||
-        typeof transaction.expectedIncomeSourceId === "undefined"
-          ? []
-          : destination.fundAssignments.map(
-              getFundAssignmentFromTransactionFund,
-            ),
     }),
   );
+};
+
+/**
+ * Gets the saved fund assignments that count toward Fund Goals, which only planned income's do.
+ */
+const getPlannedFundAssignments = function (
+  transaction: IncomeTransaction,
+): FundAssignmentDraft[] {
+  return isNullOrUndefined(transaction.expectedIncomeSourceId)
+    ? []
+    : transaction.destinations.flatMap((destination) =>
+        destination.fundAssignments.map(getFundAssignmentFromTransactionFund),
+      );
 };
 
 export type {
@@ -454,6 +458,7 @@ export {
   createEmptyDestination,
   getDestinationsFromTransaction,
   getNetIncomeAmount,
+  getPlannedFundAssignments,
   getSourceFromTransaction,
   validateFundAssignments,
   validateDestination,

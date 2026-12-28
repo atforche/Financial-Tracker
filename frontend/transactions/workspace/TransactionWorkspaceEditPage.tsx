@@ -7,6 +7,7 @@ import PageLayout from "@/framework/view/PageLayout";
 import TransactionWorkspacePageHeader from "@/transactions/workspace/TransactionWorkspacePageHeader";
 import type { TransactionWorkspaceSearchParams } from "@/transactions/workspace/TransactionWorkspace";
 import UpdateTransactionForm from "@/transactions/workspace/UpdateTransactionForm";
+import getFullyPostedTransaction from "@/transactions/workspace/getFullyPostedTransaction";
 import getTransactionPageBackLink from "@/transactions/workspace/getTransactionPageBackLink";
 import { redirect } from "next/navigation";
 import routes from "@/transactions/routes";
@@ -59,6 +60,8 @@ const TransactionWorkspaceEditPage = async function ({
     );
   }
 
+  const fullyPostedTransaction = await getFullyPostedTransaction(transaction);
+
   return (
     <PageLayout>
       <TransactionWorkspacePageHeader
@@ -68,6 +71,7 @@ const TransactionWorkspaceEditPage = async function ({
       />
       <UpdateTransactionForm
         transaction={transaction}
+        fullyPostedTransaction={fullyPostedTransaction}
         transactionAccountingPeriod={transactionAccountingPeriod}
         accounts={referenceData.accounts}
         funds={referenceData.funds}

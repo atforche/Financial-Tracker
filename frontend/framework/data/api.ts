@@ -1019,8 +1019,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Previews the provided Transaction as it would be immediately after posting it, including its
-         *     balance events, without saving the posting
+         * Previews the provided Transaction as it would be immediately after posting it to each of the provided
+         *     Accounts, including its balance events, without saving the postings
          */
         post: {
             parameters: {
@@ -1033,9 +1033,9 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["PostTransactionModel"];
-                    "text/json": components["schemas"]["PostTransactionModel"];
-                    "application/*+json": components["schemas"]["PostTransactionModel"];
+                    "application/json": components["schemas"]["PostTransactionModel"][];
+                    "text/json": components["schemas"]["PostTransactionModel"][];
+                    "application/*+json": components["schemas"]["PostTransactionModel"][];
                 };
             };
             responses: {
@@ -5254,6 +5254,11 @@ export interface components {
             fundGoal: components["schemas"]["FundGoalModel"];
             /** @description Gets the calculated progress for the Fund Goal. */
             progress: components["schemas"]["FundGoalProgressModel"];
+            /**
+             * Format: double
+             * @description Gets the amount assigned to the Fund by planned income that has not posted, which the progress excludes.
+             */
+            pendingContribution: number;
         };
         /** @description Model representing assignment and spending totals for a Fund Goal. */
         FundGoalTotalsModel: {

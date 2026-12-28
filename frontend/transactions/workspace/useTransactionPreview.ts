@@ -23,17 +23,17 @@ interface TransactionPreview {
  * Previews the transaction the provided payload would produce once saved, including its balances.
  * Returns null while there is no valid payload or the latest preview does not match the current payload,
  * so callers only ever display balances that match what is being edited. When editing a saved
- * transaction, it serves as the preview for the initial payload, since that payload reproduces it.
+ * transaction, the saved preview is used for the initial payload, since that payload reproduces it.
  */
 const useTransactionPreview = function (
   payload: TransactionPreviewPayload | null,
-  savedTransaction: Transaction | null = null,
+  savedPreview: Transaction | null = null,
 ): Transaction | null {
   const payloadKey = payload === null ? null : JSON.stringify(payload);
   const [preview, setPreview] = useState<TransactionPreview | null>(() =>
-    payloadKey === null || savedTransaction === null
+    payloadKey === null || savedPreview === null
       ? null
-      : { payloadKey, transaction: savedTransaction },
+      : { payloadKey, transaction: savedPreview },
   );
   const latestPayload = useRef(payload);
   const latestPreviewKey = useRef(preview?.payloadKey ?? null);

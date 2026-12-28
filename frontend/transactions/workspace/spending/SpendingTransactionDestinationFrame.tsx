@@ -10,6 +10,7 @@ import type { Location, LocationDraft } from "@/locations/types";
 import CurrencyEntryField from "@/framework/forms/CurrencyEntryField";
 import type { FrameColor } from "@/transactions/workspace/TransactionSection";
 import type { FundAssignmentDraft } from "@/funds/assignmentPlanner/helpers";
+import type { FundBalancesOnDate } from "@/funds/useFundBalancesOnDate";
 import type { FundGoalWithProgress } from "@/fund-goals/types";
 import type { JSX } from "react";
 import SpendingFundAssignmentPlanner from "@/funds/assignmentPlanner/SpendingFundAssignmentPlanner";
@@ -46,6 +47,7 @@ interface SpendingTransactionDestinationFrameProps {
   readonly color?: FrameColor;
   readonly fundAssignmentsValid?: boolean;
   readonly accountBalanceEvent?: AccountBalanceEvent | null;
+  readonly fundBalancesOnDate?: FundBalancesOnDate | null;
   readonly fundBalanceEvents?: FundBalanceEvent[] | undefined;
   readonly readOnly?: boolean;
   readonly autoFocus?: boolean;
@@ -80,6 +82,7 @@ const SpendingTransactionDestinationFrame = function ({
   color = "info",
   fundAssignmentsValid = true,
   accountBalanceEvent = null,
+  fundBalancesOnDate = null,
   fundBalanceEvents = emptyFundBalanceEvents,
   readOnly = false,
   autoFocus = false,
@@ -132,6 +135,7 @@ const SpendingTransactionDestinationFrame = function ({
       <SpendingFundAssignmentPlanner
         funds={funds}
         fundGoals={fundGoals}
+        fundBalancesOnDate={fundBalancesOnDate}
         fundBalanceEvents={fundBalanceEvents}
         totalAmountToAssign={amount}
         fundAssignments={fundAssignments}

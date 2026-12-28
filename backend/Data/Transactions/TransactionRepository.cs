@@ -67,6 +67,15 @@ public class TransactionRepository(DatabaseContext databaseContext) : ITransacti
     }
 
     /// <inheritdoc/>
+    public IReadOnlyCollection<IncomeTransaction> GetUnpostedPlannedIncome(AccountingPeriodId accountingPeriodId) =>
+        databaseContext.Transactions.OfType<IncomeTransaction>()
+            .Where(transaction => transaction.AccountingPeriodId == accountingPeriodId
+                && transaction.ExpectedIncomeSourceId != null
+                && transaction.Destinations.Any(destination => destination.PostedDate == null))
+            .AsSplitQuery()
+            .ToList();
+
+    /// <inheritdoc/>
     public void Add(Transaction transaction) => databaseContext.Add(transaction);
 
     /// <inheritdoc/>
