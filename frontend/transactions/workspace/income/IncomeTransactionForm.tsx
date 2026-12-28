@@ -72,8 +72,8 @@ interface IncomeTransactionFormProps<RequestPayload> {
   readonly date: Dayjs | null;
   readonly setDate: Dispatch<SetStateAction<Dayjs | null>>;
   readonly defaultDate: Dayjs | null;
-  readonly description: string;
-  readonly setDescription: Dispatch<SetStateAction<string>>;
+  readonly note: string;
+  readonly setNote: Dispatch<SetStateAction<string>>;
   readonly source: IncomeSourceDraft;
   readonly setSource: Dispatch<SetStateAction<IncomeSourceDraft>>;
   readonly destinations: IncomeDestinationDraft[];
@@ -148,8 +148,8 @@ const IncomeTransactionForm = function <RequestPayload>({
   date,
   setDate,
   defaultDate,
-  description,
-  setDescription,
+  note,
+  setNote,
   source,
   setSource,
   destinations,
@@ -245,8 +245,8 @@ const IncomeTransactionForm = function <RequestPayload>({
       date={date}
       setDate={setDate}
       defaultDate={defaultDate}
-      description={description}
-      setDescription={setDescription}
+      note={note}
+      setNote={setNote}
       sourceContent={
         <IncomeTransactionSourceFrame
           accountBalanceEvent={transactionPreview?.source.account ?? null}

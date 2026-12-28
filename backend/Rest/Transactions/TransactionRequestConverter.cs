@@ -101,7 +101,7 @@ public sealed class TransactionRequestConverter(
         {
             AccountingPeriodId = accountingPeriod.Id,
             TransactionDate = model.Date,
-            Description = model.Description,
+            Note = model.Note,
             Amount = model.Amount,
             Source = source,
             Destinations = destinations,
@@ -119,7 +119,7 @@ public sealed class TransactionRequestConverter(
         {
             AccountingPeriodId = accountingPeriod.Id,
             TransactionDate = model.Date,
-            Description = model.Description,
+            Note = model.Note,
             Amount = model.Amount,
             Source = source,
             Destinations = destinations,
@@ -138,7 +138,7 @@ public sealed class TransactionRequestConverter(
         {
             AccountingPeriodId = accountingPeriod.Id,
             TransactionDate = model.Date,
-            Description = model.Description,
+            Note = model.Note,
             Amount = model.Amount,
             Sources = sources,
             Destination = destination,
@@ -156,7 +156,7 @@ public sealed class TransactionRequestConverter(
         {
             AccountingPeriodId = accountingPeriod.Id,
             TransactionDate = model.Date,
-            Description = model.Description,
+            Note = model.Note,
             Amount = model.Amount,
             Source = source,
             Destinations = destinations,
@@ -174,7 +174,7 @@ public sealed class TransactionRequestConverter(
         {
             AccountingPeriodId = accountingPeriod.Id,
             TransactionDate = model.Date,
-            Description = model.Description,
+            Note = model.Note,
             Amount = model.Amount,
             Source = source,
             Destinations = destinations,
@@ -188,7 +188,7 @@ public sealed class TransactionRequestConverter(
         return source == null || destinations == null ? null : new UpdateSpendingTransactionRequest
         {
             TransactionDate = model.Date,
-            Description = model.Description,
+            Note = model.Note,
             Amount = model.Amount,
             Source = source,
             Destinations = destinations,
@@ -202,7 +202,7 @@ public sealed class TransactionRequestConverter(
         return source == null || destinations == null ? null : new UpdateIncomeTransactionRequest
         {
             TransactionDate = model.Date,
-            Description = model.Description,
+            Note = model.Note,
             Amount = model.Amount,
             Source = source,
             Destinations = destinations,
@@ -217,7 +217,7 @@ public sealed class TransactionRequestConverter(
         return sources == null || destination == null ? null : new UpdateRefundTransactionRequest
         {
             TransactionDate = model.Date,
-            Description = model.Description,
+            Note = model.Note,
             Amount = model.Amount,
             Sources = sources,
             Destination = destination,
@@ -231,7 +231,7 @@ public sealed class TransactionRequestConverter(
         return source == null || destinations == null ? null : new UpdateAccountTransactionRequest
         {
             TransactionDate = model.Date,
-            Description = model.Description,
+            Note = model.Note,
             Amount = model.Amount,
             Source = source,
             Destinations = destinations,
@@ -245,7 +245,7 @@ public sealed class TransactionRequestConverter(
         return source == null || destinations == null ? null : new UpdateFundTransactionRequest
         {
             TransactionDate = model.Date,
-            Description = model.Description,
+            Note = model.Note,
             Amount = model.Amount,
             Source = source,
             Destinations = destinations,
@@ -262,7 +262,7 @@ public sealed class TransactionRequestConverter(
         {
             AccountingPeriodId = accountingPeriod.Id,
             TransactionDate = model.Date,
-            Description = model.Description,
+            Note = model.Note,
             Amount = model.Amount,
             Account = account,
         };
@@ -274,7 +274,7 @@ public sealed class TransactionRequestConverter(
         return account == null ? null : new UpdateBalanceAdjustmentRequest
         {
             TransactionDate = model.Date,
-            Description = model.Description,
+            Note = model.Note,
             Amount = model.Amount,
             Account = account,
         };

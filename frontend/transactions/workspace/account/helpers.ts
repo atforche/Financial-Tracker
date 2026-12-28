@@ -124,7 +124,6 @@ const validateRequest = function (
   accountingPeriod: AccountingPeriod | null,
   date: Dayjs | null,
   defaultDate: Dayjs | null,
-  description: string,
   source: AccountSourceDraft,
   destinations: AccountDestinationDraft[],
 ): boolean {
@@ -147,7 +146,7 @@ const validateRequest = function (
     validateDestination(d, source.account),
   );
   return (
-    validateDetails(accountingPeriod, date, defaultDate, description) &&
+    validateDetails(accountingPeriod, date, defaultDate) &&
     validateSource(source) &&
     validateSummary(destinationTotal, destinationTotal, destinations.length) &&
     hasUniqueDestinationAccounts &&
@@ -163,7 +162,7 @@ const buildCreateRequest = function (
   accountingPeriod: AccountingPeriod | null,
   date: Dayjs | null,
   defaultDate: Dayjs | null,
-  description: string,
+  note: string,
   source: AccountSourceDraft,
   destinations: AccountDestinationDraft[],
 ): CreateTransactionRequest | null {
@@ -171,21 +170,14 @@ const buildCreateRequest = function (
     destinations.map((destination) => destination.amount),
   );
   if (
-    validateRequest(
-      accountingPeriod,
-      date,
-      defaultDate,
-      description,
-      source,
-      destinations,
-    )
+    validateRequest(accountingPeriod, date, defaultDate, source, destinations)
   ) {
     return {
       type: CreateTransactionModelCreateAccountTransactionModelType.Account,
       accountingPeriodId: accountingPeriod?.id ?? "",
       date:
         date?.format("YYYY-MM-DD") ?? defaultDate?.format("YYYY-MM-DD") ?? "",
-      description,
+      note,
       amount: destinationTotal,
       source: {
         accountId: source.account?.accountId ?? null,
@@ -211,27 +203,18 @@ const buildCreateRequest = function (
 const buildUpdateRequest = function (
   accountingPeriod: AccountingPeriod | null,
   date: Dayjs | null,
-  description: string,
+  note: string,
   source: AccountSourceDraft,
   destinations: AccountDestinationDraft[],
 ): UpdateTransactionRequest | null {
   const destinationTotal = getCurrencyTotal(
     destinations.map((destination) => destination.amount),
   );
-  if (
-    validateRequest(
-      accountingPeriod,
-      date,
-      null,
-      description,
-      source,
-      destinations,
-    )
-  ) {
+  if (validateRequest(accountingPeriod, date, null, source, destinations)) {
     return {
       type: UpdateTransactionModelUpdateAccountTransactionModelType.Account,
       date: date?.format("YYYY-MM-DD") ?? "",
-      description,
+      note,
       amount: destinationTotal,
       source: {
         accountId: source.account?.accountId ?? null,

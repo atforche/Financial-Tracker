@@ -72,12 +72,11 @@ const validateRequest = function (
   accountingPeriod: AccountingPeriod | null,
   date: Dayjs | null,
   defaultDate: Dayjs | null,
-  description: string,
   accountId: string | null,
   change: number | null,
 ): boolean {
   return (
-    validateDetails(accountingPeriod, date, defaultDate, description) &&
+    validateDetails(accountingPeriod, date, defaultDate) &&
     accountId !== null &&
     change !== null &&
     change !== 0
@@ -91,19 +90,12 @@ const buildCreateRequest = function (
   accountingPeriod: AccountingPeriod | null,
   date: Dayjs | null,
   defaultDate: Dayjs | null,
-  description: string,
+  note: string,
   accountId: string | null,
   change: number | null,
 ): CreateTransactionRequest | null {
   if (
-    !validateRequest(
-      accountingPeriod,
-      date,
-      defaultDate,
-      description,
-      accountId,
-      change,
-    )
+    !validateRequest(accountingPeriod, date, defaultDate, accountId, change)
   ) {
     return null;
   }
@@ -111,7 +103,7 @@ const buildCreateRequest = function (
     type: CreateTransactionModelCreateBalanceAdjustmentModelType.BalanceAdjustment,
     accountingPeriodId: accountingPeriod?.id ?? "",
     date: date?.format("YYYY-MM-DD") ?? defaultDate?.format("YYYY-MM-DD") ?? "",
-    description,
+    note,
     amount: change ?? 0,
     accountId: accountId ?? "",
   };
@@ -123,26 +115,17 @@ const buildCreateRequest = function (
 const buildUpdateRequest = function (
   accountingPeriod: AccountingPeriod,
   date: Dayjs | null,
-  description: string,
+  note: string,
   accountId: string | null,
   change: number | null,
 ): UpdateTransactionRequest | null {
-  if (
-    !validateRequest(
-      accountingPeriod,
-      date,
-      null,
-      description,
-      accountId,
-      change,
-    )
-  ) {
+  if (!validateRequest(accountingPeriod, date, null, accountId, change)) {
     return null;
   }
   return {
     type: UpdateTransactionModelUpdateBalanceAdjustmentModelType.BalanceAdjustment,
     date: date?.format("YYYY-MM-DD") ?? "",
-    description,
+    note,
     amount: change ?? 0,
     accountId: accountId ?? "",
   };

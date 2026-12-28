@@ -166,7 +166,6 @@ const validateRequest = function (
   accountingPeriod: AccountingPeriod | null,
   date: Dayjs | null,
   defaultDate: Dayjs | null,
-  description: string,
   source: SpendingSourceDraft,
   destinations: SpendingDestinationDraft[],
 ): boolean {
@@ -174,7 +173,7 @@ const validateRequest = function (
     destinations.map((destination) => destination.amount),
   );
   return (
-    validateDetails(accountingPeriod, date, defaultDate, description) &&
+    validateDetails(accountingPeriod, date, defaultDate) &&
     validateSource(source) &&
     destinations.every((destination) =>
       validateDestination(destination, source.account),
@@ -189,7 +188,7 @@ const validateRequest = function (
 const buildRequestFields = function (
   date: Dayjs | null,
   defaultDate: Dayjs | null,
-  description: string,
+  note: string,
   source: SpendingSourceDraft,
   destinations: SpendingDestinationDraft[],
 ): SpendingRequestFields {
@@ -198,7 +197,7 @@ const buildRequestFields = function (
   );
   return {
     date: date?.format("YYYY-MM-DD") ?? defaultDate?.format("YYYY-MM-DD") ?? "",
-    description,
+    note,
     amount: destinationTotal,
     source: {
       accountId: source.account?.accountId ?? "",
@@ -230,26 +229,19 @@ const buildCreateRequest = function (
   accountingPeriod: AccountingPeriod | null,
   date: Dayjs | null,
   defaultDate: Dayjs | null,
-  description: string,
+  note: string,
   source: SpendingSourceDraft,
   destinations: SpendingDestinationDraft[],
 ): CreateTransactionRequest | null {
   if (
-    !validateRequest(
-      accountingPeriod,
-      date,
-      defaultDate,
-      description,
-      source,
-      destinations,
-    )
+    !validateRequest(accountingPeriod, date, defaultDate, source, destinations)
   ) {
     return null;
   }
   return {
     type: CreateTransactionModelCreateSpendingTransactionModelType.Spending,
     accountingPeriodId: accountingPeriod?.id ?? "",
-    ...buildRequestFields(date, defaultDate, description, source, destinations),
+    ...buildRequestFields(date, defaultDate, note, source, destinations),
   };
 };
 
@@ -259,25 +251,16 @@ const buildCreateRequest = function (
 const buildUpdateRequest = function (
   accountingPeriod: AccountingPeriod | null,
   date: Dayjs | null,
-  description: string,
+  note: string,
   source: SpendingSourceDraft,
   destinations: SpendingDestinationDraft[],
 ): UpdateTransactionRequest | null {
-  if (
-    !validateRequest(
-      accountingPeriod,
-      date,
-      null,
-      description,
-      source,
-      destinations,
-    )
-  ) {
+  if (!validateRequest(accountingPeriod, date, null, source, destinations)) {
     return null;
   }
   return {
     type: UpdateTransactionModelUpdateSpendingTransactionModelType.Spending,
-    ...buildRequestFields(date, null, description, source, destinations),
+    ...buildRequestFields(date, null, note, source, destinations),
   };
 };
 

@@ -166,7 +166,7 @@ public sealed class TransactionQueryTests
 
         Assert.Equal(3, response.TotalCount);
         Assert.Equal(2, response.Items.Count);
-        Assert.Equal(["Third", "Second"], response.Items.Select(item => item.Description));
+        Assert.Equal(["Third", "Second"], response.Items.Select(item => item.Note));
     }
 
     /// <summary>
@@ -188,9 +188,9 @@ public sealed class TransactionQueryTests
             "/transactions/date-range?range.start=2026-07-01&range.end=2026-07-31");
 
         Assert.Equal(2, transactions.Transactions.TotalCount);
-        Assert.Contains(transactions.Transactions.Items, item => item.Description == "Start");
-        Assert.Contains(transactions.Transactions.Items, item => item.Description == "End");
-        Assert.DoesNotContain(transactions.Transactions.Items, item => item.Description == "Outside");
+        Assert.Contains(transactions.Transactions.Items, item => item.Note == "Start");
+        Assert.Contains(transactions.Transactions.Items, item => item.Note == "End");
+        Assert.DoesNotContain(transactions.Transactions.Items, item => item.Note == "Outside");
     }
 
     /// <summary>
@@ -212,7 +212,7 @@ public sealed class TransactionQueryTests
         TransactionsInDateRangeModel fromMiddle = await test.Api.GetAsync<TransactionsInDateRangeModel>(
             "/transactions/date-range?range.start=2026-07-15");
 
-        Assert.Equal(["Middle", "Early"], throughMiddle.Transactions.Items.Select(item => item.Description));
-        Assert.Equal(["Late", "Middle"], fromMiddle.Transactions.Items.Select(item => item.Description));
+        Assert.Equal(["Middle", "Early"], throughMiddle.Transactions.Items.Select(item => item.Note));
+        Assert.Equal(["Late", "Middle"], fromMiddle.Transactions.Items.Select(item => item.Note));
     }
 }

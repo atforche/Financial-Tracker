@@ -222,7 +222,7 @@ public abstract class TransactionService(
         {
             transaction.Sequence = TransactionRepository.GetNextSequenceForDate(request.TransactionDate);
         }
-        transaction.Description = request.Description;
+        transaction.Note = request.Note;
         transaction.Amount = request.Amount;
         updateAdditionalProperties?.Invoke();
 

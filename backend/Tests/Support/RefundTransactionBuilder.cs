@@ -47,7 +47,7 @@ internal sealed class RefundTransactionBuilder(TestApiClient apiClient) : Transa
     {
         AccountingPeriodId = PeriodId,
         Date = Date,
-        Description = GetDescription(),
+        Note = GetNote(),
         Amount = Amount,
         Sources = CreateSources(),
         Destination = CreateDestination()
@@ -57,13 +57,13 @@ internal sealed class RefundTransactionBuilder(TestApiClient apiClient) : Transa
     public override UpdateTransactionModel UpdateRequest() => new UpdateRefundTransactionModel
     {
         Date = Date,
-        Description = GetDescription(),
+        Note = GetNote(),
         Amount = Amount,
         Sources = CreateSources(),
         Destination = CreateDestination()
     };
 
-    private string GetDescription()
+    private string GetNote()
     {
         (string? location, AccountHandle? account, _) = _sources.Count > 0
             ? _sources[0]

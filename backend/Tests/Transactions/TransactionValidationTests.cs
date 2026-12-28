@@ -42,6 +42,40 @@ public sealed class TransactionValidationTests
     }
 
     /// <summary>
+    /// Saves a transaction without a note, treats a blank note as none, and trims one that is given.
+    /// </summary>
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("  ", null)]
+    [InlineData(" Ceiling fan ", "Ceiling fan")]
+    public async Task CreateAsyncTreatsNoteAsOptional(string? note, string? expected)
+    {
+        await using FinancialTrackerTestContext test = await FinancialTrackerTestContext.CreateAsync();
+        AccountHandle cash = await test.Accounts.Onboard("Cash").WithOpeningBalance(100m).CreateAsync();
+        AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
+        FundHandle house = await test.Funds.Create("House").In(july).CreateAsync();
+
+        using HttpResponseMessage response = await test.Api.PostResponseAsync<CreateTransactionModel>("/transactions", new CreateSpendingTransactionModel
+        {
+            AccountingPeriodId = july.Id,
+            Date = new DateOnly(2026, 7, 15),
+            Note = note,
+            Amount = 10m,
+            Source = new CreateSpendingTransactionSourceModel { AccountId = cash.Id },
+            Destinations = [new CreateSpendingTransactionDestinationModel
+            {
+                Location = new LocationInputModel { NewLocationName = "Hardware store" },
+                Amount = 10m,
+                FundAssignments = [new CreateFundAmountModel { FundId = house.Id, Amount = 10m }]
+            }]
+        });
+        _ = response.EnsureSuccessStatusCode();
+
+        CollectionModel<TransactionModel> transactions = await test.Api.GetAsync<CollectionModel<TransactionModel>>("/transactions");
+        Assert.Equal(expected, Assert.Single(transactions.Items).Note);
+    }
+
+    /// <summary>
     /// Rejects spending that assigns the same fund twice within one destination.
     /// </summary>
     [Fact]
@@ -56,7 +90,7 @@ public sealed class TransactionValidationTests
         {
             AccountingPeriodId = july.Id,
             Date = new DateOnly(2026, 7, 15),
-            Description = "Invalid spending",
+            Note = "Invalid spending",
             Amount = 10m,
             Source = new CreateSpendingTransactionSourceModel { AccountId = cash.Id },
             Destinations = [new CreateSpendingTransactionDestinationModel
@@ -89,7 +123,7 @@ public sealed class TransactionValidationTests
             ExpectedIncomeSourceId = null,
             AccountingPeriodId = july.Id,
             Date = new DateOnly(2026, 7, 15),
-            Description = "Pay",
+            Note = "Pay",
             Amount = 100m,
             Source = new CreateIncomeTransactionSourceModel
             {

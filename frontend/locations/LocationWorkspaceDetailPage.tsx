@@ -1,7 +1,7 @@
 import { Button, Stack, Typography } from "@mui/material";
 import {
-  getTransactionDestinationLabel,
-  getTransactionSourceLabel,
+  getOtherSideOfLocation,
+  getTransactionFundNames,
 } from "@/transactions/transactionListHelpers";
 import routes, { type LocationDetailSearchParams } from "@/locations/routes";
 import ContentSurface from "@/framework/view/ContentSurface";
@@ -16,6 +16,7 @@ import RowList from "@/framework/view/RowList";
 import StatCard from "@/framework/view/StatCard";
 import createApiClient from "@/framework/data/createApiClient";
 import { formatCurrency } from "@/framework/currencyHelpers";
+import { formatNamesAndNote } from "@/balance-events/helpers";
 import { formatShortDate } from "@/framework/dateHelpers";
 import isEntityId from "@/framework/data/isEntityId";
 import { redirect } from "next/navigation";
@@ -175,8 +176,7 @@ const LocationWorkspaceDetailPage = async function ({
           >
             <Typography variant="h5">Recent Transactions</Typography>
             {transactions.totalCount > recentTransactionCount ? (
-              <Button
-                component={Link}
+              <Link
                 href={transactionRoutes.workspace({
                   locationIds: [locationId],
                   ...(range.mode === "date"
@@ -187,10 +187,12 @@ const LocationWorkspaceDetailPage = async function ({
                       }),
                   returnUrl: currentUrl,
                 })}
-                variant="outlined"
+                style={{ textDecoration: "none" }}
               >
-                View all {transactions.totalCount}
-              </Button>
+                <Button component="span" variant="outlined">
+                  View all {transactions.totalCount}
+                </Button>
+              </Link>
             ) : null}
           </Stack>
           {transactions.items.length === 0 ? (
@@ -207,8 +209,11 @@ const LocationWorkspaceDetailPage = async function ({
                 leading: formatShortDate(
                   new Date(`${transaction.date}T00:00:00`),
                 ),
-                title: transaction.description,
-                detail: `${getTransactionSourceLabel(transaction)} → ${getTransactionDestinationLabel(transaction)}`,
+                title: getOtherSideOfLocation(transaction, summary.name),
+                detail: formatNamesAndNote(
+                  getTransactionFundNames(transaction),
+                  transaction.note,
+                ),
                 value: formatCurrency(transaction.amount),
               }))}
             />

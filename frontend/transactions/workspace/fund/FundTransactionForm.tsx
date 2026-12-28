@@ -44,8 +44,8 @@ interface FundTransactionFormProps<RequestPayload> {
   readonly date: Dayjs | null;
   readonly setDate: Dispatch<SetStateAction<Dayjs | null>>;
   readonly defaultDate: Dayjs | null;
-  readonly description: string;
-  readonly setDescription: Dispatch<SetStateAction<string>>;
+  readonly note: string;
+  readonly setNote: Dispatch<SetStateAction<string>>;
   readonly source: FundSourceDraft;
   readonly setSource: Dispatch<SetStateAction<FundSourceDraft>>;
   readonly destinations: FundDestinationDraft[];
@@ -71,8 +71,8 @@ const FundTransactionForm = function <RequestPayload>({
   date,
   setDate,
   defaultDate,
-  description,
-  setDescription,
+  note,
+  setNote,
   source,
   setSource,
   destinations,
@@ -115,8 +115,8 @@ const FundTransactionForm = function <RequestPayload>({
       date={date}
       setDate={setDate}
       defaultDate={defaultDate}
-      description={description}
-      setDescription={setDescription}
+      note={note}
+      setNote={setNote}
       sourceContent={
         <FundTransactionSourceFrame
           fundBalanceEvent={transactionPreview?.source.fund ?? null}

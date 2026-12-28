@@ -66,8 +66,6 @@ public sealed class TransactionConverter(
     {
         TransactionSortModel.Date => TransactionSort.Date,
         TransactionSortModel.DateDescending => TransactionSort.DateDescending,
-        TransactionSortModel.Description => TransactionSort.Description,
-        TransactionSortModel.DescriptionDescending => TransactionSort.DescriptionDescending,
         TransactionSortModel.Amount => TransactionSort.Amount,
         TransactionSortModel.AmountDescending => TransactionSort.AmountDescending,
         TransactionSortModel.Source => TransactionSort.Source,
@@ -171,7 +169,7 @@ public sealed class TransactionConverter(
             AccountingPeriodName = details.AccountingPeriod.Name,
             Date = spending.Date,
             Sequence = spending.Sequence,
-            Description = spending.Description,
+            Note = spending.Note,
             Amount = spending.Amount,
             FullyPosted = IsFullyPosted(spending),
             Source = new SpendingTransactionSourceModel
@@ -209,7 +207,7 @@ public sealed class TransactionConverter(
             AccountingPeriodName = details.AccountingPeriod.Name,
             Date = income.Date,
             Sequence = income.Sequence,
-            Description = income.Description,
+            Note = income.Note,
             Amount = income.Amount,
             FullyPosted = IsFullyPosted(income),
             TrackedAmount = income.TrackedAmount,
@@ -259,7 +257,7 @@ public sealed class TransactionConverter(
             AccountingPeriodName = details.AccountingPeriod.Name,
             Date = refund.Date,
             Sequence = refund.Sequence,
-            Description = refund.Description,
+            Note = refund.Note,
             Amount = refund.Amount,
             FullyPosted = IsFullyPosted(refund),
             Sources = refund.Sources.Select(source => new RefundTransactionSourceModel
@@ -285,7 +283,7 @@ public sealed class TransactionConverter(
             AccountingPeriodName = details.AccountingPeriod.Name,
             Date = account.Date,
             Sequence = account.Sequence,
-            Description = account.Description,
+            Note = account.Note,
             Amount = account.Amount,
             FullyPosted = IsFullyPosted(account),
             Source = new AccountTransactionSourceModel
@@ -317,7 +315,7 @@ public sealed class TransactionConverter(
             AccountingPeriodName = details.AccountingPeriod.Name,
             Date = fund.Date,
             Sequence = fund.Sequence,
-            Description = fund.Description,
+            Note = fund.Note,
             Amount = fund.Amount,
             FullyPosted = IsFullyPosted(fund),
             Source = new FundTransactionSourceModel
@@ -351,7 +349,7 @@ public sealed class TransactionConverter(
             AccountingPeriodName = details.AccountingPeriod.Name,
             Date = adjustment.Date,
             Sequence = adjustment.Sequence,
-            Description = adjustment.Description,
+            Note = adjustment.Note,
             Amount = adjustment.Amount,
             FullyPosted = true,
             Account = accountBalanceEventConverter.ToModel(details.GetAccountEvent(

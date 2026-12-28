@@ -11,7 +11,7 @@ namespace Domain.Funds.Queries;
 public sealed record FundBalanceEvent(
     AccountingPeriod AccountingPeriod,
     TransactionId TransactionId,
-    string Description,
+    string? Note,
     DateOnly TransactionDate,
     int TransactionSequence,
     DateOnly? EventDate,
@@ -24,6 +24,11 @@ public sealed record FundBalanceEvent(
     FundBalance? PreviousBalance,
     FundBalance? NewBalance)
 {
+    /// <summary>
+    /// Names of the Accounts the money was spent from or received into, empty for Fund Transactions.
+    /// </summary>
+    public IReadOnlyCollection<string> AccountNames { get; init; } = [];
+
     /// <summary>
     /// Gets whether the event has posted.
     /// </summary>

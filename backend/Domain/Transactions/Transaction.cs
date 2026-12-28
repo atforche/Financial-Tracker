@@ -32,9 +32,13 @@ public abstract class Transaction : Entity<TransactionId>
     public int Sequence { get; internal set; }
 
     /// <summary>
-    /// Description for this Transaction
+    /// Optional note for this Transaction, or null when it has none
     /// </summary>
-    public string Description { get; internal set; }
+    public string? Note
+    {
+        get;
+        internal set => field = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    }
 
     /// <summary>
     /// Amount for this Transaction
@@ -216,7 +220,7 @@ public abstract class Transaction : Entity<TransactionId>
         AccountingPeriodId = request.AccountingPeriodId;
         Date = request.TransactionDate;
         Sequence = sequence;
-        Description = request.Description;
+        Note = request.Note;
         Amount = request.Amount;
     }
 
@@ -226,7 +230,6 @@ public abstract class Transaction : Entity<TransactionId>
     protected Transaction() : base()
     {
         AccountingPeriodId = null!;
-        Description = null!;
     }
 
     /// <summary>

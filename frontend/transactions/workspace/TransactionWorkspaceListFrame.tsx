@@ -1,10 +1,15 @@
 "use client";
 
-import { Button, Chip } from "@mui/material";
+import { Box, Button, Chip, Typography } from "@mui/material";
 import PagedTable, { type PagedTableColumn } from "@/framework/view/PagedTable";
-import { type Transaction, TransactionSort } from "@/transactions/types";
+import {
+  type Transaction,
+  TransactionSort,
+  TransactionType,
+} from "@/transactions/types";
 import {
   getTransactionDestinationLabel,
+  getTransactionFundNames,
   getTransactionSourceLabel,
 } from "@/transactions/transactionListHelpers";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -14,9 +19,53 @@ import type { Route } from "next";
 import { buildUrl } from "@/framework/routes/helpers";
 import { formatCurrency } from "@/framework/currencyHelpers";
 import { formatShortDate } from "@/framework/dateHelpers";
+import { isNotNullOrUndefined } from "@/framework/nullHelpers";
 import routes from "@/transactions/routes";
 import useSearchParamUpdater from "@/framework/routes/useSearchParamUpdater";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
+
+/**
+ * Summarizes a transaction in the one text column that fits on phones: the party outside the user's accounts, or the
+ * destination when there is none, over the funds or remaining party, then the note.
+ */
+const MobileTransaction = function ({
+  transaction,
+}: {
+  readonly transaction: Transaction;
+}): JSX.Element {
+  const source = getTransactionSourceLabel(transaction);
+  const destination = getTransactionDestinationLabel(transaction);
+  const isMoneyIn =
+    transaction.transactionType === TransactionType.Income ||
+    transaction.transactionType === TransactionType.Refund;
+  const fundNames = getTransactionFundNames(transaction);
+  const otherParty = isMoneyIn ? destination : source;
+  return (
+    <Box sx={{ minWidth: 0 }}>
+      <Typography variant="body2" noWrap>
+        {isMoneyIn ? source : destination}
+      </Typography>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        component="div"
+        noWrap
+      >
+        {fundNames.length > 0 ? fundNames.join(", ") : otherParty}
+      </Typography>
+      {isNotNullOrUndefined(transaction.note) ? (
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          component="div"
+          sx={{ whiteSpace: "normal", overflowWrap: "anywhere" }}
+        >
+          {transaction.note}
+        </Typography>
+      ) : null}
+    </Box>
+  );
+};
 
 const columns: readonly PagedTableColumn<Transaction>[] = [
   {
@@ -25,17 +74,17 @@ const columns: readonly PagedTableColumn<Transaction>[] = [
     getValue: (transaction) =>
       formatShortDate(new Date(`${transaction.date}T00:00:00`)),
     width: "minmax(0, 0.9fr)",
-    // Keeps the whole date on phones, where the description gives up the space instead
+    // Keeps the whole date on phones, where the transaction column gives up the space instead
     mobileWidth: "max-content",
     sort: [TransactionSort.Date, TransactionSort.DateDescending],
     descendingFirst: true,
   },
   {
-    name: "description",
-    header: "Description",
-    getValue: (transaction) => transaction.description,
+    name: "transaction",
+    header: "Transaction",
+    getValue: (transaction) => <MobileTransaction transaction={transaction} />,
     width: "minmax(0, 1.6fr)",
-    sort: [TransactionSort.Description, TransactionSort.DescriptionDescending],
+    mobileOnly: true,
   },
   {
     name: "source",
@@ -54,10 +103,25 @@ const columns: readonly PagedTableColumn<Transaction>[] = [
     sort: [TransactionSort.Destination, TransactionSort.DestinationDescending],
   },
   {
+    name: "fund",
+    header: "Fund",
+    getValue: (transaction) => getTransactionFundNames(transaction).join(", "),
+    width: "minmax(0, 1fr)",
+    hideOnMobile: true,
+  },
+  {
+    name: "note",
+    header: "Note",
+    getValue: (transaction) => transaction.note,
+    width: "minmax(0, 1.3fr)",
+    hideOnMobile: true,
+  },
+  {
     name: "amount",
     header: "Amount",
     getValue: (transaction) => formatCurrency(transaction.amount),
     width: "minmax(0, 1fr)",
+    mobileWidth: "max-content",
     alignment: "right",
     sort: [TransactionSort.Amount, TransactionSort.AmountDescending],
     descendingFirst: true,

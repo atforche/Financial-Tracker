@@ -61,12 +61,12 @@ const UpdateIncomeTransactionForm = function ({
       setSource(getSourceFromTransaction(transaction));
       setDestinations(getDestinationsFromTransaction(transaction));
     },
-    buildRequest: (accountingPeriod, date, description) =>
+    buildRequest: (accountingPeriod, date, note) =>
       buildUpdateRequest(
         accountingPeriod,
         date,
         null,
-        description,
+        note,
         source,
         destinations,
       ),

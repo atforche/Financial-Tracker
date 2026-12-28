@@ -86,11 +86,11 @@ const UpdateBalanceAdjustmentForm = function ({
       setAccount(initialAccount);
       setEnteredBalance(undefined);
     },
-    buildRequest: (accountingPeriod, requestDate, description) =>
+    buildRequest: (accountingPeriod, requestDate, note) =>
       buildUpdateRequest(
         accountingPeriod,
         requestDate,
-        description,
+        note,
         accountId,
         change,
       ),

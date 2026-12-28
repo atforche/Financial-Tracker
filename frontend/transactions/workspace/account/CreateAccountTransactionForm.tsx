@@ -46,12 +46,12 @@ const CreateAccountTransactionForm = function ({
       setSource(createEmptySource());
       setDestinations([createEmptyDestination()]);
     },
-    buildRequest: (accountingPeriod, date, defaultDate, description) =>
+    buildRequest: (accountingPeriod, date, defaultDate, note) =>
       buildCreateRequest(
         accountingPeriod,
         date,
         defaultDate,
-        description,
+        note,
         source,
         destinations,
       ),

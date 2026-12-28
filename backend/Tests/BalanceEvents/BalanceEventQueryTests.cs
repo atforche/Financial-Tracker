@@ -36,11 +36,62 @@ public sealed class BalanceEventQueryTests
             $"/funds/balance-events/date-range/with-totals?range.start=2026-07-01&range.end=2026-07-31&filter.ids={groceries.Id}&includePending=true");
 
         Assert.Equal(2, account.Events.Count);
+        Assert.Equal(["Groceries"], Assert.Single(account.Events, item => !item.IsPosted).FundNames);
+        Assert.Empty(Assert.Single(account.Events, item => item.IsPosted).FundNames);
         Assert.Equal(40m, account.Totals.TotalInflow);
         Assert.Equal(0m, account.Totals.TotalOutflow);
         Assert.Equal(2, fund.Events.Count);
         Assert.Equal(40m, fund.Totals.TotalInflow);
         Assert.Equal(0m, fund.Totals.TotalOutflow);
+    }
+
+    /// <summary>
+    /// Fund events name the other party as their source or destination, and the account the money moved through separately.
+    /// </summary>
+    [Fact]
+    public async Task FundEventsNameOtherPartyAndAccount()
+    {
+        await using FinancialTrackerTestContext test = await FinancialTrackerTestContext.CreateAsync();
+        AccountHandle cash = await test.Accounts.Onboard("Cash").WithOpeningBalance(100m).CreateAsync();
+        AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
+        FundHandle groceries = await test.Funds.Create("Groceries").In(july).CreateAsync();
+        _ = await test.Transactions.Income().In(july).On(new DateOnly(2026, 7, 10)).For(40m).From("Employer").To(cash, groceries).CreateAsync();
+        _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(10m).From(cash).To("Market", groceries).CreateAsync();
+
+        CollectionModel<FundBalanceEventModel> fundEvents = await test.Api.GetFundEventsAsync(
+            "/funds/balance-events/date-range/with-totals?range.start=2026-07-01&range.end=2026-07-31&filter.names=Groceries&includePending=true");
+        IReadOnlyCollection<FundGoalBalanceEventModel> goalEvents = await test.Api.GetFundGoalEventsAsync(july, groceries);
+
+        FundBalanceEventModel income = Assert.Single(fundEvents.Items, item => item.Type == BalanceEventTypeModel.Credit);
+        FundBalanceEventModel spending = Assert.Single(fundEvents.Items, item => item.Type == BalanceEventTypeModel.Debit);
+        FundGoalBalanceEventModel goalIncome = Assert.Single(goalEvents, item => item.Type == BalanceEventTypeModel.Credit);
+        Assert.Equal("Employer", income.Source.DisplayName);
+        Assert.Equal(["Cash"], income.AccountNames);
+        Assert.Equal("Market", Assert.Single(spending.Destinations).DisplayName);
+        Assert.Equal(["Cash"], spending.AccountNames);
+        Assert.Equal("Employer", goalIncome.Source.DisplayName);
+        Assert.Equal(["Cash"], goalIncome.AccountNames);
+    }
+
+    /// <summary>
+    /// A refund's event on the account it pays into names where the refund came from, not the account itself.
+    /// </summary>
+    [Fact]
+    public async Task RefundEventNamesItsSourceAndFund()
+    {
+        await using FinancialTrackerTestContext test = await FinancialTrackerTestContext.CreateAsync();
+        AccountHandle cash = await test.Accounts.Onboard("Cash").WithOpeningBalance(100m).CreateAsync();
+        AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
+        FundHandle groceries = await test.Funds.Create("Groceries").In(july).CreateAsync();
+        _ = await test.Transactions.Refund().In(july).On(new DateOnly(2026, 7, 15)).For(25m).From("Market").To(cash, groceries).CreateAsync();
+
+        CollectionModel<AccountBalanceEventModel> events = await test.Api.GetAccountEventsAsync(
+            $"/accounts/{cash.Id}/balance-events/with-totals?range.start=2026-07-01&range.end=2026-07-31&includePending=true");
+
+        AccountBalanceEventModel refund = Assert.Single(events.Items);
+        Assert.Equal("Market", refund.Source.DisplayName);
+        Assert.Equal("Cash", Assert.Single(refund.Destinations).DisplayName);
+        Assert.Equal(["Groceries"], refund.FundNames);
     }
 
     /// <summary>
@@ -322,7 +373,7 @@ public sealed class BalanceEventQueryTests
             ExpectedIncomeSourceId = null,
             AccountingPeriodId = july.Id,
             Date = new DateOnly(2026, 7, 15),
-            Description = "Pay",
+            Note = "Pay",
             Amount = 100m,
             Source = new CreateIncomeTransactionSourceModel
             {

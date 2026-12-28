@@ -23,6 +23,11 @@ public class FundBalanceEventModel : BalanceEventModel
     public required IReadOnlyList<FundBalanceEventPartyModel> Destinations { get; init; }
 
     /// <summary>
+    /// Names of the accounts the money was spent from or received into, empty for fund transactions.
+    /// </summary>
+    public required IReadOnlyCollection<string> AccountNames { get; init; }
+
+    /// <summary>
     /// Fund balance prior to the balance event.
     /// Null until the event posts.
     /// </summary>

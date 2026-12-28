@@ -61,18 +61,18 @@ const CreateTransactionForm = function ({
   const [accountingPeriod, setAccountingPeriod] =
     useState<AccountingPeriod | null>(initialAccountingPeriod);
   const [date, setDate] = useState<Dayjs | null>(null);
-  const [description, setDescription] = useState("");
+  const [note, setNote] = useState("");
   const details: TransactionDetails = {
     accountingPeriod,
     setAccountingPeriod,
     date,
     setDate,
-    description,
-    setDescription,
+    note,
+    setNote,
     reset: (): void => {
       setAccountingPeriod(initialAccountingPeriod);
       setDate(null);
-      setDescription("");
+      setNote("");
     },
   };
 

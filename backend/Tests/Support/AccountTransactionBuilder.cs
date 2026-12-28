@@ -45,7 +45,7 @@ internal sealed class AccountTransactionBuilder(TestApiClient apiClient) : Trans
     {
         AccountingPeriodId = PeriodId,
         Date = Date,
-        Description = "Transfer",
+        Note = "Transfer",
         Amount = Amount,
         Source = CreateSource(),
         Destinations = CreateDestinations()
@@ -55,7 +55,7 @@ internal sealed class AccountTransactionBuilder(TestApiClient apiClient) : Trans
     public override UpdateTransactionModel UpdateRequest() => new UpdateAccountTransactionModel
     {
         Date = Date,
-        Description = "Transfer",
+        Note = "Transfer",
         Amount = Amount,
         Source = CreateSource(),
         Destinations = CreateDestinations()

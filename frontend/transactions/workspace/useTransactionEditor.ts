@@ -40,8 +40,8 @@ interface TransactionEditorFormProps<RequestPayload> {
   readonly date: Dayjs | null;
   readonly setDate: Dispatch<SetStateAction<Dayjs | null>>;
   readonly defaultDate: Dayjs | null;
-  readonly description: string;
-  readonly setDescription: Dispatch<SetStateAction<string>>;
+  readonly note: string;
+  readonly setNote: Dispatch<SetStateAction<string>>;
   readonly submitLabel: string;
   readonly state: {
     readonly success?: boolean;
@@ -74,7 +74,7 @@ const useCreateTransactionEditor = function ({
     accountingPeriod: AccountingPeriod | null,
     date: Dayjs | null,
     defaultDate: Dayjs | null,
-    description: string,
+    note: string,
   ) => CreateTransactionRequest | null;
 }): TransactionEditorFormProps<CreateTransactionRequest> {
   const router = useRouter();
@@ -89,14 +89,9 @@ const useCreateTransactionEditor = function ({
     }
   }, [redirectUrl, router, state]);
 
-  const { accountingPeriod, date, description } = details;
+  const { accountingPeriod, date, note } = details;
   const defaultDate = getDefaultDate(accountingPeriod);
-  const request = buildRequest(
-    accountingPeriod,
-    date,
-    defaultDate,
-    description,
-  );
+  const request = buildRequest(accountingPeriod, date, defaultDate, note);
   const preview = useTransactionPreview(
     request === null ? null : { transactionId: null, request },
   );
@@ -109,8 +104,8 @@ const useCreateTransactionEditor = function ({
     date,
     setDate: details.setDate,
     defaultDate,
-    description,
-    setDescription: details.setDescription,
+    note,
+    setNote: details.setNote,
     submitLabel: "Create",
     state,
     pending,
@@ -145,7 +140,7 @@ const useUpdateTransactionEditor = function ({
   readonly buildRequest: (
     accountingPeriod: AccountingPeriod,
     date: Dayjs | null,
-    description: string,
+    note: string,
   ) => UpdateTransactionRequest | null;
 
   /**
@@ -162,9 +157,7 @@ const useUpdateTransactionEditor = function ({
   const [ownDate, setOwnDate] = useState<Dayjs | null>(dayjs(transaction.date));
   const date = dateState === undefined ? ownDate : dateState.date;
   const setDate = dateState === undefined ? setOwnDate : dateState.setDate;
-  const [description, setDescription] = useState<string>(
-    transaction.description,
-  );
+  const [note, setNote] = useState<string>(transaction.note ?? "");
 
   useEffect(() => {
     if (state.success === true) {
@@ -172,7 +165,7 @@ const useUpdateTransactionEditor = function ({
     }
   }, [redirectUrl, router, state.success]);
 
-  const request = buildRequest(transactionAccountingPeriod, date, description);
+  const request = buildRequest(transactionAccountingPeriod, date, note);
   const preview = useTransactionPreview(
     request === null ? null : { transactionId: transaction.id, request },
     transaction,
@@ -186,8 +179,8 @@ const useUpdateTransactionEditor = function ({
     date,
     setDate,
     defaultDate: null,
-    description,
-    setDescription,
+    note,
+    setNote,
     submitLabel: "Update",
     state,
     pending,
@@ -195,7 +188,7 @@ const useUpdateTransactionEditor = function ({
     preview,
     onReset: (): void => {
       setDate(dayjs(transaction.date));
-      setDescription(transaction.description);
+      setNote(transaction.note ?? "");
       resetDraft();
       focusFirstEntryControl(formRef.current);
     },
