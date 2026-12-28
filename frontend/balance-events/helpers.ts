@@ -35,15 +35,15 @@ const formatBalanceEventCounterparty = function (
 };
 
 /**
- * Formats what a list row adds to its title: the transaction's funds, when they are known, then its note.
+ * Formats what a list row adds to its title: the funds or accounts it does not already name, then the transaction's note.
  */
-const formatFundsAndNote = function (
-  fundNames: readonly string[],
+const formatNamesAndNote = function (
+  names: readonly string[],
   note: string | null | undefined,
 ): string {
-  return [fundNames.join(", "), note ?? ""]
+  return [names.join(", "), note ?? ""]
     .filter((part) => part !== "")
     .join(" · ");
 };
 
-export { formatBalanceEventCounterparty, formatFundsAndNote };
+export { formatBalanceEventCounterparty, formatNamesAndNote };

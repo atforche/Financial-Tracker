@@ -211,7 +211,7 @@ public sealed class FundGoalBalanceEventQueryService(
                     destination.PostedDate,
                     amount.Amount,
                     BalanceEventType.Credit,
-                    ToParty(destination.Account, null, destination.Amount),
+                    ToParty(income.Source.Account, income.Source.Location?.Name, null),
                     [ToParty(destination.Account, null, destination.Amount)],
                     histories))),
             RefundTransaction refund => refund.Sources.SelectMany(source => source.FundAssignments
@@ -285,7 +285,12 @@ public sealed class FundGoalBalanceEventQueryService(
             source,
             destinations,
             previousTotals,
-            newTotals);
+            newTotals)
+        {
+            AccountNames = transaction is FundTransaction
+                ? []
+                : (type == BalanceEventType.Debit ? [source] : destinations).Select(party => party.DisplayName).Distinct().ToList(),
+        };
     }
 
     /// <summary>

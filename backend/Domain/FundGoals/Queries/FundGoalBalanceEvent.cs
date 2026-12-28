@@ -26,6 +26,11 @@ public sealed record FundGoalBalanceEvent(
     FundGoalTotals? NewTotals)
 {
     /// <summary>
+    /// Names of the Accounts the money was spent from or received into, empty for Fund Transactions.
+    /// </summary>
+    public IReadOnlyCollection<string> AccountNames { get; init; } = [];
+
+    /// <summary>
     /// Gets whether the event has posted.
     /// </summary>
     public bool IsPosted => EventDate.HasValue;

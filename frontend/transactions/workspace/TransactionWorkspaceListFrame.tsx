@@ -2,7 +2,11 @@
 
 import { Box, Button, Chip, Typography } from "@mui/material";
 import PagedTable, { type PagedTableColumn } from "@/framework/view/PagedTable";
-import { type Transaction, TransactionSort } from "@/transactions/types";
+import {
+  type Transaction,
+  TransactionSort,
+  TransactionType,
+} from "@/transactions/types";
 import {
   getTransactionDestinationLabel,
   getTransactionFundNames,
@@ -14,49 +18,52 @@ import type { JSX } from "react";
 import type { Route } from "next";
 import { buildUrl } from "@/framework/routes/helpers";
 import { formatCurrency } from "@/framework/currencyHelpers";
-import { formatFundsAndNote } from "@/balance-events/helpers";
 import { formatShortDate } from "@/framework/dateHelpers";
+import { isNotNullOrUndefined } from "@/framework/nullHelpers";
 import routes from "@/transactions/routes";
 import useSearchParamUpdater from "@/framework/routes/useSearchParamUpdater";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
 
 /**
- * The transaction's destination over a line of further detail, when there is any.
+ * Summarizes a transaction in the one text column that fits on phones: the party outside the user's accounts, or the
+ * destination when there is none, over the funds or remaining party, then the note.
  */
-const DestinationWithDetail = function ({
+const MobileTransaction = function ({
   transaction,
-  detail,
 }: {
   readonly transaction: Transaction;
-  readonly detail: string;
 }): JSX.Element {
+  const source = getTransactionSourceLabel(transaction);
+  const destination = getTransactionDestinationLabel(transaction);
+  const isMoneyIn =
+    transaction.transactionType === TransactionType.Income ||
+    transaction.transactionType === TransactionType.Refund;
+  const fundNames = getTransactionFundNames(transaction);
+  const otherParty = isMoneyIn ? destination : source;
   return (
     <Box sx={{ minWidth: 0 }}>
       <Typography variant="body2" noWrap>
-        {getTransactionDestinationLabel(transaction)}
+        {isMoneyIn ? source : destination}
       </Typography>
-      {detail === "" ? null : (
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        component="div"
+        noWrap
+      >
+        {fundNames.length > 0 ? fundNames.join(", ") : otherParty}
+      </Typography>
+      {isNotNullOrUndefined(transaction.note) ? (
         <Typography
           variant="caption"
           color="text.secondary"
-          noWrap
           component="div"
+          sx={{ whiteSpace: "normal", overflowWrap: "anywhere" }}
         >
-          {detail}
+          {transaction.note}
         </Typography>
-      )}
+      ) : null}
     </Box>
-  );
-};
-
-/**
- * Gets the detail shown on phones, which have no From column: the funds or, for types without them, the source.
- */
-const getMobileDetail = function (transaction: Transaction): string {
-  const fundNames = getTransactionFundNames(transaction);
-  return formatFundsAndNote(
-    fundNames.length > 0 ? fundNames : [getTransactionSourceLabel(transaction)],
-    transaction.note,
   );
 };
 
@@ -75,12 +82,7 @@ const columns: readonly PagedTableColumn<Transaction>[] = [
   {
     name: "transaction",
     header: "Transaction",
-    getValue: (transaction) => (
-      <DestinationWithDetail
-        transaction={transaction}
-        detail={getMobileDetail(transaction)}
-      />
-    ),
+    getValue: (transaction) => <MobileTransaction transaction={transaction} />,
     width: "minmax(0, 1.6fr)",
     mobileOnly: true,
   },
@@ -95,18 +97,24 @@ const columns: readonly PagedTableColumn<Transaction>[] = [
   {
     name: "destination",
     header: "To",
-    getValue: (transaction) => (
-      <DestinationWithDetail
-        transaction={transaction}
-        detail={formatFundsAndNote(
-          getTransactionFundNames(transaction),
-          transaction.note,
-        )}
-      />
-    ),
-    width: "minmax(0, 1.8fr)",
+    getValue: getTransactionDestinationLabel,
+    width: "minmax(0, 1.2fr)",
     hideOnMobile: true,
     sort: [TransactionSort.Destination, TransactionSort.DestinationDescending],
+  },
+  {
+    name: "fund",
+    header: "Fund",
+    getValue: (transaction) => getTransactionFundNames(transaction).join(", "),
+    width: "minmax(0, 1fr)",
+    hideOnMobile: true,
+  },
+  {
+    name: "note",
+    header: "Note",
+    getValue: (transaction) => transaction.note,
+    width: "minmax(0, 1.3fr)",
+    hideOnMobile: true,
   },
   {
     name: "amount",

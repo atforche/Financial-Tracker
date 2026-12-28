@@ -137,7 +137,25 @@ const getTransactionFundNames = function (transaction: Transaction): string[] {
   ];
 };
 
+/**
+ * Names the other side of a transaction for a list that belongs to one location.
+ */
+const getOtherSideOfLocation = function (
+  transaction: Transaction,
+  locationName: string,
+): string {
+  const source = getTransactionSourceLabel(transaction);
+  const isMoneyFromLocation =
+    asIncomeTransaction(transaction) !== null ||
+    asRefundTransaction(transaction) !== null ||
+    source === locationName;
+  return isMoneyFromLocation
+    ? `To ${getTransactionDestinationLabel(transaction)}`
+    : `From ${source}`;
+};
+
 export {
+  getOtherSideOfLocation,
   getTransactionDestinationLabel,
   getTransactionFundNames,
   getTransactionSourceLabel,

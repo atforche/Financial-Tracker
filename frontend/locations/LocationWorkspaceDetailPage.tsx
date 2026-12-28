@@ -1,8 +1,7 @@
 import { Button, Stack, Typography } from "@mui/material";
 import {
-  getTransactionDestinationLabel,
+  getOtherSideOfLocation,
   getTransactionFundNames,
-  getTransactionSourceLabel,
 } from "@/transactions/transactionListHelpers";
 import routes, { type LocationDetailSearchParams } from "@/locations/routes";
 import ContentSurface from "@/framework/view/ContentSurface";
@@ -17,7 +16,7 @@ import RowList from "@/framework/view/RowList";
 import StatCard from "@/framework/view/StatCard";
 import createApiClient from "@/framework/data/createApiClient";
 import { formatCurrency } from "@/framework/currencyHelpers";
-import { formatFundsAndNote } from "@/balance-events/helpers";
+import { formatNamesAndNote } from "@/balance-events/helpers";
 import { formatShortDate } from "@/framework/dateHelpers";
 import isEntityId from "@/framework/data/isEntityId";
 import { redirect } from "next/navigation";
@@ -210,8 +209,8 @@ const LocationWorkspaceDetailPage = async function ({
                 leading: formatShortDate(
                   new Date(`${transaction.date}T00:00:00`),
                 ),
-                title: `${getTransactionSourceLabel(transaction)} → ${getTransactionDestinationLabel(transaction)}`,
-                detail: formatFundsAndNote(
+                title: getOtherSideOfLocation(transaction, summary.name),
+                detail: formatNamesAndNote(
                   getTransactionFundNames(transaction),
                   transaction.note,
                 ),

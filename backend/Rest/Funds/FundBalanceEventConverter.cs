@@ -51,6 +51,7 @@ public sealed class FundBalanceEventConverter
         },
         Source = ToModel(balanceEvent.Source),
         Destinations = balanceEvent.Destinations.Select(ToModel).ToList(),
+        AccountNames = balanceEvent.AccountNames,
         PreviousBalance = balanceEvent.PreviousBalance == null ? null : ToModel(balanceEvent.PreviousBalance),
         NewBalance = balanceEvent.NewBalance == null ? null : ToModel(balanceEvent.NewBalance),
     };

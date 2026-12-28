@@ -5000,6 +5000,8 @@ export interface components {
             source: components["schemas"]["FundBalanceEventPartyModel"];
             /** @description Destinations associated with the balance event's Transaction. */
             destinations: components["schemas"]["FundBalanceEventPartyModel"][];
+            /** @description Names of the accounts the money was spent from or received into, empty for fund transactions. */
+            accountNames: string[];
             previousBalance: null | components["schemas"]["FundBalanceModel"];
             newBalance: null | components["schemas"]["FundBalanceModel"];
             /** @description Accounting Period for the balance event. */
@@ -5117,6 +5119,8 @@ export interface components {
             source: components["schemas"]["FundGoalBalanceEventPartyModel"];
             /** @description Destinations associated with the balance event's Transaction. */
             destinations: components["schemas"]["FundGoalBalanceEventPartyModel"][];
+            /** @description Names of the accounts the money was spent from or received into, empty for fund transactions. */
+            accountNames: string[];
             previousTotals: null | components["schemas"]["FundGoalTotalsModel"];
             newTotals: null | components["schemas"]["FundGoalTotalsModel"];
             /** @description Accounting Period for the balance event. */

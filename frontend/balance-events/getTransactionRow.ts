@@ -1,6 +1,6 @@
 import {
   formatBalanceEventCounterparty,
-  formatFundsAndNote,
+  formatNamesAndNote,
 } from "@/balance-events/helpers";
 import type { AccountType } from "@/accounts/types";
 import { BalanceEventType } from "@/balance-events/types";
@@ -20,9 +20,14 @@ interface EntityEvent {
   readonly note?: string | null;
 
   /**
-   * Funds the transaction is assigned to, for lists that do not already belong to one.
+   * Funds the transaction is assigned to, given for events on an account.
    */
   readonly fundNames?: readonly string[];
+
+  /**
+   * Accounts the money moved through, given for events on a fund.
+   */
+  readonly accountNames?: readonly string[];
   readonly type: BalanceEventType;
   readonly amount: number;
   readonly isPosted: boolean;
@@ -32,6 +37,16 @@ interface EntityEvent {
   readonly destinations: readonly { readonly displayName: string }[];
   readonly account?: { readonly type: AccountType };
 }
+
+/**
+ * Gets the detail shown beside the other party: the funds on an account's events or the accounts on a fund's, then the note.
+ */
+const getEventDetail = function (event: EntityEvent): string {
+  return formatNamesAndNote(
+    event.fundNames ?? event.accountNames ?? [],
+    event.note,
+  );
+};
 
 /**
  * Builds the list row for a balance event. The value shows how the balance moved, and green marks a credit. Identical events can share every field, so the row's index keeps its key unique.
@@ -62,11 +77,11 @@ const getTransactionRow = function (
       new Date(`${event.eventDate ?? event.transactionDate}T00:00:00`),
     ),
     title: formatBalanceEventCounterparty(event),
-    detail: formatFundsAndNote(event.fundNames ?? [], event.note),
+    detail: getEventDetail(event),
     value: formatSignedCurrency(raisesBalance ? event.amount : -event.amount),
     ...(isCredit ? { valueColor: "success.main" } : {}),
   };
 };
 
-export type { EntityEvent };
+export { getEventDetail, type EntityEvent };
 export default getTransactionRow;
