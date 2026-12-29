@@ -107,6 +107,47 @@ public sealed class LocationQueryRepository(DatabaseContext databaseContext) : I
                 .ToList());
     }
 
+    /// <inheritdoc/>
+    public async Task<IReadOnlyCollection<LocationSpending>> GetSpendingAsync(CancellationToken cancellationToken = default) =>
+        (await databaseContext.Transactions.AsNoTracking().OfType<AccountTransaction>()
+            .Where(transaction => transaction.Type == TransactionType.Spending)
+            .SelectMany(transaction => transaction.Destinations, (transaction, destination) => new
+            {
+                LocationId = EF.Property<LocationId?>(destination, "LocationId"),
+                transaction.Id,
+                transaction.Date,
+                transaction.Sequence,
+                destination.FundAssignments,
+            })
+            .Where(item => item.LocationId != null)
+            .SelectMany(item => item.FundAssignments, (item, assignment) => new
+            {
+                item.LocationId,
+                item.Id,
+                item.Date,
+                item.Sequence,
+                assignment.FundId,
+            })
+            .ToListAsync(cancellationToken))
+            .GroupBy(item => (item.LocationId, item.Id, item.Date, item.Sequence))
+            .Select(group => new LocationSpending(
+                group.Key.LocationId!,
+                group.Key.Id,
+                group.Key.Date,
+                group.Key.Sequence,
+                group.Select(item => item.FundId).Distinct().ToList()))
+            .ToList();
+
+    /// <inheritdoc/>
+    public async Task<IReadOnlyDictionary<FundId, DateOnly>> GetFundStartDatesAsync(CancellationToken cancellationToken = default) =>
+        await databaseContext.Funds.AsNoTracking()
+            .Join(
+                databaseContext.AccountingPeriods.AsNoTracking(),
+                fund => fund.OpeningAccountingPeriodId,
+                period => period.Id,
+                (fund, period) => new { fund.Id, period.Year, period.Month })
+            .ToDictionaryAsync(item => item.Id, item => new DateOnly(item.Year, item.Month, 1), cancellationToken);
+
     /// <summary>
     /// Builds one query over every transaction line that names a Location, limited to one Location, a set of them, or
     /// neither. Each transaction type keeps its Locations on different sides, so each side is read and then combined.

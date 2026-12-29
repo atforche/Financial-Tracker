@@ -3,6 +3,7 @@ import type {
   AccountingPeriodWithExpectedIncomeSources,
   ExpectedIncomeSourcesByPeriod,
 } from "@/accounting-periods/types";
+import type { Location, LocationFundSuggestion } from "@/locations/types";
 import {
   allDates,
   parseTransactionDateRange,
@@ -24,7 +25,6 @@ import {
 import type { AccountWithBalance } from "@/accounts/types";
 import type { FundGoalWithProgress } from "@/fund-goals/types";
 import type { FundWithBalance } from "@/funds/types";
-import type { Location } from "@/locations/types";
 import type { Transaction } from "@/transactions/types";
 import type { TransactionWorkspaceSearchParams } from "@/transactions/workspace/TransactionWorkspace";
 import createApiClient from "@/framework/data/createApiClient";
@@ -166,6 +166,19 @@ const getTransactionWorkspaceReferenceData =
       ),
     };
   };
+
+/**
+ * Fetches the funds that spending at each location usually uses.
+ */
+const getLocationFundSuggestions = async function (): Promise<
+  LocationFundSuggestion[]
+> {
+  const apiClient = await createApiClient();
+  return unwrapApiResponse(
+    await apiClient.GET("/locations/fund-suggestions"),
+    "Failed to fetch Fund suggestions",
+  );
+};
 
 /**
  * Fetches a transaction by its ID.
@@ -380,6 +393,7 @@ const getTransactionWorkspaceListData = async function (
 };
 
 export {
+  getLocationFundSuggestions,
   getTransactionById,
   getTransactionWorkspaceDetailReferenceData,
   getTransactionWorkspaceListData,

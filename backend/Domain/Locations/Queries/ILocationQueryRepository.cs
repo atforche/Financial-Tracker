@@ -1,3 +1,5 @@
+using Domain.Funds;
+
 namespace Domain.Locations.Queries;
 
 /// <summary>
@@ -29,4 +31,14 @@ public interface ILocationQueryRepository
     Task<LocationPaymentShares> GetPaymentSharesAsync(
         LocationFlowScope scope,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the Funds that paid for each Transaction's spending at each Location.
+    /// </summary>
+    Task<IReadOnlyCollection<LocationSpending>> GetSpendingAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the first date that each Fund added in an Accounting Period can be used. Onboarded Funds have none.
+    /// </summary>
+    Task<IReadOnlyDictionary<FundId, DateOnly>> GetFundStartDatesAsync(CancellationToken cancellationToken = default);
 }
