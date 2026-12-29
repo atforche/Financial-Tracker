@@ -1,7 +1,7 @@
-namespace Domain.Transactions.Income;
+namespace Domain.Transactions.Accounts;
 
 /// <summary>
-/// Individual income deduction for an income transaction.
+/// Individual income deduction for an account transaction that is income.
 /// </summary>
 public class IncomeDeduction(string description, decimal amount)
 {

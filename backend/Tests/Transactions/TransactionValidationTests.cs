@@ -27,8 +27,8 @@ public sealed class TransactionValidationTests
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
 
         using HttpResponseMessage mismatched = await test.Api.PostResponseAsync("/transactions",
-            test.Transactions.Account().In(july).On(new DateOnly(2026, 7, 15)).For(10m).From(source).To(destination, 9m).CreateRequest());
-        TransactionHandle transaction = await test.Transactions.Account().In(july).On(new DateOnly(2026, 7, 16)).For(10m).From(source).To(destination).CreateAsync();
+            test.Transactions.Transfer().In(july).On(new DateOnly(2026, 7, 15)).For(10m).From(source).To(destination, amount: 9m).CreateRequest());
+        TransactionHandle transaction = await test.Transactions.Transfer().In(july).On(new DateOnly(2026, 7, 16)).For(10m).From(source).To(destination).CreateAsync();
         using HttpResponseMessage wrongAccount = await test.Api.PostResponseAsync($"/transactions/{transaction.Id}/post", new PostTransactionModel
         {
             AccountId = unrelated.Id,
@@ -55,21 +55,8 @@ public sealed class TransactionValidationTests
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         FundHandle house = await test.Funds.Create("House").In(july).CreateAsync();
 
-        using HttpResponseMessage response = await test.Api.PostResponseAsync<CreateTransactionModel>("/transactions", new CreateSpendingTransactionModel
-        {
-            AccountingPeriodId = july.Id,
-            Date = new DateOnly(2026, 7, 15),
-            Note = note,
-            Amount = 10m,
-            Source = new CreateSpendingTransactionSourceModel { AccountId = cash.Id },
-            Destinations = [new CreateSpendingTransactionDestinationModel
-            {
-                Location = new LocationInputModel { NewLocationName = "Hardware store" },
-                Amount = 10m,
-                FundAssignments = [new CreateFundAmountModel { FundId = house.Id, Amount = 10m }]
-            }]
-        });
-        _ = response.EnsureSuccessStatusCode();
+        _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(10m).WithNote(note)
+            .From(cash).To("Hardware store", house).CreateAsync();
 
         CollectionModel<TransactionModel> transactions = await test.Api.GetAsync<CollectionModel<TransactionModel>>("/transactions");
         Assert.Equal(expected, Assert.Single(transactions.Items).Note);
@@ -86,22 +73,27 @@ public sealed class TransactionValidationTests
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         FundHandle groceries = await test.Funds.Create("Groceries").In(july).CreateAsync();
 
-        using HttpResponseMessage response = await test.Api.PostResponseAsync<CreateTransactionModel>("/transactions", new CreateSpendingTransactionModel
+        using HttpResponseMessage response = await test.Api.PostResponseAsync<CreateTransactionModel>("/transactions", new CreateAccountTransactionModel
         {
             AccountingPeriodId = july.Id,
             Date = new DateOnly(2026, 7, 15),
             Note = "Invalid spending",
             Amount = 10m,
-            Source = new CreateSpendingTransactionSourceModel { AccountId = cash.Id },
-            Destinations = [new CreateSpendingTransactionDestinationModel
+            Details = new CreateAccountTransactionDetailsModel
             {
-                Location = new LocationInputModel { NewLocationName = "Market" },
-                Amount = 10m,
-                FundAssignments = [
-                    new CreateFundAmountModel { FundId = groceries.Id, Amount = 5m },
-                    new CreateFundAmountModel { FundId = groceries.Id, Amount = 5m }
-                ]
-            }]
+                Source = new CreateAccountTransactionSourceModel { AccountId = cash.Id },
+                Destinations = [new CreateAccountTransactionDestinationModel
+                {
+                    Location = new LocationInputModel { NewLocationName = "Market" },
+                    Amount = 10m,
+                    FundAssignments = [
+                        new CreateFundAmountModel { FundId = groceries.Id, Amount = 5m },
+                        new CreateFundAmountModel { FundId = groceries.Id, Amount = 5m }
+                    ]
+                }],
+                IncomeLines = [],
+                IncomeDeductions = [],
+            },
         });
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
@@ -118,26 +110,9 @@ public sealed class TransactionValidationTests
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         FundHandle income = await test.Funds.Create("Income").In(july).CreateAsync();
 
-        using HttpResponseMessage response = await test.Api.PostResponseAsync<CreateTransactionModel>("/transactions", new CreateIncomeTransactionModel
-        {
-            ExpectedIncomeSourceId = null,
-            AccountingPeriodId = july.Id,
-            Date = new DateOnly(2026, 7, 15),
-            Note = "Pay",
-            Amount = 100m,
-            Source = new CreateIncomeTransactionSourceModel
-            {
-                Location = new LocationInputModel { NewLocationName = "Employer" },
-                IncomeLines = [new CreateIncomeLineModel { Description = "Gross", Amount = 90m }],
-                IncomeDeductions = []
-            },
-            Destinations = [new CreateIncomeTransactionDestinationModel
-            {
-                AccountId = cash.Id,
-                Amount = 100m,
-                FundAssignments = [new CreateFundAmountModel { FundId = income.Id, Amount = 90m }]
-            }]
-        });
+        using HttpResponseMessage response = await test.Api.PostResponseAsync("/transactions",
+            test.Transactions.Income().In(july).On(new DateOnly(2026, 7, 15)).For(100m).From("Employer").To(cash, income)
+                .WithPay([new CreateIncomeLineModel { Description = "Gross", Amount = 90m }], []).CreateRequest());
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
     }
@@ -193,7 +168,7 @@ public sealed class TransactionValidationTests
         FundHandle groceries = await test.Funds.Create("Groceries").In(july).CreateAsync();
 
         using HttpResponseMessage accountResponse = await test.Api.PostResponseAsync("/transactions",
-            test.Transactions.Account().In(july).On(new DateOnly(2026, 7, 15)).For(10m).From(cash).To(cash).CreateRequest());
+            test.Transactions.Transfer().In(july).On(new DateOnly(2026, 7, 15)).For(10m).From(cash).To(cash).CreateRequest());
         using HttpResponseMessage fundResponse = await test.Api.PostResponseAsync("/transactions",
             test.Transactions.Fund().In(july).On(new DateOnly(2026, 7, 15)).For(10m).From(groceries).To(groceries).CreateRequest());
 
@@ -241,7 +216,7 @@ public sealed class TransactionValidationTests
         FundHandle laterFund = await test.Funds.Create("Later fund").In(august).CreateAsync();
 
         using HttpResponseMessage accountResponse = await test.Api.PostResponseAsync("/transactions",
-            test.Transactions.Account().In(july).On(new DateOnly(2026, 7, 15)).For(10m).From(cash).To(laterAccount).CreateRequest());
+            test.Transactions.Transfer().In(july).On(new DateOnly(2026, 7, 15)).For(10m).From(cash).To(laterAccount).CreateRequest());
         using HttpResponseMessage fundResponse = await test.Api.PostResponseAsync("/transactions",
             test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(10m).From(cash).To("Market", laterFund).CreateRequest());
 
@@ -259,7 +234,7 @@ public sealed class TransactionValidationTests
         AccountHandle cash = await test.Accounts.Onboard("Cash").WithOpeningBalance(100m).CreateAsync();
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         FundHandle groceries = await test.Funds.Create("Groceries").In(july).CreateAsync();
-        SpendingTransactionBuilder spending = test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(10m).From(cash).To("Market", groceries);
+        AccountTransactionBuilder spending = test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(10m).From(cash).To("Market", groceries);
         TransactionHandle transaction = await spending.CreateAsync();
         await test.Transactions.PostAsync(transaction, cash, new DateOnly(2026, 7, 16));
 

@@ -4,17 +4,17 @@ using Models.Locations;
 namespace Models.Transactions.Types;
 
 /// <summary>
-/// Model representing the source of an account transaction response.
+/// Model representing the account or location that an account transaction takes money from
 /// </summary>
 public sealed class AccountTransactionSourceModel
 {
     /// <summary>
-    /// Optional account for the source.
+    /// Account for this source, or null when the money comes from a location
     /// </summary>
     public AccountBalanceEventModel? Account { get; init; }
 
     /// <summary>
-    /// Optional location for the source.
+    /// Location for this source, or null when the money comes from an account
     /// </summary>
     public LocationWithAmountModel? Location { get; init; }
 }

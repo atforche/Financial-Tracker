@@ -1,11 +1,10 @@
 import {
+  type AccountTransaction,
   type Transaction,
+  TransactionType,
   asAccountTransaction,
   asBalanceAdjustment,
   asFundTransaction,
-  asIncomeTransaction,
-  asRefundTransaction,
-  asSpendingTransaction,
 } from "@/transactions/types";
 import { getTransactionTypeLabel } from "@/transactions/transactionTypeLabels";
 
@@ -24,39 +23,22 @@ const summarizeValues = function (values: string[]): string {
 };
 
 /**
+ * Gets the name of an account or location that money moves from or to.
+ */
+const getPartyName = function ({
+  account,
+  location,
+}: AccountTransaction["source"]): string {
+  return account?.account.name ?? location?.name ?? "";
+};
+
+/**
  * Gets the source label for the provided transaction.
  */
 const getTransactionSourceLabel = function (transaction: Transaction): string {
-  const spendingTransaction = asSpendingTransaction(transaction);
-  if (spendingTransaction !== null) {
-    return spendingTransaction.source.account.account.name;
-  }
-
-  const refundTransaction = asRefundTransaction(transaction);
-  if (refundTransaction !== null) {
-    return summarizeValues(
-      refundTransaction.sources.map(
-        (source) => source.account?.account.name ?? source.location?.name ?? "",
-      ),
-    );
-  }
-
-  const incomeTransaction = asIncomeTransaction(transaction);
-  if (incomeTransaction !== null) {
-    return (
-      incomeTransaction.source.account?.account.name ??
-      incomeTransaction.source.location?.name ??
-      ""
-    );
-  }
-
   const accountTransaction = asAccountTransaction(transaction);
   if (accountTransaction !== null) {
-    return (
-      accountTransaction.source.account?.account.name ??
-      accountTransaction.source.location?.name ??
-      ""
-    );
+    return getPartyName(accountTransaction.source);
   }
 
   if (asBalanceAdjustment(transaction) !== null) {
@@ -72,38 +54,9 @@ const getTransactionSourceLabel = function (transaction: Transaction): string {
 const getTransactionDestinationLabel = function (
   transaction: Transaction,
 ): string {
-  const spendingTransaction = asSpendingTransaction(transaction);
-  if (spendingTransaction !== null) {
-    return summarizeValues(
-      spendingTransaction.destinations.map(
-        (destination) =>
-          destination.account?.account.name ?? destination.location?.name ?? "",
-      ),
-    );
-  }
-
-  const refundTransaction = asRefundTransaction(transaction);
-  if (refundTransaction !== null) {
-    return refundTransaction.destination.account.account.name;
-  }
-
-  const incomeTransaction = asIncomeTransaction(transaction);
-  if (incomeTransaction !== null) {
-    return summarizeValues(
-      incomeTransaction.destinations.map(
-        (destination) => destination.account.account.name,
-      ),
-    );
-  }
-
   const accountTransaction = asAccountTransaction(transaction);
   if (accountTransaction !== null) {
-    return summarizeValues(
-      accountTransaction.destinations.map(
-        (destination) =>
-          destination.account?.account.name ?? destination.location?.name ?? "",
-      ),
-    );
+    return summarizeValues(accountTransaction.destinations.map(getPartyName));
   }
 
   const balanceAdjustment = asBalanceAdjustment(transaction);
@@ -125,9 +78,10 @@ const getTransactionDestinationLabel = function (
  */
 const getTransactionFundNames = function (transaction: Transaction): string[] {
   const items =
-    asSpendingTransaction(transaction)?.destinations ??
-    asRefundTransaction(transaction)?.sources ??
-    [];
+    transaction.transactionType === TransactionType.Spending ||
+    transaction.transactionType === TransactionType.Refund
+      ? (asAccountTransaction(transaction)?.destinations ?? [])
+      : [];
   return [
     ...new Set(
       items.flatMap((item) =>
@@ -145,11 +99,7 @@ const getOtherSideOfLocation = function (
   locationName: string,
 ): string {
   const source = getTransactionSourceLabel(transaction);
-  const isMoneyFromLocation =
-    asIncomeTransaction(transaction) !== null ||
-    asRefundTransaction(transaction) !== null ||
-    source === locationName;
-  return isMoneyFromLocation
+  return source === locationName
     ? `To ${getTransactionDestinationLabel(transaction)}`
     : `From ${source}`;
 };

@@ -40,13 +40,13 @@ const FundTransactionSourceFrame = function ({
   readOnly = false,
 }: FundTransactionSourceFrameProps): JSX.Element {
   return (
-    <TransactionSourceOrDestinationFrame title="Source" color={color}>
+    <TransactionSourceOrDestinationFrame title="From" color={color}>
       <FundBalanceEventFrame
         funds={funds}
         fund={fund}
         setFund={readOnly ? null : setFund}
         fundFilter={filter}
-        label="Source Fund"
+        label={readOnly ? "Fund" : "From"}
         balanceEvent={fundBalanceEvent}
       />
       <CurrencyEntryField

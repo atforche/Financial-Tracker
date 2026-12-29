@@ -6,21 +6,18 @@ import type {
 } from "@/accounting-periods/types";
 import { type JSX, useState } from "react";
 import type { AccountWithBalance } from "@/accounts/types";
+import ConstrainedContent from "@/framework/view/ConstrainedContent";
 import CreateAccountTransactionForm from "@/transactions/workspace/account/CreateAccountTransactionForm";
 import CreateBalanceAdjustmentForm from "@/transactions/workspace/balance-adjustment/CreateBalanceAdjustmentForm";
 import CreateFundTransactionForm from "@/transactions/workspace/fund/CreateFundTransactionForm";
-import CreateIncomeTransactionForm from "@/transactions/workspace/income/CreateIncomeTransactionForm";
-import CreateRefundTransactionForm from "@/transactions/workspace/refund/CreateRefundTransactionForm";
-import CreateSpendingTransactionForm from "@/transactions/workspace/spending/CreateSpendingTransactionForm";
 import type { Dayjs } from "dayjs";
 import type { FundGoalWithProgress } from "@/fund-goals/types";
 import type { FundWithBalance } from "@/funds/types";
 import type { Location } from "@/locations/types";
 import { LocationProvider } from "@/locations/LocationProvider";
 import PageLayout from "@/framework/view/PageLayout";
+import SegmentedControl from "@/framework/view/SegmentedControl";
 import type { TransactionDetails } from "@/transactions/workspace/TransactionForm";
-import { TransactionType } from "@/transactions/types";
-import { TransactionTypeProvider } from "@/transactions/workspace/TransactionTypeField";
 import { getDefaultAccountingPeriod } from "@/transactions/workspace/helpers";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
 
@@ -39,6 +36,12 @@ interface CreateTransactionFormProps {
 }
 
 /**
+ * What a new transaction records: money moving, money moving between funds without leaving any account, or an account's
+ * balance changing with no money moving at all.
+ */
+type TransactionKind = "account" | "fund" | "adjustment";
+
+/**
  * Component that displays the form for creating a transaction.
  */
 const CreateTransactionForm = function ({
@@ -52,9 +55,7 @@ const CreateTransactionForm = function ({
   linkedAccountingPeriodId,
 }: CreateTransactionFormProps): JSX.Element | null {
   const canWrite = useWriteAccess();
-  const [transactionType, setTransactionType] = useState<TransactionType>(
-    TransactionType.Spending,
-  );
+  const [kind, setKind] = useState<TransactionKind>("account");
   const initialAccountingPeriod =
     accountingPeriods.find(({ id }) => id === linkedAccountingPeriodId) ??
     getDefaultAccountingPeriod(accountingPeriods);
@@ -82,68 +83,47 @@ const CreateTransactionForm = function ({
 
   return (
     <LocationProvider locations={locations}>
-      <TransactionTypeProvider
-        type={transactionType}
-        setType={setTransactionType}
-      >
-        <PageLayout>
-          {transactionType === TransactionType.Income ? (
-            <CreateIncomeTransactionForm
-              accountingPeriods={accountingPeriods}
-              accounts={accounts}
-              funds={funds}
-              fundGoals={fundGoals}
-              expectedIncomeSources={expectedIncomeSources}
-              redirectUrl={redirectUrl}
-              details={details}
-            />
-          ) : null}
-          {transactionType === TransactionType.Spending ? (
-            <CreateSpendingTransactionForm
-              accountingPeriods={accountingPeriods}
-              accounts={accounts}
-              funds={funds}
-              fundGoals={fundGoals}
-              redirectUrl={redirectUrl}
-              details={details}
-            />
-          ) : null}
-          {transactionType === TransactionType.Refund ? (
-            <CreateRefundTransactionForm
-              accountingPeriods={accountingPeriods}
-              accounts={accounts}
-              funds={funds}
-              fundGoals={fundGoals}
-              redirectUrl={redirectUrl}
-              details={details}
-            />
-          ) : null}
-          {transactionType === TransactionType.Account ? (
-            <CreateAccountTransactionForm
-              accountingPeriods={accountingPeriods}
-              accounts={accounts}
-              redirectUrl={redirectUrl}
-              details={details}
-            />
-          ) : null}
-          {transactionType === TransactionType.Fund ? (
-            <CreateFundTransactionForm
-              accountingPeriods={accountingPeriods}
-              funds={funds}
-              redirectUrl={redirectUrl}
-              details={details}
-            />
-          ) : null}
-          {transactionType === TransactionType.BalanceAdjustment ? (
-            <CreateBalanceAdjustmentForm
-              accountingPeriods={accountingPeriods}
-              accounts={accounts}
-              redirectUrl={redirectUrl}
-              details={details}
-            />
-          ) : null}
-        </PageLayout>
-      </TransactionTypeProvider>
+      <PageLayout>
+        <ConstrainedContent maxWidth={1200}>
+          <SegmentedControl<TransactionKind>
+            label="What to record"
+            value={kind}
+            options={[
+              { value: "account", label: "Move money" },
+              { value: "fund", label: "Reassign funds" },
+              { value: "adjustment", label: "Adjust balance" },
+            ]}
+            onChange={setKind}
+          />
+        </ConstrainedContent>
+        {kind === "account" ? (
+          <CreateAccountTransactionForm
+            accountingPeriods={accountingPeriods}
+            accounts={accounts}
+            funds={funds}
+            fundGoals={fundGoals}
+            expectedIncomeSources={expectedIncomeSources}
+            redirectUrl={redirectUrl}
+            details={details}
+          />
+        ) : null}
+        {kind === "fund" ? (
+          <CreateFundTransactionForm
+            accountingPeriods={accountingPeriods}
+            funds={funds}
+            redirectUrl={redirectUrl}
+            details={details}
+          />
+        ) : null}
+        {kind === "adjustment" ? (
+          <CreateBalanceAdjustmentForm
+            accountingPeriods={accountingPeriods}
+            accounts={accounts}
+            redirectUrl={redirectUrl}
+            details={details}
+          />
+        ) : null}
+      </PageLayout>
     </LocationProvider>
   );
 };

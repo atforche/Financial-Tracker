@@ -10,6 +10,7 @@ import {
   formatSignedCurrency,
 } from "@/framework/currencyHelpers";
 import AccountBalanceEventFrame from "@/transactions/workspace/AccountBalanceEventFrame";
+import ConstrainedContent from "@/framework/view/ConstrainedContent";
 import CurrencyEntryField from "@/framework/forms/CurrencyEntryField";
 import type { JSX } from "react";
 import ReadOnlyField from "@/framework/forms/ReadOnlyField";
@@ -58,47 +59,49 @@ const BalanceAdjustmentFrame = function ({
 }: BalanceAdjustmentFrameProps): JSX.Element {
   const isEditing = setAccount !== null;
   return (
-    <TransactionSection title="Balance" incomplete={incomplete}>
-      <AccountBalanceEventFrame
-        accounts={accounts}
-        account={account}
-        setAccount={setAccount}
-        accountFilter={isAdjustableAccount}
-        balanceEvent={balanceEvent}
-      />
-      {isEditing ? (
-        <CurrencyEntryField
-          label="Balance at institution"
-          value={institutionBalance}
-          setValue={setInstitutionBalance}
+    <ConstrainedContent maxWidth={1200}>
+      <TransactionSection title="Balance" incomplete={incomplete}>
+        <AccountBalanceEventFrame
+          accounts={accounts}
+          account={account}
+          setAccount={setAccount}
+          accountFilter={isAdjustableAccount}
+          balanceEvent={balanceEvent}
         />
-      ) : null}
-      <ResponsiveGrid minimumColumnWidth={180} spacing={2}>
         {isEditing ? (
-          <ReadOnlyField
-            label={
-              date === null
-                ? "Posted balance"
-                : `Posted balance on ${dayjs(date).format("MMM D, YYYY")}`
-            }
-            value={
-              postedBalance === null ? null : formatCurrency(postedBalance)
-            }
-            emptyValue="—"
+          <CurrencyEntryField
+            label="Balance at institution"
+            value={institutionBalance}
+            setValue={setInstitutionBalance}
           />
         ) : null}
-        <ReadOnlyField
-          label="Change"
-          value={change === null ? null : formatSignedCurrency(change)}
-          emptyValue="—"
-        />
-      </ResponsiveGrid>
-      {isEditing && postedBalanceFailed ? (
-        <Typography variant="body2" color="error">
-          Couldn&apos;t load the posted balance for this account and date.
-        </Typography>
-      ) : null}
-    </TransactionSection>
+        <ResponsiveGrid minimumColumnWidth={180} spacing={2}>
+          {isEditing ? (
+            <ReadOnlyField
+              label={
+                date === null
+                  ? "Posted balance"
+                  : `Posted balance on ${dayjs(date).format("MMM D, YYYY")}`
+              }
+              value={
+                postedBalance === null ? null : formatCurrency(postedBalance)
+              }
+              emptyValue="—"
+            />
+          ) : null}
+          <ReadOnlyField
+            label="Change"
+            value={change === null ? null : formatSignedCurrency(change)}
+            emptyValue="—"
+          />
+        </ResponsiveGrid>
+        {isEditing && postedBalanceFailed ? (
+          <Typography variant="body2" color="error">
+            Couldn&apos;t load the posted balance for this account and date.
+          </Typography>
+        ) : null}
+      </TransactionSection>
+    </ConstrainedContent>
   );
 };
 

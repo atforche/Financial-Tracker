@@ -1,10 +1,4 @@
-import {
-  type Transaction,
-  asAccountTransaction,
-  asIncomeTransaction,
-  asRefundTransaction,
-  asSpendingTransaction,
-} from "@/transactions/types";
+import { type Transaction, asAccountTransaction } from "@/transactions/types";
 import dayjs, { type Dayjs } from "dayjs";
 import type { AccountBalanceEvent } from "@/accounts/types";
 import type { AccountingPeriod } from "@/accounting-periods/types";
@@ -26,44 +20,15 @@ interface TransactionPostingAccount {
 const getTransactionAccountBalanceEvents = function (
   transaction: Transaction,
 ): AccountBalanceEvent[] {
-  const spendingTransaction = asSpendingTransaction(transaction);
-  if (spendingTransaction !== null) {
-    return [
-      spendingTransaction.source.account,
-      ...spendingTransaction.destinations.map(
-        (destination) => destination.account,
-      ),
-    ].filter(isNotNullOrUndefined);
-  }
-
-  const incomeTransaction = asIncomeTransaction(transaction);
-  if (incomeTransaction !== null) {
-    return [
-      incomeTransaction.source.account,
-      ...incomeTransaction.destinations.map(
-        (destination) => destination.account,
-      ),
-    ].filter(isNotNullOrUndefined);
-  }
-
-  const refundTransaction = asRefundTransaction(transaction);
-  if (refundTransaction !== null) {
-    return [
-      ...refundTransaction.sources.map((source) => source.account),
-      refundTransaction.destination.account,
-    ].filter(isNotNullOrUndefined);
-  }
-
   const accountTransaction = asAccountTransaction(transaction);
-  if (accountTransaction !== null) {
-    return [
-      accountTransaction.source.account,
-      ...accountTransaction.destinations.map(
-        (destination) => destination.account,
-      ),
-    ].filter(isNotNullOrUndefined);
-  }
-  return [];
+  return accountTransaction === null
+    ? []
+    : [
+        accountTransaction.source.account,
+        ...accountTransaction.destinations.map(
+          (destination) => destination.account,
+        ),
+      ].filter(isNotNullOrUndefined);
 };
 
 /**

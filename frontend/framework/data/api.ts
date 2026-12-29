@@ -4184,22 +4184,26 @@ export interface components {
             /** @description Summary balances for each date in the requested range. */
             dates: components["schemas"]["AccountBalanceSummaryByDateModel"][];
         };
-        /** @description Model representing a destination of an account transaction response. */
+        /** @description Model representing one of the accounts or locations that an account transaction sends money to */
         AccountTransactionDestinationModel: {
             account?: null | components["schemas"]["AccountBalanceEventModel"];
             location?: null | components["schemas"]["LocationWithAmountModel"];
             /**
              * Format: double
-             * @description Amount directed to this destination.
+             * @description Amount for this destination
              */
             amount: number;
             /**
              * Format: date
-             * @description Posted date for this destination.
+             * @description Date the transaction was posted to this destination's account
              */
             postedDate: null | string;
+            /** @description Funds that this destination's money is spent from, returned to, or added to */
+            fundAssignments: components["schemas"]["FundBalanceEventModel"][];
+            /** @description Fund goal changes for this destination's fund assignments */
+            fundGoals: components["schemas"]["FundGoalBalanceEventModel"][];
         };
-        /** @description Model representing the source of an account transaction response. */
+        /** @description Model representing the account or location that an account transaction takes money from */
         AccountTransactionSourceModel: {
             account?: null | components["schemas"]["AccountBalanceEventModel"];
             location?: null | components["schemas"]["LocationWithAmountModel"];
@@ -4553,25 +4557,44 @@ export interface components {
              */
             maximumEndingBalance?: null | number;
         };
-        /** @description Model representing a destination of an account transaction create request. */
+        /** @description Model representing a request for one of the accounts or locations that an account transaction sends money to */
         CreateAccountTransactionDestinationModel: {
             /**
              * Format: uuid
-             * @description Optional account ID for the destination account.
+             * @description ID of the account, when the money goes to an account
              */
             accountId?: null | string;
             location?: null | components["schemas"]["LocationInputModel"];
             /**
              * Format: double
-             * @description Amount directed to this destination.
+             * @description Amount for this destination
              */
             amount: number;
+            /** @description Funds that this destination's money is spent from, returned to, or added to. Transfers have none. */
+            fundAssignments: components["schemas"]["CreateFundAmountModel"][];
         };
-        /** @description Model representing the source of an account transaction create request. */
+        /** @description Model representing everything about an account transaction that is entered the same way when creating and updating it */
+        CreateAccountTransactionDetailsModel: {
+            /** @description Where the money comes from */
+            source: components["schemas"]["CreateAccountTransactionSourceModel"];
+            /** @description Where the money goes */
+            destinations: components["schemas"]["CreateAccountTransactionDestinationModel"][];
+            incomingMoney?: null | components["schemas"]["IncomingMoneyModel"];
+            /** @description Optional breakdown of income before deductions */
+            incomeLines: components["schemas"]["CreateIncomeLineModel"][];
+            /** @description Amounts taken out of the income lines */
+            incomeDeductions: components["schemas"]["CreateIncomeDeductionModel"][];
+            /**
+             * Format: uuid
+             * @description ID of the Expected Income Source this income was planned as, or null when it is unplanned or not income
+             */
+            expectedIncomeSourceId?: null | string;
+        };
+        /** @description Model representing a request for the account or location that an account transaction takes money from */
         CreateAccountTransactionSourceModel: {
             /**
              * Format: uuid
-             * @description Optional account ID for the source account.
+             * @description ID of the account, when the money comes from an account
              */
             accountId?: null | string;
             location?: null | components["schemas"]["LocationInputModel"];
@@ -4659,92 +4682,14 @@ export interface components {
              */
             amount: number;
         };
-        /** @description Model representing a destination of an income transaction create request. */
-        CreateIncomeTransactionDestinationModel: {
-            /**
-             * Format: uuid
-             * @description Account ID for the destination account.
-             */
-            accountId: string;
-            /**
-             * Format: double
-             * @description Amount directed to this destination.
-             */
-            amount: number;
-            /** @description Fund assignments for this destination. */
-            fundAssignments: components["schemas"]["CreateFundAmountModel"][];
-        };
-        /** @description Model representing the source of an income transaction create request. */
-        CreateIncomeTransactionSourceModel: {
-            /**
-             * Format: uuid
-             * @description Optional account ID for the income source.
-             */
-            accountId?: null | string;
-            location?: null | components["schemas"]["LocationInputModel"];
-            /** @description Income lines for the source. */
-            incomeLines: components["schemas"]["CreateIncomeLineModel"][];
-            /** @description Income deductions for the source. */
-            incomeDeductions: components["schemas"]["CreateIncomeDeductionModel"][];
-        };
-        /** @description Model representing the destination of a refund transaction create request. */
-        CreateRefundTransactionDestinationModel: {
-            /**
-             * Format: uuid
-             * @description Account ID for the destination account.
-             */
-            accountId: string;
-        };
-        /** @description Model representing a source of a refund transaction create request. */
-        CreateRefundTransactionSourceModel: {
-            /**
-             * Format: uuid
-             * @description Optional account ID for the source account.
-             */
-            accountId?: null | string;
-            location?: null | components["schemas"]["LocationInputModel"];
-            /**
-             * Format: double
-             * @description Amount received from this source.
-             */
-            amount: number;
-            /** @description Fund assignments for this source. */
-            fundAssignments: components["schemas"]["CreateFundAmountModel"][];
-        };
-        /** @description Model representing a destination of a spending transaction create request. */
-        CreateSpendingTransactionDestinationModel: {
-            /**
-             * Format: uuid
-             * @description Optional account ID for the destination account.
-             */
-            accountId?: null | string;
-            location?: null | components["schemas"]["LocationInputModel"];
-            /**
-             * Format: double
-             * @description Amount directed to this destination.
-             */
-            amount: number;
-            /** @description Fund assignments for this destination. */
-            fundAssignments: components["schemas"]["CreateFundAmountModel"][];
-        };
-        /** @description Model representing the source of a spending transaction create request. */
-        CreateSpendingTransactionSourceModel: {
-            /**
-             * Format: uuid
-             * @description Account ID for the source account.
-             */
-            accountId: string;
-        };
         /** @description Model representing a request to create a Transaction. */
-        CreateTransactionModel: components["schemas"]["CreateTransactionModelCreateSpendingTransactionModel"] | components["schemas"]["CreateTransactionModelCreateIncomeTransactionModel"] | components["schemas"]["CreateTransactionModelCreateAccountTransactionModel"] | components["schemas"]["CreateTransactionModelCreateFundTransactionModel"] | components["schemas"]["CreateTransactionModelCreateRefundTransactionModel"] | components["schemas"]["CreateTransactionModelCreateBalanceAdjustmentModel"];
-        /** @description Model representing a request to create an account transaction. */
+        CreateTransactionModel: components["schemas"]["CreateTransactionModelCreateAccountTransactionModel"] | components["schemas"]["CreateTransactionModelCreateFundTransactionModel"] | components["schemas"]["CreateTransactionModelCreateBalanceAdjustmentModel"];
+        /** @description Model representing a request to create an account transaction */
         CreateTransactionModelCreateAccountTransactionModel: {
             /** @enum {string} */
             type?: CreateTransactionModelCreateAccountTransactionModelType;
-            /** @description Source for the account transaction. */
-            source: components["schemas"]["CreateAccountTransactionSourceModel"];
-            /** @description Destinations for the account transaction. */
-            destinations: components["schemas"]["CreateAccountTransactionDestinationModel"][];
+            /** @description Details for the account transaction */
+            details: components["schemas"]["CreateAccountTransactionDetailsModel"];
             /**
              * Format: uuid
              * @description Accounting Period for the Transaction.
@@ -4801,89 +4746,6 @@ export interface components {
             source: components["schemas"]["CreateFundTransactionSourceModel"];
             /** @description Destinations for the fund transaction. */
             destinations: components["schemas"]["CreateFundTransactionDestinationModel"][];
-            /**
-             * Format: uuid
-             * @description Accounting Period for the Transaction.
-             */
-            accountingPeriodId: string;
-            /**
-             * Format: date
-             * @description Date for the Transaction.
-             */
-            date: string;
-            /** @description Optional note for the Transaction. */
-            note?: null | string;
-            /**
-             * Format: double
-             * @description Amount for the Transaction.
-             */
-            amount: number;
-        };
-        /** @description Model representing a request to create an income transaction. */
-        CreateTransactionModelCreateIncomeTransactionModel: {
-            /** @enum {string} */
-            type?: CreateTransactionModelCreateIncomeTransactionModelType;
-            /** @description Source for the income transaction. */
-            source: components["schemas"]["CreateIncomeTransactionSourceModel"];
-            /** @description Destinations for the income transaction. */
-            destinations: components["schemas"]["CreateIncomeTransactionDestinationModel"][];
-            /**
-             * Format: uuid
-             * @description ID of the Expected Income Source this income was planned as, or null when the income is unplanned.
-             */
-            expectedIncomeSourceId: null | string;
-            /**
-             * Format: uuid
-             * @description Accounting Period for the Transaction.
-             */
-            accountingPeriodId: string;
-            /**
-             * Format: date
-             * @description Date for the Transaction.
-             */
-            date: string;
-            /** @description Optional note for the Transaction. */
-            note?: null | string;
-            /**
-             * Format: double
-             * @description Amount for the Transaction.
-             */
-            amount: number;
-        };
-        /** @description Model representing a request to create a refund transaction. */
-        CreateTransactionModelCreateRefundTransactionModel: {
-            /** @enum {string} */
-            type?: CreateTransactionModelCreateRefundTransactionModelType;
-            /** @description Sources for the refund transaction. */
-            sources: components["schemas"]["CreateRefundTransactionSourceModel"][];
-            /** @description Destination for the refund transaction. */
-            destination: components["schemas"]["CreateRefundTransactionDestinationModel"];
-            /**
-             * Format: uuid
-             * @description Accounting Period for the Transaction.
-             */
-            accountingPeriodId: string;
-            /**
-             * Format: date
-             * @description Date for the Transaction.
-             */
-            date: string;
-            /** @description Optional note for the Transaction. */
-            note?: null | string;
-            /**
-             * Format: double
-             * @description Amount for the Transaction.
-             */
-            amount: number;
-        };
-        /** @description Model representing a request to create a spending transaction. */
-        CreateTransactionModelCreateSpendingTransactionModel: {
-            /** @enum {string} */
-            type?: CreateTransactionModelCreateSpendingTransactionModelType;
-            /** @description Source for the spending transaction. */
-            source: components["schemas"]["CreateSpendingTransactionSourceModel"];
-            /** @description Destinations for the spending transaction. */
-            destinations: components["schemas"]["CreateSpendingTransactionDestinationModel"][];
             /**
              * Format: uuid
              * @description Accounting Period for the Transaction.
@@ -5433,34 +5295,8 @@ export interface components {
              */
             amount: number;
         };
-        /** @description Model representing a destination of an income transaction response. */
-        IncomeTransactionDestinationModel: {
-            /** @description Account for the destination. */
-            account: components["schemas"]["AccountBalanceEventModel"];
-            /**
-             * Format: double
-             * @description Amount directed to this destination.
-             */
-            amount: number;
-            /**
-             * Format: date
-             * @description Posted date for this destination.
-             */
-            postedDate: null | string;
-            /** @description Fund assignments for this destination. */
-            fundAssignments: components["schemas"]["FundBalanceEventModel"][];
-            /** @description Fund Goal balance events for this destination. */
-            fundGoals: components["schemas"]["FundGoalBalanceEventModel"][];
-        };
-        /** @description Model representing the source of an income transaction response. */
-        IncomeTransactionSourceModel: {
-            account?: null | components["schemas"]["AccountBalanceEventModel"];
-            location?: null | components["schemas"]["LocationWithAmountModel"];
-            /** @description Income lines for the source. */
-            incomeLines: components["schemas"]["IncomeLineModel"][];
-            /** @description Income deductions for the source. */
-            incomeDeductions: components["schemas"]["IncomeDeductionModel"][];
-        };
+        /** @enum {unknown} */
+        IncomingMoneyModel: IncomingMoneyModel | null;
         /** @description One Location's activity over a range, by month, and how it was paid for. */
         LocationDetailRangeModel: {
             /** @description The Location's totals over the range. */
@@ -5906,69 +5742,25 @@ export interface components {
             detail?: null | string;
             instance?: null | string;
         };
-        /** @description Model representing the destination of a refund transaction response. */
-        RefundTransactionDestinationModel: {
-            /** @description Account for the destination. */
-            account: components["schemas"]["AccountBalanceEventModel"];
-            /**
-             * Format: date
-             * @description Posted date for the destination.
-             */
-            postedDate?: null | string;
-        };
-        /** @description Model representing a source of a refund transaction response. */
-        RefundTransactionSourceModel: {
-            account?: null | components["schemas"]["AccountBalanceEventModel"];
-            location?: null | components["schemas"]["LocationWithAmountModel"];
-            /**
-             * Format: double
-             * @description Amount received from this source.
-             */
-            amount: number;
-            /**
-             * Format: date
-             * @description Posted date for this source.
-             */
-            postedDate?: null | string;
-            /** @description Fund assignments for this source. */
-            fundAssignments: components["schemas"]["FundBalanceEventModel"][];
-            /** @description Fund Goal balance events for this source. */
-            fundGoals: components["schemas"]["FundGoalBalanceEventModel"][];
-        };
-        /** @description Model representing a destination of a spending transaction response. */
-        SpendingTransactionDestinationModel: {
-            account?: null | components["schemas"]["AccountBalanceEventModel"];
-            location?: null | components["schemas"]["LocationWithAmountModel"];
-            /**
-             * Format: double
-             * @description Amount directed to this destination.
-             */
-            amount: number;
-            /**
-             * Format: date
-             * @description Posted date for this destination.
-             */
-            postedDate: null | string;
-            /** @description Fund assignments for this destination. */
-            fundAssignments: components["schemas"]["FundBalanceEventModel"][];
-            /** @description Fund Goal balance events for this destination. */
-            fundGoals: components["schemas"]["FundGoalBalanceEventModel"][];
-        };
-        /** @description Model representing the source of a spending transaction response. */
-        SpendingTransactionSourceModel: {
-            /** @description Account for the source. */
-            account: components["schemas"]["AccountBalanceEventModel"];
-        };
         /** @description Model representing a Transaction. */
-        TransactionModel: components["schemas"]["TransactionModelSpendingTransactionModel"] | components["schemas"]["TransactionModelIncomeTransactionModel"] | components["schemas"]["TransactionModelAccountTransactionModel"] | components["schemas"]["TransactionModelFundTransactionModel"] | components["schemas"]["TransactionModelRefundTransactionModel"] | components["schemas"]["TransactionModelBalanceAdjustmentModel"];
-        /** @description Model representing an account transaction. */
+        TransactionModel: components["schemas"]["TransactionModelAccountTransactionModel"] | components["schemas"]["TransactionModelFundTransactionModel"] | components["schemas"]["TransactionModelBalanceAdjustmentModel"];
+        /** @description Model representing money moving from one account or location to others */
         TransactionModelAccountTransactionModel: {
             /** @enum {string} */
             type?: TransactionModelAccountTransactionModelType;
-            /** @description Source for the account transaction. */
+            /** @description Where the money comes from */
             source: components["schemas"]["AccountTransactionSourceModel"];
-            /** @description Destinations for the account transaction. */
+            /** @description Where the money goes */
             destinations: components["schemas"]["AccountTransactionDestinationModel"][];
+            /** @description Breakdown of income before deductions, or empty when there is none */
+            incomeLines: components["schemas"]["IncomeLineModel"][];
+            /** @description Amounts taken out of the income lines */
+            incomeDeductions: components["schemas"]["IncomeDeductionModel"][];
+            /**
+             * Format: uuid
+             * @description ID of the Expected Income Source this income was planned as, or null when it is unplanned or not income
+             */
+            expectedIncomeSourceId: null | string;
             /**
              * Format: uuid
              * @description ID for the Transaction.
@@ -6051,142 +5843,6 @@ export interface components {
             source: components["schemas"]["FundTransactionSourceModel"];
             /** @description Destinations for the fund transaction. */
             destinations: components["schemas"]["FundTransactionDestinationModel"][];
-            /**
-             * Format: uuid
-             * @description ID for the Transaction.
-             */
-            id: string;
-            /** @description Type of the Transaction. */
-            transactionType: components["schemas"]["TransactionTypeModel"];
-            /**
-             * Format: uuid
-             * @description Accounting Period ID for the Transaction.
-             */
-            accountingPeriodId: string;
-            /** @description Name of the Accounting Period for the Transaction. */
-            accountingPeriodName: string;
-            /**
-             * Format: date
-             * @description Date for the Transaction.
-             */
-            date: string;
-            /**
-             * Format: int32
-             * @description Sequence number for the Transaction.
-             */
-            sequence: number;
-            /** @description Optional note for the Transaction, or null when it has none. */
-            note?: null | string;
-            /**
-             * Format: double
-             * @description Amount for the Transaction.
-             */
-            amount: number;
-            /** @description Whether the Transaction is posted to every affected Account. */
-            fullyPosted: boolean;
-        };
-        /** @description Model representing an income transaction. */
-        TransactionModelIncomeTransactionModel: {
-            /** @enum {string} */
-            type?: TransactionModelIncomeTransactionModelType;
-            /** @description Source for the income transaction. */
-            source: components["schemas"]["IncomeTransactionSourceModel"];
-            /**
-             * Format: double
-             * @description Total tracked amount for the income transaction.
-             */
-            trackedAmount: number;
-            /** @description Destinations for the income transaction. */
-            destinations: components["schemas"]["IncomeTransactionDestinationModel"][];
-            /**
-             * Format: uuid
-             * @description ID of the Expected Income Source this income was planned as, or null when the income is unplanned.
-             */
-            expectedIncomeSourceId: null | string;
-            /**
-             * Format: uuid
-             * @description ID for the Transaction.
-             */
-            id: string;
-            /** @description Type of the Transaction. */
-            transactionType: components["schemas"]["TransactionTypeModel"];
-            /**
-             * Format: uuid
-             * @description Accounting Period ID for the Transaction.
-             */
-            accountingPeriodId: string;
-            /** @description Name of the Accounting Period for the Transaction. */
-            accountingPeriodName: string;
-            /**
-             * Format: date
-             * @description Date for the Transaction.
-             */
-            date: string;
-            /**
-             * Format: int32
-             * @description Sequence number for the Transaction.
-             */
-            sequence: number;
-            /** @description Optional note for the Transaction, or null when it has none. */
-            note?: null | string;
-            /**
-             * Format: double
-             * @description Amount for the Transaction.
-             */
-            amount: number;
-            /** @description Whether the Transaction is posted to every affected Account. */
-            fullyPosted: boolean;
-        };
-        /** @description Model representing a refund transaction. */
-        TransactionModelRefundTransactionModel: {
-            /** @enum {string} */
-            type?: TransactionModelRefundTransactionModelType;
-            /** @description Sources for the refund transaction. */
-            sources: components["schemas"]["RefundTransactionSourceModel"][];
-            /** @description Destination for the refund transaction. */
-            destination: components["schemas"]["RefundTransactionDestinationModel"];
-            /**
-             * Format: uuid
-             * @description ID for the Transaction.
-             */
-            id: string;
-            /** @description Type of the Transaction. */
-            transactionType: components["schemas"]["TransactionTypeModel"];
-            /**
-             * Format: uuid
-             * @description Accounting Period ID for the Transaction.
-             */
-            accountingPeriodId: string;
-            /** @description Name of the Accounting Period for the Transaction. */
-            accountingPeriodName: string;
-            /**
-             * Format: date
-             * @description Date for the Transaction.
-             */
-            date: string;
-            /**
-             * Format: int32
-             * @description Sequence number for the Transaction.
-             */
-            sequence: number;
-            /** @description Optional note for the Transaction, or null when it has none. */
-            note?: null | string;
-            /**
-             * Format: double
-             * @description Amount for the Transaction.
-             */
-            amount: number;
-            /** @description Whether the Transaction is posted to every affected Account. */
-            fullyPosted: boolean;
-        };
-        /** @description Model representing a spending transaction. */
-        TransactionModelSpendingTransactionModel: {
-            /** @enum {string} */
-            type?: TransactionModelSpendingTransactionModelType;
-            /** @description Source for the spending transaction. */
-            source: components["schemas"]["SpendingTransactionSourceModel"];
-            /** @description Destinations for the spending transaction. */
-            destinations: components["schemas"]["SpendingTransactionDestinationModel"][];
             /**
              * Format: uuid
              * @description ID for the Transaction.
@@ -6338,15 +5994,13 @@ export interface components {
             name: string;
         };
         /** @description Model representing a request to update a Transaction. */
-        UpdateTransactionModel: components["schemas"]["UpdateTransactionModelUpdateSpendingTransactionModel"] | components["schemas"]["UpdateTransactionModelUpdateIncomeTransactionModel"] | components["schemas"]["UpdateTransactionModelUpdateAccountTransactionModel"] | components["schemas"]["UpdateTransactionModelUpdateFundTransactionModel"] | components["schemas"]["UpdateTransactionModelUpdateRefundTransactionModel"] | components["schemas"]["UpdateTransactionModelUpdateBalanceAdjustmentModel"];
-        /** @description Model representing a request to update an account transaction. */
+        UpdateTransactionModel: components["schemas"]["UpdateTransactionModelUpdateAccountTransactionModel"] | components["schemas"]["UpdateTransactionModelUpdateFundTransactionModel"] | components["schemas"]["UpdateTransactionModelUpdateBalanceAdjustmentModel"];
+        /** @description Model representing a request to update an account transaction */
         UpdateTransactionModelUpdateAccountTransactionModel: {
             /** @enum {string} */
             type?: UpdateTransactionModelUpdateAccountTransactionModelType;
-            /** @description Source for the account transaction. */
-            source: components["schemas"]["CreateAccountTransactionSourceModel"];
-            /** @description Destinations for the account transaction. */
-            destinations: components["schemas"]["CreateAccountTransactionDestinationModel"][];
+            /** @description Details for the account transaction */
+            details: components["schemas"]["CreateAccountTransactionDetailsModel"];
             /**
              * Format: date
              * @description Date for the Transaction.
@@ -6393,74 +6047,6 @@ export interface components {
             source: components["schemas"]["CreateFundTransactionSourceModel"];
             /** @description Destinations for the fund transaction. */
             destinations: components["schemas"]["CreateFundTransactionDestinationModel"][];
-            /**
-             * Format: date
-             * @description Date for the Transaction.
-             */
-            date: string;
-            /** @description Optional note for the Transaction. */
-            note?: null | string;
-            /**
-             * Format: double
-             * @description Amount for the Transaction.
-             */
-            amount: number;
-        };
-        /** @description Model representing a request to update an income transaction. */
-        UpdateTransactionModelUpdateIncomeTransactionModel: {
-            /** @enum {string} */
-            type?: UpdateTransactionModelUpdateIncomeTransactionModelType;
-            /** @description Source for the income transaction. */
-            source: components["schemas"]["CreateIncomeTransactionSourceModel"];
-            /** @description Destinations for the income transaction. */
-            destinations: components["schemas"]["CreateIncomeTransactionDestinationModel"][];
-            /**
-             * Format: uuid
-             * @description ID of the Expected Income Source this income was planned as, or null when the income is unplanned.
-             */
-            expectedIncomeSourceId: null | string;
-            /**
-             * Format: date
-             * @description Date for the Transaction.
-             */
-            date: string;
-            /** @description Optional note for the Transaction. */
-            note?: null | string;
-            /**
-             * Format: double
-             * @description Amount for the Transaction.
-             */
-            amount: number;
-        };
-        /** @description Model representing a request to update a refund transaction. */
-        UpdateTransactionModelUpdateRefundTransactionModel: {
-            /** @enum {string} */
-            type?: UpdateTransactionModelUpdateRefundTransactionModelType;
-            /** @description Sources for the refund transaction. */
-            sources: components["schemas"]["CreateRefundTransactionSourceModel"][];
-            /** @description Destination for the refund transaction. */
-            destination: components["schemas"]["CreateRefundTransactionDestinationModel"];
-            /**
-             * Format: date
-             * @description Date for the Transaction.
-             */
-            date: string;
-            /** @description Optional note for the Transaction. */
-            note?: null | string;
-            /**
-             * Format: double
-             * @description Amount for the Transaction.
-             */
-            amount: number;
-        };
-        /** @description Model representing a request to update a spending transaction. */
-        UpdateTransactionModelUpdateSpendingTransactionModel: {
-            /** @enum {string} */
-            type?: UpdateTransactionModelUpdateSpendingTransactionModelType;
-            /** @description Source for the spending transaction. */
-            source: components["schemas"]["CreateSpendingTransactionSourceModel"];
-            /** @description Destinations for the spending transaction. */
-            destinations: components["schemas"]["CreateSpendingTransactionDestinationModel"][];
             /**
              * Format: date
              * @description Date for the Transaction.
@@ -6636,15 +6222,6 @@ export enum CreateTransactionModelCreateBalanceAdjustmentModelType {
 export enum CreateTransactionModelCreateFundTransactionModelType {
     Fund = "Fund"
 }
-export enum CreateTransactionModelCreateIncomeTransactionModelType {
-    Income = "Income"
-}
-export enum CreateTransactionModelCreateRefundTransactionModelType {
-    Refund = "Refund"
-}
-export enum CreateTransactionModelCreateSpendingTransactionModelType {
-    Spending = "Spending"
-}
 export enum FundGoalEndingBalanceStatusModel {
     BelowMinimum = "BelowMinimum",
     WithinRange = "WithinRange",
@@ -6659,6 +6236,10 @@ export enum FundWithBalanceRangeSortModel {
     EndingBalanceDescending = "EndingBalanceDescending",
     NetChange = "NetChange",
     NetChangeDescending = "NetChangeDescending"
+}
+export enum IncomingMoneyModel {
+    Income = "Income",
+    Refund = "Refund"
 }
 export enum LocationRangeSortModel {
     Name = "Name",
@@ -6693,15 +6274,6 @@ export enum TransactionModelBalanceAdjustmentModelType {
 export enum TransactionModelFundTransactionModelType {
     Fund = "Fund"
 }
-export enum TransactionModelIncomeTransactionModelType {
-    Income = "Income"
-}
-export enum TransactionModelRefundTransactionModelType {
-    Refund = "Refund"
-}
-export enum TransactionModelSpendingTransactionModelType {
-    Spending = "Spending"
-}
 export enum TransactionSortModel {
     Date = "Date",
     DateDescending = "DateDescending",
@@ -6717,7 +6289,7 @@ export enum TransactionSortModel {
 export enum TransactionTypeModel {
     Spending = "Spending",
     Income = "Income",
-    Account = "Account",
+    Transfer = "Transfer",
     Fund = "Fund",
     Refund = "Refund",
     BalanceAdjustment = "BalanceAdjustment"
@@ -6730,15 +6302,6 @@ export enum UpdateTransactionModelUpdateBalanceAdjustmentModelType {
 }
 export enum UpdateTransactionModelUpdateFundTransactionModelType {
     Fund = "Fund"
-}
-export enum UpdateTransactionModelUpdateIncomeTransactionModelType {
-    Income = "Income"
-}
-export enum UpdateTransactionModelUpdateRefundTransactionModelType {
-    Refund = "Refund"
-}
-export enum UpdateTransactionModelUpdateSpendingTransactionModelType {
-    Spending = "Spending"
 }
 export enum UserInvitationStatusModel {
     Pending = "Pending",

@@ -6,12 +6,7 @@ namespace Domain.Transactions.Accounts;
 public record UpdateAccountTransactionRequest : UpdateTransactionRequest
 {
     /// <summary>
-    /// Source for this Account Transaction
+    /// Details for the account transaction
     /// </summary>
-    public required AccountTransactionSource Source { get; init; }
-
-    /// <summary>
-    /// Destinations for this Account Transaction
-    /// </summary>
-    public required IReadOnlyCollection<AccountTransactionDestination> Destinations { get; init; }
+    public required AccountTransactionDetails Details { get; init; }
 }

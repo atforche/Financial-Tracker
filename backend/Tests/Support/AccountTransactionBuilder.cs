@@ -1,42 +1,107 @@
+using Models.Funds;
 using Models.Locations;
+using Models.Transactions;
 using Models.Transactions.Create;
 using Models.Transactions.Update;
 
 namespace Tests.Support;
 
 /// <summary>
-/// Builds an account transfer from an account or location to one or more accounts.
+/// Builds money moving from an account or location to one or more accounts or locations.
 /// </summary>
-internal sealed class AccountTransactionBuilder(TestApiClient apiClient) : TransactionBuilder<AccountTransactionBuilder>(apiClient)
+internal sealed class AccountTransactionBuilder(TestApiClient apiClient, IncomingMoneyModel? incomingMoney = null)
+    : TransactionBuilder<AccountTransactionBuilder>(apiClient)
 {
-    private readonly List<(AccountHandle Account, decimal? Amount)> _destinations = [];
+    private readonly List<(AccountHandle? Account, string? Location, FundHandle? Fund, decimal? Amount, decimal? Assigned)> _destinations = [];
     private AccountHandle? _sourceAccount;
     private string? _sourceLocation;
+    private IncomingMoneyModel? _incomingMoney = incomingMoney;
+    private IReadOnlyCollection<CreateIncomeLineModel> _incomeLines = [];
+    private IReadOnlyCollection<CreateIncomeDeductionModel> _incomeDeductions = [];
+    private Guid? _expectedIncomeSourceId;
+    private string? _note = "Account transaction";
 
     /// <summary>
     /// Sets the source account.
     /// </summary>
     public AccountTransactionBuilder From(AccountHandle account)
     {
-        _sourceAccount = account;
+        (_sourceAccount, _sourceLocation) = (account, null);
         return this;
     }
 
     /// <summary>
-    /// Sets an untracked source location.
+    /// Sets the source location.
     /// </summary>
     public AccountTransactionBuilder From(string location)
     {
-        _sourceLocation = location;
+        (_sourceAccount, _sourceLocation) = (null, location);
         return this;
     }
 
     /// <summary>
-    /// Adds a destination account, which receives the transaction amount unless given its own amount.
+    /// Adds a destination account and its fund, if any. It receives the transaction amount unless given its own amount, and
+    /// assigns all of that to the fund unless given its own assigned amount.
     /// </summary>
-    public AccountTransactionBuilder To(AccountHandle account, decimal? amount = null)
+    public AccountTransactionBuilder To(AccountHandle account, FundHandle? fund = null, decimal? amount = null, decimal? assigned = null)
     {
-        _destinations.Add((account, amount));
+        _destinations.Add((account, null, fund, amount, assigned));
+        return this;
+    }
+
+    /// <summary>
+    /// Adds a destination location and its fund, if any. It receives the transaction amount unless given its own amount.
+    /// </summary>
+    public AccountTransactionBuilder To(string location, FundHandle? fund = null, decimal? amount = null)
+    {
+        _destinations.Add((null, location, fund, amount, null));
+        return this;
+    }
+
+    /// <summary>
+    /// Removes every destination, so that an update can send the money somewhere else.
+    /// </summary>
+    public AccountTransactionBuilder ToNowhere()
+    {
+        _destinations.Clear();
+        return this;
+    }
+
+    /// <summary>
+    /// Sets whether money coming into a tracked account is income or a refund.
+    /// </summary>
+    public AccountTransactionBuilder As(IncomingMoneyModel? incomingMoney)
+    {
+        _incomingMoney = incomingMoney;
+        return this;
+    }
+
+    /// <summary>
+    /// Sets the income lines and deductions that the amount is made up of.
+    /// </summary>
+    public AccountTransactionBuilder WithPay(
+        IReadOnlyCollection<CreateIncomeLineModel> lines,
+        IReadOnlyCollection<CreateIncomeDeductionModel> deductions)
+    {
+        (_incomeLines, _incomeDeductions) = (lines, deductions);
+        return this;
+    }
+
+    /// <summary>
+    /// Plans the income as the Expected Income Source with the provided ID, so its fund assignments count toward Fund Goals.
+    /// </summary>
+    public AccountTransactionBuilder PlannedAs(Guid expectedIncomeSourceId)
+    {
+        _expectedIncomeSourceId = expectedIncomeSourceId;
+        return this;
+    }
+
+    /// <summary>
+    /// Sets the note.
+    /// </summary>
+    public AccountTransactionBuilder WithNote(string? note)
+    {
+        _note = note;
         return this;
     }
 
@@ -45,33 +110,37 @@ internal sealed class AccountTransactionBuilder(TestApiClient apiClient) : Trans
     {
         AccountingPeriodId = PeriodId,
         Date = Date,
-        Note = "Transfer",
+        Note = _note,
         Amount = Amount,
-        Source = CreateSource(),
-        Destinations = CreateDestinations()
+        Details = CreateDetails(),
     };
 
     /// <inheritdoc/>
     public override UpdateTransactionModel UpdateRequest() => new UpdateAccountTransactionModel
     {
         Date = Date,
-        Note = "Transfer",
+        Note = _note,
         Amount = Amount,
-        Source = CreateSource(),
-        Destinations = CreateDestinations()
+        Details = CreateDetails(),
     };
 
-    private CreateAccountTransactionSourceModel CreateSource() => new()
+    private CreateAccountTransactionDetailsModel CreateDetails() => new()
     {
-        AccountId = _sourceAccount?.Id,
-        Location = _sourceLocation is null ? null : new LocationInputModel { NewLocationName = _sourceLocation }
+        Source = new CreateAccountTransactionSourceModel { AccountId = _sourceAccount?.Id, Location = ToLocation(_sourceLocation) },
+        Destinations = _destinations.Select(destination => new CreateAccountTransactionDestinationModel
+        {
+            AccountId = destination.Account?.Id,
+            Location = ToLocation(destination.Location),
+            Amount = destination.Amount ?? Amount,
+            FundAssignments = destination.Fund is null
+                ? []
+                : [new CreateFundAmountModel { FundId = destination.Fund.Id, Amount = destination.Assigned ?? destination.Amount ?? Amount }],
+        }).ToList(),
+        IncomingMoney = _incomingMoney,
+        IncomeLines = _incomeLines,
+        IncomeDeductions = _incomeDeductions,
+        ExpectedIncomeSourceId = _expectedIncomeSourceId,
     };
 
-    private List<CreateAccountTransactionDestinationModel> CreateDestinations() => _destinations
-        .Select(destination => new CreateAccountTransactionDestinationModel
-        {
-            AccountId = destination.Account.Id,
-            Amount = destination.Amount ?? Amount
-        })
-        .ToList();
+    private static LocationInputModel? ToLocation(string? name) => name is null ? null : new LocationInputModel { NewLocationName = name };
 }

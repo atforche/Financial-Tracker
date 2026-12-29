@@ -1,91 +1,96 @@
-import type {
-  Account,
-  AccountBalanceEvent,
-  AccountBalanceEventDraft,
-  AccountWithBalance,
-} from "@/accounts/types";
+import type { AccountBalanceEvent, AccountWithBalance } from "@/accounts/types";
 import EntityAmountRow, {
   viewedAmountWidth,
 } from "@/transactions/workspace/EntityAmountRow";
-import type { Location, LocationDraft } from "@/locations/types";
+import type { JSX, ReactNode } from "react";
 import { Box } from "@mui/material";
 import CurrencyEntryField from "@/framework/forms/CurrencyEntryField";
-import type { FrameColor } from "@/transactions/workspace/TransactionSection";
-import type { JSX } from "react";
 import type { Transaction } from "@/transactions/types";
 import TransactionAccountOrLocationFrame from "@/transactions/workspace/TransactionAccountOrLocationFrame";
+import type { TransactionParty } from "@/transactions/workspace/account/helpers";
 import TransactionSourceOrDestinationFrame from "@/transactions/workspace/TransactionSourceOrDestinationFrame";
 
 /**
  * Props for the AccountTransactionSourceFrame component.
  */
 interface AccountTransactionSourceFrameProps {
-  readonly accounts: AccountWithBalance[];
+  readonly accounts?: AccountWithBalance[];
+
+  /**
+   * The saved transaction, whose account can be posted while viewing it.
+   */
   readonly transaction?: Transaction | null;
-  readonly account: AccountBalanceEventDraft | null;
-  readonly setAccount:
-    ((account: AccountBalanceEventDraft | null) => void) | null;
-  readonly locations?: readonly Location[] | undefined;
-  readonly location: LocationDraft | null;
-  readonly setLocation: ((location: LocationDraft | null) => void) | null;
-  readonly amount: number | null;
-  readonly setAmount: ((amount: number | null) => void) | null;
-  readonly accountFilter?: ((account: Account) => boolean) | null;
-  readonly color?: FrameColor;
-  readonly accountBalanceEvent?: AccountBalanceEvent | null;
-  readonly readOnly?: boolean;
+  readonly source: TransactionParty;
+
+  /**
+   * Applies changes to the source, or null while viewing.
+   */
+  readonly onChange?: ((changes: Partial<TransactionParty>) => void) | null;
+  readonly balanceEvent: AccountBalanceEvent | null;
+
+  /**
+   * The total to show beside a viewed source. While editing, amounts are only entered on destinations.
+   */
+  readonly amount?: number | null;
+  readonly incomplete?: boolean;
+  readonly children?: ReactNode;
 }
 
+const emptyAccounts: AccountWithBalance[] = [];
+
 /**
- * Displays a form frame for an account transaction source.
+ * Displays the account or location that an account transaction takes money from.
  */
 const AccountTransactionSourceFrame = function ({
-  accounts,
+  accounts = emptyAccounts,
   transaction = null,
-  account,
-  setAccount,
-  location,
-  locations,
-  setLocation,
-  accountFilter = null,
-  amount,
-  setAmount,
-  color = "info",
-  accountBalanceEvent = null,
-  readOnly = false,
+  source,
+  onChange = null,
+  balanceEvent,
+  amount = null,
+  incomplete = false,
+  children = null,
 }: AccountTransactionSourceFrameProps): JSX.Element {
+  const readOnly = onChange === null;
   return (
-    <TransactionSourceOrDestinationFrame title="Source" color={color}>
+    <TransactionSourceOrDestinationFrame
+      title="From"
+      color={incomplete ? "error" : "info"}
+    >
       <EntityAmountRow readOnly={readOnly}>
         <Box sx={{ flex: "1 1 auto", minWidth: 0 }}>
           <TransactionAccountOrLocationFrame
             accounts={accounts}
             transaction={transaction}
-            account={account}
-            setAccount={readOnly ? null : setAccount}
-            accountCaption="Source Account"
-            locationCaption="Source Location"
-            entryCaption="Source"
-            locations={locations}
-            location={location}
-            setLocation={readOnly ? null : setLocation}
-            accountFilter={accountFilter}
-            balanceEvent={accountBalanceEvent}
+            account={source.account}
+            setAccount={(account): void => {
+              onChange?.({ account });
+            }}
+            location={source.location}
+            setLocation={(location): void => {
+              onChange?.({ location });
+            }}
+            accountCaption="Account"
+            locationCaption="Location"
+            entryCaption="From"
+            balanceEvent={balanceEvent}
             readOnly={readOnly}
           />
         </Box>
-        <CurrencyEntryField
-          label="Amount"
-          value={amount}
-          setValue={readOnly ? null : setAmount}
-          sx={{
-            width: { xs: readOnly ? viewedAmountWidth : "100%", sm: 220 },
-            // Keeps a viewed amount whole beside a long name or balance chips
-            flexShrink: 0,
-            whiteSpace: "nowrap",
-          }}
-        />
+        {amount === null ? null : (
+          <CurrencyEntryField
+            label="Amount"
+            value={amount}
+            setValue={null}
+            sx={{
+              width: { xs: viewedAmountWidth, sm: 220 },
+              flexShrink: 0,
+              whiteSpace: "nowrap",
+            }}
+          />
+        )}
       </EntityAmountRow>
+      {children}
     </TransactionSourceOrDestinationFrame>
   );
 };

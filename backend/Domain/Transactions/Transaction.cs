@@ -14,7 +14,7 @@ public abstract class Transaction : Entity<TransactionId>
     /// <summary>
     /// Type for this Transaction
     /// </summary>
-    public TransactionType Type { get; private set; }
+    public TransactionType Type { get; protected set; }
 
     /// <summary>
     /// Accounting Period for this Transaction

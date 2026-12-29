@@ -1,14 +1,26 @@
-import type { Account, AccountBalanceEventDraft } from "@/accounts/types";
-import type {
-  AccountTransaction,
-  AccountTransactionDestination,
-  CreateTransactionRequest,
-  UpdateTransactionRequest,
+import {
+  type AccountTransaction,
+  type CreateTransactionRequest,
+  type IncomeItem,
+  TransactionType,
+  type UpdateTransactionRequest,
 } from "@/transactions/types";
+import type {
+  AccountingPeriod,
+  ExpectedIncomeSource,
+} from "@/accounting-periods/types";
 import {
   CreateTransactionModelCreateAccountTransactionModelType,
+  IncomingMoneyModel as IncomingMoney,
   UpdateTransactionModelUpdateAccountTransactionModelType,
+  type components,
 } from "@/framework/data/api";
+import {
+  type FundAssignmentDraft,
+  getExplicitFundAssignments,
+  getFullyAssignedFundAssignments,
+  updateUnassignedFundAmount,
+} from "@/funds/assignmentPlanner/helpers";
 import {
   type LocationDraft,
   toLocationDraft,
@@ -16,317 +28,591 @@ import {
 } from "@/locations/types";
 import {
   compareCurrencyAmounts,
+  getCurrencyDifference,
   getCurrencyTotal,
 } from "@/framework/currencyHelpers";
-import { isTrackedAccount, isTrackedAccountType } from "@/accounts/helpers";
-import {
-  validateDetails,
-  validateSummary,
-} from "@/transactions/workspace/helpers";
-import type { AccountingPeriod } from "@/accounting-periods/types";
+import type { AccountBalanceEventDraft } from "@/accounts/types";
 import type { Dayjs } from "dayjs";
+import type { Fund } from "@/funds/types";
 import { getTransactionAccountDraftFromTransactionAccount } from "@/transactions/workspace/accountBalanceEventDraft";
+import { hasIncompleteFundAssignments } from "@/funds/helpers";
+import { isTrackedAccount } from "@/accounts/helpers";
+import { validateDetails } from "@/transactions/workspace/helpers";
 
 /**
- * Interface representing a potentially unfinished account transaction source.
+ * An account or location that money moves from or to.
  */
-interface AccountSourceDraft {
+interface TransactionParty {
   readonly account: AccountBalanceEventDraft | null;
   readonly location: LocationDraft | null;
-  readonly amount: number | null;
-  readonly postedDate: string | null;
 }
 
 /**
- * Interface representing a potentially unfinished account transaction destination.
+ * A potentially unfinished income line or deduction.
  */
-interface AccountDestinationDraft {
-  readonly account: AccountBalanceEventDraft | null;
-  readonly location: LocationDraft | null;
+interface IncomeItemDraft {
+  readonly description: string | null;
   readonly amount: number | null;
-  readonly postedDate: string | null;
 }
 
 /**
- * Creates an empty source draft.
+ * The breakdown of a paycheck.
  */
-const createEmptySource = function (): AccountSourceDraft {
+interface PayDetailsDraft {
+  readonly incomeLines: IncomeItemDraft[];
+  readonly incomeDeductions: IncomeItemDraft[];
+}
+
+/**
+ * A potentially unfinished destination. Keeps the funds for each direction apart, so changing what the transaction is
+ * never mixes or loses them.
+ */
+interface AccountTransactionDestinationDraft extends TransactionParty {
+  readonly amount: number | null;
+  readonly spendingFundAssignments: FundAssignmentDraft[];
+  readonly incomeFundAssignments: FundAssignmentDraft[];
+}
+
+/**
+ * A potentially unfinished account transaction, holding only what the user entered.
+ */
+interface AccountTransactionDraft {
+  readonly source: TransactionParty;
+  readonly destinations: AccountTransactionDestinationDraft[];
+
+  /**
+   * The user's answer, or null to go by whether the source is one of the period's expected income sources.
+   */
+  readonly incomingMoney: IncomingMoney | null;
+
+  /**
+   * The user's choice, null for unplanned income, or undefined to match the source by name.
+   */
+  readonly expectedIncomeSourceId: string | null | undefined;
+
+  /**
+   * The breakdown of a paycheck, or null when the income is just an amount.
+   */
+  readonly payDetails: PayDetailsDraft | null;
+}
+
+/**
+ * A account transaction with everything that follows from what the user entered worked out.
+ */
+interface ResolvedAccountTransaction {
+  /**
+   * The type, or null while it can't be known yet or the combination isn't supported.
+   */
+  readonly type: TransactionType | null;
+
+  /**
+   * Why the transaction can't be recorded as a single transaction, if it can't be.
+   */
+  readonly problem: string | null;
+  readonly asksIncomingMoney: boolean;
+  readonly incomingMoney: IncomingMoney | null;
+  readonly expectedIncomeSourceId: string | null;
+
+  /**
+   * Whether the only destination takes the net amount of the pay details instead of an entered amount.
+   */
+  readonly isAmountFromPayDetails: boolean;
+  readonly destinations: AccountTransactionDestinationDraft[];
+  readonly total: number;
+}
+
+/**
+ * Creates an empty destination.
+ */
+const createEmptyDestination = function (): AccountTransactionDestinationDraft {
   return {
     account: null,
     location: null,
     amount: null,
-    postedDate: null,
+    spendingFundAssignments: [],
+    incomeFundAssignments: [],
   };
 };
 
 /**
- * Creates an empty destination draft.
+ * Creates an empty account transaction.
  */
-const createEmptyDestination = function (): AccountDestinationDraft {
+const createEmptyAccountTransaction = function (): AccountTransactionDraft {
   return {
-    account: null,
-    location: null,
-    amount: null,
-    postedDate: null,
+    source: { account: null, location: null },
+    destinations: [createEmptyDestination()],
+    incomingMoney: null,
+    expectedIncomeSourceId: undefined,
+    payDetails: null,
   };
 };
 
 /**
- * Validates the source of an account transaction.
+ * Creates an empty income line or deduction.
  */
-const validateSource = function (source: AccountSourceDraft): boolean {
-  const hasAccount = source.account !== null;
-  const hasLocation =
-    source.location !== null && source.location.name.trim() !== "";
-  if ((hasAccount && hasLocation) || (!hasAccount && !hasLocation)) {
-    return false;
-  }
-  return hasAccount !== hasLocation;
+const createEmptyIncomeItem = function (): IncomeItemDraft {
+  return { description: null, amount: null };
 };
 
 /**
- * Validates the destination of an account transaction.
+ * Gets a saved account transaction as a draft.
  */
-const validateDestination = function (
-  destination: AccountDestinationDraft,
-  sourceAccount: AccountBalanceEventDraft | null,
-): boolean {
-  const normalizedLocation = destination.location?.name.trim() ?? "";
-  const hasAccount = destination.account !== null;
-  const hasLocation = normalizedLocation !== "";
-  const destinationIsTracked = isTrackedAccount(destination.account) === true;
-
-  if (
-    destination.amount === null ||
-    compareCurrencyAmounts(destination.amount, 0) <= 0
-  ) {
-    return false;
-  }
-  if ((hasAccount && hasLocation) || (!hasAccount && !hasLocation)) {
-    return false;
-  }
-  if (destination.account?.accountId === sourceAccount?.accountId) {
-    return false;
-  }
-  if (isTrackedAccount(sourceAccount) === true) {
-    return hasAccount && destinationIsTracked;
-  }
-  if (sourceAccount === null) {
-    return !hasAccount || !destinationIsTracked;
-  }
-  return !hasAccount || !destinationIsTracked;
-};
-
-/**
- * Validates the entire account transaction request.
- */
-const validateRequest = function (
-  accountingPeriod: AccountingPeriod | null,
-  date: Dayjs | null,
-  defaultDate: Dayjs | null,
-  source: AccountSourceDraft,
-  destinations: AccountDestinationDraft[],
-): boolean {
-  const destinationTotal = getCurrencyTotal(
-    destinations.map((destination) => destination.amount),
-  );
-  const destinationAccountIds = destinations.flatMap((destination) =>
-    destination.account === null ? [] : [destination.account.accountId],
-  );
-  const destinationLocations = destinations.flatMap((destination) => {
-    const location =
-      destination.location?.id ?? destination.location?.name.trim() ?? "";
-    return location === "" ? [] : [location];
+const createAccountTransactionDraft = function (
+  accountTransaction: AccountTransaction,
+): AccountTransactionDraft {
+  const { transactionType } = accountTransaction;
+  const isIncome = transactionType === TransactionType.Income;
+  const toItemDraft = ({
+    description,
+    amount,
+  }: IncomeItem): IncomeItemDraft => ({ description, amount });
+  const toParty = ({
+    account,
+    location,
+  }: AccountTransaction["source"]): TransactionParty => ({
+    account: getTransactionAccountDraftFromTransactionAccount(account),
+    location: toLocationDraft(location ?? null),
   });
-  const hasUniqueDestinationAccounts =
-    new Set(destinationAccountIds).size === destinationAccountIds.length;
-  const hasUniqueDestinationLocations =
-    new Set(destinationLocations).size === destinationLocations.length;
-  const areDestinationsComplete = destinations.every((d) =>
-    validateDestination(d, source.account),
-  );
-  return (
-    validateDetails(accountingPeriod, date, defaultDate) &&
-    validateSource(source) &&
-    validateSummary(destinationTotal, destinationTotal, destinations.length) &&
-    hasUniqueDestinationAccounts &&
-    hasUniqueDestinationLocations &&
-    areDestinationsComplete
+  return {
+    source: toParty(accountTransaction.source),
+    destinations: accountTransaction.destinations.map((destination) => {
+      const fundAssignments = destination.fundAssignments.map(
+        ({ fund, amount }) => ({
+          fundId: fund.id,
+          fundName: fund.name,
+          amount,
+        }),
+      );
+      return {
+        ...toParty(destination),
+        amount: destination.amount,
+        spendingFundAssignments: isIncome ? [] : fundAssignments,
+        incomeFundAssignments: isIncome ? fundAssignments : [],
+      };
+    }),
+    incomingMoney: isIncome
+      ? IncomingMoney.Income
+      : transactionType === TransactionType.Refund
+        ? IncomingMoney.Refund
+        : null,
+    expectedIncomeSourceId: isIncome
+      ? accountTransaction.expectedIncomeSourceId
+      : undefined,
+    payDetails:
+      accountTransaction.incomeLines.length > 0
+        ? {
+            incomeLines: accountTransaction.incomeLines.map(toItemDraft),
+            incomeDeductions:
+              accountTransaction.incomeDeductions.map(toItemDraft),
+          }
+        : null,
+  };
+};
+
+/**
+ * Gets the saved fund assignments that count toward Fund Goals, which only planned income's do.
+ */
+const getPlannedFundAssignments = function (
+  accountTransaction: AccountTransaction,
+): FundAssignmentDraft[] {
+  return accountTransaction.expectedIncomeSourceId === null
+    ? []
+    : createAccountTransactionDraft(accountTransaction).destinations.flatMap(
+        ({ incomeFundAssignments }) => incomeFundAssignments,
+      );
+};
+
+/**
+ * Determines whether an account or location has been chosen.
+ */
+const isChosen = function ({ account, location }: TransactionParty): boolean {
+  return account !== null || (location?.name.trim() ?? "") !== "";
+};
+
+/**
+ * Determines whether a party is a tracked account.
+ */
+const isTracked = function ({ account }: TransactionParty): boolean {
+  return isTrackedAccount(account) === true;
+};
+
+/**
+ * Gets what is left of the income lines after deductions.
+ */
+const getNetIncomeAmount = function ({
+  incomeLines,
+  incomeDeductions,
+}: PayDetailsDraft): number {
+  return getCurrencyDifference(
+    getCurrencyTotal(incomeLines.map(({ amount }) => amount)),
+    getCurrencyTotal(incomeDeductions.map(({ amount }) => amount)),
   );
 };
 
 /**
- * Builds a create transaction request from the provided parameters.
+ * Finds the expected income source that a location is named after.
+ */
+const findMatchingIncomeSource = function (
+  location: LocationDraft | null,
+  expectedIncomeSources: readonly ExpectedIncomeSource[],
+): ExpectedIncomeSource | null {
+  return (
+    expectedIncomeSources.find(
+      ({ name }) =>
+        location?.name.toLowerCase().startsWith(name.toLowerCase()) === true,
+    ) ?? null
+  );
+};
+
+/**
+ * Finds why the chosen accounts and locations can't be one transaction, or null when they can.
+ */
+const findProblem = function (
+  source: TransactionParty,
+  destinations: readonly TransactionParty[],
+  incomingMoney: IncomingMoney | null,
+): string | null {
+  const accountIds = [source, ...destinations].flatMap(({ account }) =>
+    account === null ? [] : [account.accountId],
+  );
+  if (new Set(accountIds).size !== accountIds.length) {
+    return "The same account is used more than once.";
+  }
+  const hasTracked = destinations.some(isTracked);
+  const hasLocation = destinations.some(({ account }) => account === null);
+  if (isTracked(source)) {
+    return hasTracked && !destinations.every(isTracked)
+      ? "Part of this moves money between your budgeted accounts and part of it spends money. Record them separately."
+      : null;
+  }
+  if (source.account === null && hasLocation) {
+    return "Money can't move from one location to another. Choose one of your accounts for From or To.";
+  }
+  if (hasTracked && hasLocation) {
+    return "Part of this goes into a budgeted account and part of it goes to a location. Record them separately.";
+  }
+  return hasTracked &&
+    incomingMoney === IncomingMoney.Refund &&
+    !destinations.every(isTracked)
+    ? "A refund can only go to your budgeted accounts. Record the rest separately."
+    : null;
+};
+
+/**
+ * Works out what kind of transaction a supported account transaction is, or null until the user says what incoming money is.
+ */
+const getAccountTransactionType = function (
+  source: TransactionParty,
+  destinations: readonly TransactionParty[],
+  incomingMoney: IncomingMoney | null,
+): TransactionType | null {
+  const hasTracked = destinations.some(isTracked);
+  if (isTracked(source)) {
+    return hasTracked ? TransactionType.Transfer : TransactionType.Spending;
+  }
+  if (!hasTracked) {
+    return TransactionType.Transfer;
+  }
+  return incomingMoney === null
+    ? null
+    : incomingMoney === IncomingMoney.Income
+      ? TransactionType.Income
+      : TransactionType.Refund;
+};
+
+/**
+ * Works out an account transaction's type and derived values from what the user entered.
+ */
+const resolveAccountTransaction = function (
+  draft: AccountTransactionDraft,
+  {
+    expectedIncomeSources,
+    savedExpectedIncomeSourceId = null,
+    unassignedFund,
+  }: {
+    readonly expectedIncomeSources: readonly ExpectedIncomeSource[];
+
+    /**
+     * The source a saved account transaction is already linked to, which it keeps even if the source was deleted since.
+     */
+    readonly savedExpectedIncomeSourceId?: string | null;
+    readonly unassignedFund: Fund | null;
+  },
+): ResolvedAccountTransaction {
+  const { source, payDetails } = draft;
+  const chosen = draft.destinations.filter(isChosen);
+  const isIncoming =
+    isChosen(source) && !isTracked(source) && chosen.some(isTracked);
+  // Money from a location almost always goes to a tracked account, so ask in order instead of after the destination
+  const asksIncomingMoney =
+    isIncoming ||
+    (source.account === null && isChosen(source) && chosen.length === 0);
+
+  const matchingSource = findMatchingIncomeSource(
+    source.location,
+    expectedIncomeSources,
+  );
+  const incomingMoney =
+    draft.incomingMoney ??
+    (matchingSource === null ? null : IncomingMoney.Income);
+  const hasBothSides = isChosen(source) && chosen.length > 0;
+  const problem = hasBothSides
+    ? findProblem(source, chosen, incomingMoney)
+    : null;
+  const type =
+    hasBothSides && problem === null
+      ? getAccountTransactionType(source, chosen, incomingMoney)
+      : null;
+
+  // A source chosen for another period can't be kept once the period changes
+  const expectedIncomeSourceId =
+    draft.expectedIncomeSourceId === undefined
+      ? (matchingSource?.id ?? null)
+      : draft.expectedIncomeSourceId === savedExpectedIncomeSourceId ||
+          expectedIncomeSources.some(
+            ({ id }) => id === draft.expectedIncomeSourceId,
+          )
+        ? draft.expectedIncomeSourceId
+        : null;
+
+  const isAmountFromPayDetails =
+    type === TransactionType.Income &&
+    payDetails !== null &&
+    draft.destinations.length === 1;
+  const netAmount = payDetails === null ? 0 : getNetIncomeAmount(payDetails);
+  const destinations = draft.destinations.map((destination) => {
+    const amount = isAmountFromPayDetails
+      ? compareCurrencyAmounts(netAmount, 0) > 0
+        ? netAmount
+        : null
+      : destination.amount;
+    return {
+      ...destination,
+      amount,
+      incomeFundAssignments: isTracked(destination)
+        ? updateUnassignedFundAmount(
+            unassignedFund,
+            amount,
+            destination.incomeFundAssignments,
+          )
+        : [],
+    };
+  });
+
+  return {
+    type,
+    problem,
+    asksIncomingMoney,
+    incomingMoney,
+    expectedIncomeSourceId,
+    isAmountFromPayDetails,
+    destinations,
+    total: getCurrencyTotal(destinations.map(({ amount }) => amount)),
+  };
+};
+
+/**
+ * Gets the fund assignments to save for a destination, or null while they are unfinished. Spending and refunds are
+ * assigned in full, income leaves the rest unassigned, and transfers don't affect funds.
+ */
+const getSavedFundAssignments = function (
+  type: TransactionType | null,
+  destination: AccountTransactionDestinationDraft,
+): FundAssignmentDraft[] | null {
+  const { amount } = destination;
+  if (type === TransactionType.Spending || type === TransactionType.Refund) {
+    const fundAssignments = getFullyAssignedFundAssignments(
+      amount,
+      destination.spendingFundAssignments,
+    );
+    return !hasIncompleteFundAssignments(fundAssignments) &&
+      compareCurrencyAmounts(
+        getCurrencyTotal(
+          fundAssignments.map((assignment) => assignment.amount),
+        ),
+        amount ?? 0,
+      ) === 0
+      ? fundAssignments
+      : null;
+  }
+  if (type === TransactionType.Income) {
+    const fundAssignments = getExplicitFundAssignments(
+      destination.incomeFundAssignments,
+    );
+    return !hasIncompleteFundAssignments(fundAssignments) &&
+      compareCurrencyAmounts(
+        getCurrencyTotal(
+          fundAssignments.map((assignment) => assignment.amount),
+        ),
+        amount ?? 0,
+      ) <= 0
+      ? fundAssignments
+      : null;
+  }
+  return [];
+};
+
+/**
+ * Determines whether everything about a destination has been entered.
+ */
+const isDestinationComplete = function (
+  type: TransactionType | null,
+  destination: AccountTransactionDestinationDraft,
+): boolean {
+  return (
+    isChosen(destination) &&
+    destination.amount !== null &&
+    compareCurrencyAmounts(destination.amount, 0) > 0 &&
+    getSavedFundAssignments(type, destination) !== null
+  );
+};
+
+/**
+ * Determines whether every income line and deduction has a description and an amount.
+ */
+const arePayDetailsComplete = function ({
+  incomeLines,
+  incomeDeductions,
+}: PayDetailsDraft): boolean {
+  return (
+    incomeLines.length > 0 &&
+    [...incomeLines, ...incomeDeductions].every(
+      ({ description, amount }) =>
+        (description?.trim() ?? "") !== "" &&
+        amount !== null &&
+        compareCurrencyAmounts(amount, 0) > 0,
+    )
+  );
+};
+
+/**
+ * Builds the request fields shared by creating and updating an account transaction, or null while it is unfinished.
+ */
+const buildRequestFields = function (
+  { source, payDetails }: AccountTransactionDraft,
+  {
+    type,
+    destinations,
+    incomingMoney,
+    expectedIncomeSourceId,
+    total,
+  }: ResolvedAccountTransaction,
+  date: Dayjs | null,
+  note: string,
+): Omit<
+  components["schemas"]["UpdateTransactionModelUpdateAccountTransactionModel"],
+  "type"
+> | null {
+  const isIncome = type === TransactionType.Income;
+  const incomePayDetails = isIncome ? payDetails : null;
+  if (
+    date === null ||
+    type === null ||
+    !destinations.every((destination) =>
+      isDestinationComplete(type, destination),
+    ) ||
+    (incomePayDetails !== null &&
+      (!arePayDetailsComplete(incomePayDetails) ||
+        compareCurrencyAmounts(getNetIncomeAmount(incomePayDetails), total) !==
+          0))
+  ) {
+    return null;
+  }
+  const toPartyRequest = ({
+    account,
+    location,
+  }: TransactionParty): components["schemas"]["CreateAccountTransactionSourceModel"] => ({
+    accountId: account?.accountId ?? null,
+    location: account === null ? toLocationInput(location) : null,
+  });
+  const toItemRequest = ({
+    description,
+    amount,
+  }: IncomeItemDraft): IncomeItem => ({
+    description: description?.trim() ?? "",
+    amount: amount ?? 0,
+  });
+  return {
+    date: date.format("YYYY-MM-DD"),
+    note,
+    amount: total,
+    details: {
+      source: toPartyRequest(source),
+      destinations: destinations.map((destination) => ({
+        ...toPartyRequest(destination),
+        amount: destination.amount ?? 0,
+        fundAssignments: (getSavedFundAssignments(type, destination) ?? []).map(
+          ({ fundId, amount }) => ({ fundId, amount }),
+        ),
+      })),
+      incomingMoney:
+        isIncome || type === TransactionType.Refund ? incomingMoney : null,
+      incomeLines: incomePayDetails?.incomeLines.map(toItemRequest) ?? [],
+      incomeDeductions:
+        incomePayDetails?.incomeDeductions.map(toItemRequest) ?? [],
+      expectedIncomeSourceId: isIncome ? expectedIncomeSourceId : null,
+    },
+  };
+};
+
+/**
+ * Builds the request to create an account transaction, or null while it is unfinished.
  */
 const buildCreateRequest = function (
+  draft: AccountTransactionDraft,
+  resolved: ResolvedAccountTransaction,
   accountingPeriod: AccountingPeriod | null,
   date: Dayjs | null,
-  defaultDate: Dayjs | null,
   note: string,
-  source: AccountSourceDraft,
-  destinations: AccountDestinationDraft[],
 ): CreateTransactionRequest | null {
-  const destinationTotal = getCurrencyTotal(
-    destinations.map((destination) => destination.amount),
-  );
-  if (
-    validateRequest(accountingPeriod, date, defaultDate, source, destinations)
-  ) {
-    return {
-      type: CreateTransactionModelCreateAccountTransactionModelType.Account,
-      accountingPeriodId: accountingPeriod?.id ?? "",
-      date:
-        date?.format("YYYY-MM-DD") ?? defaultDate?.format("YYYY-MM-DD") ?? "",
-      note,
-      amount: destinationTotal,
-      source: {
-        accountId: source.account?.accountId ?? null,
-        location:
-          source.account === null ? toLocationInput(source.location) : null,
-      },
-      destinations: destinations.map((destination) => ({
-        accountId: destination.account?.accountId ?? null,
-        location:
-          destination.account === null
-            ? toLocationInput(destination.location)
-            : null,
-        amount: destination.amount ?? 0,
-      })),
-    };
-  }
-  return null;
+  const fields = buildRequestFields(draft, resolved, date, note);
+  return accountingPeriod === null ||
+    fields === null ||
+    !validateDetails(accountingPeriod, date, null)
+    ? null
+    : {
+        type: CreateTransactionModelCreateAccountTransactionModelType.Account,
+        accountingPeriodId: accountingPeriod.id,
+        ...fields,
+      };
 };
 
 /**
- * Builds an update transaction request from the provided parameters.
+ * Builds the request to update an account transaction, or null while it is unfinished.
  */
 const buildUpdateRequest = function (
-  accountingPeriod: AccountingPeriod | null,
+  draft: AccountTransactionDraft,
+  resolved: ResolvedAccountTransaction,
   date: Dayjs | null,
   note: string,
-  source: AccountSourceDraft,
-  destinations: AccountDestinationDraft[],
 ): UpdateTransactionRequest | null {
-  const destinationTotal = getCurrencyTotal(
-    destinations.map((destination) => destination.amount),
-  );
-  if (validateRequest(accountingPeriod, date, null, source, destinations)) {
-    return {
-      type: UpdateTransactionModelUpdateAccountTransactionModelType.Account,
-      date: date?.format("YYYY-MM-DD") ?? "",
-      note,
-      amount: destinationTotal,
-      source: {
-        accountId: source.account?.accountId ?? null,
-        location:
-          source.account === null ? toLocationInput(source.location) : null,
-      },
-      destinations: destinations.map((destination) => ({
-        accountId: destination.account?.accountId ?? null,
-        location:
-          destination.account === null
-            ? toLocationInput(destination.location)
-            : null,
-        amount: destination.amount ?? 0,
-      })),
-    };
-  }
-  return null;
+  const fields = buildRequestFields(draft, resolved, date, note);
+  return fields === null
+    ? null
+    : {
+        type: UpdateTransactionModelUpdateAccountTransactionModelType.Account,
+        ...fields,
+      };
 };
 
-/**
- * Builds a filter callback for the source account dropdown.
- */
-const buildSourceAccountFilter = function (
-  accounts: Account[],
-  destinations: AccountDestinationDraft[],
-) {
-  return function (account: Account): boolean {
-    const selectedAccount =
-      accounts.find((candidate) => candidate.id === account.id) ?? null;
-    return (
-      selectedAccount !== null &&
-      !destinations.some(
-        (destination) => destination.account?.accountId === account.id,
-      )
-    );
-  };
-};
-
-/**
- * Builds a filter callback for the destination account dropdown.
- */
-const buildDestinationAccountFilter = function (
-  accounts: Account[],
-  destinations: AccountDestinationDraft[],
-  index: number,
-  sourceAccount: AccountBalanceEventDraft | null,
-) {
-  return function (account: Account): boolean {
-    const selectedAccount =
-      accounts.find((candidate) => candidate.id === account.id) ?? null;
-    const accountUsedElsewhere = destinations.some(
-      (currentDestination, currentIndex) =>
-        currentIndex !== index &&
-        currentDestination.account?.accountId === account.id,
-    );
-    if (selectedAccount === null || accountUsedElsewhere) {
-      return false;
-    }
-    if (account.id === sourceAccount?.accountId) {
-      return false;
-    }
-    if (isTrackedAccount(sourceAccount) === true) {
-      return isTrackedAccountType(selectedAccount.type);
-    }
-    return !isTrackedAccountType(selectedAccount.type);
-  };
-};
-
-/**
- * Gets the source from the provided account transaction.
- */
-const getSourceFromTransaction = function (
-  transaction: AccountTransaction,
-): AccountSourceDraft {
-  return {
-    account: getTransactionAccountDraftFromTransactionAccount(
-      transaction.source.account,
-    ),
-    location: toLocationDraft(transaction.source.location ?? null),
-    amount: transaction.amount,
-    postedDate: transaction.source.account?.eventDate ?? null,
-  };
-};
-
-/**
- * Gets the collection of destinations from the provided account transaction.
- */
-const getDestinationsFromTransaction = function (
-  transaction: AccountTransaction,
-): AccountDestinationDraft[] {
-  return transaction.destinations.map(
-    (destination: AccountTransactionDestination) => ({
-      account: getTransactionAccountDraftFromTransactionAccount(
-        destination.account,
-      ),
-      location: toLocationDraft(destination.location ?? null),
-      amount: destination.amount,
-      postedDate: destination.account?.eventDate ?? null,
-    }),
-  );
-};
-
-export type { AccountDestinationDraft, AccountSourceDraft };
 export {
+  IncomingMoney,
+  type IncomeItemDraft,
+  type AccountTransactionDestinationDraft,
+  type AccountTransactionDraft,
+  type TransactionParty,
+  type ResolvedAccountTransaction,
+  arePayDetailsComplete,
   buildCreateRequest,
   buildUpdateRequest,
-  buildSourceAccountFilter,
-  buildDestinationAccountFilter,
   createEmptyDestination,
-  createEmptySource,
-  getSourceFromTransaction,
-  getDestinationsFromTransaction,
-  validateDestination,
-  validateSource,
+  createEmptyIncomeItem,
+  createEmptyAccountTransaction,
+  createAccountTransactionDraft,
+  findMatchingIncomeSource,
+  getNetIncomeAmount,
+  getPlannedFundAssignments,
+  isChosen,
+  isDestinationComplete,
+  resolveAccountTransaction,
 };

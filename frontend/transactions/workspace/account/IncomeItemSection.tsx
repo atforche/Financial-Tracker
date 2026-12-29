@@ -1,51 +1,40 @@
 import { Box, Stack, Typography } from "@mui/material";
-import type { IncomeDeduction, IncomeLine } from "@/transactions/types";
-import type {
-  IncomeDeductionDraft,
-  IncomeLineDraft,
-} from "@/transactions/workspace/income/helpers";
 import CollectionEditor from "@/framework/view/CollectionEditor";
 import CurrencyEntryField from "@/framework/forms/CurrencyEntryField";
+import type { IncomeItemDraft } from "@/transactions/workspace/account/helpers";
 import InsetFrame from "@/framework/view/InsetFrame";
 import type { JSX } from "react";
 import StringEntryField from "@/framework/forms/StringEntryField";
 
 /**
- * Type representing an item under the source of an income transaction.
+ * Props for the IncomeItemSection component.
  */
-type IncomeTransactionSourceItem =
-  IncomeLine | IncomeDeduction | IncomeLineDraft | IncomeDeductionDraft;
-
-/**
- * Props for the IncomeTransactionSourceItemFrame component.
- */
-interface IncomeTransactionSourceItemFrameProps<
-  T extends IncomeTransactionSourceItem,
-> {
+interface IncomeItemSectionProps {
   readonly title: string;
-  readonly items: T[];
-  readonly setItems?: ((items: T[]) => void) | null;
-  readonly createEmptyItem?: (() => T) | null;
+  readonly items: IncomeItemDraft[];
+  readonly setItems?: ((items: IncomeItemDraft[]) => void) | null;
+  readonly createEmptyItem?: (() => IncomeItemDraft) | null;
   readonly addLabel?: string | null;
   readonly allowEmpty?: boolean;
 }
 
 /**
- * Displays an individual item under an income transaction source.
+ * Displays the income lines or deductions of an account transaction.
  */
-const IncomeTransactionSourceItemFrame = function <
-  T extends IncomeTransactionSourceItem,
->({
+const IncomeItemSection = function ({
   title,
   items,
   setItems = null,
   createEmptyItem = null,
   addLabel = null,
   allowEmpty = false,
-}: IncomeTransactionSourceItemFrameProps<T>): JSX.Element {
+}: IncomeItemSectionProps): JSX.Element {
   const editable =
     setItems !== null && createEmptyItem !== null && addLabel !== null;
-  const updateItem = function (index: number, recipe: (current: T) => T): void {
+  const updateItem = function (
+    index: number,
+    recipe: (current: IncomeItemDraft) => IncomeItemDraft,
+  ): void {
     if (!editable) {
       return;
     }
@@ -82,7 +71,7 @@ const IncomeTransactionSourceItemFrame = function <
         setItems={setItems ?? ((): void => undefined)}
         createItem={
           createEmptyItem ??
-          ((): T => {
+          ((): IncomeItemDraft => {
             throw new Error("Cannot create an item in a read-only collection");
           })
         }
@@ -153,4 +142,4 @@ const IncomeTransactionSourceItemFrame = function <
   );
 };
 
-export default IncomeTransactionSourceItemFrame;
+export default IncomeItemSection;

@@ -4,9 +4,6 @@ using Models.Accounts;
 using Models.BalanceEvents;
 using Models.FundGoals;
 using Models.Funds;
-using Models.Locations;
-using Models.Transactions;
-using Models.Transactions.Create;
 using Models.Transactions.Types;
 
 namespace Tests.BalanceEvents;
@@ -405,34 +402,16 @@ public sealed class BalanceEventQueryTests
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         FundHandle groceries = await test.Funds.Create("Groceries").In(july).CreateAsync();
         FundHandle unassigned = await test.FundQueries.GetUnassignedAsync(july);
-        CreateTransactionResultModel created = await test.Api.PostAsync<CreateTransactionModel, CreateTransactionResultModel>("/transactions", new CreateIncomeTransactionModel
-        {
-            ExpectedIncomeSourceId = null,
-            AccountingPeriodId = july.Id,
-            Date = new DateOnly(2026, 7, 15),
-            Note = "Pay",
-            Amount = 100m,
-            Source = new CreateIncomeTransactionSourceModel
-            {
-                Location = new LocationInputModel { NewLocationName = "Employer" },
-                IncomeLines = [new CreateIncomeLineModel { Description = "Pay", Amount = 100m }],
-                IncomeDeductions = [],
-            },
-            Destinations = [new CreateIncomeTransactionDestinationModel
-            {
-                AccountId = cash.Id,
-                Amount = 100m,
-                FundAssignments = [new CreateFundAmountModel { FundId = groceries.Id, Amount = 40m }],
-            }],
-        });
+        TransactionHandle created = await test.Transactions.Income().In(july).On(new DateOnly(2026, 7, 15)).For(100m).From("Employer")
+            .To(cash, groceries, assigned: 40m).CreateAsync();
 
         FundGoalBalanceEventModel pending = Assert.Single(await test.Api.GetFundGoalEventsAsync(july, unassigned),
             item => item.TransactionId == created.Id && item.Fund.Id == unassigned.Id);
-        IncomeTransactionModel pendingDetail = await test.Api.GetAsync<IncomeTransactionModel>($"/transactions/{created.Id}");
-        await test.Transactions.PostAsync(new TransactionHandle(created.Id), cash, new DateOnly(2026, 7, 15));
+        AccountTransactionModel pendingDetail = await test.Api.GetAsync<AccountTransactionModel>($"/transactions/{created.Id}");
+        await test.Transactions.PostAsync(created, cash, new DateOnly(2026, 7, 15));
         FundGoalBalanceEventModel posted = Assert.Single(await test.Api.GetFundGoalEventsAsync(july, unassigned),
             item => item.TransactionId == created.Id && item.Fund.Id == unassigned.Id);
-        IncomeTransactionModel postedDetail = await test.Api.GetAsync<IncomeTransactionModel>($"/transactions/{created.Id}");
+        AccountTransactionModel postedDetail = await test.Api.GetAsync<AccountTransactionModel>($"/transactions/{created.Id}");
 
         Assert.Null(pending.NewTotals);
         Assert.False(pending.IsPosted);

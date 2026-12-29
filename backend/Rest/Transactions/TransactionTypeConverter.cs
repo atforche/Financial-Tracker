@@ -1,6 +1,5 @@
 using Domain.Transactions;
 using Models.Transactions;
-using Models.Transactions.Update;
 
 namespace Rest.Transactions;
 
@@ -16,25 +15,11 @@ internal static class TransactionTypeConverter
     {
         TransactionType.Spending => TransactionTypeModel.Spending,
         TransactionType.Income => TransactionTypeModel.Income,
-        TransactionType.Account => TransactionTypeModel.Account,
+        TransactionType.Transfer => TransactionTypeModel.Transfer,
         TransactionType.Fund => TransactionTypeModel.Fund,
         TransactionType.Refund => TransactionTypeModel.Refund,
         TransactionType.BalanceAdjustment => TransactionTypeModel.BalanceAdjustment,
         _ => throw new InvalidOperationException($"Unrecognized transaction type: {transactionType}")
-    };
-
-    /// <summary>
-    /// Converts the provided update transaction model runtime type to a REST model transaction type.
-    /// </summary>
-    public static TransactionTypeModel ToModel(UpdateTransactionModel transactionModel) => transactionModel switch
-    {
-        UpdateSpendingTransactionModel => TransactionTypeModel.Spending,
-        UpdateIncomeTransactionModel => TransactionTypeModel.Income,
-        UpdateAccountTransactionModel => TransactionTypeModel.Account,
-        UpdateFundTransactionModel => TransactionTypeModel.Fund,
-        UpdateRefundTransactionModel => TransactionTypeModel.Refund,
-        UpdateBalanceAdjustmentModel => TransactionTypeModel.BalanceAdjustment,
-        _ => throw new InvalidOperationException($"Unrecognized transaction model type: {transactionModel.GetType().Name}")
     };
 
     /// <summary>
@@ -44,7 +29,7 @@ internal static class TransactionTypeConverter
     {
         TransactionTypeModel.Spending => TransactionType.Spending,
         TransactionTypeModel.Income => TransactionType.Income,
-        TransactionTypeModel.Account => TransactionType.Account,
+        TransactionTypeModel.Transfer => TransactionType.Transfer,
         TransactionTypeModel.Fund => TransactionType.Fund,
         TransactionTypeModel.Refund => TransactionType.Refund,
         TransactionTypeModel.BalanceAdjustment => TransactionType.BalanceAdjustment,

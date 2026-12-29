@@ -1,10 +1,6 @@
 using Models.AccountingPeriods;
 using Models.BalanceEvents;
 using Models.FundGoals;
-using Models.Funds;
-using Models.Locations;
-using Models.Transactions;
-using Models.Transactions.Create;
 using Models.Transactions.Types;
 
 namespace Tests.FundGoals;
@@ -24,31 +20,13 @@ public sealed class FundGoalContributionTests
         AccountHandle cash = await test.Accounts.Onboard("Cash").CreateAsync();
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         FundHandle gifts = await test.Funds.Create("Gifts").In(july).WithGoal(200m, 50m, 300m).CreateAsync();
-        CreateTransactionResultModel created = await test.Api.PostAsync<CreateTransactionModel, CreateTransactionResultModel>("/transactions", new CreateIncomeTransactionModel
-        {
-            ExpectedIncomeSourceId = null,
-            AccountingPeriodId = july.Id,
-            Date = new DateOnly(2026, 7, 10),
-            Note = "Birthday gift",
-            Amount = 50m,
-            Source = new CreateIncomeTransactionSourceModel
-            {
-                Location = new LocationInputModel { NewLocationName = "Family" },
-                IncomeLines = [new CreateIncomeLineModel { Description = "Gift", Amount = 50m }],
-                IncomeDeductions = [],
-            },
-            Destinations = [new CreateIncomeTransactionDestinationModel
-            {
-                AccountId = cash.Id,
-                Amount = 50m,
-                FundAssignments = [new CreateFundAmountModel { FundId = gifts.Id, Amount = 50m }],
-            }],
-        });
+        TransactionHandle created = await test.Transactions.Income().In(july).On(new DateOnly(2026, 7, 10)).For(50m).From("Family")
+            .To(cash, gifts).CreateAsync();
 
         AccountingPeriodWithBalanceModel pendingPeriod = await test.Api.GetAsync<AccountingPeriodWithBalanceModel>($"/accounting-periods/{july.Id}");
-        await test.Transactions.PostAsync(new TransactionHandle(created.Id), cash, new DateOnly(2026, 7, 10));
+        await test.Transactions.PostAsync(created, cash, new DateOnly(2026, 7, 10));
         FundGoalProgressModel progress = await test.Api.GetFundGoalProgressAsync(gifts.Goal.Id, july.Id);
-        IncomeTransactionModel transaction = await test.Api.GetAsync<IncomeTransactionModel>($"/transactions/{created.Id}");
+        AccountTransactionModel transaction = await test.Api.GetAsync<AccountTransactionModel>($"/transactions/{created.Id}");
         AccountingPeriodWithBalanceModel postedPeriod = await test.Api.GetAsync<AccountingPeriodWithBalanceModel>($"/accounting-periods/{july.Id}");
 
         Assert.Equal(0m, pendingPeriod.ActualUnplannedGoalContributions);
@@ -75,7 +53,7 @@ public sealed class FundGoalContributionTests
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         FundHandle groceries = await test.Funds.Create("Groceries").In(july).WithGoal(100m).CreateAsync();
         Guid employer = await test.Api.AddExpectedIncomeSourceAsync(july, "Employer", 100m);
-        IncomeTransactionBuilder paycheck = test.Transactions.Income().In(july).On(new DateOnly(2026, 7, 10)).For(100m).From("Employer").To(cash, groceries);
+        AccountTransactionBuilder paycheck = test.Transactions.Income().In(july).On(new DateOnly(2026, 7, 10)).For(100m).From("Employer").To(cash, groceries);
         TransactionHandle income = await paycheck.CreateAsync();
         await test.Transactions.PostAsync(income, cash, new DateOnly(2026, 7, 10));
 
@@ -86,7 +64,7 @@ public sealed class FundGoalContributionTests
         AccountingPeriodWithBalanceModel planned = await test.Api.GetAsync<AccountingPeriodWithBalanceModel>($"/accounting-periods/{july.Id}");
         await test.Api.DeleteAsync($"/accounting-periods/{july.Id}/expected-income-sources/{employer}");
         AccountingPeriodWithBalanceModel sourceDeleted = await test.Api.GetAsync<AccountingPeriodWithBalanceModel>($"/accounting-periods/{july.Id}");
-        IncomeTransactionModel transaction = await test.Api.GetAsync<IncomeTransactionModel>($"/transactions/{income.Id}");
+        AccountTransactionModel transaction = await test.Api.GetAsync<AccountTransactionModel>($"/transactions/{income.Id}");
 
         Assert.Equal(0m, unplanned.ActualGoalContributions);
         Assert.Equal(100m, unplanned.ActualUnplannedGoalContributions);
@@ -183,27 +161,9 @@ public sealed class FundGoalContributionTests
         FundHandle phone = await test.Funds.Create("Phone").In(july).WithGoal(105m).CreateAsync();
         FundHandle unassigned = await test.FundQueries.GetUnassignedAsync(july);
         Guid employer = await test.Api.AddExpectedIncomeSourceAsync(july, "Employer", 105m);
-        CreateTransactionResultModel income = await test.Api.PostAsync<CreateTransactionModel, CreateTransactionResultModel>("/transactions", new CreateIncomeTransactionModel
-        {
-            ExpectedIncomeSourceId = employer,
-            AccountingPeriodId = july.Id,
-            Date = new DateOnly(2026, 7, 10),
-            Note = "Pay",
-            Amount = 105m,
-            Source = new CreateIncomeTransactionSourceModel
-            {
-                Location = new LocationInputModel { NewLocationName = "Employer" },
-                IncomeLines = [new CreateIncomeLineModel { Description = "Pay", Amount = 105m }],
-                IncomeDeductions = [],
-            },
-            Destinations = [new CreateIncomeTransactionDestinationModel
-            {
-                AccountId = cash.Id,
-                Amount = 105m,
-                FundAssignments = [new CreateFundAmountModel { FundId = phone.Id, Amount = 100m }],
-            }],
-        });
-        await test.Transactions.PostAsync(new TransactionHandle(income.Id), cash, new DateOnly(2026, 7, 10));
+        TransactionHandle income = await test.Transactions.Income().In(july).On(new DateOnly(2026, 7, 10)).For(105m).From("Employer").PlannedAs(employer)
+            .To(cash, phone, assigned: 100m).CreateAsync();
+        await test.Transactions.PostAsync(income, cash, new DateOnly(2026, 7, 10));
 
         await AssertContributionTotalAsync(test, july, unassigned, 5m);
         await AssertAssignedAsync(test, july, phone, 100m);

@@ -1,4 +1,4 @@
-using Domain.Transactions.Income;
+using Domain.Transactions.Accounts;
 
 namespace Domain.AccountingPeriods;
 

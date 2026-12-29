@@ -3,11 +3,9 @@ using Domain.AccountingPeriods.Queries;
 using Domain.Accounts;
 using Domain.BalanceEvents;
 using Domain.Transactions;
+using Domain.Transactions.Accounts;
 using Domain.Transactions.Funds;
-using Domain.Transactions.Income;
 using Domain.Transactions.Queries;
-using Domain.Transactions.Refunds;
-using Domain.Transactions.Spending;
 
 namespace Domain.Funds.Queries;
 
@@ -113,40 +111,20 @@ public sealed class FundBalanceEventQueryService(
         Dictionary<FundId, Fund> funds,
         IReadOnlyDictionary<FundId, List<FundBalanceHistory>> histories) => transaction switch
         {
-            SpendingTransaction spending => spending.Destinations.SelectMany(destination => destination.FundAssignments
+            AccountTransaction accountTransaction => accountTransaction.Destinations.SelectMany(destination => destination.FundAssignments
                 .Select(amount => Create(
                     transaction,
                     period,
                     funds[amount.FundId],
-                    destination.Account == null ? spending.Source.PostedDate : destination.PostedDate,
+                    accountTransaction.GetFundPostedDate(destination),
                     amount.Amount,
-                    BalanceEventType.Debit,
-                    ToParty(spending.Source.Account, null, null),
-                    spending.Destinations
+                    accountTransaction.Type == TransactionType.Spending ? BalanceEventType.Debit : BalanceEventType.Credit,
+                    ToParty(accountTransaction.Source.Account, accountTransaction.Source.Location?.Name, null),
+                    accountTransaction.Destinations
+                        // Money coming in is assigned per account, so only the account it went to is relevant
+                        .Where(item => accountTransaction.Type == TransactionType.Spending || item == destination)
                         .Select(item => ToParty(item.Account, item.Location?.Name, item.Amount))
                         .ToList(),
-                    histories))),
-            IncomeTransaction income => income.Destinations.SelectMany(destination => destination.FundAssignments
-                .Select(amount => Create(
-                    transaction,
-                    period,
-                    funds[amount.FundId],
-                    destination.PostedDate,
-                    amount.Amount,
-                    BalanceEventType.Credit,
-                    ToParty(income.Source.Account, income.Source.Location?.Name, null),
-                    [ToParty(destination.Account, null, destination.Amount)],
-                    histories))),
-            RefundTransaction refund => refund.Sources.SelectMany(source => source.FundAssignments
-                .Select(amount => Create(
-                    transaction,
-                    period,
-                    funds[amount.FundId],
-                    source.Account == null ? refund.Destination.PostedDate : source.PostedDate,
-                    amount.Amount,
-                    BalanceEventType.Credit,
-                    ToParty(source.Account, source.Location?.Name, source.Amount),
-                    [ToParty(refund.Destination.Account, null, transaction.Amount)],
                     histories))),
             FundTransaction fund => new[] { Create(
                 transaction,
