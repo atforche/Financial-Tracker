@@ -8,6 +8,7 @@ namespace Tests.Transactions;
 public sealed class BalanceAdjustmentMigrationTests
 {
     private const string PreviousMigration = "20261029123115_RemoveExtraContributionFlag";
+    private const string Migration = "20261112132859_AddBalanceAdjustments";
 
     private static readonly Guid PeriodId = Guid.Parse("10000000-0000-0000-0000-000000000000");
     private static readonly Guid RetirementId = Guid.Parse("20000000-0000-0000-0000-000000000001");
@@ -33,7 +34,7 @@ public sealed class BalanceAdjustmentMigrationTests
         await using MigrationTestDatabase database = await MigrationTestDatabase.CreateAsync(PreviousMigration);
         await SeedAsync(database);
 
-        await database.MigrateAsync();
+        await database.MigrateAsync(Migration);
 
         // Location to a Retirement account raised its balance; Retirement account to location lowered it
         await AssertAdjustmentAsync(database, IncreaseId, RetirementId, 100m);
@@ -62,7 +63,7 @@ public sealed class BalanceAdjustmentMigrationTests
         await database.ExecuteAsync(
             "UPDATE \"AccountTransactionDestinations\" SET \"CreditPostedDate\" = NULL WHERE \"AccountTransactionId\" = {0}", IncreaseId);
 
-        SqliteException exception = await Assert.ThrowsAsync<SqliteException>(database.MigrateAsync);
+        SqliteException exception = await Assert.ThrowsAsync<SqliteException>(() => database.MigrateAsync(Migration));
 
         Assert.Contains("balance_adjustment_migration_found_unexpected_mirror_location_data", exception.Message, StringComparison.Ordinal);
         Assert.Equal(0m, await database.ScalarDecimalAsync("SELECT COUNT(*) FROM \"Transactions\" WHERE \"Type\" = 5"));

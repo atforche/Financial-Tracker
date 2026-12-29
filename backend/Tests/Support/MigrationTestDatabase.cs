@@ -32,7 +32,7 @@ internal sealed class MigrationTestDatabase : IAsyncDisposable
         return new MigrationTestDatabase(path, context);
     }
 
-    public Task MigrateAsync() => Context.Database.MigrateAsync();
+    public Task MigrateAsync(string? targetMigration = null) => Context.Database.MigrateAsync(targetMigration);
 
     public Task ExecuteAsync(string sql, params object[] arguments) =>
         Context.Database.ExecuteSqlRawAsync(sql, arguments);

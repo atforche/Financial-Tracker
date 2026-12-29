@@ -4,7 +4,7 @@ using Domain.Accounts;
 using Domain.FundGoals;
 using Domain.Funds;
 using Domain.Transactions;
-using Domain.Transactions.Income;
+using Domain.Transactions.Accounts;
 using Domain.Validation;
 
 namespace Domain.AccountingPeriods;

@@ -1,30 +1,42 @@
 using Models.Accounts;
+using Models.FundGoals;
+using Models.Funds;
 using Models.Locations;
 
 namespace Models.Transactions.Types;
 
 /// <summary>
-/// Model representing a destination of an account transaction response.
+/// Model representing one of the accounts or locations that an account transaction sends money to
 /// </summary>
 public sealed class AccountTransactionDestinationModel
 {
     /// <summary>
-    /// Optional account for the destination.
+    /// Account for this destination, or null when the money goes to a location
     /// </summary>
     public AccountBalanceEventModel? Account { get; init; }
 
     /// <summary>
-    /// Optional location for the destination.
+    /// Location for this destination, or null when the money goes to an account
     /// </summary>
     public LocationWithAmountModel? Location { get; init; }
 
     /// <summary>
-    /// Amount directed to this destination.
+    /// Amount for this destination
     /// </summary>
     public required decimal Amount { get; init; }
 
     /// <summary>
-    /// Posted date for this destination.
+    /// Date the transaction was posted to this destination's account
     /// </summary>
     public required DateOnly? PostedDate { get; init; }
+
+    /// <summary>
+    /// Funds that this destination's money is spent from, returned to, or added to
+    /// </summary>
+    public required IReadOnlyCollection<FundBalanceEventModel> FundAssignments { get; init; }
+
+    /// <summary>
+    /// Fund goal changes for this destination's fund assignments
+    /// </summary>
+    public required IReadOnlyCollection<FundGoalBalanceEventModel> FundGoals { get; init; }
 }

@@ -1,5 +1,5 @@
 import { InputAdornment, TextField } from "@mui/material";
-import { type JSX, useEffect, useState } from "react";
+import { type JSX, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { SxProps, Theme } from "@mui/material/styles";
 import {
   currencyEditPattern,
@@ -38,6 +38,9 @@ const CurrencyEntryField = function ({
     value === null ? "" : formatCurrencyValue(value),
   );
 
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const selectAllRef = useRef(false);
+
   useEffect(() => {
     if (isEditing) {
       return;
@@ -45,6 +48,14 @@ const CurrencyEntryField = function ({
 
     setStringValue(value === null ? "" : formatCurrencyValue(value));
   }, [isEditing, value]);
+
+  // Removing the separators on focus drops the selection, which would leave typing after Tab adding to the old amount
+  useLayoutEffect(() => {
+    if (isEditing && selectAllRef.current) {
+      inputRef.current?.select();
+    }
+    selectAllRef.current = false;
+  }, [isEditing]);
 
   if (setValue === null && !disabled) {
     return (
@@ -69,7 +80,12 @@ const CurrencyEntryField = function ({
           startAdornment: <InputAdornment position="start">$</InputAdornment>,
         },
       }}
-      onFocus={() => {
+      inputRef={inputRef}
+      onFocus={({ target }) => {
+        selectAllRef.current =
+          target.value !== "" &&
+          target.selectionStart === 0 &&
+          target.selectionEnd === target.value.length;
         setIsEditing(true);
         setStringValue((currentValue) => sanitizeCurrencyInput(currentValue));
       }}

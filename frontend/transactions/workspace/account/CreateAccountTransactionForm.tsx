@@ -1,18 +1,22 @@
 "use client";
 
-import {
-  type AccountDestinationDraft,
-  type AccountSourceDraft,
-  buildCreateRequest,
-  createEmptyDestination,
-  createEmptySource,
-} from "@/transactions/workspace/account/helpers";
+import type {
+  AccountingPeriod,
+  ExpectedIncomeSourcesByPeriod,
+} from "@/accounting-periods/types";
 import { type JSX, useState } from "react";
+import {
+  buildCreateRequest,
+  createEmptyAccountTransaction,
+  resolveAccountTransaction,
+} from "@/transactions/workspace/account/helpers";
 import AccountTransactionForm from "@/transactions/workspace/account/AccountTransactionForm";
 import type { AccountWithBalance } from "@/accounts/types";
-import type { AccountingPeriod } from "@/accounting-periods/types";
 import type { CreateTransactionRequest } from "@/transactions/types";
+import type { FundGoalWithProgress } from "@/fund-goals/types";
+import type { FundWithBalance } from "@/funds/types";
 import type { TransactionDetails } from "@/transactions/workspace/TransactionForm";
+import { getUnassignedFund } from "@/funds/helpers";
 import { useCreateTransactionEditor } from "@/transactions/workspace/useTransactionEditor";
 
 /**
@@ -21,39 +25,46 @@ import { useCreateTransactionEditor } from "@/transactions/workspace/useTransact
 interface CreateAccountTransactionFormProps {
   readonly accountingPeriods: AccountingPeriod[];
   readonly accounts: AccountWithBalance[];
+  readonly funds: FundWithBalance[];
+  readonly fundGoals: FundGoalWithProgress[];
+  readonly expectedIncomeSources: ExpectedIncomeSourcesByPeriod;
   readonly redirectUrl: string;
   readonly details: TransactionDetails;
 }
 
 /**
- * Displays the dedicated create form for account transactions.
+ * Displays the form for recording money moving between accounts and locations.
  */
 const CreateAccountTransactionForm = function ({
   accountingPeriods,
   accounts,
+  funds,
+  fundGoals,
+  expectedIncomeSources,
   redirectUrl,
   details,
 }: CreateAccountTransactionFormProps): JSX.Element {
-  const [source, setSource] = useState<AccountSourceDraft>(createEmptySource());
-  const [destinations, setDestinations] = useState<AccountDestinationDraft[]>([
-    createEmptyDestination(),
-  ]);
+  const [draft, setDraft] = useState(createEmptyAccountTransaction);
+  const periodIncomeSources =
+    expectedIncomeSources[details.accountingPeriod?.id ?? ""] ?? [];
+  const resolved = resolveAccountTransaction(draft, {
+    expectedIncomeSources: periodIncomeSources,
+    unassignedFund: getUnassignedFund(funds),
+  });
   const formProps = useCreateTransactionEditor({
     accountingPeriods,
     details,
     redirectUrl,
     resetDraft: (): void => {
-      setSource(createEmptySource());
-      setDestinations([createEmptyDestination()]);
+      setDraft(createEmptyAccountTransaction());
     },
     buildRequest: (accountingPeriod, date, defaultDate, note) =>
       buildCreateRequest(
+        draft,
+        resolved,
         accountingPeriod,
-        date,
-        defaultDate,
+        date ?? defaultDate,
         note,
-        source,
-        destinations,
       ),
   });
 
@@ -61,10 +72,12 @@ const CreateAccountTransactionForm = function ({
     <AccountTransactionForm<CreateTransactionRequest>
       {...formProps}
       accounts={accounts}
-      source={source}
-      setSource={setSource}
-      destinations={destinations}
-      setDestinations={setDestinations}
+      funds={funds}
+      fundGoals={fundGoals}
+      expectedIncomeSources={periodIncomeSources}
+      draft={draft}
+      setDraft={setDraft}
+      resolved={resolved}
     />
   );
 };

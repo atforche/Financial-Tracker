@@ -1,10 +1,7 @@
 using Models.Accounts;
 using Models.Funds;
-using Models.Locations;
-using Models.Transactions;
 using Models.Transactions.Create;
 using Models.Transactions.Types;
-using Models.Transactions.Update;
 
 namespace Tests.Transactions;
 
@@ -23,7 +20,7 @@ public sealed class IncomeTransactionTests
         AccountHandle cash = await test.Accounts.Onboard("Cash").WithOpeningBalance(1000m).CreateAsync();
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         FundHandle income = await test.Funds.Create("Income").In(july).CreateAsync();
-        IncomeTransactionBuilder builder = test.Transactions.Income().In(july).On(new DateOnly(2026, 7, 15)).For(80m).From("Employer").To(cash, income);
+        AccountTransactionBuilder builder = test.Transactions.Income().In(july).On(new DateOnly(2026, 7, 15)).For(80m).From("Employer").To(cash, income);
         TransactionHandle transaction = await builder.CreateAsync();
 
         await builder.For(125m).UpdateAsync(transaction);
@@ -96,7 +93,7 @@ public sealed class IncomeTransactionTests
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         FundHandle income = await test.Funds.Create("Income").In(july).CreateAsync();
         AccountingPeriodHandle august = await test.Periods.Create(2026, 8).CreateAsync();
-        IncomeTransactionBuilder builder = test.Transactions.Income().In(july).On(new DateOnly(2026, 7, 15)).For(40m).From("Employer").To(cash, income);
+        AccountTransactionBuilder builder = test.Transactions.Income().In(july).On(new DateOnly(2026, 7, 15)).For(40m).From("Employer").To(cash, income);
         TransactionHandle transaction = await builder.CreateAsync();
 
         await test.Transactions.PostAsync(transaction, cash, new DateOnly(2026, 7, 15));
@@ -148,7 +145,7 @@ public sealed class IncomeTransactionTests
         AccountHandle cash = await test.Accounts.Onboard("Cash").WithOpeningBalance(100m).CreateAsync();
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         FundHandle income = await test.Funds.Create("Income").In(july).CreateAsync();
-        IncomeTransactionBuilder earlierBuilder = test.Transactions.Income().In(july).On(new DateOnly(2026, 7, 20)).For(20m).From("Employer").To(cash, income);
+        AccountTransactionBuilder earlierBuilder = test.Transactions.Income().In(july).On(new DateOnly(2026, 7, 20)).For(20m).From("Employer").To(cash, income);
         TransactionHandle earlier = await earlierBuilder.CreateAsync();
         TransactionHandle later = await test.Transactions.Income().In(july).On(new DateOnly(2026, 7, 21)).For(30m).From("Employer").To(cash, income).CreateAsync();
         await test.Transactions.PostAsync(earlier, cash, new DateOnly(2026, 7, 20));
@@ -219,60 +216,25 @@ public sealed class IncomeTransactionTests
         AccountHandle cash = await test.Accounts.Onboard("Cash").WithOpeningBalance(100m).CreateAsync();
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         FundHandle income = await test.Funds.Create("Income").In(july).CreateAsync();
-        CreateTransactionResultModel created = await test.Api.PostAsync<CreateTransactionModel, CreateTransactionResultModel>("/transactions", new CreateIncomeTransactionModel
-        {
-            ExpectedIncomeSourceId = null,
-            AccountingPeriodId = july.Id,
-            Date = new DateOnly(2026, 7, 15),
-            Note = "Paycheck",
-            Amount = 100m,
-            Source = new CreateIncomeTransactionSourceModel
-            {
-                Location = new LocationInputModel { NewLocationName = "Employer" },
-                IncomeLines = [
-                    new CreateIncomeLineModel { Description = "Salary", Amount = 120m },
-                    new CreateIncomeLineModel { Description = "Bonus", Amount = 30m }
-                ],
-                IncomeDeductions = [new CreateIncomeDeductionModel { Description = "Tax", Amount = 50m }]
-            },
-            Destinations = [new CreateIncomeTransactionDestinationModel
-            {
-                AccountId = cash.Id,
-                Amount = 100m,
-                FundAssignments = [new CreateFundAmountModel { FundId = income.Id, Amount = 100m }]
-            }]
-        });
-        TransactionHandle transaction = new(created.Id);
-
-        UpdateTransactionModel update = new UpdateIncomeTransactionModel
-        {
-            ExpectedIncomeSourceId = null,
-            Date = new DateOnly(2026, 7, 16),
-            Note = "Updated paycheck",
-            Amount = 150m,
-            Source = new CreateIncomeTransactionSourceModel
-            {
-                Location = new LocationInputModel { NewLocationName = "Employer" },
-                IncomeLines = [new CreateIncomeLineModel { Description = "Salary", Amount = 200m }],
-                IncomeDeductions = [
+        AccountTransactionBuilder paycheck = test.Transactions.Income().In(july).On(new DateOnly(2026, 7, 15)).For(100m).From("Employer")
+            .WithPay(
+                [new CreateIncomeLineModel { Description = "Salary", Amount = 120m }, new CreateIncomeLineModel { Description = "Bonus", Amount = 30m }],
+                [new CreateIncomeDeductionModel { Description = "Tax", Amount = 50m }])
+            .To(cash, income);
+        TransactionHandle transaction = await paycheck.CreateAsync();
+        await paycheck.On(new DateOnly(2026, 7, 16)).For(150m)
+            .WithPay(
+                [new CreateIncomeLineModel { Description = "Salary", Amount = 200m }],
+                [
                     new CreateIncomeDeductionModel { Description = "Tax", Amount = 40m },
                     new CreateIncomeDeductionModel { Description = "Benefits", Amount = 10m }
-                ]
-            },
-            Destinations = [new CreateIncomeTransactionDestinationModel
-            {
-                AccountId = cash.Id,
-                Amount = 150m,
-                FundAssignments = [new CreateFundAmountModel { FundId = income.Id, Amount = 150m }]
-            }]
-        };
-        await test.Api.PostAsync($"/transactions/{transaction.Id}", update);
+                ])
+            .UpdateAsync(transaction);
 
-        IncomeTransactionModel detail = await test.Api.GetAsync<IncomeTransactionModel>($"/transactions/{transaction.Id}");
+        AccountTransactionModel detail = await test.Api.GetAsync<AccountTransactionModel>($"/transactions/{transaction.Id}");
         Assert.Equal(150m, detail.Amount);
-        Assert.Equal(150m, detail.TrackedAmount);
-        Assert.Equal(["Tax", "Benefits"], detail.Source.IncomeDeductions.Select(deduction => deduction.Description));
-        Assert.Equal(50m, detail.Source.IncomeDeductions.Sum(deduction => deduction.Amount));
+        Assert.Equal(["Tax", "Benefits"], detail.IncomeDeductions.Select(deduction => deduction.Description));
+        Assert.Equal(50m, detail.IncomeDeductions.Sum(deduction => deduction.Amount));
 
         await test.Transactions.PostAsync(transaction, cash, new DateOnly(2026, 7, 16));
         await test.AssertBalanceAsync(cash, 250m, 250m);

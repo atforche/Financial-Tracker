@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Data;
 using Domain.AccountingPeriods;
 using Domain.AccountingPeriods.Queries;
-using Domain.Transactions.Income;
+using Domain.Transactions.Accounts;
 using Domain.Validation;
 using Microsoft.AspNetCore.Mvc;
 using Models;

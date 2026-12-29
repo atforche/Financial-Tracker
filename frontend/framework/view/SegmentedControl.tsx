@@ -125,7 +125,8 @@ const SegmentedControl = function <TValue extends string>({
             sx={{
               flex: fullWidth ? "1 0 auto" : { xs: "1 0 auto", sm: "none" },
               minHeight: { xs: 44, sm: 34 },
-              px: 2,
+              // Lets three short phrases fit beside each other on phones
+              px: { xs: 1, sm: 2 },
               py: 0.5,
               borderRadius: 1.5,
               typography: "body2",

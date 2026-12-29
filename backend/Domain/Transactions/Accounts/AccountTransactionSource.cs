@@ -4,29 +4,37 @@ using Domain.Locations;
 namespace Domain.Transactions.Accounts;
 
 /// <summary>
-/// Value object representing the source of money for an Account Transaction
+/// The account or location that a <see cref="AccountTransaction"/> takes money from
 /// </summary>
 public class AccountTransactionSource
 {
     /// <summary>
-    /// Account of the account transaction source
+    /// Account for this source, or null when the money comes from a location
     /// </summary>
     public Account? Account { get; private set; }
 
     /// <summary>
-    /// Posted date of the account transaction source
+    /// Posted date for this source
     /// </summary>
     public DateOnly? PostedDate { get; internal set; }
 
     /// <summary>
-    /// Location of the account transaction source
+    /// Location for this source, or null when the money comes from an account
     /// </summary>
     public Location? Location { get; private set; }
 
     /// <summary>
     /// Constructs a new instance of this class
     /// </summary>
-    public AccountTransactionSource(Account? account, DateOnly? postedDate, Location? location)
+    public AccountTransactionSource(Account? account, Location? location)
+        : this(account, null, location)
+    {
+    }
+
+    /// <summary>
+    /// Constructs a new instance of this class with a posted date
+    /// </summary>
+    internal AccountTransactionSource(Account? account, DateOnly? postedDate, Location? location)
     {
         Account = account;
         PostedDate = postedDate;
@@ -36,5 +44,7 @@ public class AccountTransactionSource
     /// <summary>
     /// Constructs a new default instance of this class
     /// </summary>
-    private AccountTransactionSource() { }
+    private AccountTransactionSource()
+    {
+    }
 }

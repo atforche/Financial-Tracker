@@ -16,9 +16,9 @@ public enum TransactionTypeModel
     Income,
 
     /// <summary>
-    /// Account transaction.
+    /// Money moved between accounts, or in or out of an untracked account
     /// </summary>
-    Account,
+    Transfer,
 
     /// <summary>
     /// Fund transaction.

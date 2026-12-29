@@ -1,7 +1,7 @@
-namespace Domain.Transactions.Income;
+namespace Domain.Transactions.Accounts;
 
 /// <summary>
-/// Individual income line for an income transaction.
+/// Individual income line for an account transaction that is income.
 /// </summary>
 public class IncomeLine(string description, decimal amount)
 {

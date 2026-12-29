@@ -6,9 +6,6 @@ using Domain.Locations;
 using Domain.Locations.Queries;
 using Domain.Transactions;
 using Domain.Transactions.Accounts;
-using Domain.Transactions.Income;
-using Domain.Transactions.Refunds;
-using Domain.Transactions.Spending;
 using Microsoft.EntityFrameworkCore;
 
 namespace Data.Locations;
@@ -73,25 +70,18 @@ public sealed class LocationQueryRepository(DatabaseContext databaseContext) : I
     {
         LocationId locationId = scope.LocationId ?? throw new ArgumentException("Payments are read for one Location.", nameof(scope));
         IQueryable<Transaction> transactions = ApplyScope(scope);
-        var accountAmounts = await transactions.OfType<SpendingTransaction>()
+        var accountAmounts = await transactions.OfType<AccountTransaction>()
             .SelectMany(transaction => transaction.Destinations, (transaction, destination) => new
             {
                 LocationId = EF.Property<LocationId?>(destination, "LocationId"),
-                AccountId = (AccountId?)EF.Property<AccountId>(transaction.Source, "AccountId"),
+                AccountId = EF.Property<AccountId?>(transaction.Source, "AccountId"),
                 destination.Amount,
             })
-            .Concat(transactions.OfType<AccountTransaction>()
-                .SelectMany(transaction => transaction.Destinations, (transaction, destination) => new
-                {
-                    LocationId = EF.Property<LocationId?>(destination, "LocationId"),
-                    AccountId = EF.Property<AccountId?>(transaction.Source, "AccountId"),
-                    destination.Amount,
-                }))
             .Where(line => line.LocationId == locationId && line.AccountId != null)
             .GroupBy(line => line.AccountId!)
             .Select(group => new { AccountId = group.Key, Amount = group.Sum(line => line.Amount) })
             .ToListAsync(cancellationToken);
-        var fundAmounts = await transactions.OfType<SpendingTransaction>()
+        var fundAmounts = await transactions.OfType<AccountTransaction>()
             .SelectMany(transaction => transaction.Destinations)
             .Where(destination => EF.Property<LocationId?>(destination, "LocationId") == locationId)
             .SelectMany(destination => destination.FundAssignments)
@@ -123,8 +113,8 @@ public sealed class LocationQueryRepository(DatabaseContext databaseContext) : I
     /// </summary>
     private IQueryable<FlowLine> GetFlowLines(LocationFlowScope scope, IReadOnlyCollection<LocationId>? locationIds)
     {
-        IQueryable<Transaction> transactions = ApplyScope(scope);
-        IQueryable<FlowLine> lines = transactions.OfType<IncomeTransaction>()
+        IQueryable<AccountTransaction> accountTransactions = ApplyScope(scope).OfType<AccountTransaction>();
+        IQueryable<FlowLine> lines = accountTransactions
             .Select(transaction => new FlowLine
             {
                 TransactionId = transaction.Id,
@@ -134,37 +124,7 @@ public sealed class LocationQueryRepository(DatabaseContext databaseContext) : I
                 Received = transaction.Amount,
                 Spent = 0m,
             })
-            .Concat(transactions.OfType<SpendingTransaction>()
-                .SelectMany(transaction => transaction.Destinations, (transaction, destination) => new FlowLine
-                {
-                    TransactionId = transaction.Id,
-                    LocationId = EF.Property<LocationId?>(destination, "LocationId"),
-                    Date = transaction.Date,
-                    AccountingPeriodId = transaction.AccountingPeriodId,
-                    Received = 0m,
-                    Spent = destination.Amount,
-                }))
-            .Concat(transactions.OfType<RefundTransaction>()
-                .SelectMany(transaction => transaction.Sources, (transaction, source) => new FlowLine
-                {
-                    TransactionId = transaction.Id,
-                    LocationId = EF.Property<LocationId?>(source, "LocationId"),
-                    Date = transaction.Date,
-                    AccountingPeriodId = transaction.AccountingPeriodId,
-                    Received = source.Amount,
-                    Spent = 0m,
-                }))
-            .Concat(transactions.OfType<AccountTransaction>()
-                .Select(transaction => new FlowLine
-                {
-                    TransactionId = transaction.Id,
-                    LocationId = EF.Property<LocationId?>(transaction.Source, "LocationId"),
-                    Date = transaction.Date,
-                    AccountingPeriodId = transaction.AccountingPeriodId,
-                    Received = transaction.Amount,
-                    Spent = 0m,
-                }))
-            .Concat(transactions.OfType<AccountTransaction>()
+            .Concat(accountTransactions
                 .SelectMany(transaction => transaction.Destinations, (transaction, destination) => new FlowLine
                 {
                     TransactionId = transaction.Id,

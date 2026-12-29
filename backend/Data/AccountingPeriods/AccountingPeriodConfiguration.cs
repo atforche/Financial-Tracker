@@ -1,5 +1,5 @@
 using Domain.AccountingPeriods;
-using Domain.Transactions.Income;
+using Domain.Transactions.Accounts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

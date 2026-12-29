@@ -171,7 +171,7 @@ const TransactionForm = function <RequestPayload>({
                 destinationFrames={destinationContent ?? emptyFrame}
               />
             ) : (
-              <ConstrainedContent maxWidth={1200}>{content}</ConstrainedContent>
+              content
             )}
           </BalancesUpdatingContext.Provider>
           {showSummary && typeof destinationAmount === "number" ? (

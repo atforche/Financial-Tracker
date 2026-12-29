@@ -89,20 +89,20 @@ public sealed class TransactionPreviewTests
         _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 10)).For(200m).From(cash).To("Market", groceries).CreateAsync();
         CreateTransactionModel request = test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(100m).From(cash).To("Store", groceries).CreateRequest();
 
-        SpendingTransactionModel preview = await test.Api.PostAsync<CreateTransactionModel, SpendingTransactionModel>("/transactions/preview", request);
+        AccountTransactionModel preview = await test.Api.PostAsync<CreateTransactionModel, AccountTransactionModel>("/transactions/preview", request);
         CollectionModel<TransactionModel> afterPreview = await test.Api.GetAsync<CollectionModel<TransactionModel>>("/transactions");
         CreateTransactionResultModel created = await test.Api.PostAsync<CreateTransactionModel, CreateTransactionResultModel>("/transactions", request);
-        SpendingTransactionModel pending = await test.Api.GetAsync<SpendingTransactionModel>($"/transactions/{created.Id}");
+        AccountTransactionModel pending = await test.Api.GetAsync<AccountTransactionModel>($"/transactions/{created.Id}");
         await test.Transactions.PostAsync(new TransactionHandle(created.Id), cash, new DateOnly(2026, 7, 15));
-        SpendingTransactionModel saved = await test.Api.GetAsync<SpendingTransactionModel>($"/transactions/{created.Id}");
+        AccountTransactionModel saved = await test.Api.GetAsync<AccountTransactionModel>($"/transactions/{created.Id}");
 
         Assert.Equal(2, afterPreview.TotalCount);
-        Assert.Equal(1000m, preview.Source.Account.PreviousBalance?.PostedBalance);
-        Assert.Equal(900m, preview.Source.Account.NewBalance?.PostedBalance);
+        Assert.Equal(1000m, preview.Source.Account!.PreviousBalance?.PostedBalance);
+        Assert.Equal(900m, preview.Source.Account!.NewBalance?.PostedBalance);
         Assert.Equal(0m, Assert.Single(Assert.Single(preview.Destinations).FundAssignments).PreviousBalance?.PostedBalance);
         Assert.Equal(-100m, Assert.Single(Assert.Single(preview.Destinations).FundAssignments).NewBalance?.PostedBalance);
-        Assert.False(pending.Source.Account.IsPosted);
-        Assert.Null(pending.Source.Account.NewBalance);
+        Assert.False(pending.Source.Account!.IsPosted);
+        Assert.Null(pending.Source.Account!.NewBalance);
         AssertSameBalances(saved, preview);
     }
 
@@ -140,7 +140,7 @@ public sealed class TransactionPreviewTests
         AccountHandle cash = await test.Accounts.Onboard("Cash").WithOpeningBalance(1000m).CreateAsync();
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         FundHandle groceries = await test.Funds.Create("Groceries").In(july).CreateAsync();
-        SpendingTransactionBuilder spending = test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 10)).For(200m).From(cash).To("Market", groceries);
+        AccountTransactionBuilder spending = test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 10)).For(200m).From(cash).To("Market", groceries);
         TransactionHandle transaction = await spending.CreateAsync();
         await test.Transactions.PostAsync(transaction, cash, new DateOnly(2026, 7, 11));
         UpdateTransactionModel update = spending.For(75m).UpdateRequest();
@@ -172,17 +172,17 @@ public sealed class TransactionPreviewTests
         TransactionHandle transaction = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(100m).From(cash).To("Bakery", groceries).CreateAsync();
         var request = new PostTransactionModel { AccountId = cash.Id, Date = new DateOnly(2026, 7, 16) };
 
-        SpendingTransactionModel preview = await test.Api.PostAsync<PostTransactionModel[], SpendingTransactionModel>($"/transactions/{transaction.Id}/post/preview", [request]);
-        SpendingTransactionModel afterPreview = await test.Api.GetAsync<SpendingTransactionModel>($"/transactions/{transaction.Id}");
-        SpendingTransactionModel laterAfterPreview = await test.Api.GetAsync<SpendingTransactionModel>($"/transactions/{later.Id}");
+        AccountTransactionModel preview = await test.Api.PostAsync<PostTransactionModel[], AccountTransactionModel>($"/transactions/{transaction.Id}/post/preview", [request]);
+        AccountTransactionModel afterPreview = await test.Api.GetAsync<AccountTransactionModel>($"/transactions/{transaction.Id}");
+        AccountTransactionModel laterAfterPreview = await test.Api.GetAsync<AccountTransactionModel>($"/transactions/{later.Id}");
         await test.Transactions.PostAsync(transaction, cash, new DateOnly(2026, 7, 16));
-        SpendingTransactionModel saved = await test.Api.GetAsync<SpendingTransactionModel>($"/transactions/{transaction.Id}");
+        AccountTransactionModel saved = await test.Api.GetAsync<AccountTransactionModel>($"/transactions/{transaction.Id}");
 
-        Assert.True(preview.Source.Account.IsPosted);
-        Assert.Equal(1000m, preview.Source.Account.PreviousBalance?.PostedBalance);
-        Assert.Equal(900m, preview.Source.Account.NewBalance?.PostedBalance);
-        Assert.False(afterPreview.Source.Account.IsPosted);
-        Assert.Equal(1000m, laterAfterPreview.Source.Account.PreviousBalance?.PostedBalance);
+        Assert.True(preview.Source.Account!.IsPosted);
+        Assert.Equal(1000m, preview.Source.Account!.PreviousBalance?.PostedBalance);
+        Assert.Equal(900m, preview.Source.Account!.NewBalance?.PostedBalance);
+        Assert.False(afterPreview.Source.Account!.IsPosted);
+        Assert.Equal(1000m, laterAfterPreview.Source.Account!.PreviousBalance?.PostedBalance);
         AssertSameBalances(saved, preview);
     }
 
@@ -204,11 +204,11 @@ public sealed class TransactionPreviewTests
         using HttpResponseMessage unknownAccountResponse = await test.Api.PostResponseAsync(
             $"/transactions/{transaction.Id}/post/preview",
             new[] { new PostTransactionModel { AccountId = Guid.NewGuid(), Date = new DateOnly(2026, 7, 16) } });
-        SpendingTransactionModel afterPreviews = await test.Api.GetAsync<SpendingTransactionModel>($"/transactions/{transaction.Id}");
+        AccountTransactionModel afterPreviews = await test.Api.GetAsync<AccountTransactionModel>($"/transactions/{transaction.Id}");
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, earlyResponse.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, unknownAccountResponse.StatusCode);
-        Assert.False(afterPreviews.Source.Account.IsPosted);
+        Assert.False(afterPreviews.Source.Account!.IsPosted);
     }
 
     /// <summary>
@@ -228,34 +228,34 @@ public sealed class TransactionPreviewTests
         var secondDate = new DateOnly(2026, 7, 20);
         TransactionHandle first = await test.Transactions.Income().In(july).On(firstDate).For(120m).From("Employer").PlannedAs(employer)
             .To(cash, groceries).CreateAsync();
-        IncomeTransactionBuilder second = test.Transactions.Income().In(july).On(secondDate).For(100m).From("Employer").PlannedAs(employer)
+        AccountTransactionBuilder second = test.Transactions.Income().In(july).On(secondDate).For(100m).From("Employer").PlannedAs(employer)
             .To(cash, groceries, 70m).To(savings, groceries, 30m);
         var postCash = new PostTransactionModel { AccountId = cash.Id, Date = secondDate };
         var postSavings = new PostTransactionModel { AccountId = savings.Id, Date = secondDate };
-        Task<IncomeTransactionModel> PreviewPostAsync(TransactionHandle transaction, params PostTransactionModel[] postings) =>
-            test.Api.PostAsync<PostTransactionModel[], IncomeTransactionModel>($"/transactions/{transaction.Id}/post/preview", postings);
+        Task<AccountTransactionModel> PreviewPostAsync(TransactionHandle transaction, params PostTransactionModel[] postings) =>
+            test.Api.PostAsync<PostTransactionModel[], AccountTransactionModel>($"/transactions/{transaction.Id}/post/preview", postings);
 
-        IncomeTransactionModel entered = await test.Api.PostAsync<CreateTransactionModel, IncomeTransactionModel>("/transactions/preview", second.CreateRequest());
+        AccountTransactionModel entered = await test.Api.PostAsync<CreateTransactionModel, AccountTransactionModel>("/transactions/preview", second.CreateRequest());
         TransactionHandle transaction = await second.CreateAsync();
-        IncomeTransactionModel saved = await PreviewPostAsync(transaction, postCash, postSavings);
+        AccountTransactionModel saved = await PreviewPostAsync(transaction, postCash, postSavings);
         await test.Transactions.PostAsync(transaction, cash, secondDate);
-        IncomeTransactionModel partlyPosted = await PreviewPostAsync(transaction, postSavings);
+        AccountTransactionModel partlyPosted = await PreviewPostAsync(transaction, postSavings);
         await test.Transactions.PostAsync(transaction, savings, secondDate);
-        IncomeTransactionModel posted = await test.Api.GetAsync<IncomeTransactionModel>($"/transactions/{transaction.Id}");
-        IncomeTransactionModel nothingToPost = await PreviewPostAsync(transaction);
+        AccountTransactionModel posted = await test.Api.GetAsync<AccountTransactionModel>($"/transactions/{transaction.Id}");
+        AccountTransactionModel nothingToPost = await PreviewPostAsync(transaction);
 
         Assert.All([entered, saved, partlyPosted, posted, nothingToPost], item => AssertIncomeValues(item, 0m, 100m, 180m, 80m));
 
         await test.Transactions.PostAsync(first, cash, firstDate);
-        AssertIncomeValues(await test.Api.GetAsync<IncomeTransactionModel>($"/transactions/{transaction.Id}"), 120m, 220m, 180m, 80m);
-        IncomeTransactionModel firstPosted = await test.Api.GetAsync<IncomeTransactionModel>($"/transactions/{first.Id}");
+        AssertIncomeValues(await test.Api.GetAsync<AccountTransactionModel>($"/transactions/{transaction.Id}"), 120m, 220m, 180m, 80m);
+        AccountTransactionModel firstPosted = await test.Api.GetAsync<AccountTransactionModel>($"/transactions/{first.Id}");
         AssertIncomeValues(firstPosted, 0m, 120m, 300m, 180m);
     }
 
     /// <summary>
     /// Asserts that each destination of an income Transaction reports the same fund balances and remaining contributions.
     /// </summary>
-    private static void AssertIncomeValues(IncomeTransactionModel transaction, decimal previousBalance, decimal newBalance, decimal previousRemaining, decimal newRemaining) =>
+    private static void AssertIncomeValues(AccountTransactionModel transaction, decimal previousBalance, decimal newBalance, decimal previousRemaining, decimal newRemaining) =>
         Assert.All(transaction.Destinations, destination =>
         {
             FundBalanceEventModel fund = Assert.Single(destination.FundAssignments);
@@ -269,12 +269,12 @@ public sealed class TransactionPreviewTests
     /// <summary>
     /// Asserts that two spending Transactions report the same account, fund, and Fund Goal balances.
     /// </summary>
-    private static void AssertSameBalances(SpendingTransactionModel expected, SpendingTransactionModel actual)
+    private static void AssertSameBalances(AccountTransactionModel expected, AccountTransactionModel actual)
     {
-        Assert.Equal(expected.Source.Account.PreviousBalance?.PostedBalance, actual.Source.Account.PreviousBalance?.PostedBalance);
-        Assert.Equal(expected.Source.Account.NewBalance?.PostedBalance, actual.Source.Account.NewBalance?.PostedBalance);
-        SpendingTransactionDestinationModel expectedDestination = Assert.Single(expected.Destinations);
-        SpendingTransactionDestinationModel actualDestination = Assert.Single(actual.Destinations);
+        Assert.Equal(expected.Source.Account!.PreviousBalance?.PostedBalance, actual.Source.Account!.PreviousBalance?.PostedBalance);
+        Assert.Equal(expected.Source.Account!.NewBalance?.PostedBalance, actual.Source.Account!.NewBalance?.PostedBalance);
+        AccountTransactionDestinationModel expectedDestination = Assert.Single(expected.Destinations);
+        AccountTransactionDestinationModel actualDestination = Assert.Single(actual.Destinations);
         FundBalanceEventModel expectedFund = Assert.Single(expectedDestination.FundAssignments);
         FundBalanceEventModel actualFund = Assert.Single(actualDestination.FundAssignments);
         Assert.Equal(expectedFund.PreviousBalance?.PostedBalance, actualFund.PreviousBalance?.PostedBalance);

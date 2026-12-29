@@ -18,7 +18,6 @@ import TransactionSourceOrDestinationFrame from "@/transactions/workspace/Transa
  * Props for the FundTransactionDestinationFrame component.
  */
 interface FundTransactionDestinationFrameProps {
-  readonly index: number;
   readonly funds: FundWithBalance[];
   readonly fund: FundBalanceEventDraft | null;
   readonly setFund: ((fund: FundBalanceEventDraft | null) => void) | null;
@@ -36,7 +35,6 @@ interface FundTransactionDestinationFrameProps {
  * Displays a form frame for one fund transaction destination.
  */
 const FundTransactionDestinationFrame = function ({
-  index,
   funds,
   fund,
   setFund,
@@ -51,7 +49,7 @@ const FundTransactionDestinationFrame = function ({
 }: FundTransactionDestinationFrameProps): JSX.Element {
   return (
     <TransactionSourceOrDestinationFrame
-      title={`Destination ${index + 1}`}
+      title="To"
       onRemove={readOnly ? null : onRemove}
       color={color}
     >
@@ -62,13 +60,13 @@ const FundTransactionDestinationFrame = function ({
             fund={fund}
             setFund={readOnly ? null : setFund}
             fundFilter={filter}
-            label="Destination Fund"
+            label={readOnly ? "Fund" : "To"}
             balanceEvent={fundBalanceEvent}
             autoFocus={autoFocus}
           />
         </Box>
         <CurrencyEntryField
-          label="Destination Amount"
+          label="Amount"
           value={amount}
           setValue={readOnly ? null : setAmount}
           sx={{
