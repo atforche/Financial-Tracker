@@ -21,7 +21,7 @@ public sealed class TransactionQueryTests
         AccountHandle savings = await test.Accounts.Onboard("Savings").CreateAsync();
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         TransactionHandle pending = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(20m).From(cash).To("Market", await test.Funds.Create("Groceries").In(july).CreateAsync()).CreateAsync();
-        TransactionHandle posted = await test.Transactions.Account().In(july).On(new DateOnly(2026, 7, 16)).For(10m).From(cash).To(savings).CreateAsync();
+        TransactionHandle posted = await test.Transactions.Transfer().In(july).On(new DateOnly(2026, 7, 16)).For(10m).From(cash).To(savings).CreateAsync();
         await test.Transactions.PostAsync(posted, cash, new DateOnly(2026, 7, 16));
         await test.Transactions.PostAsync(posted, savings, new DateOnly(2026, 7, 16));
 
@@ -51,9 +51,9 @@ public sealed class TransactionQueryTests
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         FundHandle groceries = await test.Funds.Create("Groceries").In(july).CreateAsync();
         TransactionHandle unposted = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(20m).From(cash).To("Market", groceries).CreateAsync();
-        TransactionHandle partiallyPosted = await test.Transactions.Account().In(july).On(new DateOnly(2026, 7, 16)).For(10m).From(cash).To(savings).CreateAsync();
+        TransactionHandle partiallyPosted = await test.Transactions.Transfer().In(july).On(new DateOnly(2026, 7, 16)).For(10m).From(cash).To(savings).CreateAsync();
         await test.Transactions.PostAsync(partiallyPosted, cash, new DateOnly(2026, 7, 16));
-        TransactionHandle posted = await test.Transactions.Account().In(july).On(new DateOnly(2026, 7, 17)).For(5m).From(cash).To(savings).CreateAsync();
+        TransactionHandle posted = await test.Transactions.Transfer().In(july).On(new DateOnly(2026, 7, 17)).For(5m).From(cash).To(savings).CreateAsync();
         await test.Transactions.PostAsync(posted, cash, new DateOnly(2026, 7, 17));
         await test.Transactions.PostAsync(posted, savings, new DateOnly(2026, 7, 17));
 
@@ -82,8 +82,8 @@ public sealed class TransactionQueryTests
         TransactionHandle spending = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(20m).From(cash).To("Market", groceries).CreateAsync();
         TransactionHandle income = await test.Transactions.Income().In(july).On(new DateOnly(2026, 7, 16)).For(100m).From("Employer").To(savings, groceries).CreateAsync();
 
-        SpendingTransactionModel spendingDetail = await test.Api.GetAsync<SpendingTransactionModel>($"/transactions/{spending.Id}");
-        IncomeTransactionModel incomeDetail = await test.Api.GetAsync<IncomeTransactionModel>($"/transactions/{income.Id}");
+        AccountTransactionModel spendingDetail = await test.Api.GetAsync<AccountTransactionModel>($"/transactions/{spending.Id}");
+        AccountTransactionModel incomeDetail = await test.Api.GetAsync<AccountTransactionModel>($"/transactions/{income.Id}");
         Guid marketId = Assert.Single(spendingDetail.Destinations).Location!.Id;
         Guid employerId = incomeDetail.Source.Location!.Id;
 
@@ -97,30 +97,29 @@ public sealed class TransactionQueryTests
     }
 
     /// <summary>
-    /// Preserves every refund source and matches a refund through each source account.
+    /// Matches a refund through its source account and through each of the accounts it goes to.
     /// </summary>
     [Fact]
-    public async Task RefundDetailsAndFiltersSupportMultipleSources()
+    public async Task RefundFiltersMatchSourceAndEveryDestination()
     {
         await using FinancialTrackerTestContext test = await FinancialTrackerTestContext.CreateAsync();
-        AccountHandle firstSource = await test.Accounts.Onboard("First Merchant Credit").WithType(AccountTypeModel.Investment).CreateAsync();
-        AccountHandle secondSource = await test.Accounts.Onboard("Second Merchant Credit").WithType(AccountTypeModel.Investment).CreateAsync();
+        AccountHandle credit = await test.Accounts.Onboard("Merchant Credit").WithType(AccountTypeModel.Investment).CreateAsync();
         AccountHandle cash = await test.Accounts.Onboard("Cash").CreateAsync();
+        AccountHandle card = await test.Accounts.Onboard("Card").CreateAsync();
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         FundHandle groceries = await test.Funds.Create("Groceries").In(july).CreateAsync();
         TransactionHandle refund = await test.Transactions.Refund().In(july).On(new DateOnly(2026, 7, 15)).For(25m)
-            .From(firstSource, 10m).From(secondSource, 15m).To(cash, groceries).CreateAsync();
+            .From(credit).To(cash, groceries, 10m).To(card, groceries, 15m).CreateAsync();
 
-        RefundTransactionModel detail = await test.Api.GetAsync<RefundTransactionModel>($"/transactions/{refund.Id}");
-        CollectionModel<TransactionModel> firstSourceTransactions = await test.Api.GetAsync<CollectionModel<TransactionModel>>(
-            $"/transactions?filter.accountIds={firstSource.Id}");
-        CollectionModel<TransactionModel> secondSourceTransactions = await test.Api.GetAsync<CollectionModel<TransactionModel>>(
-            $"/transactions?filter.accountIds={secondSource.Id}");
-
-        Assert.Equal(2, detail.Sources.Count);
-        Assert.Equal(["First Merchant Credit", "Second Merchant Credit"], detail.Sources.Select(source => source.Account!.Account.Name));
-        Assert.Equal(refund.Id, Assert.Single(firstSourceTransactions.Items).Id);
-        Assert.Equal(refund.Id, Assert.Single(secondSourceTransactions.Items).Id);
+        AccountTransactionModel detail = await test.Api.GetAsync<AccountTransactionModel>($"/transactions/{refund.Id}");
+        Assert.Equal("Merchant Credit", detail.Source.Account!.Account.Name);
+        Assert.Equal(["Cash", "Card"], detail.Destinations.Select(destination => destination.Account!.Account.Name));
+        foreach (AccountHandle account in new[] { credit, cash, card })
+        {
+            CollectionModel<TransactionModel> transactions = await test.Api.GetAsync<CollectionModel<TransactionModel>>(
+                $"/transactions?filter.accountIds={account.Id}");
+            Assert.Equal(refund.Id, Assert.Single(transactions.Items).Id);
+        }
     }
 
     /// <summary>
@@ -137,7 +136,7 @@ public sealed class TransactionQueryTests
         FundHandle travel = await test.Funds.Create("Travel").In(july).CreateAsync();
         TransactionHandle groceriesTransaction = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(20m).From(cash).To("Market", groceries).CreateAsync();
         _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 16)).For(30m).From(cash).To("Trip", travel).CreateAsync();
-        _ = await test.Transactions.Account().In(july).On(new DateOnly(2026, 7, 17)).For(10m).From(cash).To(savings).CreateAsync();
+        _ = await test.Transactions.Transfer().In(july).On(new DateOnly(2026, 7, 17)).For(10m).From(cash).To(savings).CreateAsync();
 
         CollectionModel<TransactionModel> result = await test.Api.GetAsync<CollectionModel<TransactionModel>>(
             $"/transactions?filter.accountIds={cash.Id}&filter.fundIds={groceries.Id}&filter.accountingPeriodIds={july.Id}&filter.types=Spending&sort=Destination");
@@ -157,9 +156,9 @@ public sealed class TransactionQueryTests
         AccountHandle cash = await test.Accounts.Onboard("Cash").WithOpeningBalance(100m).CreateAsync();
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         FundHandle groceries = await test.Funds.Create("Groceries").In(july).CreateAsync();
-        _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 10)).For(10m).From(cash).To("First", groceries).CreateAsync();
-        _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 20)).For(10m).From(cash).To("Second", groceries).CreateAsync();
-        _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 30)).For(10m).From(cash).To("Third", groceries).CreateAsync();
+        _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 10)).For(10m).From(cash).To("Market", groceries).WithNote("First").CreateAsync();
+        _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 20)).For(10m).From(cash).To("Market", groceries).WithNote("Second").CreateAsync();
+        _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 30)).For(10m).From(cash).To("Market", groceries).WithNote("Third").CreateAsync();
 
         CollectionModel<TransactionModel> response = await test.Api.GetAsync<CollectionModel<TransactionModel>>(
             $"/transactions?filter.accountIds={cash.Id}&filter.accountingPeriodIds={july.Id}&sort=DateDescending&limit=2");
@@ -180,9 +179,9 @@ public sealed class TransactionQueryTests
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         AccountingPeriodHandle august = await test.Periods.Create(2026, 8).CreateAsync();
         FundHandle groceries = await test.Funds.Create("Groceries").In(july).CreateAsync();
-        _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 1)).For(10m).From(cash).To("Start", groceries).CreateAsync();
-        _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 31)).For(15m).From(cash).To("End", groceries).CreateAsync();
-        _ = await test.Transactions.Spending().In(august).On(new DateOnly(2026, 8, 1)).For(20m).From(cash).To("Outside", groceries).CreateAsync();
+        _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 1)).For(10m).From(cash).To("Market", groceries).WithNote("Start").CreateAsync();
+        _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 31)).For(15m).From(cash).To("Market", groceries).WithNote("End").CreateAsync();
+        _ = await test.Transactions.Spending().In(august).On(new DateOnly(2026, 8, 1)).For(20m).From(cash).To("Market", groceries).WithNote("Outside").CreateAsync();
 
         TransactionsInDateRangeModel transactions = await test.Api.GetAsync<TransactionsInDateRangeModel>(
             "/transactions/date-range?range.start=2026-07-01&range.end=2026-07-31");
@@ -203,9 +202,9 @@ public sealed class TransactionQueryTests
         AccountHandle cash = await test.Accounts.Onboard("Cash").WithOpeningBalance(100m).CreateAsync();
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         FundHandle groceries = await test.Funds.Create("Groceries").In(july).CreateAsync();
-        _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 1)).For(10m).From(cash).To("Early", groceries).CreateAsync();
-        _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(15m).From(cash).To("Middle", groceries).CreateAsync();
-        _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 31)).For(20m).From(cash).To("Late", groceries).CreateAsync();
+        _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 1)).For(10m).From(cash).To("Market", groceries).WithNote("Early").CreateAsync();
+        _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(15m).From(cash).To("Market", groceries).WithNote("Middle").CreateAsync();
+        _ = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 31)).For(20m).From(cash).To("Market", groceries).WithNote("Late").CreateAsync();
 
         TransactionsInDateRangeModel throughMiddle = await test.Api.GetAsync<TransactionsInDateRangeModel>(
             "/transactions/date-range?range.end=2026-07-15");

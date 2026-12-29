@@ -6,11 +6,8 @@ namespace Models.Transactions.Create;
 /// Model representing a request to create a Transaction.
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
-[JsonDerivedType(typeof(CreateSpendingTransactionModel), nameof(TransactionTypeModel.Spending))]
-[JsonDerivedType(typeof(CreateIncomeTransactionModel), nameof(TransactionTypeModel.Income))]
-[JsonDerivedType(typeof(CreateAccountTransactionModel), nameof(TransactionTypeModel.Account))]
+[JsonDerivedType(typeof(CreateAccountTransactionModel), "Account")]
 [JsonDerivedType(typeof(CreateFundTransactionModel), nameof(TransactionTypeModel.Fund))]
-[JsonDerivedType(typeof(CreateRefundTransactionModel), nameof(TransactionTypeModel.Refund))]
 [JsonDerivedType(typeof(CreateBalanceAdjustmentModel), nameof(TransactionTypeModel.BalanceAdjustment))]
 public abstract class CreateTransactionModel
 {

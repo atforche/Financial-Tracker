@@ -6,10 +6,7 @@ using Domain.Funds.Queries;
 using Domain.Transactions;
 using Domain.Transactions.Accounts;
 using Domain.Transactions.BalanceAdjustments;
-using Domain.Transactions.Income;
 using Domain.Transactions.Queries;
-using Domain.Transactions.Refunds;
-using Domain.Transactions.Spending;
 
 namespace Domain.Accounts.Queries;
 
@@ -153,8 +150,7 @@ public sealed class AccountBalanceEventQueryService(
     /// </summary>
     private static List<FundId> GetAssignedFundIds(Transaction transaction) => (transaction switch
     {
-        SpendingTransaction spending => spending.Destinations.SelectMany(destination => destination.FundAssignments),
-        RefundTransaction refund => refund.Sources.SelectMany(source => source.FundAssignments),
+        AccountTransaction { Type: not TransactionType.Income } accountTransaction => accountTransaction.Destinations.SelectMany(destination => destination.FundAssignments),
         _ => [],
     }).Select(assignment => assignment.FundId).Distinct().ToList();
 
@@ -200,11 +196,8 @@ public sealed class AccountBalanceEventQueryService(
         AccountingPeriod period,
         IReadOnlyDictionary<AccountId, List<AccountBalanceHistory>> histories) => transaction switch
         {
-            SpendingTransaction spending => GetSpendingEvents(transaction, period, spending, histories),
-            IncomeTransaction income => GetIncomeEvents(transaction, period, income, histories),
-            AccountTransaction account => GetAccountEvents(transaction, period, account, histories),
+            AccountTransaction accountTransaction => GetAccountTransactionEvents(period, accountTransaction, histories),
             BalanceAdjustment adjustment => [GetBalanceAdjustmentEvent(period, adjustment, histories)],
-            RefundTransaction refund => GetRefundEvents(transaction, period, refund, histories),
             _ => [],
         };
 
@@ -213,132 +206,47 @@ public sealed class AccountBalanceEventQueryService(
     /// </summary>
     private const string BalanceAdjustmentPartyName = "Balance adjustment";
 
-    private static IEnumerable<AccountBalanceEvent> GetRefundEvents(
-        Transaction transaction,
+    /// <summary>
+    /// Gets an Account Transaction's event for each of its Accounts.
+    /// </summary>
+    private static IEnumerable<AccountBalanceEvent> GetAccountTransactionEvents(
         AccountingPeriod period,
-        RefundTransaction refund,
+        AccountTransaction accountTransaction,
         IReadOnlyDictionary<AccountId, List<AccountBalanceHistory>> histories)
     {
-        var sourceParties = refund.Sources.Select(source => ToParty(source.Account, source.Location?.Name, source.Amount)).ToList();
-        IEnumerable<AccountBalanceEvent> sourceEvents = refund.Sources.Where(source => source.Account != null).Select(source => Create(
-            transaction, period, source.Account!, source.PostedDate, source.Amount, BalanceEventType.Debit,
-            ToParty(source.Account, source.Location?.Name, null), [ToParty(refund.Destination.Account, null, transaction.Amount)], histories));
-        return sourceEvents.Append(Create(transaction, period, refund.Destination.Account, refund.Destination.PostedDate,
-            transaction.Amount, BalanceEventType.Credit,
-            ToParty(null, string.Join(", ", sourceParties.Select(party => party.DisplayName).Distinct()), null),
-            [ToParty(refund.Destination.Account, null, transaction.Amount)], histories));
-    }
-
-    private static IEnumerable<AccountBalanceEvent> GetSpendingEvents(
-        Transaction transaction,
-        AccountingPeriod period,
-        SpendingTransaction spending,
-        IReadOnlyDictionary<AccountId, List<AccountBalanceHistory>> histories)
-    {
-        var parties = spending.Destinations
-            .Select(destination => ToParty(
-                destination.Account,
-                destination.Location?.Name,
-                destination.Amount))
+        AccountBalanceEventParty source = ToParty(accountTransaction.Source.Account, accountTransaction.Source.Location?.Name, null);
+        var destinations = accountTransaction.Destinations
+            .Select(destination => ToParty(destination.Account, destination.Location?.Name, destination.Amount))
             .ToList();
-        AccountBalanceEvent source = Create(
-            transaction,
-            period,
-            spending.Source.Account,
-            spending.Source.PostedDate,
-            transaction.Amount,
-            BalanceEventType.Debit,
-            ToParty(spending.Source.Account, null, null),
-            parties,
-            histories);
-        return new[] { source }.Concat(spending.Destinations
+        IEnumerable<AccountBalanceEvent> sourceEvents = accountTransaction.Source.Account == null
+            ? []
+            : [Create(
+                accountTransaction,
+                period,
+                accountTransaction.Source.Account,
+                accountTransaction.Source.PostedDate,
+                accountTransaction.Amount,
+                BalanceEventType.Debit,
+                source,
+                destinations,
+                histories)];
+        return sourceEvents.Concat(accountTransaction.Destinations
             .Where(destination => destination.Account != null)
             .Select(destination => Create(
-                transaction,
+                accountTransaction,
                 period,
                 destination.Account!,
                 destination.PostedDate,
                 destination.Amount,
                 BalanceEventType.Credit,
-                ToParty(spending.Source.Account, null, null),
-                parties,
+                source,
+                destinations,
                 histories)));
     }
 
-    private static IEnumerable<AccountBalanceEvent> GetIncomeEvents(
-        Transaction transaction,
-        AccountingPeriod period,
-        IncomeTransaction income,
-        IReadOnlyDictionary<AccountId, List<AccountBalanceHistory>> histories)
-    {
-        var parties = income.Destinations
-            .Select(destination => ToParty(
-                destination.Account,
-                null,
-                destination.Amount))
-            .ToList();
-        IEnumerable<AccountBalanceEvent> sourceEvents = income.Source.Account == null
-            ? []
-            : new[] { Create(
-                transaction,
-                period,
-                income.Source.Account,
-                income.Source.PostedDate,
-                transaction.Amount,
-                BalanceEventType.Debit,
-                ToParty(income.Source.Account, income.Source.Location?.Name, null),
-                parties,
-                histories) };
-        return sourceEvents.Concat(income.Destinations.Select(destination => Create(
-            transaction,
-            period,
-            destination.Account,
-            destination.PostedDate,
-            destination.Amount,
-            BalanceEventType.Credit,
-            ToParty(income.Source.Account, income.Source.Location?.Name, null),
-            parties,
-            histories)));
-    }
-
-    private static IEnumerable<AccountBalanceEvent> GetAccountEvents(
-        Transaction transaction,
-        AccountingPeriod period,
-        AccountTransaction account,
-        IReadOnlyDictionary<AccountId, List<AccountBalanceHistory>> histories)
-    {
-        var parties = account.Destinations
-            .Select(destination => ToParty(
-                destination.Account,
-                destination.Location?.Name,
-                destination.Amount))
-            .ToList();
-        IEnumerable<AccountBalanceEvent> sourceEvents = account.Source.Account == null
-            ? []
-            : new[] { Create(
-                transaction,
-                period,
-                account.Source.Account,
-                account.Source.PostedDate,
-                transaction.Amount,
-                BalanceEventType.Debit,
-                ToParty(account.Source.Account, account.Source.Location?.Name, null),
-                parties,
-                histories) };
-        return sourceEvents.Concat(account.Destinations
-            .Where(destination => destination.Account != null)
-            .Select(destination => Create(
-                transaction,
-                period,
-                destination.Account!,
-                destination.PostedDate,
-                destination.Amount,
-                BalanceEventType.Credit,
-                ToParty(account.Source.Account, account.Source.Location?.Name, null),
-                parties,
-                histories)));
-    }
-
+    /// <summary>
+    /// Gets the event a Balance Adjustment has on its Account.
+    /// </summary>
     private static AccountBalanceEvent GetBalanceAdjustmentEvent(
         AccountingPeriod period,
         BalanceAdjustment adjustment,

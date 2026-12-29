@@ -18,6 +18,7 @@ public class AccountTransactionService(
     PendingFundBalanceService pendingFundBalanceService,
     FundGoalTotalsHistoryService fundGoalTotalsHistoryService,
     IAccountingPeriodRepository accountingPeriodRepository,
+    IFundRepository fundRepository,
     ITransactionRepository transactionRepository) :
     TransactionService(
         accountBalanceService,
@@ -29,6 +30,11 @@ public class AccountTransactionService(
         accountingPeriodRepository,
         transactionRepository)
 {
+    private static readonly ValidationErrorPath AmountPath = new(nameof(CreateTransactionRequest.Amount));
+    private static readonly ValidationErrorPath DetailsPath = new(nameof(CreateAccountTransactionRequest.Details));
+    private static readonly ValidationErrorPath SourcePath = DetailsPath.Append(nameof(AccountTransactionDetails.Source));
+    private static readonly ValidationErrorPath SourceAccountPath = SourcePath.Append(nameof(AccountTransactionSource.Account));
+
     /// <summary>
     /// Attempts to create a new Account Transaction
     /// </summary>
@@ -38,261 +44,263 @@ public class AccountTransactionService(
         out IEnumerable<ValidationError> exceptions)
     {
         transaction = null;
-
-        if (!ValidateCreate(request, out exceptions))
+        AccountTransactionDetails details = request.Details;
+        _ = ValidateCreate(
+            request,
+            details.Source.Account,
+            SourceAccountPath,
+            details.Destinations.Select(destination => destination.Account).ToList(),
+            index => GetDestinationPath(index).Append(nameof(AccountTransactionDestination.Account)),
+            [],
+            _ => ValidationErrorPath.Empty,
+            GetFunds(details),
+            GetFundAssignmentPath,
+            out exceptions);
+        TransactionType? type = details.GetTransactionType();
+        exceptions = exceptions.Concat(ValidateDetails(details, type, request.Amount, request.AccountingPeriodId, null)).ToList();
+        if (exceptions.Any() || type == null)
         {
             return false;
         }
-        int sequence = TransactionRepository.GetNextSequenceForDate(request.TransactionDate);
-        transaction = new AccountTransaction(request, sequence);
+        transaction = new AccountTransaction(request, type.Value, TransactionRepository.GetNextSequenceForDate(request.TransactionDate));
         AddTransaction(transaction);
         return true;
     }
 
     /// <summary>
-    /// Attempts to update an existing Account Transaction
+    /// Attempts to update an existing Account Transaction, which can change its type
     /// </summary>
     public bool TryUpdate(
         AccountTransaction transaction,
         UpdateAccountTransactionRequest request,
         out IEnumerable<ValidationError> exceptions)
     {
-        if (!ValidateUpdate(transaction, request, out exceptions))
-        {
-            return false;
-        }
-        UpdateTransaction(
-            transaction,
-            request,
-            () =>
-            {
-                transaction.UpdateAccountSource(request.Source);
-                transaction.UpdateAccountDestinations(request.Destinations);
-            });
-        return true;
-    }
-
-    /// <summary>
-    /// Validates a request to create a new Account Transaction
-    /// </summary>
-    private bool ValidateCreate(CreateAccountTransactionRequest request, out IEnumerable<ValidationError> exceptions)
-    {
-        _ = ValidateCreate(
-            request,
-            request.Source.Account,
-            new ValidationErrorPath(nameof(CreateAccountTransactionRequest.Source)).Append(nameof(AccountTransactionSource.Account)),
-            request.Destinations.Select(destination => destination.Account).ToList(),
-            (index) => new ValidationErrorPath(nameof(CreateAccountTransactionRequest.Destinations), index).Append(nameof(AccountTransactionDestination.Account)),
-            [],
-            (i) => ValidationErrorPath.Empty,
-            [],
-            (i, j) => ValidationErrorPath.Empty,
-            out exceptions);
-
-        if (request.Source.PostedDate.HasValue || request.Destinations.Any(destination => destination.PostedDate.HasValue))
-        {
-            exceptions = exceptions.Append(new ValidationError(new ValidationErrorPath(nameof(CreateAccountTransactionRequest.Source)), "Posted dates cannot be set directly when creating an account transaction"));
-        }
-        if (!ValidateAccounts(
-                request.Source,
-                new ValidationErrorPath(nameof(CreateAccountTransactionRequest.Source)),
-                request.Destinations,
-                index => new ValidationErrorPath(nameof(CreateAccountTransactionRequest.Destinations), index),
-                out IEnumerable<ValidationError> accountExceptions))
-        {
-            exceptions = exceptions.Concat(accountExceptions);
-        }
-        if (!ValidateAmounts(
-                request.Amount,
-                request.Destinations,
-                index => new ValidationErrorPath(nameof(CreateAccountTransactionRequest.Destinations), index),
-                out IEnumerable<ValidationError> amountExceptions))
-        {
-            exceptions = exceptions.Concat(amountExceptions);
-        }
-        return !exceptions.Any();
-    }
-
-    /// <summary>
-    /// Validates a request to update an existing Account Transaction
-    /// </summary>
-    private bool ValidateUpdate(
-        AccountTransaction transaction,
-        UpdateAccountTransactionRequest request,
-        out IEnumerable<ValidationError> exceptions)
-    {
+        AccountTransactionDetails details = request.Details;
         _ = ValidateUpdate(
             transaction,
             request,
-            request.Source.Account,
-            new ValidationErrorPath(nameof(UpdateAccountTransactionRequest.Source)).Append(nameof(AccountTransactionSource.Account)),
-            request.Destinations.Select(destination => destination.Account).ToList(),
-            (index) => new ValidationErrorPath(nameof(UpdateAccountTransactionRequest.Destinations), index).Append(nameof(AccountTransactionDestination.Account)),
+            details.Source.Account,
+            SourceAccountPath,
+            details.Destinations.Select(destination => destination.Account).ToList(),
+            index => GetDestinationPath(index).Append(nameof(AccountTransactionDestination.Account)),
             [],
-            (i) => ValidationErrorPath.Empty,
-            [],
-            (i, j) => ValidationErrorPath.Empty,
+            _ => ValidationErrorPath.Empty,
+            GetFunds(details),
+            GetFundAssignmentPath,
             out exceptions);
-
-        if (transaction.Source.PostedDate.HasValue || transaction.Destinations.Any(destination => destination.PostedDate.HasValue))
+        if (transaction.GetAllAffectedAccountIds().Any(accountId => transaction.GetPostedDateForAccount(accountId) != null))
         {
             exceptions = exceptions.Append(new ValidationError(ValidationErrorPath.Empty, "Transaction has already been posted and cannot be updated"));
         }
-        if (request.Source.PostedDate.HasValue || request.Destinations.Any(destination => destination.PostedDate.HasValue))
+        TransactionType? type = details.GetTransactionType();
+        exceptions = exceptions
+            .Concat(ValidateDetails(details, type, request.Amount, transaction.AccountingPeriodId, transaction.ExpectedIncomeSourceId))
+            .ToList();
+        if (exceptions.Any() || type == null)
         {
-            exceptions = exceptions.Append(new ValidationError(ValidationErrorPath.Empty, "Posted dates cannot be set directly when updating an account transaction"));
+            return false;
         }
-        if (!ValidateAccounts(
-                request.Source,
-                new ValidationErrorPath(nameof(UpdateAccountTransactionRequest.Source)),
-                request.Destinations,
-                index => new ValidationErrorPath(nameof(UpdateAccountTransactionRequest.Destinations), index),
-                out IEnumerable<ValidationError> accountExceptions))
-        {
-            exceptions = exceptions.Concat(accountExceptions);
-        }
-        if (!ValidateAmounts(
-                request.Amount,
-                request.Destinations,
-                index => new ValidationErrorPath(nameof(UpdateAccountTransactionRequest.Destinations), index),
-                out IEnumerable<ValidationError> amountExceptions))
-        {
-            exceptions = exceptions.Concat(amountExceptions);
-        }
-        return !exceptions.Any();
+        UpdateTransaction(transaction, request, () => transaction.UpdateDetails(details, type.Value));
+        return true;
     }
 
-    /// <summary>
-    /// Validates the Accounts for this Account Transaction
-    /// </summary>
-    private static bool ValidateAccounts(
-        AccountTransactionSource source,
-        ValidationErrorPath sourcePath,
-        IReadOnlyCollection<AccountTransactionDestination> destinations,
-        Func<int, ValidationErrorPath> destinationsPathBuilder,
-        out IEnumerable<ValidationError> exceptions)
-    {
-        exceptions = [];
+    private static ValidationErrorPath GetDestinationPath(int index) =>
+        DetailsPath.AppendWithIndex(nameof(AccountTransactionDetails.Destinations), index);
 
-        if (source.Account == null && source.Location == null)
-        {
-            exceptions = exceptions.Append(new ValidationError(
-                sourcePath.Append(nameof(AccountTransactionSource.Account)),
-                "Account Transactions must have either a Source Account or a Source Location"));
-            exceptions = exceptions.Append(new ValidationError(
-                sourcePath.Append(nameof(AccountTransactionSource.Location)),
-                "Account Transactions must have either a Source Account or a Source Location"));
-        }
-        if (source.Account != null && source.Location != null)
-        {
-            exceptions = exceptions.Append(new ValidationError(
-                sourcePath.Append(nameof(AccountTransactionSource.Account)),
-                "Account Transactions cannot have both a Source Account and a Source Location"));
-            exceptions = exceptions.Append(new ValidationError(
-                sourcePath.Append(nameof(AccountTransactionSource.Location)),
-                "Account Transactions cannot have both a Source Account and a Source Location"));
-        }
-        if (destinations.Count == 0)
-        {
-            exceptions = exceptions.Append(new ValidationError(
-                destinationsPathBuilder(0),
-                "Account Transactions must have at least one account destination"));
-        }
-        foreach ((int index, AccountTransactionDestination destination) in destinations.Index())
-        {
-            if (destination.Account == null && destination.Location == null)
-            {
-                exceptions = exceptions.Append(new ValidationError(
-                    destinationsPathBuilder(index).Append(nameof(AccountTransactionDestination.Account)),
-                    "Account Transactions must have either a Destination Account or a Destination Location"));
-                exceptions = exceptions.Append(new ValidationError(
-                    destinationsPathBuilder(index).Append(nameof(AccountTransactionDestination.Location)),
-                    "Account Transactions must have either a Destination Account or a Destination Location"));
-            }
-            if (destination.Account != null && destination.Location != null)
-            {
-                exceptions = exceptions.Append(new ValidationError(
-                    destinationsPathBuilder(index).Append(nameof(AccountTransactionDestination.Account)),
-                    "Account Transactions cannot have both a Destination Account and a Destination Location"));
-                exceptions = exceptions.Append(new ValidationError(
-                    destinationsPathBuilder(index).Append(nameof(AccountTransactionDestination.Location)),
-                    "Account Transactions cannot have both a Destination Account and a Destination Location"));
-            }
-            if (destination.Account?.Id == source.Account?.Id)
-            {
-                exceptions = exceptions.Append(new ValidationError(
-                    destinationsPathBuilder(index).Append(nameof(AccountTransactionDestination.Account)),
-                    "Source and destination accounts cannot be the same"));
-            }
-            if (source.Account != null && destination.Account != null &&
-                source.Account.Type.IsTracked() != destination.Account.Type.IsTracked())
-            {
-                exceptions = exceptions.Append(new ValidationError(
-                    destinationsPathBuilder(index).Append(nameof(AccountTransactionDestination.Account)),
-                    "An Account Transaction cannot transfer between a tracked account and an untracked account"));
-            }
-            if (source.Account != null && source.Account.Type.IsTracked() && destination.Account == null)
-            {
-                exceptions = exceptions.Append(new ValidationError(
-                    sourcePath.Append(nameof(AccountTransactionSource.Account)),
-                    "A one-sided Account Transaction cannot debit money from a tracked account"));
-            }
-            if (source.Account == null && destination.Account != null && destination.Account.Type.IsTracked())
-            {
-                exceptions = exceptions.Append(new ValidationError(
-                    destinationsPathBuilder(index).Append(nameof(AccountTransactionDestination.Account)),
-                    "A one-sided Account Transaction cannot credit money to a tracked account"));
-            }
-            if (destination.Account != null && destinations.Index().Any(pair =>
-                pair.Index != index && pair.Item.Account?.Id == destination.Account.Id))
-            {
-                exceptions = exceptions.Append(new ValidationError(
-                    destinationsPathBuilder(index).Append(nameof(AccountTransactionDestination.Account)),
-                    "Duplicate destination accounts are not allowed"));
-            }
-            if (destination.Location != null && destinations.Index().Any(pair =>
-                pair.Index != index && pair.Item.Location == destination.Location))
-            {
-                exceptions = exceptions.Append(new ValidationError(
-                    destinationsPathBuilder(index).Append(nameof(AccountTransactionDestination.Location)),
-                    "Duplicate destination locations are not allowed"));
-            }
-        }
-        return !exceptions.Any();
-    }
+    private static ValidationErrorPath GetFundAssignmentPath(int index, int fundIndex) =>
+        GetDestinationPath(index).AppendWithIndex(nameof(AccountTransactionDestination.FundAssignments), fundIndex);
 
-    /// <summary>
-    /// Validates the accounts for this Account Transaction
-    /// </summary>
-    private static bool ValidateAmounts(
+    private List<IReadOnlyCollection<Fund>> GetFunds(AccountTransactionDetails details) => details.Destinations
+        .Select(destination => (IReadOnlyCollection<Fund>)destination.FundAssignments
+            .Select(assignment => fundRepository.GetById(assignment.FundId))
+            .ToList())
+        .ToList();
+
+    private List<ValidationError> ValidateDetails(
+        AccountTransactionDetails details,
+        TransactionType? type,
         decimal amount,
-        IReadOnlyCollection<AccountTransactionDestination> destinations,
-        Func<int, ValidationErrorPath> destinationsPathBuilder,
-        out IEnumerable<ValidationError> exceptions)
+        AccountingPeriodId accountingPeriodId,
+        ExpectedIncomeSourceId? currentExpectedIncomeSourceId)
     {
-        exceptions = [];
-
-        if (destinations.Count == 0)
+        List<ValidationError> errors = ValidateParties(details);
+        if (errors.Count == 0)
         {
-            exceptions = exceptions.Append(new ValidationError(
-                destinationsPathBuilder(0),
-                "Account Transactions must have at least one account destination"));
+            errors.AddRange(ValidateType(details, type));
         }
-        foreach ((int index, AccountTransactionDestination destination) in destinations.Index())
+        errors.AddRange(ValidateAmounts(details, amount));
+        foreach ((int index, AccountTransactionDestination destination) in details.Destinations.Index())
+        {
+            errors.AddRange(ValidateFunds(destination, index, type));
+        }
+        if (type == TransactionType.Income)
+        {
+            errors.AddRange(ValidateIncome(details, amount, accountingPeriodId, currentExpectedIncomeSourceId));
+        }
+        else if (details.IncomeLines.Count > 0 || details.IncomeDeductions.Count > 0 || details.ExpectedIncomeSourceId != null)
+        {
+            errors.Add(new ValidationError(DetailsPath, "Income details can only be provided for income"));
+        }
+        return errors;
+    }
+
+    private static List<ValidationError> ValidateParties(AccountTransactionDetails details)
+    {
+        List<ValidationError> errors = [];
+        if (details.Source.Account == null == (details.Source.Location == null))
+        {
+            errors.Add(new ValidationError(SourcePath, "Money must come from either an account or a location"));
+        }
+        if (details.Destinations.Count == 0)
+        {
+            errors.Add(new ValidationError(GetDestinationPath(0), "Money must go to at least one account or location"));
+        }
+        foreach ((int index, AccountTransactionDestination destination) in details.Destinations.Index())
+        {
+            ValidationErrorPath path = GetDestinationPath(index);
+            ValidationErrorPath accountPath = path.Append(nameof(AccountTransactionDestination.Account));
+            ValidationErrorPath locationPath = path.Append(nameof(AccountTransactionDestination.Location));
+            if (destination.Account == null == (destination.Location == null))
+            {
+                errors.Add(new ValidationError(path, "Money must go to either an account or a location"));
+            }
+            if (destination.Account != null && destination.Account.Id == details.Source.Account?.Id)
+            {
+                errors.Add(new ValidationError(accountPath, "Source and destination accounts cannot be the same"));
+            }
+            if (destination.Location != null && details.Source.Location != null)
+            {
+                errors.Add(new ValidationError(locationPath, "Money cannot move from one location to another"));
+            }
+            IEnumerable<AccountTransactionDestination> others = details.Destinations.Where((_, otherIndex) => otherIndex != index).ToList();
+            if (destination.Account != null && others.Any(other => other.Account?.Id == destination.Account.Id))
+            {
+                errors.Add(new ValidationError(accountPath, "Duplicate destination accounts are not allowed"));
+            }
+            if (destination.Location != null && others.Any(other => other.Location?.Id == destination.Location.Id))
+            {
+                errors.Add(new ValidationError(locationPath, "Duplicate destination locations are not allowed"));
+            }
+        }
+        return errors;
+    }
+
+    private static List<ValidationError> ValidateType(AccountTransactionDetails details, TransactionType? type)
+    {
+        ValidationErrorPath incomingMoneyPath = DetailsPath.Append(nameof(AccountTransactionDetails.IncomingMoney));
+        ValidationErrorPath destinationsPath = DetailsPath.Append(nameof(AccountTransactionDetails.Destinations));
+        bool isFromTracked = details.Source.Account?.Type.IsTracked() == true;
+        if (type == null)
+        {
+            return isFromTracked
+                ? [new ValidationError(destinationsPath, "Money cannot go to tracked accounts and to other places in the same transaction")]
+                : [new ValidationError(incomingMoneyPath, "Money coming into a tracked account must be either income or a refund")];
+        }
+        if (type is TransactionType.Income or TransactionType.Refund)
+        {
+            return type == TransactionType.Refund && details.Destinations.Any(destination => destination.Account?.Type.IsTracked() != true)
+                ? [new ValidationError(destinationsPath, "Refunds can only go to tracked accounts")]
+                : details.Destinations.Any(destination => destination.Account == null)
+                    ? [new ValidationError(destinationsPath, "Income can only go to accounts")]
+                    : [];
+        }
+        return details.IncomingMoney == null
+            ? []
+            : [new ValidationError(incomingMoneyPath, "Only money coming into a tracked account can be income or a refund")];
+    }
+
+    private static List<ValidationError> ValidateAmounts(AccountTransactionDetails details, decimal amount)
+    {
+        List<ValidationError> errors = [];
+        foreach ((int index, AccountTransactionDestination destination) in details.Destinations.Index())
         {
             if (destination.Amount <= 0)
             {
-                exceptions = exceptions.Append(new ValidationError(
-                    destinationsPathBuilder(index).Append(nameof(AccountTransactionDestination.Amount)),
-                    "Account destination amounts must be positive"));
-            }
-            if (Math.Round(destinations.Sum(destination => destination.Amount), 2) != Math.Round(amount, 2))
-            {
-                exceptions = exceptions.Append(new ValidationError(
-                    destinationsPathBuilder(index).Append(nameof(AccountTransactionDestination.Amount)),
-                    "Account destination amounts must equal the transaction amount"));
+                errors.Add(new ValidationError(
+                    GetDestinationPath(index).Append(nameof(AccountTransactionDestination.Amount)),
+                    "Destination amounts must be positive"));
             }
         }
-        return !exceptions.Any();
+        if (Math.Round(details.Destinations.Sum(destination => destination.Amount), 2) != Math.Round(amount, 2))
+        {
+            errors.Add(new ValidationError(AmountPath, "Destination amounts must equal the transaction amount"));
+        }
+        return errors;
+    }
+
+    private IEnumerable<ValidationError> ValidateFunds(AccountTransactionDestination destination, int index, TransactionType? type)
+    {
+        ValidationErrorPath amountPath = GetDestinationPath(index).Append(nameof(AccountTransactionDestination.Amount));
+        IReadOnlyList<FundAmount> assignments = destination.FundAssignments;
+        bool usesFunds = type is TransactionType.Spending or TransactionType.Refund
+            || (type == TransactionType.Income && destination.Account?.Type.IsTracked() == true);
+        // An unknown type is already an error, and says nothing about which funds are needed
+        if (type != null && !usesFunds)
+        {
+            return assignments.Count == 0
+                ? []
+                : [new ValidationError(
+                    GetDestinationPath(index).Append(nameof(AccountTransactionDestination.FundAssignments)),
+                    "Fund assignments can only be provided for spending, refunds, and income into tracked accounts")];
+        }
+        _ = ValidateFundAssignments(
+            destination.Amount,
+            amountPath,
+            assignments,
+            fundIndex => GetFundAssignmentPath(index, fundIndex),
+            out IEnumerable<ValidationError> errors);
+        if (type is not (TransactionType.Spending or TransactionType.Refund))
+        {
+            return errors;
+        }
+        errors = errors.Concat(assignments.Index()
+            .Where(pair => pair.Item.FundId == Fund.UnassignedFundId)
+            .Select(pair => new ValidationError(
+                GetFundAssignmentPath(index, pair.Index).Append(nameof(FundAmount.FundId)),
+                type == TransactionType.Spending
+                    ? "Cannot spend money from the unassigned fund"
+                    : "Cannot refund money to the unassigned fund")));
+        return assignments.Sum(assignment => assignment.Amount) == destination.Amount
+            ? errors
+            : errors.Append(new ValidationError(amountPath, "Total amount assigned to funds must equal the destination amount"));
+    }
+
+    private List<ValidationError> ValidateIncome(
+        AccountTransactionDetails details,
+        decimal amount,
+        AccountingPeriodId accountingPeriodId,
+        ExpectedIncomeSourceId? currentExpectedIncomeSourceId)
+    {
+        List<ValidationError> errors = [];
+        foreach ((int index, IncomeLine line) in details.IncomeLines.Index())
+        {
+            if (line.Amount <= 0)
+            {
+                errors.Add(new ValidationError(DetailsPath.AppendWithIndex(nameof(AccountTransactionDetails.IncomeLines), index), "Income line amounts must be positive"));
+            }
+        }
+        foreach ((int index, IncomeDeduction deduction) in details.IncomeDeductions.Index())
+        {
+            if (deduction.Amount <= 0)
+            {
+                errors.Add(new ValidationError(DetailsPath.AppendWithIndex(nameof(AccountTransactionDetails.IncomeDeductions), index), "Income deduction amounts must be positive"));
+            }
+        }
+        decimal netAmount = details.IncomeLines.Sum(line => line.Amount) - details.IncomeDeductions.Sum(deduction => deduction.Amount);
+        bool hasBreakdown = details.IncomeLines.Count > 0 || details.IncomeDeductions.Count > 0;
+        if (hasBreakdown && Math.Round(netAmount, 2) != Math.Round(amount, 2))
+        {
+            errors.Add(new ValidationError(AmountPath, "Income lines minus deductions must equal the transaction amount"));
+        }
+        // A saved transaction keeps its link to a source that was deleted after it was entered
+        if (details.ExpectedIncomeSourceId is Guid id
+            && id != currentExpectedIncomeSourceId?.Value
+            && AccountingPeriodRepository.GetById(accountingPeriodId).ExpectedIncomeSources.All(source => source.Id.Value != id))
+        {
+            errors.Add(new ValidationError(
+                DetailsPath.Append(nameof(AccountTransactionDetails.ExpectedIncomeSourceId)),
+                "The Expected Income Source must belong to the transaction's Accounting Period"));
+        }
+        return errors;
     }
 }

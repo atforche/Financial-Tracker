@@ -6,11 +6,8 @@ namespace Models.Transactions.Update;
 /// Model representing a request to update a Transaction.
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
-[JsonDerivedType(typeof(UpdateSpendingTransactionModel), nameof(TransactionTypeModel.Spending))]
-[JsonDerivedType(typeof(UpdateIncomeTransactionModel), nameof(TransactionTypeModel.Income))]
-[JsonDerivedType(typeof(UpdateAccountTransactionModel), nameof(TransactionTypeModel.Account))]
+[JsonDerivedType(typeof(UpdateAccountTransactionModel), "Account")]
 [JsonDerivedType(typeof(UpdateFundTransactionModel), nameof(TransactionTypeModel.Fund))]
-[JsonDerivedType(typeof(UpdateRefundTransactionModel), nameof(TransactionTypeModel.Refund))]
 [JsonDerivedType(typeof(UpdateBalanceAdjustmentModel), nameof(TransactionTypeModel.BalanceAdjustment))]
 public abstract class UpdateTransactionModel
 {

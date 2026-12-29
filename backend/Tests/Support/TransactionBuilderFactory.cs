@@ -10,17 +10,17 @@ internal sealed class TransactionBuilderFactory(TestApiClient apiClient)
     /// <summary>
     /// Starts a builder for a spending transaction.
     /// </summary>
-    public SpendingTransactionBuilder Spending() => new(apiClient);
+    public AccountTransactionBuilder Spending() => new(apiClient);
 
     /// <summary>
     /// Starts a builder for an income transaction.
     /// </summary>
-    public IncomeTransactionBuilder Income() => new(apiClient);
+    public AccountTransactionBuilder Income() => new(apiClient, IncomingMoneyModel.Income);
 
     /// <summary>
     /// Starts a builder for an account transaction.
     /// </summary>
-    public AccountTransactionBuilder Account() => new(apiClient);
+    public AccountTransactionBuilder Transfer() => new(apiClient);
 
     /// <summary>
     /// Starts a builder for a fund transaction.
@@ -30,7 +30,7 @@ internal sealed class TransactionBuilderFactory(TestApiClient apiClient)
     /// <summary>
     /// Starts a builder for a refund transaction.
     /// </summary>
-    public RefundTransactionBuilder Refund() => new(apiClient);
+    public AccountTransactionBuilder Refund() => new(apiClient, IncomingMoneyModel.Refund);
 
     /// <summary>
     /// Starts a builder for a balance adjustment.

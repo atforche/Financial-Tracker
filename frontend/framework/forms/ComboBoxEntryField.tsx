@@ -88,7 +88,10 @@ const ComboBoxEntryField = function <T>({
   disableClearable = false,
 }: ComboBoxEntryFieldProps<T>): JSX.Element {
   const justSelected = useRef(false);
-  const [inputValue, setInputValue] = useState(value?.label ?? "");
+  const isTyping = useRef(false);
+  const selectedLabel = value?.label ?? "";
+  const previousSelectedLabel = useRef(selectedLabel);
+  const [inputValue, setInputValue] = useState(selectedLabel);
   const [highlightedOption, setHighlightedOption] =
     useState<ComboBoxOption<T> | null>(null);
   const defaultFilterOptions = createFilterOptions<ComboBoxOption<T>>();
@@ -108,9 +111,14 @@ const ComboBoxEntryField = function <T>({
       : filteredOptions;
   };
 
+  // Callers often pass a new but equal value when they render again, which mustn't discard what the user is typing
   useEffect(() => {
-    setInputValue(value?.label ?? "");
-  }, [value]);
+    if (!isTyping.current || previousSelectedLabel.current !== selectedLabel) {
+      isTyping.current = false;
+      setInputValue(selectedLabel);
+    }
+    previousSelectedLabel.current = selectedLabel;
+  }, [value, selectedLabel]);
 
   if (setValue === null) {
     return <ReadOnlyField label={label} value={value?.label ?? null} />;
@@ -166,6 +174,7 @@ const ComboBoxEntryField = function <T>({
         }
 
         justSelected.current = true;
+        isTyping.current = false;
         setInputValue(newValue?.label ?? "");
         setValue(newValue);
       }}
@@ -174,6 +183,8 @@ const ComboBoxEntryField = function <T>({
           return;
         }
 
+        justSelected.current = false;
+        isTyping.current = true;
         setInputValue(newInputValue);
         setHighlightedOption(null);
       }}
@@ -191,13 +202,14 @@ const ComboBoxEntryField = function <T>({
         if (
           event.key === "Tab" &&
           inputValue.trim() !== "" &&
-          inputValue !== (value?.label ?? "") &&
+          inputValue !== selectedLabel &&
           highlightedExistingOption !== null
         ) {
           // Let the browser move focus to the next control while preventing
           // Autocomplete from applying its own highlighted-option behavior.
           event.defaultMuiPrevented = true;
           justSelected.current = true;
+          isTyping.current = false;
           setInputValue(highlightedExistingOption.label);
           setValue(highlightedExistingOption);
         }
@@ -207,10 +219,11 @@ const ComboBoxEntryField = function <T>({
       }}
       onClose={() => {
         setHighlightedOption(null);
+        isTyping.current = false;
         if (justSelected.current) {
           justSelected.current = false;
         } else {
-          setInputValue(value?.label ?? "");
+          setInputValue(selectedLabel);
         }
       }}
     />

@@ -389,6 +389,11 @@ namespace Data.Migrations
                     b.Property<DateOnly>("Date")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(21)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Note")
                         .HasColumnType("TEXT");
 
@@ -405,7 +410,7 @@ namespace Data.Migrations
 
                     b.ToTable("Transactions");
 
-                    b.HasDiscriminator<int>("Type");
+                    b.HasDiscriminator<string>("Kind").HasValue("Transaction");
 
                     b.UseTphMappingStrategy();
                 });
@@ -571,7 +576,11 @@ namespace Data.Migrations
                 {
                     b.HasBaseType("Domain.Transactions.Transaction");
 
-                    b.HasDiscriminator().HasValue(2);
+                    b.Property<Guid?>("ExpectedIncomeSourceId")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("ExpectedIncomeSourceId");
+
+                    b.HasDiscriminator().HasValue("Account");
                 });
 
             modelBuilder.Entity("Domain.Transactions.BalanceAdjustments.BalanceAdjustment", b =>
@@ -584,42 +593,14 @@ namespace Data.Migrations
 
                     b.HasIndex("AccountId");
 
-                    b.HasDiscriminator().HasValue(5);
+                    b.HasDiscriminator().HasValue("BalanceAdjustment");
                 });
 
             modelBuilder.Entity("Domain.Transactions.Funds.FundTransaction", b =>
                 {
                     b.HasBaseType("Domain.Transactions.Transaction");
 
-                    b.HasDiscriminator().HasValue(3);
-                });
-
-            modelBuilder.Entity("Domain.Transactions.Income.IncomeTransaction", b =>
-                {
-                    b.HasBaseType("Domain.Transactions.Transaction");
-
-                    b.Property<Guid?>("ExpectedIncomeSourceId")
-                        .HasColumnType("TEXT")
-                        .HasColumnName("IncomeTransaction_ExpectedIncomeSourceId");
-
-                    b.Property<decimal>("TrackedAmount")
-                        .HasColumnType("TEXT");
-
-                    b.HasDiscriminator().HasValue(1);
-                });
-
-            modelBuilder.Entity("Domain.Transactions.Refunds.RefundTransaction", b =>
-                {
-                    b.HasBaseType("Domain.Transactions.Transaction");
-
-                    b.HasDiscriminator().HasValue(4);
-                });
-
-            modelBuilder.Entity("Domain.Transactions.Spending.SpendingTransaction", b =>
-                {
-                    b.HasBaseType("Domain.Transactions.Transaction");
-
-                    b.HasDiscriminator().HasValue(0);
+                    b.HasDiscriminator().HasValue("Fund");
                 });
 
             modelBuilder.Entity("Domain.AccountGoals.AccountGoal", b =>
@@ -684,7 +665,7 @@ namespace Data.Migrations
                                         .HasForeignKey("ExpectedIncomeSourceId");
                                 });
 
-                            b1.OwnsMany("Domain.Transactions.Income.IncomeDeduction", "IncomeDeductions", b2 =>
+                            b1.OwnsMany("Domain.Transactions.Accounts.IncomeDeduction", "IncomeDeductions", b2 =>
                                 {
                                     b2.Property<int>("Id")
                                         .ValueGeneratedOnAdd()
@@ -710,7 +691,7 @@ namespace Data.Migrations
                                         .HasForeignKey("ExpectedIncomeSourceId");
                                 });
 
-                            b1.OwnsMany("Domain.Transactions.Income.IncomeLine", "IncomeLines", b2 =>
+                            b1.OwnsMany("Domain.Transactions.Accounts.IncomeLine", "IncomeLines", b2 =>
                                 {
                                     b2.Property<int>("Id")
                                         .ValueGeneratedOnAdd()
@@ -1045,58 +1026,6 @@ namespace Data.Migrations
 
             modelBuilder.Entity("Domain.Transactions.Accounts.AccountTransaction", b =>
                 {
-                    b.OwnsMany("Domain.Transactions.Accounts.AccountTransactionDestination", "Destinations", b1 =>
-                        {
-                            b1.Property<int>("Id")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("INTEGER");
-
-                            b1.Property<Guid?>("AccountId")
-                                .HasColumnType("TEXT")
-                                .HasColumnName("CreditAccountId");
-
-                            b1.Property<Guid>("AccountTransactionId")
-                                .HasColumnType("TEXT");
-
-                            b1.Property<decimal>("Amount")
-                                .HasColumnType("TEXT")
-                                .HasColumnName("Amount");
-
-                            b1.Property<Guid?>("LocationId")
-                                .HasColumnType("TEXT")
-                                .HasColumnName("LocationId");
-
-                            b1.Property<DateOnly?>("PostedDate")
-                                .HasColumnType("TEXT")
-                                .HasColumnName("CreditPostedDate");
-
-                            b1.HasKey("Id");
-
-                            b1.HasIndex("AccountId");
-
-                            b1.HasIndex("AccountTransactionId");
-
-                            b1.HasIndex("LocationId");
-
-                            b1.ToTable("AccountTransactionDestinations", (string)null);
-
-                            b1.HasOne("Domain.Accounts.Account", "Account")
-                                .WithMany()
-                                .HasForeignKey("AccountId");
-
-                            b1.WithOwner()
-                                .HasForeignKey("AccountTransactionId");
-
-                            b1.HasOne("Domain.Locations.Location", "Location")
-                                .WithMany()
-                                .HasForeignKey("LocationId")
-                                .OnDelete(DeleteBehavior.Restrict);
-
-                            b1.Navigation("Account");
-
-                            b1.Navigation("Location");
-                        });
-
                     b.OwnsOne("Domain.Transactions.Accounts.AccountTransactionSource", "Source", b1 =>
                         {
                             b1.Property<Guid>("AccountTransactionId")
@@ -1104,15 +1033,15 @@ namespace Data.Migrations
 
                             b1.Property<Guid?>("AccountId")
                                 .HasColumnType("TEXT")
-                                .HasColumnName("AccountTransaction_DebitAccountId");
+                                .HasColumnName("SourceAccountId");
 
                             b1.Property<Guid?>("LocationId")
                                 .HasColumnType("TEXT")
-                                .HasColumnName("AccountTransaction_SourceLocationId");
+                                .HasColumnName("SourceLocationId");
 
                             b1.Property<DateOnly?>("PostedDate")
                                 .HasColumnType("TEXT")
-                                .HasColumnName("AccountTransaction_DebitPostedDate");
+                                .HasColumnName("SourcePostedDate");
 
                             b1.HasKey("AccountTransactionId");
 
@@ -1139,7 +1068,138 @@ namespace Data.Migrations
                             b1.Navigation("Location");
                         });
 
+                    b.OwnsMany("Domain.Transactions.Accounts.IncomeDeduction", "IncomeDeductions", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("INTEGER");
+
+                            b1.Property<decimal>("Amount")
+                                .HasColumnType("TEXT");
+
+                            b1.Property<string>("Description")
+                                .IsRequired()
+                                .HasColumnType("TEXT");
+
+                            b1.Property<Guid>("TransactionId")
+                                .HasColumnType("TEXT");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("TransactionId");
+
+                            b1.ToTable("TransactionIncomeDeductions", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("TransactionId");
+                        });
+
+                    b.OwnsMany("Domain.Transactions.Accounts.IncomeLine", "IncomeLines", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("INTEGER");
+
+                            b1.Property<decimal>("Amount")
+                                .HasColumnType("TEXT");
+
+                            b1.Property<string>("Description")
+                                .IsRequired()
+                                .HasColumnType("TEXT");
+
+                            b1.Property<Guid>("TransactionId")
+                                .HasColumnType("TEXT");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("TransactionId");
+
+                            b1.ToTable("TransactionIncomeLines", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("TransactionId");
+                        });
+
+                    b.OwnsMany("Domain.Transactions.Accounts.AccountTransactionDestination", "Destinations", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("INTEGER");
+
+                            b1.Property<Guid?>("AccountId")
+                                .HasColumnType("TEXT");
+
+                            b1.Property<decimal>("Amount")
+                                .HasColumnType("TEXT");
+
+                            b1.Property<Guid?>("LocationId")
+                                .HasColumnType("TEXT");
+
+                            b1.Property<DateOnly?>("PostedDate")
+                                .HasColumnType("TEXT");
+
+                            b1.Property<Guid>("TransactionId")
+                                .HasColumnType("TEXT");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("AccountId");
+
+                            b1.HasIndex("LocationId");
+
+                            b1.HasIndex("TransactionId");
+
+                            b1.ToTable("TransactionDestinations", (string)null);
+
+                            b1.HasOne("Domain.Accounts.Account", "Account")
+                                .WithMany()
+                                .HasForeignKey("AccountId");
+
+                            b1.HasOne("Domain.Locations.Location", "Location")
+                                .WithMany()
+                                .HasForeignKey("LocationId")
+                                .OnDelete(DeleteBehavior.Restrict);
+
+                            b1.WithOwner()
+                                .HasForeignKey("TransactionId");
+
+                            b1.OwnsMany("Domain.Funds.FundAmount", "FundAssignments", b2 =>
+                                {
+                                    b2.Property<int>("Id")
+                                        .ValueGeneratedOnAdd()
+                                        .HasColumnType("INTEGER");
+
+                                    b2.Property<decimal>("Amount")
+                                        .HasColumnType("TEXT");
+
+                                    b2.Property<int>("DestinationId")
+                                        .HasColumnType("INTEGER");
+
+                                    b2.Property<Guid>("FundId")
+                                        .HasColumnType("TEXT");
+
+                                    b2.HasKey("Id");
+
+                                    b2.HasIndex("DestinationId");
+
+                                    b2.ToTable("TransactionDestinationFundAssignments", (string)null);
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("DestinationId");
+                                });
+
+                            b1.Navigation("Account");
+
+                            b1.Navigation("FundAssignments");
+
+                            b1.Navigation("Location");
+                        });
+
                     b.Navigation("Destinations");
+
+                    b.Navigation("IncomeDeductions");
+
+                    b.Navigation("IncomeLines");
 
                     b.Navigation("Source")
                         .IsRequired();
@@ -1220,409 +1280,6 @@ namespace Data.Migrations
                                 .HasForeignKey("FundTransactionId");
 
                             b1.Navigation("Fund");
-                        });
-
-                    b.Navigation("Destinations");
-
-                    b.Navigation("Source")
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Domain.Transactions.Income.IncomeTransaction", b =>
-                {
-                    b.OwnsMany("Domain.Transactions.Income.IncomeTransactionDestination", "Destinations", b1 =>
-                        {
-                            b1.Property<int>("Id")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("INTEGER");
-
-                            b1.Property<Guid>("AccountId")
-                                .HasColumnType("TEXT");
-
-                            b1.Property<decimal>("Amount")
-                                .HasColumnType("TEXT");
-
-                            b1.Property<Guid>("IncomeTransactionId")
-                                .HasColumnType("TEXT");
-
-                            b1.Property<DateOnly?>("PostedDate")
-                                .HasColumnType("TEXT");
-
-                            b1.HasKey("Id");
-
-                            b1.HasIndex("AccountId");
-
-                            b1.HasIndex("IncomeTransactionId");
-
-                            b1.ToTable("IncomeTransactionIncomeDestinations", (string)null);
-
-                            b1.HasOne("Domain.Accounts.Account", "Account")
-                                .WithMany()
-                                .HasForeignKey("AccountId")
-                                .OnDelete(DeleteBehavior.Cascade)
-                                .IsRequired();
-
-                            b1.WithOwner()
-                                .HasForeignKey("IncomeTransactionId");
-
-                            b1.OwnsMany("Domain.Funds.FundAmount", "FundAssignments", b2 =>
-                                {
-                                    b2.Property<int>("Id")
-                                        .ValueGeneratedOnAdd()
-                                        .HasColumnType("INTEGER");
-
-                                    b2.Property<decimal>("Amount")
-                                        .HasColumnType("TEXT");
-
-                                    b2.Property<Guid>("FundId")
-                                        .HasColumnType("TEXT");
-
-                                    b2.Property<int>("IncomeDestinationId")
-                                        .HasColumnType("INTEGER");
-
-                                    b2.HasKey("Id");
-
-                                    b2.HasIndex("IncomeDestinationId");
-
-                                    b2.ToTable("IncomeTransactionIncomeDestinationFundAssignments", (string)null);
-
-                                    b2.WithOwner()
-                                        .HasForeignKey("IncomeDestinationId");
-                                });
-
-                            b1.Navigation("Account");
-
-                            b1.Navigation("FundAssignments");
-                        });
-
-                    b.OwnsOne("Domain.Transactions.Income.IncomeTransactionSource", "Source", b1 =>
-                        {
-                            b1.Property<Guid>("IncomeTransactionId")
-                                .HasColumnType("TEXT");
-
-                            b1.Property<Guid?>("AccountId")
-                                .HasColumnType("TEXT")
-                                .HasColumnName("IncomeTransaction_SourceAccountId");
-
-                            b1.Property<Guid?>("LocationId")
-                                .HasColumnType("TEXT")
-                                .HasColumnName("IncomeTransaction_SourceLocationId");
-
-                            b1.Property<DateOnly?>("PostedDate")
-                                .HasColumnType("TEXT")
-                                .HasColumnName("IncomeTransaction_SourcePostedDate");
-
-                            b1.HasKey("IncomeTransactionId");
-
-                            b1.HasIndex("AccountId");
-
-                            b1.HasIndex("LocationId");
-
-                            b1.ToTable("Transactions");
-
-                            b1.HasOne("Domain.Accounts.Account", "Account")
-                                .WithMany()
-                                .HasForeignKey("AccountId");
-
-                            b1.WithOwner()
-                                .HasForeignKey("IncomeTransactionId");
-
-                            b1.HasOne("Domain.Locations.Location", "Location")
-                                .WithMany()
-                                .HasForeignKey("LocationId")
-                                .OnDelete(DeleteBehavior.Restrict);
-
-                            b1.OwnsMany("Domain.Transactions.Income.IncomeDeduction", "IncomeDeductions", b2 =>
-                                {
-                                    b2.Property<int>("Id")
-                                        .ValueGeneratedOnAdd()
-                                        .HasColumnType("INTEGER");
-
-                                    b2.Property<decimal>("Amount")
-                                        .HasColumnType("TEXT");
-
-                                    b2.Property<string>("Description")
-                                        .IsRequired()
-                                        .HasColumnType("TEXT");
-
-                                    b2.Property<Guid?>("IncomeTransactionId")
-                                        .HasColumnType("TEXT");
-
-                                    b2.HasKey("Id");
-
-                                    b2.HasIndex("IncomeTransactionId");
-
-                                    b2.ToTable("IncomeTransactionIncomeDeductions", (string)null);
-
-                                    b2.WithOwner()
-                                        .HasForeignKey("IncomeTransactionId");
-                                });
-
-                            b1.OwnsMany("Domain.Transactions.Income.IncomeLine", "IncomeLines", b2 =>
-                                {
-                                    b2.Property<int>("Id")
-                                        .ValueGeneratedOnAdd()
-                                        .HasColumnType("INTEGER");
-
-                                    b2.Property<decimal>("Amount")
-                                        .HasColumnType("TEXT");
-
-                                    b2.Property<string>("Description")
-                                        .IsRequired()
-                                        .HasColumnType("TEXT");
-
-                                    b2.Property<Guid?>("IncomeTransactionId")
-                                        .HasColumnType("TEXT");
-
-                                    b2.HasKey("Id");
-
-                                    b2.HasIndex("IncomeTransactionId");
-
-                                    b2.ToTable("IncomeTransactionIncomeLines", (string)null);
-
-                                    b2.WithOwner()
-                                        .HasForeignKey("IncomeTransactionId");
-                                });
-
-                            b1.Navigation("Account");
-
-                            b1.Navigation("IncomeDeductions");
-
-                            b1.Navigation("IncomeLines");
-
-                            b1.Navigation("Location");
-                        });
-
-                    b.Navigation("Destinations");
-
-                    b.Navigation("Source")
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Domain.Transactions.Refunds.RefundTransaction", b =>
-                {
-                    b.OwnsOne("Domain.Transactions.Refunds.RefundTransactionDestination", "Destination", b1 =>
-                        {
-                            b1.Property<Guid>("RefundTransactionId")
-                                .HasColumnType("TEXT");
-
-                            b1.Property<Guid>("AccountId")
-                                .HasColumnType("TEXT")
-                                .HasColumnName("RefundTransaction_DestinationAccountId");
-
-                            b1.Property<DateOnly?>("PostedDate")
-                                .HasColumnType("TEXT")
-                                .HasColumnName("RefundTransaction_DestinationPostedDate");
-
-                            b1.HasKey("RefundTransactionId");
-
-                            b1.HasIndex("AccountId");
-
-                            b1.ToTable("Transactions");
-
-                            b1.HasOne("Domain.Accounts.Account", "Account")
-                                .WithMany()
-                                .HasForeignKey("AccountId")
-                                .OnDelete(DeleteBehavior.Cascade)
-                                .IsRequired();
-
-                            b1.WithOwner()
-                                .HasForeignKey("RefundTransactionId");
-
-                            b1.Navigation("Account");
-                        });
-
-                    b.OwnsMany("Domain.Transactions.Refunds.RefundTransactionSource", "Sources", b1 =>
-                        {
-                            b1.Property<int>("Id")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("INTEGER");
-
-                            b1.Property<Guid?>("AccountId")
-                                .HasColumnType("TEXT");
-
-                            b1.Property<decimal>("Amount")
-                                .HasColumnType("TEXT");
-
-                            b1.Property<Guid?>("LocationId")
-                                .HasColumnType("TEXT");
-
-                            b1.Property<DateOnly?>("PostedDate")
-                                .HasColumnType("TEXT");
-
-                            b1.Property<Guid>("RefundTransactionId")
-                                .HasColumnType("TEXT");
-
-                            b1.HasKey("Id");
-
-                            b1.HasIndex("AccountId");
-
-                            b1.HasIndex("LocationId");
-
-                            b1.HasIndex("RefundTransactionId");
-
-                            b1.ToTable("RefundTransactionSources", (string)null);
-
-                            b1.HasOne("Domain.Accounts.Account", "Account")
-                                .WithMany()
-                                .HasForeignKey("AccountId");
-
-                            b1.HasOne("Domain.Locations.Location", "Location")
-                                .WithMany()
-                                .HasForeignKey("LocationId")
-                                .OnDelete(DeleteBehavior.Restrict);
-
-                            b1.WithOwner()
-                                .HasForeignKey("RefundTransactionId");
-
-                            b1.OwnsMany("Domain.Funds.FundAmount", "FundAssignments", b2 =>
-                                {
-                                    b2.Property<int>("Id")
-                                        .ValueGeneratedOnAdd()
-                                        .HasColumnType("INTEGER");
-
-                                    b2.Property<decimal>("Amount")
-                                        .HasColumnType("TEXT");
-
-                                    b2.Property<Guid>("FundId")
-                                        .HasColumnType("TEXT");
-
-                                    b2.Property<int>("SourceId")
-                                        .HasColumnType("INTEGER");
-
-                                    b2.HasKey("Id");
-
-                                    b2.HasIndex("SourceId");
-
-                                    b2.ToTable("RefundTransactionSourceFundAssignments", (string)null);
-
-                                    b2.WithOwner()
-                                        .HasForeignKey("SourceId");
-                                });
-
-                            b1.Navigation("Account");
-
-                            b1.Navigation("FundAssignments");
-
-                            b1.Navigation("Location");
-                        });
-
-                    b.Navigation("Destination")
-                        .IsRequired();
-
-                    b.Navigation("Sources");
-                });
-
-            modelBuilder.Entity("Domain.Transactions.Spending.SpendingTransaction", b =>
-                {
-                    b.OwnsMany("Domain.Transactions.Spending.SpendingTransactionDestination", "Destinations", b1 =>
-                        {
-                            b1.Property<int>("Id")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("INTEGER");
-
-                            b1.Property<Guid?>("AccountId")
-                                .HasColumnType("TEXT")
-                                .HasColumnName("CreditAccountId");
-
-                            b1.Property<decimal>("Amount")
-                                .HasColumnType("TEXT")
-                                .HasColumnName("Amount");
-
-                            b1.Property<Guid?>("LocationId")
-                                .HasColumnType("TEXT")
-                                .HasColumnName("LocationId");
-
-                            b1.Property<DateOnly?>("PostedDate")
-                                .HasColumnType("TEXT")
-                                .HasColumnName("CreditPostedDate");
-
-                            b1.Property<Guid>("SpendingTransactionId")
-                                .HasColumnType("TEXT");
-
-                            b1.HasKey("Id");
-
-                            b1.HasIndex("AccountId");
-
-                            b1.HasIndex("LocationId");
-
-                            b1.HasIndex("SpendingTransactionId");
-
-                            b1.ToTable("SpendingTransactionDestinations", (string)null);
-
-                            b1.HasOne("Domain.Accounts.Account", "Account")
-                                .WithMany()
-                                .HasForeignKey("AccountId");
-
-                            b1.HasOne("Domain.Locations.Location", "Location")
-                                .WithMany()
-                                .HasForeignKey("LocationId")
-                                .OnDelete(DeleteBehavior.Restrict);
-
-                            b1.WithOwner()
-                                .HasForeignKey("SpendingTransactionId");
-
-                            b1.OwnsMany("Domain.Funds.FundAmount", "FundAssignments", b2 =>
-                                {
-                                    b2.Property<int>("Id")
-                                        .ValueGeneratedOnAdd()
-                                        .HasColumnType("INTEGER");
-
-                                    b2.Property<decimal>("Amount")
-                                        .HasColumnType("TEXT");
-
-                                    b2.Property<int>("DestinationId")
-                                        .HasColumnType("INTEGER");
-
-                                    b2.Property<Guid>("FundId")
-                                        .HasColumnType("TEXT");
-
-                                    b2.HasKey("Id");
-
-                                    b2.HasIndex("DestinationId");
-
-                                    b2.ToTable("SpendingTransactionDestinationFundAssignments", (string)null);
-
-                                    b2.WithOwner()
-                                        .HasForeignKey("DestinationId");
-                                });
-
-                            b1.Navigation("Account");
-
-                            b1.Navigation("FundAssignments");
-
-                            b1.Navigation("Location");
-                        });
-
-                    b.OwnsOne("Domain.Transactions.Spending.SpendingTransactionSource", "Source", b1 =>
-                        {
-                            b1.Property<Guid>("SpendingTransactionId")
-                                .HasColumnType("TEXT");
-
-                            b1.Property<Guid>("AccountId")
-                                .HasColumnType("TEXT")
-                                .HasColumnName("SpendingTransaction_DebitAccountId");
-
-                            b1.Property<DateOnly?>("PostedDate")
-                                .HasColumnType("TEXT")
-                                .HasColumnName("SpendingTransaction_DebitPostedDate");
-
-                            b1.HasKey("SpendingTransactionId");
-
-                            b1.HasIndex("AccountId");
-
-                            b1.ToTable("Transactions");
-
-                            b1.HasOne("Domain.Accounts.Account", "Account")
-                                .WithMany()
-                                .HasForeignKey("AccountId")
-                                .OnDelete(DeleteBehavior.Cascade)
-                                .IsRequired();
-
-                            b1.WithOwner()
-                                .HasForeignKey("SpendingTransactionId");
-
-                            b1.Navigation("Account");
                         });
 
                     b.Navigation("Destinations");

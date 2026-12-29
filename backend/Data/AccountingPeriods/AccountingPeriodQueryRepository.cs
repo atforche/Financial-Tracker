@@ -1,9 +1,8 @@
 using Domain;
 using Domain.AccountingPeriods;
 using Domain.AccountingPeriods.Queries;
-using Domain.Transactions.Income;
-using Domain.Transactions.Refunds;
-using Domain.Transactions.Spending;
+using Domain.Transactions;
+using Domain.Transactions.Accounts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Data.AccountingPeriods;
@@ -123,14 +122,14 @@ public sealed class AccountingPeriodQueryRepository(DatabaseContext databaseCont
         CancellationToken cancellationToken = default)
     {
         var ids = accountingPeriodIds.Select(id => new AccountingPeriodId(id)).ToList();
-        var facts = await databaseContext.Transactions.AsNoTracking().OfType<IncomeTransaction>()
-            .Where(transaction => ids.Contains(transaction.AccountingPeriodId))
+        var facts = await databaseContext.Transactions.AsNoTracking().OfType<AccountTransaction>()
+            .Where(transaction => transaction.Type == TransactionType.Income && ids.Contains(transaction.AccountingPeriodId))
             .SelectMany(transaction => transaction.Destinations, (transaction, destination) => new
             {
                 transaction.AccountingPeriodId,
                 Fact = new FinancialRangeIncomeFact(
                     destination.Amount,
-                    destination.Account.Type,
+                    destination.Account!.Type,
                     destination.PostedDate,
                     transaction.ExpectedIncomeSourceId),
             })
@@ -163,7 +162,7 @@ public sealed class AccountingPeriodQueryRepository(DatabaseContext databaseCont
         {
             return null;
         }
-        var destinations = await databaseContext.Transactions.AsNoTracking().OfType<IncomeTransaction>()
+        var destinations = await databaseContext.Transactions.AsNoTracking().OfType<AccountTransaction>()
             .Where(transaction => transaction.ExpectedIncomeSourceId == source.Id)
             .SelectMany(transaction => transaction.Destinations, (transaction, destination) => new
             {
@@ -173,7 +172,7 @@ public sealed class AccountingPeriodQueryRepository(DatabaseContext databaseCont
                 transaction.Note,
                 Fact = new FinancialRangeIncomeFact(
                     destination.Amount,
-                    destination.Account.Type,
+                    destination.Account!.Type,
                     destination.PostedDate,
                     transaction.ExpectedIncomeSourceId),
             })
@@ -197,13 +196,15 @@ public sealed class AccountingPeriodQueryRepository(DatabaseContext databaseCont
         CancellationToken cancellationToken = default)
     {
         var ids = accountingPeriodIds.Select(id => new AccountingPeriodId(id)).ToList();
-        List<FinancialRangeSpendingFact> spending = await databaseContext.Transactions.AsNoTracking().OfType<SpendingTransaction>()
-            .Where(transaction => ids.Contains(transaction.AccountingPeriodId))
+        // Refunds undo spending when the money reaches each account
+        List<FinancialRangeSpendingFact> spending = await databaseContext.Transactions.AsNoTracking().OfType<AccountTransaction>()
+            .Where(transaction => transaction.Type == TransactionType.Spending && ids.Contains(transaction.AccountingPeriodId))
             .Select(transaction => new FinancialRangeSpendingFact(transaction.Amount, transaction.Source.PostedDate))
             .ToListAsync(cancellationToken);
-        List<FinancialRangeSpendingFact> refunds = await databaseContext.Transactions.AsNoTracking().OfType<RefundTransaction>()
-            .Where(transaction => ids.Contains(transaction.AccountingPeriodId))
-            .Select(transaction => new FinancialRangeSpendingFact(-transaction.Amount, transaction.Destination.PostedDate))
+        List<FinancialRangeSpendingFact> refunds = await databaseContext.Transactions.AsNoTracking().OfType<AccountTransaction>()
+            .Where(transaction => transaction.Type == TransactionType.Refund && ids.Contains(transaction.AccountingPeriodId))
+            .SelectMany(transaction => transaction.Destinations)
+            .Select(destination => new FinancialRangeSpendingFact(-destination.Amount, destination.PostedDate))
             .ToListAsync(cancellationToken);
         return spending.Concat(refunds).ToList();
     }

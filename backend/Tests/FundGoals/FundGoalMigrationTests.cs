@@ -110,7 +110,7 @@ public sealed class FundGoalMigrationTests
             INSERT INTO "Transactions" (
                 "Id", "Type", "AccountingPeriodId", "Date", "Sequence", "Description", "Amount",
                 "FundTransaction_DebitFundId")
-            VALUES ({0}, 1, {1}, '2026-07-11', 1, 'Phone top-up', 5, {2})
+            VALUES ({0}, 3, {1}, '2026-07-11', 1, 'Phone top-up', 5, {2})
             """, transferId, periodId, sourceFundId);
         await database.ExecuteAsync(
             """

@@ -6,9 +6,6 @@ using Domain.Transactions;
 using Domain.Transactions.Accounts;
 using Domain.Transactions.BalanceAdjustments;
 using Domain.Transactions.Funds;
-using Domain.Transactions.Income;
-using Domain.Transactions.Refunds;
-using Domain.Transactions.Spending;
 using Models.Funds;
 using Models.Locations;
 using Models.Transactions;
@@ -36,11 +33,8 @@ public sealed class TransactionRequestConverter(
     {
         CreateTransactionRequest? request = model switch
         {
-            CreateSpendingTransactionModel spending => BuildSpendingCreateRequest(accountingPeriod, spending, errors),
-            CreateIncomeTransactionModel income => BuildIncomeCreateRequest(accountingPeriod, income, errors),
-            CreateAccountTransactionModel account => BuildAccountCreateRequest(accountingPeriod, account, errors),
+            CreateAccountTransactionModel accountTransaction => BuildAccountTransactionCreateRequest(accountingPeriod, accountTransaction, errors),
             CreateFundTransactionModel fund => BuildFundCreateRequest(accountingPeriod, fund, errors),
-            CreateRefundTransactionModel refund => BuildRefundCreateRequest(accountingPeriod, refund, errors),
             CreateBalanceAdjustmentModel adjustment => BuildBalanceAdjustmentCreateRequest(accountingPeriod, adjustment, errors),
             _ => null
         };
@@ -63,19 +57,10 @@ public sealed class TransactionRequestConverter(
         UpdateTransactionModel model,
         Dictionary<string, string[]> errors)
     {
-        TransactionTypeModel requestType = TransactionTypeConverter.ToModel(model);
-        if (TransactionTypeConverter.ToModel(transaction.Type) != requestType)
-        {
-            errors.Add("type", [$"Transaction type {requestType} does not match existing transaction type {transaction.Type}."]);
-            return null;
-        }
         UpdateTransactionRequest? request = (transaction, model) switch
         {
-            (SpendingTransaction, UpdateSpendingTransactionModel spending) => BuildSpendingUpdateRequest(spending, errors),
-            (IncomeTransaction, UpdateIncomeTransactionModel income) => BuildIncomeUpdateRequest(income, errors),
-            (AccountTransaction, UpdateAccountTransactionModel account) => BuildAccountUpdateRequest(account, errors),
+            (AccountTransaction, UpdateAccountTransactionModel accountTransaction) => BuildAccountTransactionUpdateRequest(accountTransaction, errors),
             (FundTransaction, UpdateFundTransactionModel fund) => BuildFundUpdateRequest(fund, errors),
-            (RefundTransaction, UpdateRefundTransactionModel refund) => BuildRefundUpdateRequest(refund, errors),
             (BalanceAdjustment, UpdateBalanceAdjustmentModel adjustment) => BuildBalanceAdjustmentUpdateRequest(adjustment, errors),
             _ => null
         };
@@ -90,76 +75,31 @@ public sealed class TransactionRequestConverter(
         return null;
     }
 
-    private CreateSpendingTransactionRequest? BuildSpendingCreateRequest(
-        AccountingPeriod accountingPeriod,
-        CreateSpendingTransactionModel model,
-        Dictionary<string, string[]> errors)
-    {
-        SpendingTransactionSource? source = GetSpendingSource(model.Source, nameof(CreateSpendingTransactionModel.Source), errors);
-        IReadOnlyCollection<SpendingTransactionDestination>? destinations = source == null ? null : GetAll(model.Destinations, nameof(CreateSpendingTransactionModel.Destinations), errors, GetSpendingDestination);
-        return source == null || destinations == null ? null : new CreateSpendingTransactionRequest
-        {
-            AccountingPeriodId = accountingPeriod.Id,
-            TransactionDate = model.Date,
-            Note = model.Note,
-            Amount = model.Amount,
-            Source = source,
-            Destinations = destinations,
-        };
-    }
-
-    private CreateIncomeTransactionRequest? BuildIncomeCreateRequest(
-        AccountingPeriod accountingPeriod,
-        CreateIncomeTransactionModel model,
-        Dictionary<string, string[]> errors)
-    {
-        IncomeTransactionSource? source = GetIncomeSource(model.Source, nameof(CreateIncomeTransactionModel.Source), errors);
-        IReadOnlyCollection<IncomeTransactionDestination>? destinations = source == null ? null : GetAll(model.Destinations, nameof(CreateIncomeTransactionModel.Destinations), errors, GetIncomeDestination);
-        return source == null || destinations == null ? null : new CreateIncomeTransactionRequest
-        {
-            AccountingPeriodId = accountingPeriod.Id,
-            TransactionDate = model.Date,
-            Note = model.Note,
-            Amount = model.Amount,
-            Source = source,
-            Destinations = destinations,
-            ExpectedIncomeSourceId = model.ExpectedIncomeSourceId,
-        };
-    }
-
-    private CreateRefundTransactionRequest? BuildRefundCreateRequest(
-        AccountingPeriod accountingPeriod,
-        CreateRefundTransactionModel model,
-        Dictionary<string, string[]> errors)
-    {
-        IReadOnlyCollection<RefundTransactionSource>? sources = GetAll(model.Sources, nameof(CreateRefundTransactionModel.Sources), errors, GetRefundSource);
-        RefundTransactionDestination? destination = GetRefundDestination(model.Destination, nameof(CreateRefundTransactionModel.Destination), errors);
-        return sources == null || destination == null ? null : new CreateRefundTransactionRequest
-        {
-            AccountingPeriodId = accountingPeriod.Id,
-            TransactionDate = model.Date,
-            Note = model.Note,
-            Amount = model.Amount,
-            Sources = sources,
-            Destination = destination,
-        };
-    }
-
-    private CreateAccountTransactionRequest? BuildAccountCreateRequest(
+    private CreateAccountTransactionRequest? BuildAccountTransactionCreateRequest(
         AccountingPeriod accountingPeriod,
         CreateAccountTransactionModel model,
         Dictionary<string, string[]> errors)
     {
-        AccountTransactionSource? source = GetAccountSource(model.Source, nameof(CreateAccountTransactionModel.Source), errors);
-        IReadOnlyCollection<AccountTransactionDestination>? destinations = source == null ? null : GetAll(model.Destinations, nameof(CreateAccountTransactionModel.Destinations), errors, GetAccountDestination);
-        return source == null || destinations == null ? null : new CreateAccountTransactionRequest
+        AccountTransactionDetails? details = GetAccountTransactionDetails(model.Details, nameof(CreateAccountTransactionModel.Details), errors);
+        return details == null ? null : new CreateAccountTransactionRequest
         {
             AccountingPeriodId = accountingPeriod.Id,
             TransactionDate = model.Date,
             Note = model.Note,
             Amount = model.Amount,
-            Source = source,
-            Destinations = destinations,
+            Details = details,
+        };
+    }
+
+    private UpdateAccountTransactionRequest? BuildAccountTransactionUpdateRequest(UpdateAccountTransactionModel model, Dictionary<string, string[]> errors)
+    {
+        AccountTransactionDetails? details = GetAccountTransactionDetails(model.Details, nameof(UpdateAccountTransactionModel.Details), errors);
+        return details == null ? null : new UpdateAccountTransactionRequest
+        {
+            TransactionDate = model.Date,
+            Note = model.Note,
+            Amount = model.Amount,
+            Details = details,
         };
     }
 
@@ -173,63 +113,6 @@ public sealed class TransactionRequestConverter(
         return source == null || destinations == null ? null : new CreateFundTransactionRequest
         {
             AccountingPeriodId = accountingPeriod.Id,
-            TransactionDate = model.Date,
-            Note = model.Note,
-            Amount = model.Amount,
-            Source = source,
-            Destinations = destinations,
-        };
-    }
-
-    private UpdateSpendingTransactionRequest? BuildSpendingUpdateRequest(UpdateSpendingTransactionModel model, Dictionary<string, string[]> errors)
-    {
-        SpendingTransactionSource? source = GetSpendingSource(model.Source, nameof(UpdateSpendingTransactionModel.Source), errors);
-        IReadOnlyCollection<SpendingTransactionDestination>? destinations = source == null ? null : GetAll(model.Destinations, nameof(UpdateSpendingTransactionModel.Destinations), errors, GetSpendingDestination);
-        return source == null || destinations == null ? null : new UpdateSpendingTransactionRequest
-        {
-            TransactionDate = model.Date,
-            Note = model.Note,
-            Amount = model.Amount,
-            Source = source,
-            Destinations = destinations,
-        };
-    }
-
-    private UpdateIncomeTransactionRequest? BuildIncomeUpdateRequest(UpdateIncomeTransactionModel model, Dictionary<string, string[]> errors)
-    {
-        IncomeTransactionSource? source = GetIncomeSource(model.Source, nameof(UpdateIncomeTransactionModel.Source), errors);
-        IReadOnlyCollection<IncomeTransactionDestination>? destinations = source == null ? null : GetAll(model.Destinations, nameof(UpdateIncomeTransactionModel.Destinations), errors, GetIncomeDestination);
-        return source == null || destinations == null ? null : new UpdateIncomeTransactionRequest
-        {
-            TransactionDate = model.Date,
-            Note = model.Note,
-            Amount = model.Amount,
-            Source = source,
-            Destinations = destinations,
-            ExpectedIncomeSourceId = model.ExpectedIncomeSourceId,
-        };
-    }
-
-    private UpdateRefundTransactionRequest? BuildRefundUpdateRequest(UpdateRefundTransactionModel model, Dictionary<string, string[]> errors)
-    {
-        IReadOnlyCollection<RefundTransactionSource>? sources = GetAll(model.Sources, nameof(UpdateRefundTransactionModel.Sources), errors, GetRefundSource);
-        RefundTransactionDestination? destination = GetRefundDestination(model.Destination, nameof(UpdateRefundTransactionModel.Destination), errors);
-        return sources == null || destination == null ? null : new UpdateRefundTransactionRequest
-        {
-            TransactionDate = model.Date,
-            Note = model.Note,
-            Amount = model.Amount,
-            Sources = sources,
-            Destination = destination,
-        };
-    }
-
-    private UpdateAccountTransactionRequest? BuildAccountUpdateRequest(UpdateAccountTransactionModel model, Dictionary<string, string[]> errors)
-    {
-        AccountTransactionSource? source = GetAccountSource(model.Source, nameof(UpdateAccountTransactionModel.Source), errors);
-        IReadOnlyCollection<AccountTransactionDestination>? destinations = source == null ? null : GetAll(model.Destinations, nameof(UpdateAccountTransactionModel.Destinations), errors, GetAccountDestination);
-        return source == null || destinations == null ? null : new UpdateAccountTransactionRequest
-        {
             TransactionDate = model.Date,
             Note = model.Note,
             Amount = model.Amount,
@@ -351,97 +234,40 @@ public sealed class TransactionRequestConverter(
         };
     }
 
-    private SpendingTransactionSource? GetSpendingSource(
-        CreateSpendingTransactionSourceModel model,
+    private AccountTransactionDetails? GetAccountTransactionDetails(
+        CreateAccountTransactionDetailsModel model,
         string errorKeyPrefix,
         Dictionary<string, string[]> errors)
     {
-        Account? account = TryGetAccount(model.AccountId, $"{errorKeyPrefix}.{nameof(CreateSpendingTransactionSourceModel.AccountId)}", errors);
-        return account == null ? null : new SpendingTransactionSource(account, null);
-    }
-
-    private SpendingTransactionDestination? GetSpendingDestination(
-        CreateSpendingTransactionDestinationModel model,
-        string errorKeyPrefix,
-        Dictionary<string, string[]> errors)
-    {
-        if (!TryGetOptionalAccount(model.AccountId, $"{errorKeyPrefix}.AccountId", errors, out Account? account) ||
-            !TryGetOptionalLocation(model.Location, $"{errorKeyPrefix}.Location", errors, out Location? location))
+        string sourceErrorKey = $"{errorKeyPrefix}.{nameof(CreateAccountTransactionDetailsModel.Source)}";
+        if (!TryGetOptionalAccount(model.Source.AccountId, $"{sourceErrorKey}.AccountId", errors, out Account? account) ||
+            !TryGetOptionalLocation(model.Source.Location, $"{sourceErrorKey}.Location", errors, out Location? location))
         {
             return null;
         }
-        List<FundAmount>? fundAssignments = GetAll(model.FundAssignments, $"{errorKeyPrefix}.FundAssignments", errors, GetFundAmount);
-        return fundAssignments == null ? null : new SpendingTransactionDestination(account, null, location, model.Amount, fundAssignments);
-    }
-
-    private IncomeTransactionSource? GetIncomeSource(
-        CreateIncomeTransactionSourceModel model,
-        string errorKeyPrefix,
-        Dictionary<string, string[]> errors)
-    {
-        if (!TryGetOptionalAccount(model.AccountId, $"{errorKeyPrefix}.{nameof(CreateIncomeTransactionSourceModel.AccountId)}", errors, out Account? account) ||
-            !TryGetOptionalLocation(model.Location, $"{errorKeyPrefix}.{nameof(CreateIncomeTransactionSourceModel.Location)}", errors, out Location? location))
+        List<AccountTransactionDestination>? destinations = GetAll(
+            model.Destinations,
+            $"{errorKeyPrefix}.{nameof(CreateAccountTransactionDetailsModel.Destinations)}",
+            errors,
+            GetAccountTransactionDestination);
+        return destinations == null ? null : new AccountTransactionDetails
         {
-            return null;
-        }
-        return new IncomeTransactionSource(
-            account,
-            null,
-            location,
-            model.IncomeLines.Select(line => new IncomeLine(line.Description, line.Amount)).ToList(),
-            model.IncomeDeductions.Select(deduction => new IncomeDeduction(deduction.Description, deduction.Amount)).ToList());
+            Source = new AccountTransactionSource(account, location),
+            Destinations = destinations,
+            IncomingMoney = model.IncomingMoney switch
+            {
+                IncomingMoneyModel.Income => IncomingMoney.Income,
+                IncomingMoneyModel.Refund => IncomingMoney.Refund,
+                null => null,
+                _ => throw new InvalidOperationException($"Unrecognized incoming money: {model.IncomingMoney}"),
+            },
+            IncomeLines = model.IncomeLines.Select(line => new IncomeLine(line.Description, line.Amount)).ToList(),
+            IncomeDeductions = model.IncomeDeductions.Select(deduction => new IncomeDeduction(deduction.Description, deduction.Amount)).ToList(),
+            ExpectedIncomeSourceId = model.ExpectedIncomeSourceId,
+        };
     }
 
-    private IncomeTransactionDestination? GetIncomeDestination(
-        CreateIncomeTransactionDestinationModel model,
-        string errorKeyPrefix,
-        Dictionary<string, string[]> errors)
-    {
-        Account? account = TryGetAccount(model.AccountId, $"{errorKeyPrefix}.AccountId", errors);
-        if (account == null)
-        {
-            return null;
-        }
-        IReadOnlyCollection<FundAmount>? fundAssignments = GetAll(model.FundAssignments, $"{errorKeyPrefix}.FundAssignments", errors, GetFundAmount);
-        return fundAssignments == null ? null : new IncomeTransactionDestination(account, model.Amount, null, fundAssignments);
-    }
-
-    private RefundTransactionSource? GetRefundSource(
-        CreateRefundTransactionSourceModel model,
-        string errorKeyPrefix,
-        Dictionary<string, string[]> errors)
-    {
-        bool hasAccount = TryGetOptionalAccount(model.AccountId, $"{errorKeyPrefix}.AccountId", errors, out Account? account);
-        bool hasLocation = TryGetOptionalLocation(model.Location, $"{errorKeyPrefix}.Location", errors, out Location? location);
-        IReadOnlyCollection<FundAmount>? fundAssignments = GetAll(model.FundAssignments, $"{errorKeyPrefix}.FundAssignments", errors, GetFundAmount);
-        return !hasAccount || !hasLocation || fundAssignments == null
-            ? null
-            : new RefundTransactionSource(account, null, location, model.Amount, fundAssignments);
-    }
-
-    private RefundTransactionDestination? GetRefundDestination(
-        CreateRefundTransactionDestinationModel model,
-        string errorKeyPrefix,
-        Dictionary<string, string[]> errors)
-    {
-        Account? account = TryGetAccount(model.AccountId, $"{errorKeyPrefix}.AccountId", errors);
-        return account == null ? null : new RefundTransactionDestination(account, null);
-    }
-
-    private AccountTransactionSource? GetAccountSource(
-        CreateAccountTransactionSourceModel model,
-        string errorKeyPrefix,
-        Dictionary<string, string[]> errors)
-    {
-        if (!TryGetOptionalAccount(model.AccountId, $"{errorKeyPrefix}.{nameof(CreateAccountTransactionSourceModel.AccountId)}", errors, out Account? account) ||
-            !TryGetOptionalLocation(model.Location, $"{errorKeyPrefix}.{nameof(CreateAccountTransactionSourceModel.Location)}", errors, out Location? location))
-        {
-            return null;
-        }
-        return new AccountTransactionSource(account, null, location);
-    }
-
-    private AccountTransactionDestination? GetAccountDestination(
+    private AccountTransactionDestination? GetAccountTransactionDestination(
         CreateAccountTransactionDestinationModel model,
         string errorKeyPrefix,
         Dictionary<string, string[]> errors)
@@ -451,7 +277,8 @@ public sealed class TransactionRequestConverter(
         {
             return null;
         }
-        return new AccountTransactionDestination(account, null, location, model.Amount);
+        List<FundAmount>? fundAssignments = GetAll(model.FundAssignments, $"{errorKeyPrefix}.FundAssignments", errors, GetFundAmount);
+        return fundAssignments == null ? null : new AccountTransactionDestination(account, location, model.Amount, fundAssignments);
     }
 
     private FundTransactionSource? GetFundSource(

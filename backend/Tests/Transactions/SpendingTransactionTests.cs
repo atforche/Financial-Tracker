@@ -18,7 +18,7 @@ public sealed class SpendingTransactionTests
         AccountHandle cash = await test.Accounts.Onboard("Cash").WithOpeningBalance(1000m).CreateAsync();
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         FundHandle groceries = await test.Funds.Create("Groceries").In(july).CreateAsync();
-        SpendingTransactionBuilder spending = test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(80m).From(cash).To("Market", groceries);
+        AccountTransactionBuilder spending = test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(80m).From(cash).To("Market", groceries);
         TransactionHandle transaction = await spending.CreateAsync();
         await test.AssertBalanceAsync(cash, 1000m, 920m);
         await test.AssertBalanceAsync(groceries, 0m, -80m);
@@ -144,7 +144,7 @@ public sealed class SpendingTransactionTests
         AccountHandle cash = await test.Accounts.Onboard("Cash").WithOpeningBalance(1000m).CreateAsync();
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         FundHandle groceries = await test.Funds.Create("Groceries").In(july).CreateAsync();
-        SpendingTransactionBuilder earlierSpending = test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(80m).From(cash).To("Market", groceries);
+        AccountTransactionBuilder earlierSpending = test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(80m).From(cash).To("Market", groceries);
         TransactionHandle earlier = await earlierSpending.CreateAsync();
         TransactionHandle later = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 16)).For(120m).From(cash).To("Market", groceries).CreateAsync();
 
@@ -175,7 +175,7 @@ public sealed class SpendingTransactionTests
         AccountHandle cash = await test.Accounts.Onboard("Cash").WithOpeningBalance(100m).CreateAsync();
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
         FundHandle groceries = await test.Funds.Create("Groceries").In(july).CreateAsync();
-        SpendingTransactionBuilder earlierBuilder = test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(10m).From(cash).To("First", groceries);
+        AccountTransactionBuilder earlierBuilder = test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(10m).From(cash).To("First", groceries);
         TransactionHandle earlier = await earlierBuilder.CreateAsync();
         TransactionHandle later = await test.Transactions.Spending().In(july).On(new DateOnly(2026, 7, 15)).For(20m).From(cash).To("Second", groceries).CreateAsync();
         await test.Transactions.PostAsync(earlier, cash, new DateOnly(2026, 7, 15));

@@ -5,10 +5,7 @@ using Domain.Transactions;
 using Domain.Transactions.Accounts;
 using Domain.Transactions.BalanceAdjustments;
 using Domain.Transactions.Funds;
-using Domain.Transactions.Income;
 using Domain.Transactions.Queries;
-using Domain.Transactions.Refunds;
-using Domain.Transactions.Spending;
 using Models;
 using Models.Transactions;
 using Models.Transactions.Types;
@@ -117,16 +114,7 @@ public sealed class TransactionConverter(
     /// </summary>
     private static TransactionSummaryByTypeModel ToModel(TransactionTypeSummary summary) => new()
     {
-        TransactionType = summary.TransactionType switch
-        {
-            TransactionType.Spending => TransactionTypeModel.Spending,
-            TransactionType.Income => TransactionTypeModel.Income,
-            TransactionType.Account => TransactionTypeModel.Account,
-            TransactionType.Fund => TransactionTypeModel.Fund,
-            TransactionType.Refund => TransactionTypeModel.Refund,
-            TransactionType.BalanceAdjustment => TransactionTypeModel.BalanceAdjustment,
-            _ => throw new ArgumentOutOfRangeException(nameof(summary), summary.TransactionType, null),
-        },
+        TransactionType = TransactionTypeConverter.ToModel(summary.TransactionType),
         TotalCount = summary.TotalCount,
         TotalAmount = summary.TotalAmount,
     };
@@ -139,173 +127,46 @@ public sealed class TransactionConverter(
         filter?.AccountIds ?? [],
         filter?.FundIds ?? [],
         filter?.LocationIds ?? [],
-        (filter?.Types ?? []).Select(ToDomain).ToList(),
+        (filter?.Types ?? []).Select(TransactionTypeConverter.ToDomain).ToList(),
         filter?.FullyPosted);
-
-    /// <summary>
-    /// Converts an API Transaction Type to its Domain equivalent.
-    /// </summary>
-    private static TransactionType ToDomain(TransactionTypeModel type) => type switch
-    {
-        TransactionTypeModel.Spending => TransactionType.Spending,
-        TransactionTypeModel.Income => TransactionType.Income,
-        TransactionTypeModel.Account => TransactionType.Account,
-        TransactionTypeModel.Fund => TransactionType.Fund,
-        TransactionTypeModel.Refund => TransactionType.Refund,
-        TransactionTypeModel.BalanceAdjustment => TransactionType.BalanceAdjustment,
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
-    };
 
     /// <summary>
     /// Converts interpreted Transaction details to the polymorphic API model.
     /// </summary>
     public TransactionModel ToModel(TransactionDetails details) => details.Transaction switch
     {
-        SpendingTransaction spending => new SpendingTransactionModel
+        AccountTransaction accountTransaction => new AccountTransactionModel
         {
-            Id = spending.Id.Value,
-            TransactionType = TransactionTypeModel.Spending,
+            Id = accountTransaction.Id.Value,
+            TransactionType = TransactionTypeConverter.ToModel(accountTransaction.Type),
             AccountingPeriodId = details.AccountingPeriod.Id.Value,
             AccountingPeriodName = details.AccountingPeriod.Name,
-            Date = spending.Date,
-            Sequence = spending.Sequence,
-            Note = spending.Note,
-            Amount = spending.Amount,
-            FullyPosted = IsFullyPosted(spending),
-            Source = new SpendingTransactionSourceModel
-            {
-                Account = accountBalanceEventConverter.ToModel(details.GetAccountEvent(
-                    spending.Source.Account,
-                    spending.Source.PostedDate,
-                    spending.Amount,
-                    BalanceEventType.Debit)),
-            },
-            Destinations = spending.Destinations.Select(destination => new SpendingTransactionDestinationModel
-            {
-                Account = destination.Account == null ? null : accountBalanceEventConverter.ToModel(details.GetAccountEvent(
-                    destination.Account,
-                    destination.PostedDate,
-                    destination.Amount,
-                    BalanceEventType.Credit)),
-                Location = destination.Location == null ? null : locationConverter.ToModel(destination.Location, -destination.Amount),
-                Amount = destination.Amount,
-                PostedDate = destination.PostedDate,
-                FundAssignments = destination.FundAssignments.Select(amount =>
-                    fundBalanceEventConverter.ToModel(details.GetFundEvent(amount, BalanceEventType.Debit))).ToList(),
-                FundGoals = destination.FundAssignments.Select(amount =>
-                    fundGoalBalanceEventConverter.ToModel(details.GetFundGoalEvent(
-                        amount,
-                        destination.Account == null ? spending.Source.PostedDate : destination.PostedDate,
-                        BalanceEventType.Debit))).ToList(),
-            }).ToList(),
-        },
-        IncomeTransaction income => new IncomeTransactionModel
-        {
-            Id = income.Id.Value,
-            TransactionType = TransactionTypeModel.Income,
-            AccountingPeriodId = details.AccountingPeriod.Id.Value,
-            AccountingPeriodName = details.AccountingPeriod.Name,
-            Date = income.Date,
-            Sequence = income.Sequence,
-            Note = income.Note,
-            Amount = income.Amount,
-            FullyPosted = IsFullyPosted(income),
-            TrackedAmount = income.TrackedAmount,
-            ExpectedIncomeSourceId = income.ExpectedIncomeSourceId?.Value,
-            Source = new IncomeTransactionSourceModel
-            {
-                Account = income.Source.Account == null ? null : accountBalanceEventConverter.ToModel(details.GetAccountEvent(
-                    income.Source.Account,
-                    income.Source.PostedDate,
-                    income.Amount,
-                    BalanceEventType.Debit)),
-                Location = income.Source.Location == null ? null : locationConverter.ToModel(income.Source.Location, income.Amount),
-                IncomeLines = income.Source.IncomeLines.Select(line => new IncomeLineModel
-                {
-                    Description = line.Description,
-                    Amount = line.Amount,
-                }).ToList(),
-                IncomeDeductions = income.Source.IncomeDeductions.Select(deduction => new IncomeDeductionModel
-                {
-                    Description = deduction.Description,
-                    Amount = deduction.Amount,
-                }).ToList(),
-            },
-            Destinations = income.Destinations.Select(destination => new IncomeTransactionDestinationModel
-            {
-                Account = accountBalanceEventConverter.ToModel(details.GetAccountEvent(
-                    destination.Account,
-                    destination.PostedDate,
-                    destination.Amount,
-                    BalanceEventType.Credit)),
-                Amount = destination.Amount,
-                PostedDate = destination.PostedDate,
-                FundAssignments = destination.FundAssignments.Select(amount =>
-                    fundBalanceEventConverter.ToModel(details.GetFundEvent(amount, BalanceEventType.Credit))).ToList(),
-                FundGoals = destination.FundAssignments.Select(amount =>
-                    fundGoalBalanceEventConverter.ToModel(details.GetFundGoalEvent(
-                        amount,
-                        destination.PostedDate,
-                        BalanceEventType.Credit))).ToList(),
-            }).ToList(),
-        },
-        RefundTransaction refund => new RefundTransactionModel
-        {
-            Id = refund.Id.Value,
-            TransactionType = TransactionTypeModel.Refund,
-            AccountingPeriodId = details.AccountingPeriod.Id.Value,
-            AccountingPeriodName = details.AccountingPeriod.Name,
-            Date = refund.Date,
-            Sequence = refund.Sequence,
-            Note = refund.Note,
-            Amount = refund.Amount,
-            FullyPosted = IsFullyPosted(refund),
-            Sources = refund.Sources.Select(source => new RefundTransactionSourceModel
-            {
-                Account = source.Account == null ? null : accountBalanceEventConverter.ToModel(details.GetAccountEvent(source.Account, source.PostedDate, source.Amount, BalanceEventType.Debit)),
-                Location = source.Location == null ? null : locationConverter.ToModel(source.Location, source.Amount),
-                Amount = source.Amount,
-                PostedDate = source.PostedDate,
-                FundAssignments = source.FundAssignments.Select(amount => fundBalanceEventConverter.ToModel(details.GetFundEvent(amount, BalanceEventType.Credit))).ToList(),
-                FundGoals = source.FundAssignments.Select(amount => fundGoalBalanceEventConverter.ToModel(details.GetFundGoalEvent(amount, source.Account == null ? refund.Destination.PostedDate : source.PostedDate, BalanceEventType.Credit))).ToList(),
-            }).ToList(),
-            Destination = new RefundTransactionDestinationModel
-            {
-                Account = accountBalanceEventConverter.ToModel(details.GetAccountEvent(refund.Destination.Account, refund.Destination.PostedDate, refund.Amount, BalanceEventType.Credit)),
-                PostedDate = refund.Destination.PostedDate,
-            },
-        },
-        AccountTransaction account => new AccountTransactionModel
-        {
-            Id = account.Id.Value,
-            TransactionType = TransactionTypeModel.Account,
-            AccountingPeriodId = details.AccountingPeriod.Id.Value,
-            AccountingPeriodName = details.AccountingPeriod.Name,
-            Date = account.Date,
-            Sequence = account.Sequence,
-            Note = account.Note,
-            Amount = account.Amount,
-            FullyPosted = IsFullyPosted(account),
+            Date = accountTransaction.Date,
+            Sequence = accountTransaction.Sequence,
+            Note = accountTransaction.Note,
+            Amount = accountTransaction.Amount,
+            FullyPosted = IsFullyPosted(accountTransaction),
             Source = new AccountTransactionSourceModel
             {
-                Account = account.Source.Account == null ? null : accountBalanceEventConverter.ToModel(details.GetAccountEvent(
-                    account.Source.Account,
-                    account.Source.PostedDate,
-                    account.Amount,
+                Account = accountTransaction.Source.Account == null ? null : accountBalanceEventConverter.ToModel(details.GetAccountEvent(
+                    accountTransaction.Source.Account,
+                    accountTransaction.Source.PostedDate,
+                    accountTransaction.Amount,
                     BalanceEventType.Debit)),
-                Location = account.Source.Location == null ? null : locationConverter.ToModel(account.Source.Location, account.Amount),
+                Location = accountTransaction.Source.Location == null ? null : locationConverter.ToModel(accountTransaction.Source.Location, accountTransaction.Amount),
             },
-            Destinations = account.Destinations.Select(destination => new AccountTransactionDestinationModel
+            Destinations = accountTransaction.Destinations.Select(destination => ToModel(details, accountTransaction, destination)).ToList(),
+            IncomeLines = accountTransaction.IncomeLines.Select(line => new IncomeLineModel
             {
-                Account = destination.Account == null ? null : accountBalanceEventConverter.ToModel(details.GetAccountEvent(
-                    destination.Account,
-                    destination.PostedDate,
-                    destination.Amount,
-                    BalanceEventType.Credit)),
-                Location = destination.Location == null ? null : locationConverter.ToModel(destination.Location, -destination.Amount),
-                Amount = destination.Amount,
-                PostedDate = destination.PostedDate,
+                Description = line.Description,
+                Amount = line.Amount,
             }).ToList(),
+            IncomeDeductions = accountTransaction.IncomeDeductions.Select(deduction => new IncomeDeductionModel
+            {
+                Description = deduction.Description,
+                Amount = deduction.Amount,
+            }).ToList(),
+            ExpectedIncomeSourceId = accountTransaction.ExpectedIncomeSourceId?.Value,
         },
         FundTransaction fund => new FundTransactionModel
         {
@@ -360,6 +221,32 @@ public sealed class TransactionConverter(
         },
         _ => throw new InvalidOperationException($"Unrecognized Transaction type '{details.Transaction.GetType().Name}'."),
     };
+
+    /// <summary>
+    /// Converts an Account Transaction's destination to its API model.
+    /// </summary>
+    private AccountTransactionDestinationModel ToModel(TransactionDetails details, AccountTransaction accountTransaction, AccountTransactionDestination destination)
+    {
+        BalanceEventType fundEventType = accountTransaction.Type == TransactionType.Spending ? BalanceEventType.Debit : BalanceEventType.Credit;
+        return new AccountTransactionDestinationModel
+        {
+            Account = destination.Account == null ? null : accountBalanceEventConverter.ToModel(details.GetAccountEvent(
+                destination.Account,
+                destination.PostedDate,
+                destination.Amount,
+                BalanceEventType.Credit)),
+            Location = destination.Location == null ? null : locationConverter.ToModel(destination.Location, -destination.Amount),
+            Amount = destination.Amount,
+            PostedDate = destination.PostedDate,
+            FundAssignments = destination.FundAssignments.Select(amount =>
+                fundBalanceEventConverter.ToModel(details.GetFundEvent(amount, fundEventType))).ToList(),
+            FundGoals = destination.FundAssignments.Select(amount =>
+                fundGoalBalanceEventConverter.ToModel(details.GetFundGoalEvent(
+                    amount,
+                    accountTransaction.GetFundPostedDate(destination),
+                    fundEventType))).ToList(),
+        };
+    }
 
     /// <summary>
     /// Determines whether a Transaction is posted to every affected Account.

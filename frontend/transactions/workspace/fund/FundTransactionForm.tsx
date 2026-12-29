@@ -140,7 +140,7 @@ const FundTransactionForm = function <RequestPayload>({
       destinationContent={
         <CollectionEditor
           items={destinations}
-          label="Destinations"
+          label="To"
           setItems={setDestinations}
           createItem={createEmptyDestination}
           addLabel="Add another destination"
@@ -151,7 +151,6 @@ const FundTransactionForm = function <RequestPayload>({
               color={
                 validateDestination(destination, source.fund) ? "info" : "error"
               }
-              index={index}
               fundBalanceEvent={
                 transactionPreview?.destinations[index]?.fund ?? null
               }

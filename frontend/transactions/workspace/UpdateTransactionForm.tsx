@@ -9,9 +9,6 @@ import {
   isAccountTransaction,
   isBalanceAdjustment,
   isFundTransaction,
-  isIncomeTransaction,
-  isRefundTransaction,
-  isSpendingTransaction,
 } from "@/transactions/types";
 import type { AccountWithBalance } from "@/accounts/types";
 import type { FundGoalWithProgress } from "@/fund-goals/types";
@@ -19,13 +16,10 @@ import type { FundWithBalance } from "@/funds/types";
 import type { JSX } from "react";
 import type { Location } from "@/locations/types";
 import { LocationProvider } from "@/locations/LocationProvider";
-import { TransactionTypeProvider } from "@/transactions/workspace/TransactionTypeField";
+import { TransactionTypeContext } from "@/transactions/workspace/TransactionTypeField";
 import UpdateAccountTransactionForm from "@/transactions/workspace/account/UpdateAccountTransactionForm";
 import UpdateBalanceAdjustmentForm from "@/transactions/workspace/balance-adjustment/UpdateBalanceAdjustmentForm";
 import UpdateFundTransactionForm from "@/transactions/workspace/fund/UpdateFundTransactionForm";
-import UpdateIncomeTransactionForm from "@/transactions/workspace/income/UpdateIncomeTransactionForm";
-import UpdateRefundTransactionForm from "@/transactions/workspace/refund/UpdateRefundTransactionForm";
-import UpdateSpendingTransactionForm from "@/transactions/workspace/spending/UpdateSpendingTransactionForm";
 
 /**
  * Props for the UpdateTransactionForm component.
@@ -57,9 +51,9 @@ const UpdateTransactionForm = function ({
   redirectUrl,
 }: UpdateTransactionFormProps): JSX.Element | null {
   let form: JSX.Element | null = null;
-  if (isIncomeTransaction(transaction)) {
+  if (isAccountTransaction(transaction)) {
     form = (
-      <UpdateIncomeTransactionForm
+      <UpdateAccountTransactionForm
         transaction={transaction}
         fullyPostedTransaction={fullyPostedTransaction}
         transactionAccountingPeriod={transactionAccountingPeriod}
@@ -67,40 +61,6 @@ const UpdateTransactionForm = function ({
         funds={funds}
         fundGoals={fundGoals}
         expectedIncomeSources={expectedIncomeSources}
-        redirectUrl={redirectUrl}
-      />
-    );
-  } else if (isSpendingTransaction(transaction)) {
-    form = (
-      <UpdateSpendingTransactionForm
-        transaction={transaction}
-        fullyPostedTransaction={fullyPostedTransaction}
-        transactionAccountingPeriod={transactionAccountingPeriod}
-        accounts={accounts}
-        funds={funds}
-        fundGoals={fundGoals}
-        redirectUrl={redirectUrl}
-      />
-    );
-  } else if (isRefundTransaction(transaction)) {
-    form = (
-      <UpdateRefundTransactionForm
-        transaction={transaction}
-        fullyPostedTransaction={fullyPostedTransaction}
-        transactionAccountingPeriod={transactionAccountingPeriod}
-        accounts={accounts}
-        funds={funds}
-        fundGoals={fundGoals}
-        redirectUrl={redirectUrl}
-      />
-    );
-  } else if (isAccountTransaction(transaction)) {
-    form = (
-      <UpdateAccountTransactionForm
-        transaction={transaction}
-        fullyPostedTransaction={fullyPostedTransaction}
-        transactionAccountingPeriod={transactionAccountingPeriod}
-        accounts={accounts}
         redirectUrl={redirectUrl}
       />
     );
@@ -125,9 +85,14 @@ const UpdateTransactionForm = function ({
   }
   return (
     <LocationProvider locations={locations}>
-      <TransactionTypeProvider type={transaction.transactionType}>
+      {/* Changing where money moves can change its type, so that form shows the type it works out instead */}
+      <TransactionTypeContext.Provider
+        value={
+          isAccountTransaction(transaction) ? null : transaction.transactionType
+        }
+      >
         {form}
-      </TransactionTypeProvider>
+      </TransactionTypeContext.Provider>
     </LocationProvider>
   );
 };

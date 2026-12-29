@@ -7,10 +7,7 @@ using Domain.Transactions;
 using Domain.Transactions.Accounts;
 using Domain.Transactions.BalanceAdjustments;
 using Domain.Transactions.Funds;
-using Domain.Transactions.Income;
 using Domain.Transactions.Queries;
-using Domain.Transactions.Refunds;
-using Domain.Transactions.Spending;
 using Microsoft.EntityFrameworkCore;
 
 namespace Data.Transactions;
@@ -185,27 +182,16 @@ public sealed class TransactionQueryRepository(DatabaseContext databaseContext) 
         {
             var accountIds = filter.AccountIds.Select(id => new AccountId(id)).ToList();
             transactions = transactions.Where(transaction =>
-                (transaction is SpendingTransaction
-                    && (accountIds.Contains(((SpendingTransaction)transaction).Source.Account.Id)
-                        || ((SpendingTransaction)transaction).Destinations.Any(destination => destination.Account != null && accountIds.Contains(destination.Account.Id))))
-                || (transaction is IncomeTransaction
-                    && ((((IncomeTransaction)transaction).Source.Account != null && accountIds.Contains(((IncomeTransaction)transaction).Source.Account!.Id))
-                        || ((IncomeTransaction)transaction).Destinations.Any(destination => accountIds.Contains(destination.Account.Id))))
-                || (transaction is AccountTransaction
+                (transaction is AccountTransaction
                     && ((((AccountTransaction)transaction).Source.Account != null && accountIds.Contains(((AccountTransaction)transaction).Source.Account!.Id))
                         || ((AccountTransaction)transaction).Destinations.Any(destination => destination.Account != null && accountIds.Contains(destination.Account.Id))))
-                || (transaction is RefundTransaction
-                    && (((RefundTransaction)transaction).Sources.Any(source => source.Account != null && accountIds.Contains(source.Account.Id))
-                        || accountIds.Contains(((RefundTransaction)transaction).Destination.Account.Id)))
                 || (transaction is BalanceAdjustment && accountIds.Contains(((BalanceAdjustment)transaction).Account.Id)));
         }
         if (filter.FundIds.Count > 0)
         {
             var fundIds = filter.FundIds.Select(id => new FundId(id)).ToList();
             transactions = transactions.Where(transaction =>
-                (transaction is SpendingTransaction && ((SpendingTransaction)transaction).Destinations.Any(destination => destination.FundAssignments.Any(amount => fundIds.Contains(amount.FundId))))
-                || (transaction is IncomeTransaction && ((IncomeTransaction)transaction).Destinations.Any(destination => destination.FundAssignments.Any(amount => fundIds.Contains(amount.FundId))))
-                || (transaction is RefundTransaction && ((RefundTransaction)transaction).Sources.Any(source => source.FundAssignments.Any(amount => fundIds.Contains(amount.FundId))))
+                (transaction is AccountTransaction && ((AccountTransaction)transaction).Destinations.Any(destination => destination.FundAssignments.Any(amount => fundIds.Contains(amount.FundId))))
                 || (transaction is FundTransaction
                     && (fundIds.Contains(((FundTransaction)transaction).Source.Fund.Id)
                         || ((FundTransaction)transaction).Destinations.Any(destination => fundIds.Contains(destination.Fund.Id)))));
@@ -214,21 +200,12 @@ public sealed class TransactionQueryRepository(DatabaseContext databaseContext) 
         {
             var locationIds = filter.LocationIds.Select(id => new LocationId(id)).ToList();
             transactions = transactions.Where(transaction =>
-                (transaction is SpendingTransaction
-                    && ((SpendingTransaction)transaction).Destinations.Any(destination =>
+                transaction is AccountTransaction
+                && ((EF.Property<LocationId?>(((AccountTransaction)transaction).Source, "LocationId") != null
+                        && locationIds.Contains(EF.Property<LocationId?>(((AccountTransaction)transaction).Source, "LocationId")!))
+                    || ((AccountTransaction)transaction).Destinations.Any(destination =>
                         EF.Property<LocationId?>(destination, "LocationId") != null
-                        && locationIds.Contains(EF.Property<LocationId?>(destination, "LocationId")!)))
-                || (transaction is IncomeTransaction
-                    && EF.Property<LocationId?>(((IncomeTransaction)transaction).Source, "LocationId") != null
-                    && locationIds.Contains(EF.Property<LocationId?>(((IncomeTransaction)transaction).Source, "LocationId")!))
-                || (transaction is RefundTransaction
-                    && ((RefundTransaction)transaction).Sources.Any(source => EF.Property<LocationId?>(source, "LocationId") != null && locationIds.Contains(EF.Property<LocationId?>(source, "LocationId")!)))
-                || (transaction is AccountTransaction
-                    && ((EF.Property<LocationId?>(((AccountTransaction)transaction).Source, "LocationId") != null
-                            && locationIds.Contains(EF.Property<LocationId?>(((AccountTransaction)transaction).Source, "LocationId")!))
-                        || ((AccountTransaction)transaction).Destinations.Any(destination =>
-                            EF.Property<LocationId?>(destination, "LocationId") != null
-                            && locationIds.Contains(EF.Property<LocationId?>(destination, "LocationId")!)))));
+                        && locationIds.Contains(EF.Property<LocationId?>(destination, "LocationId")!))));
         }
         if (filter.Types.Count > 0)
         {
@@ -283,11 +260,8 @@ public sealed class TransactionQueryRepository(DatabaseContext databaseContext) 
     /// </summary>
     private static string? GetSource(Transaction transaction) => transaction switch
     {
-        SpendingTransaction spending => spending.Source.Account.Name,
-        IncomeTransaction income => income.Source.Account?.Name ?? income.Source.Location?.Name,
-        AccountTransaction account => account.Source.Account?.Name ?? account.Source.Location?.Name,
+        AccountTransaction accountTransaction => accountTransaction.Source.Account?.Name ?? accountTransaction.Source.Location?.Name,
         FundTransaction fund => fund.Source.Fund.Name,
-        RefundTransaction refund => string.Join(", ", refund.Sources.Select(source => source.Account?.Name ?? source.Location?.Name)),
         BalanceAdjustment => "Balance adjustment",
         _ => null,
     };
@@ -297,11 +271,8 @@ public sealed class TransactionQueryRepository(DatabaseContext databaseContext) 
     /// </summary>
     private static string GetDestination(Transaction transaction) => transaction switch
     {
-        SpendingTransaction spending => string.Join(", ", spending.Destinations.Select(destination => destination.Account?.Name ?? destination.Location?.Name).Distinct(StringComparer.OrdinalIgnoreCase)),
-        IncomeTransaction income => string.Join(", ", income.Destinations.Select(destination => destination.Account.Name).Distinct(StringComparer.OrdinalIgnoreCase)),
-        AccountTransaction account => string.Join(", ", account.Destinations.Select(destination => destination.Account?.Name ?? destination.Location?.Name).Distinct(StringComparer.OrdinalIgnoreCase)),
+        AccountTransaction accountTransaction => string.Join(", ", accountTransaction.Destinations.Select(destination => destination.Account?.Name ?? destination.Location?.Name).Distinct(StringComparer.OrdinalIgnoreCase)),
         FundTransaction fund => string.Join(", ", fund.Destinations.Select(destination => destination.Fund.Name).Distinct(StringComparer.OrdinalIgnoreCase)),
-        RefundTransaction refund => refund.Destination.Account.Name,
         BalanceAdjustment adjustment => adjustment.Account.Name,
         _ => string.Empty,
     };

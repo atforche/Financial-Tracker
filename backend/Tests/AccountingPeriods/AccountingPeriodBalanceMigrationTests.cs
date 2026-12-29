@@ -42,7 +42,7 @@ public sealed class AccountingPeriodBalanceMigrationTests
                 index == 0 ? 11.23m : index == 1 ? 12.34m : 9.17m);
         }
 
-        await database.MigrateAsync();
+        await database.MigrateAsync("20260912184955_AddAccountingPeriodEventBalances");
 
         Assert.Equal(1.11m, await GetChangeAsync(database, "AccountBalanceHistories", accountHistories[0], july));
         Assert.Equal(1.11m, await GetChangeAsync(database, "AccountBalanceHistories", accountHistories[1], august));

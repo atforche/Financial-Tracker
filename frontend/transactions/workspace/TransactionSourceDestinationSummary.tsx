@@ -22,8 +22,8 @@ const TransactionSourceDestinationSummary = function ({
 }: TransactionSourceDestinationSummaryProps): JSX.Element {
   const difference = getCurrencyDifference(sourceAmount, destinationAmount);
   const totals = [
-    { label: "Source", value: sourceAmount, color: "text.primary" },
-    { label: "Destinations", value: destinationAmount, color: "text.primary" },
+    { label: "From", value: sourceAmount, color: "text.primary" },
+    { label: "To", value: destinationAmount, color: "text.primary" },
     {
       label: "Difference",
       value: difference,
