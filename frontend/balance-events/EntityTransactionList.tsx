@@ -8,6 +8,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import type { JSX, ReactNode } from "react";
 import getTransactionRow, {
   type EntityEvent,
   getEventDetail,
@@ -20,7 +21,6 @@ import ActionIconButton from "@/framework/view/ActionIconButton";
 import { BalanceEventType } from "@/balance-events/types";
 import ContentSurface from "@/framework/view/ContentSurface";
 import ExpandMore from "@mui/icons-material/ExpandMore";
-import type { JSX } from "react";
 import PostTransactionButton from "@/transactions/workspace/PostTransactionButton";
 import RowList from "@/framework/view/RowList";
 import dayjs from "dayjs";
@@ -61,11 +61,17 @@ const EntityTransactionList = function ({
   events,
   returnUrl,
   addTransactionHref,
+  children = null,
 }: {
   readonly entityName: "account" | "fund";
   readonly events: readonly EntityEvent[];
   readonly returnUrl: string;
   readonly addTransactionHref: string;
+
+  /**
+   * Shown above the transactions, except while searching them.
+   */
+  readonly children?: ReactNode;
 }): JSX.Element {
   const canWrite = useWriteAccess();
   const [search, setSearch] = usePageState("transactionSearch", "", isString);
@@ -155,6 +161,7 @@ const EntityTransactionList = function ({
             }}
           />
         </Stack>
+        {term === "" ? children : null}
         {matches.length === 0 ? (
           <Typography variant="body2" color="text.secondary">
             {term === ""

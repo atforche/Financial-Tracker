@@ -11,12 +11,12 @@ import type {
   FundGoalBalanceEvent,
   FundGoalWithProgress,
 } from "@/fund-goals/types";
+import type { JSX, ReactNode } from "react";
 import { type Transaction, TransactionType } from "@/transactions/types";
 import { Box } from "@mui/material";
 import CurrencyEntryField from "@/framework/forms/CurrencyEntryField";
 import type { FundBalancesOnDate } from "@/funds/useFundBalancesOnDate";
 import IncomeFundAssignmentPlanner from "@/funds/assignmentPlanner/IncomeFundAssignmentPlanner";
-import type { JSX } from "react";
 import SpendingFundAssignmentPlanner from "@/funds/assignmentPlanner/SpendingFundAssignmentPlanner";
 import TransactionAccountOrLocationFrame from "@/transactions/workspace/TransactionAccountOrLocationFrame";
 import TransactionSourceOrDestinationFrame from "@/transactions/workspace/TransactionSourceOrDestinationFrame";
@@ -67,6 +67,7 @@ interface AccountTransactionDestinationFrameProps {
   readonly onRemove?: (() => void) | null;
   readonly incomplete?: boolean;
   readonly autoFocus?: boolean;
+  readonly children?: ReactNode;
 }
 
 const emptyAccounts: AccountWithBalance[] = [];
@@ -93,6 +94,7 @@ const AccountTransactionDestinationFrame = function ({
   onRemove = null,
   incomplete = false,
   autoFocus = false,
+  children = null,
 }: AccountTransactionDestinationFrameProps): JSX.Element {
   const readOnly = onChange === null;
   const isIncome = type === TransactionType.Income;
@@ -151,6 +153,7 @@ const AccountTransactionDestinationFrame = function ({
           }}
         />
       </EntityAmountRow>
+      {children}
       {!hasFunds ? null : isIncome ? (
         <IncomeFundAssignmentPlanner
           funds={funds}

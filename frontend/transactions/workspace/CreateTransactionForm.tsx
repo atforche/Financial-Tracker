@@ -6,6 +6,10 @@ import type {
 } from "@/accounting-periods/types";
 import { type JSX, useState } from "react";
 import type { Location, LocationFundSuggestion } from "@/locations/types";
+import {
+  getDefaultAccountingPeriod,
+  getDefaultDate,
+} from "@/transactions/workspace/helpers";
 import type { AccountWithBalance } from "@/accounts/types";
 import ConstrainedContent from "@/framework/view/ConstrainedContent";
 import CreateAccountTransactionForm from "@/transactions/workspace/account/CreateAccountTransactionForm";
@@ -16,9 +20,9 @@ import type { FundGoalWithProgress } from "@/fund-goals/types";
 import type { FundWithBalance } from "@/funds/types";
 import { LocationProvider } from "@/locations/LocationProvider";
 import PageLayout from "@/framework/view/PageLayout";
+import type { RepeatedTransaction } from "@/transactions/workspace/account/lastTimeHelpers";
 import SegmentedControl from "@/framework/view/SegmentedControl";
 import type { TransactionDetails } from "@/transactions/workspace/TransactionForm";
-import { getDefaultAccountingPeriod } from "@/transactions/workspace/helpers";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
 
 /**
@@ -34,6 +38,8 @@ interface CreateTransactionFormProps {
   readonly fundSuggestions: LocationFundSuggestion[];
   readonly redirectUrl: string;
   readonly linkedAccountingPeriodId: string | null;
+  readonly linkedAccountId: string | null;
+  readonly repeated: RepeatedTransaction | null;
 }
 
 /**
@@ -55,6 +61,8 @@ const CreateTransactionForm = function ({
   fundSuggestions,
   redirectUrl,
   linkedAccountingPeriodId,
+  linkedAccountId,
+  repeated,
 }: CreateTransactionFormProps): JSX.Element | null {
   const canWrite = useWriteAccess();
   const [kind, setKind] = useState<TransactionKind>("account");
@@ -70,6 +78,13 @@ const CreateTransactionForm = function ({
     setAccountingPeriod,
     date,
     setDate,
+    // The expected date belongs to the accounting period that the payment was listed in
+    defaultDate: getDefaultDate(
+      accountingPeriod,
+      accountingPeriod?.id === initialAccountingPeriod?.id
+        ? (repeated?.expectedDate ?? null)
+        : null,
+    ),
     note,
     setNote,
     reset: (): void => {
@@ -106,6 +121,8 @@ const CreateTransactionForm = function ({
             fundGoals={fundGoals}
             expectedIncomeSources={expectedIncomeSources}
             fundSuggestions={fundSuggestions}
+            linkedAccountId={linkedAccountId}
+            repeated={repeated}
             redirectUrl={redirectUrl}
             details={details}
           />

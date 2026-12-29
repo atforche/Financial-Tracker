@@ -15,14 +15,11 @@ import {
   useState,
 } from "react";
 import dayjs, { type Dayjs } from "dayjs";
-import {
-  getDefaultDate,
-  redirectWithSelectedTransaction,
-} from "@/transactions/workspace/helpers";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import type { TransactionDetails } from "@/transactions/workspace/TransactionForm";
 import createTransaction from "@/transactions/workspace/createTransaction";
 import { focusFirstEntryControl } from "@/framework/forms/focusFirstEntryControl";
+import { redirectWithSelectedTransaction } from "@/transactions/workspace/helpers";
 import updateTransaction from "@/transactions/workspace/updateTransaction";
 import { useRouter } from "next/navigation";
 import useTransactionPreview from "@/transactions/workspace/useTransactionPreview";
@@ -90,8 +87,7 @@ const useCreateTransactionEditor = function ({
     }
   }, [redirectUrl, router, state]);
 
-  const { accountingPeriod, date, note } = details;
-  const defaultDate = getDefaultDate(accountingPeriod);
+  const { accountingPeriod, date, defaultDate, note } = details;
   const request = buildRequest(accountingPeriod, date, defaultDate, note);
   const { preview, isPreviewStale } = useTransactionPreview(
     request === null ? null : { transactionId: null, request },

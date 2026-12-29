@@ -102,6 +102,7 @@ const PeriodAccountDetailPage = async function ({
           events={detail.events}
           addTransactionHref={transactionRoutes.workspaceCreate({
             accountingPeriodIds: [period.id],
+            accountIds: [accountId],
             returnUrl: currentUrl,
           })}
           isOpen={period.isOpen}

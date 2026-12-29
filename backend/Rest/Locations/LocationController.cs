@@ -42,6 +42,20 @@ public sealed class LocationController(
         Ok((await locationQueryService.GetFundSuggestionsAsync(cancellationToken)).Select(locationConverter.ToModel).ToList());
 
     /// <summary>
+    /// Gets the payments that an Accounting Period will likely have but that aren't entered yet, earliest first.
+    /// </summary>
+    [HttpGet("usual-spending")]
+    [ProducesResponseType(typeof(IReadOnlyCollection<UsualSpendingModel>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IReadOnlyCollection<UsualSpendingModel>>> GetUsualSpendingAsync(
+        [FromQuery] Guid accountingPeriodId,
+        CancellationToken cancellationToken)
+    {
+        IReadOnlyCollection<UsualSpending>? spending = await locationQueryService.GetUsualSpendingAsync(accountingPeriodId, cancellationToken);
+        return spending == null ? NotFound() : Ok(spending.Select(locationConverter.ToModel).ToList());
+    }
+
+    /// <summary>
     /// Retrieves the Locations' activity over a date range, most spent first by default.
     /// </summary>
     [HttpGet("date-range")]
