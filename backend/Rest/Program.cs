@@ -103,7 +103,7 @@ _ = builder.Services.AddRateLimiter(options =>
             || HttpMethods.IsOptions(context.Request.Method);
         // Previews never persist anything, so they get their own budget rather than consuming the one that
         // real saves need. They briefly write and roll back, so that budget is lower than the read budget.
-        int permitLimit = isReadRequest ? 120 : IsTransactionPreviewRequest(context.Request) ? 60 : 30;
+        int permitLimit = isReadRequest ? 300 : IsTransactionPreviewRequest(context.Request) ? 60 : 30;
         string subject = context.User.FindFirst("sub")?.Value
             ?? context.Connection.RemoteIpAddress?.ToString()
             ?? "unknown";

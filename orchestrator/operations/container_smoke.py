@@ -30,6 +30,8 @@ from .migrator import run_migrator
 SMOKE_TEST_SUBJECT = "container-smoke-test"
 SMOKE_TEST_EMAIL = "container-smoke-test@example.test"
 SMOKE_TEST_STANDARD_SUBJECT = "container-smoke-standard"
+# The transaction browser tests make many requests, which are limited per user, so they take turns with these users.
+SMOKE_TEST_TRANSACTION_SUBJECTS = "container-smoke-editor-1,container-smoke-editor-2"
 
 
 def prepare_smoke_test_database(
@@ -58,6 +60,7 @@ def prepare_smoke_test_database(
             "DEVELOPMENT_AUTH_SUBJECT": SMOKE_TEST_STANDARD_SUBJECT,
             "DEVELOPMENT_AUTH_EMAIL": "container-smoke-standard@example.test",
             "DEVELOPMENT_AUTH_ROLE": "Standard",
+            "DEVELOPMENT_AUTH_ADDITIONAL_SUBJECTS": SMOKE_TEST_TRANSACTION_SUBJECTS,
         },
         runner=runner,
     )
@@ -151,7 +154,8 @@ class ContainerSmokeTest:
                         "--env",
                         f"DEVELOPMENT_AUTH_SUBJECT={SMOKE_TEST_SUBJECT}",
                         "--env",
-                        f"DEVELOPMENT_AUTH_ADDITIONAL_SUBJECTS={SMOKE_TEST_STANDARD_SUBJECT}",
+                        "DEVELOPMENT_AUTH_ADDITIONAL_SUBJECTS="
+                        f"{SMOKE_TEST_STANDARD_SUBJECT},{SMOKE_TEST_TRANSACTION_SUBJECTS}",
                         "--env",
                         "GOOGLE_CLIENT_ID=container-smoke-test",
                         self.backend_image,
@@ -191,7 +195,8 @@ class ContainerSmokeTest:
                         "--env",
                         f"DEVELOPMENT_AUTH_SUBJECT={SMOKE_TEST_SUBJECT}",
                         "--env",
-                        f"DEVELOPMENT_AUTH_ADDITIONAL_SUBJECTS={SMOKE_TEST_STANDARD_SUBJECT}",
+                        "DEVELOPMENT_AUTH_ADDITIONAL_SUBJECTS="
+                        f"{SMOKE_TEST_STANDARD_SUBJECT},{SMOKE_TEST_TRANSACTION_SUBJECTS}",
                         "--env",
                         "GOOGLE_CLIENT_ID=container-smoke-test",
                         "--env",
@@ -208,7 +213,11 @@ class ContainerSmokeTest:
                 self.wait_for_container_health(frontend)
                 self.verify_frontend_session_and_api_flow(frontend_port)
                 self.verify_frontend_sign_in_outage(frontend_port, backend)
-                self.run_playwright_e2e(frontend_port, f"{identifier}{identifier}")
+                self.run_playwright_e2e(
+                    frontend_port,
+                    self.get_published_port(backend, 8080),
+                    f"{identifier}{identifier}",
+                )
             except Exception:
                 self.print_container_logs(backend)
                 self.print_container_logs(frontend)
@@ -361,10 +370,16 @@ class ContainerSmokeTest:
             self.run_docker(["start", backend])
             self.wait_for_container_health(backend)
 
-    def run_playwright_e2e(self, frontend_port: int, auth_secret: str) -> None:
+    def run_playwright_e2e(
+        self, frontend_port: int, backend_port: int, auth_secret: str
+    ) -> None:
         environment = os.environ.copy()
         environment["E2E_BASE_URL"] = f"http://localhost:{frontend_port}"
+        environment["E2E_API_URL"] = f"http://127.0.0.1:{backend_port}"
         environment["E2E_AUTH_SECRET"] = auth_secret
+        environment["E2E_ADMINISTRATOR_SUBJECT"] = SMOKE_TEST_SUBJECT
+        environment["E2E_STANDARD_SUBJECT"] = SMOKE_TEST_STANDARD_SUBJECT
+        environment["E2E_TRANSACTION_SUBJECTS"] = SMOKE_TEST_TRANSACTION_SUBJECTS
         self.runner.run(
             ["npm", "run", "test:e2e", "--", "--config", "e2e/playwright.config.ts"],
             cwd=self.paths.frontend,
