@@ -24,10 +24,13 @@ const getDefaultAccountingPeriod = function (
 };
 
 /**
- * Gets the default date from an accounting period: today during the period's own month, or otherwise its first day.
+ * Gets the default date from an accounting period: today during the period's own month, or otherwise its first day. A
+ * payment with an expected date uses that instead, except that it isn't dated later than today during that month.
  */
 const getDefaultDate = function (
   accountingPeriod: AccountingPeriod | null,
+  expectedDate: string | null = null,
+  today: Dayjs = dayjs().startOf("day"),
 ): Dayjs | null {
   if (accountingPeriod === null) {
     return null;
@@ -35,8 +38,12 @@ const getDefaultDate = function (
   const firstDay = dayjs(
     `${accountingPeriod.year}-${accountingPeriod.month}-01`,
   );
-  const today = dayjs().startOf("day");
-  return today.isSame(firstDay, "month") ? today : firstDay;
+  const isThisMonth = today.isSame(firstDay, "month");
+  const expected = dayjs(expectedDate);
+  if (expected.isValid() && !(isThisMonth && expected.isAfter(today))) {
+    return expected;
+  }
+  return isThisMonth ? today : firstDay;
 };
 
 /**

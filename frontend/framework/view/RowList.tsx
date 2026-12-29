@@ -28,6 +28,11 @@ interface RowListItem {
   readonly tag?: string;
 
   /**
+   * Shown in place of the row's arrow when the link does something other than open the item.
+   */
+  readonly icon?: ReactNode;
+
+  /**
    * Icon button shown in place of the row's arrow. It overlays the link, since a link can't contain a button.
    */
   readonly action?: ReactNode;
@@ -131,14 +136,16 @@ const RowList = function ({
               {row.value}
             </Typography>
             <Box sx={{ gridArea: "chevron", display: "flex" }}>
-              <ChevronRight
-                fontSize="small"
-                color="action"
-                // Still takes its space behind an action, so the columns line up with other rows
-                sx={{
-                  visibility: row.action === undefined ? "visible" : "hidden",
-                }}
-              />
+              {row.icon ?? (
+                <ChevronRight
+                  fontSize="small"
+                  color="action"
+                  // Still takes its space behind an action, so the columns line up with other rows
+                  sx={{
+                    visibility: row.action === undefined ? "visible" : "hidden",
+                  }}
+                />
+              )}
             </Box>
           </ButtonBase>
           {row.action === undefined ? null : (

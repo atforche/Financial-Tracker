@@ -626,6 +626,93 @@ test("a transaction is posted from the account page and unposted from its own", 
   expect(await getBalances(checking.id)).toEqual(before);
 });
 
+test("the last transaction at a location is offered when its amount repeats", async ({
+  page,
+}) => {
+  const { checking, brokerage, dining, suffix } = await getTestData();
+  const location = `Gym ${suffix}`;
+  const destination = { location: { newLocationName: location } };
+  await createSpending(checking, destination, dining, 45);
+  await createSpending(checking, destination, dining, 45);
+  await openPage(page, "/transactions/workspace/create");
+  const offer = page.getByRole("button", { name: "Use these details" });
+  await choose(page, "To", location);
+  await expect(page.getByText(/^Last time: .*45\.00 from /u)).toContainText(
+    checking.name,
+  );
+  await offer.click();
+  await expect(offer).toHaveCount(0);
+  await expectFunds(page, [dining.name]);
+  expect(await save(page, "Create")).toMatchObject({
+    transactionType: "Spending",
+    amount: 45,
+    source: { account: { account: { id: checking.id }, isPosted: false } },
+    destinations: [
+      {
+        location: { name: location },
+        fundAssignments: [{ fund: { id: dining.id }, amount: 45 }],
+      },
+    ],
+  });
+
+  // Entering an amount first means there is something to lose
+  await openPage(page, "/transactions/workspace/create");
+  await choose(page, "From", brokerage.name);
+  await choose(page, "To", location);
+  await expect(page.getByText(/^Last time: .*45\.00$/u)).toBeVisible();
+  await enterAmount(page, "Amount", "50");
+  await expect(offer).toHaveCount(0);
+});
+
+test("adding a transaction from an account's page moves money from that account", async ({
+  page,
+}) => {
+  const { checking } = await getTestData();
+  await openPage(page, `/accounts/workspace/${checking.id}`);
+  await page.getByRole("link", { name: "Add transaction" }).click();
+  const from = page.getByRole("combobox", { name: "From", exact: true });
+  await expect(from).toHaveValue(checking.name);
+});
+
+test("entering a usual payment starts from last time's details", async ({
+  page,
+}) => {
+  const { checking, dining, groceries, market, suffix } = await getTestData();
+  const location = `Power ${suffix}`;
+  const { id, date } = await createSpending(
+    checking,
+    { location: { newLocationName: location } },
+    dining,
+    62,
+  );
+  const url = `/transactions/workspace/create?repeatTransactionId=${id}&repeatDate=${date}`;
+  const amount = page.getByRole("textbox", { name: "Amount", exact: true });
+  await openPage(page, `${url}&repeatAmount=true`);
+  await expect(amount).toHaveValue(/62\.00/u);
+  await expectFunds(page, [dining.name]);
+  await choose(page, "To", market);
+  await expectFunds(page, [groceries.name]);
+
+  // An amount that changes is left for the user, with last time's for reference
+  await openPage(page, `${url}&repeatAmount=false`);
+  await expect(page.getByText(/^Last time: .*62\.00/u)).toBeVisible();
+  await expect(amount).not.toHaveValue(/62/u);
+  await expectFunds(page, [dining.name]);
+  await enterAmount(page, "Amount", "70");
+  expect(await save(page, "Create")).toMatchObject({
+    transactionType: "Spending",
+    amount: 70,
+    date,
+    source: { account: { account: { id: checking.id }, isPosted: false } },
+    destinations: [
+      {
+        location: { name: location },
+        fundAssignments: [{ fund: { id: dining.id }, amount: 70 }],
+      },
+    ],
+  });
+});
+
 test("deleting a transaction removes it from the balances", async ({
   page,
 }) => {

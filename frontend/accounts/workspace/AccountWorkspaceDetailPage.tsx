@@ -13,12 +13,14 @@ import BalanceTrendChart from "@/framework/charts/BalanceTrendChart";
 import EntityHistoryLayout from "@/balance-events/EntityHistoryLayout";
 import EntityTransactionList from "@/balance-events/EntityTransactionList";
 import type { JSX } from "react";
+import UsualSpendingList from "@/locations/UsualSpendingList";
 import accountingPeriodRoutes from "@/accounting-periods/routes";
 import { buildBalanceTrendChartPoints } from "@/framework/charts/balanceTrendHelpers";
 import createApiClient from "@/framework/data/createApiClient";
 import { getCurrencyDifference } from "@/framework/currencyHelpers";
 import getDateSummary from "@/balance-events/getDateSummary";
 import getDetailViewParams from "@/balance-events/getDetailViewParams";
+import getUsualSpendingByPeriod from "@/accounts/workspace/getUsualSpendingByPeriod";
 import { isDebtAccountType } from "@/accounts/helpers";
 import isEntityId from "@/framework/data/isEntityId";
 import { redirect } from "next/navigation";
@@ -56,7 +58,7 @@ const AccountWorkspaceDetailPage = async function ({
   }
   const apiClient = await createApiClient();
   // Only the By Period view needs the accounting periods
-  const [periodsResponse, accountsResponse] = await Promise.all([
+  const [periodsResponse, accountsResponse, usualSpending] = await Promise.all([
     resolvedSearchParams.tab === periodTab
       ? apiClient.GET("/accounting-periods", {
           params: {
@@ -67,6 +69,8 @@ const AccountWorkspaceDetailPage = async function ({
     apiClient.GET("/accounts/with-balances", {
       params: { query: { "Filter.Ids": [accountId] } },
     }),
+    // Only the By Period view doesn't list transactions
+    resolvedSearchParams.tab === periodTab ? [] : getUsualSpendingByPeriod(),
   ]);
   const periods =
     periodsResponse === null
@@ -343,7 +347,16 @@ const AccountWorkspaceDetailPage = async function ({
             accountIds: [account.id],
             returnUrl: currentUrl,
           })}
-        />
+        >
+          {usualSpending.map(({ accountingPeriod, items }) => (
+            <UsualSpendingList
+              key={accountingPeriod.id}
+              accountingPeriod={accountingPeriod}
+              items={items.filter((item) => item.accountId === account.id)}
+              returnUrl={currentUrl}
+            />
+          ))}
+        </EntityTransactionList>
       ) : null}
     </EntityHistoryLayout>
   );

@@ -1,5 +1,6 @@
 import {
   getLocationFundSuggestions,
+  getTransactionById,
   getTransactionWorkspaceReferenceData,
 } from "@/transactions/workspace/getTransactionWorkspaceData";
 import CreateTransactionForm from "@/transactions/workspace/CreateTransactionForm";
@@ -7,7 +8,9 @@ import type { JSX } from "react";
 import PageLayout from "@/framework/view/PageLayout";
 import TransactionWorkspacePageHeader from "@/transactions/workspace/TransactionWorkspacePageHeader";
 import type { TransactionWorkspaceSearchParams } from "@/transactions/workspace/TransactionWorkspace";
+import { asAccountTransaction } from "@/transactions/types";
 import getTransactionPageBackLink from "@/transactions/workspace/getTransactionPageBackLink";
+import isEntityId from "@/framework/data/isEntityId";
 import routes from "@/transactions/routes";
 import { toRepeatedSearchParams } from "@/framework/routes/helpers";
 
@@ -27,6 +30,14 @@ const TransactionWorkspaceCreatePage = async function ({
   const resolvedSearchParams = await searchParams;
   const workspaceSearchParams = { ...resolvedSearchParams };
   delete workspaceSearchParams.selectedTransactionId;
+  delete workspaceSearchParams.repeatTransactionId;
+  delete workspaceSearchParams.repeatAmount;
+  delete workspaceSearchParams.repeatDate;
+  const {
+    repeatTransactionId = "",
+    repeatAmount,
+    repeatDate,
+  } = resolvedSearchParams;
   const { returnUrl } = workspaceSearchParams;
   const [
     {
@@ -38,15 +49,26 @@ const TransactionWorkspaceCreatePage = async function ({
       locations,
     },
     fundSuggestions,
+    repeatedTransaction,
   ] = await Promise.all([
     getTransactionWorkspaceReferenceData(),
     getLocationFundSuggestions(),
+    isEntityId(repeatTransactionId)
+      ? getTransactionById(repeatTransactionId)
+      : null,
   ]);
 
   const linkedPeriodIds = toRepeatedSearchParams(
     workspaceSearchParams.accountingPeriodIds,
   );
+  const linkedAccountIds = toRepeatedSearchParams(
+    workspaceSearchParams.accountIds,
+  );
   const workspaceUrl = routes.workspace(workspaceSearchParams);
+  const repeatedAccountTransaction =
+    repeatedTransaction === null
+      ? null
+      : asAccountTransaction(repeatedTransaction);
   const back = getTransactionPageBackLink(returnUrl, workspaceUrl);
 
   return (
@@ -67,6 +89,18 @@ const TransactionWorkspaceCreatePage = async function ({
         redirectUrl={workspaceUrl}
         linkedAccountingPeriodId={
           linkedPeriodIds.length === 1 ? (linkedPeriodIds[0] ?? null) : null
+        }
+        linkedAccountId={
+          linkedAccountIds.length === 1 ? (linkedAccountIds[0] ?? null) : null
+        }
+        repeated={
+          repeatedAccountTransaction === null
+            ? null
+            : {
+                transaction: repeatedAccountTransaction,
+                keepsAmount: repeatAmount === "true",
+                expectedDate: repeatDate ?? null,
+              }
         }
       />
     </PageLayout>

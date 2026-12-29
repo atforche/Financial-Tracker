@@ -17,10 +17,12 @@ import PageLayout from "@/framework/view/PageLayout";
 import PeriodEntityStatus from "@/accounting-periods/workspace/periodEntityStatus";
 import SignedChange from "@/framework/view/SignedChange";
 import UrlTabs from "@/framework/view/UrlTabs";
+import UsualSpendingList from "@/locations/UsualSpendingList";
 import createApiClient from "@/framework/data/createApiClient";
 import { expectedIncomeSourcesId } from "@/accounting-periods/workspace/helpers";
 import fillHeightSx from "@/framework/view/fillHeightSx";
 import getPeriodAttention from "@/accounting-periods/workspace/getPeriodAttention";
+import getUsualSpending from "@/locations/getUsualSpending";
 import { isDebtAccountType } from "@/accounts/helpers";
 import parseEnumValue from "@/framework/data/parseEnumValue";
 import { redirect } from "next/navigation";
@@ -77,6 +79,7 @@ const AccountingPeriodWorkspaceDetailPage = async function ({
   );
   const period = detail.accountingPeriod;
   const currentUrl = routes.workspaceDetail(period.id, resolvedSearchParams);
+  const usualSpending = await getUsualSpending(period);
 
   return (
     <PageLayout>
@@ -118,6 +121,12 @@ const AccountingPeriodWorkspaceDetailPage = async function ({
                     detail,
                     resolvedSearchParams.returnUrl,
                   )}
+                />
+                <UsualSpendingList
+                  accountingPeriod={period}
+                  items={usualSpending}
+                  isCard
+                  returnUrl={currentUrl}
                 />
                 <Box
                   sx={{

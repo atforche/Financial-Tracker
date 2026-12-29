@@ -139,6 +139,26 @@ public sealed class LocationQueryRepository(DatabaseContext databaseContext) : I
             .ToList();
 
     /// <inheritdoc/>
+    public async Task<IReadOnlyCollection<LocationPayment>> GetPaymentsAsync(
+        IReadOnlyCollection<AccountingPeriodId> accountingPeriodIds,
+        CancellationToken cancellationToken = default) =>
+        await ApplyScope(new LocationFlowScope(null, null, accountingPeriodIds, null)).OfType<AccountTransaction>()
+            .Where(transaction => transaction.Source.Account != null)
+            .SelectMany(transaction => transaction.Destinations, (transaction, destination) => new { transaction, destination })
+            .Where(item => item.destination.Location != null)
+            .Select(item => new LocationPayment(
+                item.destination.Location!.Id,
+                item.destination.Location.Name,
+                item.transaction.Source.Account!.Id,
+                item.transaction.Source.Account.Name,
+                item.transaction.Id,
+                item.transaction.AccountingPeriodId,
+                item.transaction.Date,
+                item.destination.Amount,
+                item.transaction.Destinations.Count))
+            .ToListAsync(cancellationToken);
+
+    /// <inheritdoc/>
     public async Task<IReadOnlyDictionary<FundId, DateOnly>> GetFundStartDatesAsync(CancellationToken cancellationToken = default) =>
         await databaseContext.Funds.AsNoTracking()
             .Join(

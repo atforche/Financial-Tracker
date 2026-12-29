@@ -1,6 +1,11 @@
 "use client";
 
 import {
+  type AccountTransaction,
+  TransactionType,
+  asAccountTransaction,
+} from "@/transactions/types";
+import {
   type AccountTransactionDestinationDraft,
   type AccountTransactionDraft,
   IncomingMoney,
@@ -20,7 +25,10 @@ import {
   type FundAssignmentDraft,
   getRemainingContributions,
 } from "@/funds/assignmentPlanner/helpers";
-import { TransactionType, asAccountTransaction } from "@/transactions/types";
+import {
+  applyLastTime,
+  describeLastTime,
+} from "@/transactions/workspace/account/lastTimeHelpers";
 import AccountTransactionDestinationFrame from "@/transactions/workspace/account/AccountTransactionDestinationFrame";
 import AccountTransactionSourceFrame from "@/transactions/workspace/account/AccountTransactionSourceFrame";
 import type { AccountWithBalance } from "@/accounts/types";
@@ -31,6 +39,7 @@ import ExpectedIncomeSourceEntryField from "@/transactions/workspace/account/Exp
 import type { FundGoalWithProgress } from "@/fund-goals/types";
 import type { FundWithBalance } from "@/funds/types";
 import IncomeItemSection from "@/transactions/workspace/account/IncomeItemSection";
+import LastTimeOffer from "@/transactions/workspace/account/LastTimeOffer";
 import SegmentedControl from "@/framework/view/SegmentedControl";
 import type { TransactionEditorFormProps } from "@/transactions/workspace/useTransactionEditor";
 import TransactionForm from "@/transactions/workspace/TransactionForm";
@@ -56,6 +65,16 @@ type AccountTransactionFormProps<RequestPayload> =
      * Saved assignments that already count toward Fund Goals and that saving this form replaces.
      */
     readonly replacedFundAssignments?: readonly FundAssignmentDraft[];
+
+    /**
+     * The last transaction at the chosen location, when it is worth offering to repeat.
+     */
+    readonly lastTime?: AccountTransaction | null;
+
+    /**
+     * The transaction that the form was filled in from, when its amount was left for the user to enter.
+     */
+    readonly repeatedWithoutAmount?: AccountTransaction | null;
   };
 
 const noFundAssignments: readonly FundAssignmentDraft[] = [];
@@ -73,6 +92,8 @@ const AccountTransactionForm = function <RequestPayload>({
   setDraft,
   resolved,
   replacedFundAssignments = noFundAssignments,
+  lastTime = null,
+  repeatedWithoutAmount = null,
   preview,
   isPreviewStale,
   ...formProps
@@ -131,6 +152,24 @@ const AccountTransactionForm = function <RequestPayload>({
     changeDraft((current) => changeDestination(current, index, changes));
   };
 
+  const lastTimeOffer =
+    lastTime === null ? (
+      repeatedWithoutAmount === null ? null : (
+        <LastTimeOffer
+          description={describeLastTime(draft, repeatedWithoutAmount)}
+          onUse={null}
+        />
+      )
+    ) : (
+      <LastTimeOffer
+        description={describeLastTime(draft, lastTime)}
+        onUse={() => {
+          changeDraft((current) => applyLastTime(current, lastTime));
+        }}
+      />
+    );
+  const isFromLocation = draft.source.location !== null;
+
   const sourceFrame = (
     <AccountTransactionSourceFrame
       accounts={accounts}
@@ -149,6 +188,7 @@ const AccountTransactionForm = function <RequestPayload>({
           !arePayDetailsComplete(payDetails))
       }
     >
+      {isFromLocation ? lastTimeOffer : null}
       {resolved.asksIncomingMoney ? (
         <SegmentedControl<IncomingMoney>
           label="What is this money?"
@@ -278,7 +318,9 @@ const AccountTransactionForm = function <RequestPayload>({
           onRemove={destinations.length > 1 ? controls.onRemove : null}
           incomplete={!isDestinationComplete(type, destination)}
           autoFocus={controls.autoFocus}
-        />
+        >
+          {isFromLocation ? null : lastTimeOffer}
+        </AccountTransactionDestinationFrame>
       )}
     />
   );

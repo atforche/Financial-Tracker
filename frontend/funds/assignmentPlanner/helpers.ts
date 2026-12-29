@@ -23,6 +23,11 @@ interface FundAssignmentDraft {
    * Whether the fund follows the location instead of having been chosen by the user.
    */
   readonly isSuggested?: boolean;
+
+  /**
+   * Whether the fund was filled in from the last transaction at the location, so it only applies to that location.
+   */
+  readonly isFromLastTime?: boolean;
 }
 
 /**

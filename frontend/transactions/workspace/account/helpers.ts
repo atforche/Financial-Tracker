@@ -341,16 +341,26 @@ const getAccountTransactionType = function (
 };
 
 /**
- * Forgets that a destination's only spending fund was left blank, so a newly chosen location can suggest one. Keeps any
- * fund the user chose, and any split they started.
+ * Forgets a destination's spending funds that the user didn't choose, so a newly chosen location can suggest one: a
+ * single one left blank, or those filled in from last time at the old location. Keeps any fund the user chose, and any
+ * split they started.
  */
-const clearBlankSpendingFund = function (
+const clearUnchosenSpendingFunds = function (
   destination: AccountTransactionDestinationDraft,
+  oldLocation: LocationDraft | null,
+  newLocation: LocationDraft | null,
 ): AccountTransactionDestinationDraft {
-  const [fundAssignment, ...others] = getExplicitFundAssignments(
+  const fundAssignments = getExplicitFundAssignments(
     destination.spendingFundAssignments,
   );
-  return others.length === 0 && fundAssignment?.fundId === ""
+  const isBlank =
+    fundAssignments.length === 1 && fundAssignments[0]?.fundId === "";
+  const isSameLocation =
+    oldLocation?.id === newLocation?.id &&
+    oldLocation?.name === newLocation?.name;
+  return isBlank ||
+    (!isSameLocation &&
+      fundAssignments.every(({ isFromLastTime }) => isFromLastTime === true))
     ? { ...destination, spendingFundAssignments: [] }
     : destination;
 };
@@ -370,7 +380,13 @@ const changeSource = function (
     destinations:
       location === null
         ? draft.destinations
-        : draft.destinations.map(clearBlankSpendingFund),
+        : draft.destinations.map((destination) =>
+            clearUnchosenSpendingFunds(
+              destination,
+              draft.source.location,
+              location,
+            ),
+          ),
     // A location named like an expected income source replaces the source that was chosen before
     expectedIncomeSourceId:
       findMatchingIncomeSource(location, expectedIncomeSources) === null
@@ -393,7 +409,11 @@ const changeDestination = function (
       currentIndex === index
         ? {
             ...("location" in changes
-              ? clearBlankSpendingFund(destination)
+              ? clearUnchosenSpendingFunds(
+                  destination,
+                  destination.location,
+                  changes.location ?? null,
+                )
               : destination),
             ...changes,
           }

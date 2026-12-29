@@ -1,3 +1,4 @@
+using Domain.AccountingPeriods;
 using Domain.AccountingPeriods.Queries;
 using Domain.Funds;
 
@@ -8,6 +9,7 @@ namespace Domain.Locations.Queries;
 /// </summary>
 public sealed class LocationQueryService(
     ILocationQueryRepository locationQueryRepository,
+    IAccountingPeriodQueryRepository accountingPeriodQueryRepository,
     AccountingPeriodRangeService accountingPeriodRangeService)
 {
     /// <summary>
@@ -25,6 +27,36 @@ public sealed class LocationQueryService(
         return (await locationQueryRepository.GetSpendingAsync(cancellationToken))
             .GroupBy(spending => spending.LocationId)
             .Select(group => LocationFundSuggestion.Create(group.Key, group, fundStartDates))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Gets the payments that an Accounting Period will likely have but that aren't entered yet, earliest first. Returns
+    /// null when the Accounting Period does not exist.
+    /// </summary>
+    public async Task<IReadOnlyCollection<UsualSpending>?> GetUsualSpendingAsync(
+        Guid accountingPeriodId,
+        CancellationToken cancellationToken = default)
+    {
+        AccountingPeriod? accountingPeriod = await accountingPeriodQueryRepository.GetByIdAsync(new(accountingPeriodId), cancellationToken);
+        if (accountingPeriod == null)
+        {
+            return null;
+        }
+        int index = AccountingPeriodRangeResolver.GetChronologicalIndex(accountingPeriod);
+        var earlier = (await accountingPeriodQueryRepository.GetRangeAsync(index - 2, index - 1, cancellationToken))
+            .ToDictionary(AccountingPeriodRangeResolver.GetChronologicalIndex, period => period.Id);
+        if (!earlier.TryGetValue(index - 1, out AccountingPeriodId? lastPeriodId) ||
+            !earlier.TryGetValue(index - 2, out AccountingPeriodId? previousPeriodId))
+        {
+            return [];
+        }
+        return (await locationQueryRepository.GetPaymentsAsync([accountingPeriod.Id, lastPeriodId, previousPeriodId], cancellationToken))
+            .GroupBy(payment => payment.LocationId)
+            .Select(group => UsualSpending.Create(group, accountingPeriod.Id, lastPeriodId, previousPeriodId))
+            .OfType<UsualSpending>()
+            .OrderBy(spending => spending.ExpectedDate)
+            .ThenBy(spending => spending.LastPayment.LocationName)
             .ToList();
     }
 

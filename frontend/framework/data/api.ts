@@ -1246,6 +1246,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/locations/usual-spending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets the payments that an Accounting Period will likely have but that aren't entered yet, earliest first. */
+        get: {
+            parameters: {
+                query?: {
+                    accountingPeriodId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["UsualSpendingModel"][];
+                        "application/json": components["schemas"]["UsualSpendingModel"][];
+                        "text/json": components["schemas"]["UsualSpendingModel"][];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/locations/date-range": {
         parameters: {
             query?: never;
@@ -6218,6 +6269,35 @@ export interface components {
          * @enum {unknown}
          */
         UserStatusModel: UserStatusModel;
+        /** @description API model for a payment that an Accounting Period will likely have but that isn't entered yet. */
+        UsualSpendingModel: {
+            /** @description Location that is usually paid. */
+            location: components["schemas"]["LocationModel"];
+            /**
+             * Format: uuid
+             * @description ID of the Account that paid last time.
+             */
+            accountId: string;
+            /** @description Name of the Account that paid last time. */
+            accountName: string;
+            /**
+             * Format: uuid
+             * @description ID of the last Transaction.
+             */
+            lastTransactionId: string;
+            /**
+             * Format: double
+             * @description Amount of the last Transaction.
+             */
+            lastAmount: number;
+            /** @description True if the last two amounts were the same. */
+            isAmountRepeated: boolean;
+            /**
+             * Format: date
+             * @description Date around which the next payment is expected.
+             */
+            expectedDate: string;
+        };
         ValidationProblemDetails: {
             type?: null | string;
             title?: null | string;

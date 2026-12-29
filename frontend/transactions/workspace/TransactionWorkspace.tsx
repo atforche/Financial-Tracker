@@ -32,6 +32,13 @@ interface TransactionWorkspaceSearchParams {
   page?: number | string | null;
   selectedTransactionId?: string;
   returnUrl?: string;
+
+  /**
+   * A transaction whose details a new one starts with, whether that includes its amount, and when it is expected.
+   */
+  repeatTransactionId?: string;
+  repeatAmount?: string;
+  repeatDate?: string;
 }
 
 /**
