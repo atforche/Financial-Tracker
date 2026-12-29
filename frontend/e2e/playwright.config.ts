@@ -19,6 +19,21 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
+      testIgnore: ["transaction-forms.spec.ts", "mobile-layout.spec.ts"],
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      // Creates an accounting period, after which the other tests could no longer onboard accounts
+      name: "transactions",
+      testMatch: "transaction-forms.spec.ts",
+      dependencies: ["chromium"],
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      // Checks the pages with the records that the other tests leave behind
+      name: "mobile",
+      testMatch: "mobile-layout.spec.ts",
+      dependencies: ["transactions"],
       use: { ...devices["Desktop Chrome"] },
     },
   ],

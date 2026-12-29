@@ -356,6 +356,53 @@ const clearBlankSpendingFund = function (
 };
 
 /**
+ * Changes the source of a draft, along with the answers that depended on the old one.
+ */
+const changeSource = function (
+  draft: AccountTransactionDraft,
+  changes: Partial<TransactionParty>,
+  expectedIncomeSources: readonly ExpectedIncomeSource[],
+): AccountTransactionDraft {
+  const location = changes.location ?? null;
+  return {
+    ...draft,
+    source: { ...draft.source, ...changes },
+    destinations:
+      location === null
+        ? draft.destinations
+        : draft.destinations.map(clearBlankSpendingFund),
+    // A location named like an expected income source replaces the source that was chosen before
+    expectedIncomeSourceId:
+      findMatchingIncomeSource(location, expectedIncomeSources) === null
+        ? draft.expectedIncomeSourceId
+        : undefined,
+  };
+};
+
+/**
+ * Changes one destination of a draft, along with the answers that depended on its old location.
+ */
+const changeDestination = function (
+  draft: AccountTransactionDraft,
+  index: number,
+  changes: Partial<AccountTransactionDestinationDraft>,
+): AccountTransactionDraft {
+  return {
+    ...draft,
+    destinations: draft.destinations.map((destination, currentIndex) =>
+      currentIndex === index
+        ? {
+            ...("location" in changes
+              ? clearBlankSpendingFund(destination)
+              : destination),
+            ...changes,
+          }
+        : destination,
+    ),
+  };
+};
+
+/**
  * Finds which funds are usually used at the location that a destination spends at or gets a refund from.
  */
 const findFundSuggestion = function (
@@ -734,10 +781,10 @@ export {
   buildUpdateRequest,
   createEmptyDestination,
   createEmptyIncomeItem,
-  clearBlankSpendingFund,
+  changeDestination,
+  changeSource,
   createEmptyAccountTransaction,
   createAccountTransactionDraft,
-  findMatchingIncomeSource,
   getNetIncomeAmount,
   getPlannedFundAssignments,
   isChosen,

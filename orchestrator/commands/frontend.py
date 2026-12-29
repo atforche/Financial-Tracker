@@ -9,6 +9,7 @@ from . import (
     frontend_lint,
     frontend_models,
     frontend_playwright_install,
+    frontend_test,
     frontend_typecheck,
 )
 from .common import add_command
@@ -26,6 +27,7 @@ def register(commands: object) -> None:
     add_command(
         commands, "typecheck", "Type-check frontend source", frontend_typecheck.run
     )
+    add_command(commands, "test", "Run frontend logic tests", frontend_test.run)
     add_command(
         commands,
         "install-browser",

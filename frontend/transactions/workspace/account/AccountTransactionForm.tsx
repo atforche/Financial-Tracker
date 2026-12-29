@@ -6,10 +6,10 @@ import {
   IncomingMoney,
   type ResolvedAccountTransaction,
   arePayDetailsComplete,
-  clearBlankSpendingFund,
+  changeDestination,
+  changeSource,
   createEmptyDestination,
   createEmptyIncomeItem,
-  findMatchingIncomeSource,
   getNetIncomeAmount,
   isChosen,
   isDestinationComplete,
@@ -37,7 +37,6 @@ import TransactionForm from "@/transactions/workspace/TransactionForm";
 import TransactionSourceDestinationLayout from "@/transactions/workspace/TransactionSourceDestinationLayout";
 import { formatCurrency } from "@/framework/currencyHelpers";
 import { getTransactionTypeLabel } from "@/transactions/transactionTypeLabels";
-import { isNullOrUndefined } from "@/framework/nullHelpers";
 import useFundBalancesOnDate from "@/funds/useFundBalancesOnDate";
 
 /**
@@ -129,19 +128,7 @@ const AccountTransactionForm = function <RequestPayload>({
     index: number,
     changes: Partial<AccountTransactionDestinationDraft>,
   ): void {
-    changeDraft((current) => ({
-      ...current,
-      destinations: current.destinations.map((destination, currentIndex) =>
-        currentIndex === index
-          ? {
-              ...("location" in changes
-                ? clearBlankSpendingFund(destination)
-                : destination),
-              ...changes,
-            }
-          : destination,
-      ),
-    }));
+    changeDraft((current) => changeDestination(current, index, changes));
   };
 
   const sourceFrame = (
@@ -149,22 +136,9 @@ const AccountTransactionForm = function <RequestPayload>({
       accounts={accounts}
       source={draft.source}
       onChange={(changes): void => {
-        // A location named like an expected income source replaces the source that was chosen before
-        const isMatchingSource =
-          findMatchingIncomeSource(
-            changes.location ?? null,
-            expectedIncomeSources,
-          ) !== null;
-        changeDraft((current) => ({
-          ...current,
-          source: { ...current.source, ...changes },
-          destinations: isNullOrUndefined(changes.location)
-            ? current.destinations
-            : current.destinations.map(clearBlankSpendingFund),
-          expectedIncomeSourceId: isMatchingSource
-            ? undefined
-            : current.expectedIncomeSourceId,
-        }));
+        changeDraft((current) =>
+          changeSource(current, changes, expectedIncomeSources),
+        );
       }}
       balanceEvent={previewedTransaction?.source.account ?? null}
       incomplete={

@@ -122,7 +122,7 @@ jobs:
         run: python -m orchestrator ci api-contract
 
   frontend-quality:
-    name: Frontend Formatting, Linting, and Types
+    name: Frontend Formatting, Linting, Types, and Tests
     needs: changes
     if: needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
@@ -137,7 +137,7 @@ jobs:
           node-cache: npm
           node-cache-dependency-path: frontend/package-lock.json
 
-      - name: Format, Lint, and Type-Check Frontend
+      - name: Format, Lint, Type-Check, and Test Frontend
         run: python -m orchestrator ci frontend
 
   dependency-verification:

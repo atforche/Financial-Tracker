@@ -186,6 +186,7 @@ All repository operations are available through the `ft` command. Run
 | `ft backend test` | Run backend tests |
 | `ft backend create-migration <name>` | Create a database migration |
 | `ft frontend build` | Build the Next.js application |
+| `ft frontend test` | Run frontend logic tests, which need no browser |
 | `ft frontend install-browser` | Install Chromium for frontend end-to-end tests |
 | `ft ci run` | Run the complete repository verification pipeline |
 | `ft security scan-dependencies` | Scan application dependencies |
@@ -226,10 +227,11 @@ release, deployment, and backups:
 
 - [`Verification`](.github/workflows/verification.yml) runs on pull requests.
   Each job runs only when the paths it covers change: Python checks, backend
-  formatting, build, tests, and API contract, frontend formatting, linting, and
-  types, dependency scanning, and container smoke tests. Images are scanned only
-  when their Dockerfiles or dependencies change. Branch protection should require
-  the `Verification Passed` check, which also passes when jobs are skipped.
+  formatting, build, tests, and API contract, frontend formatting, linting,
+  types, and tests, dependency scanning, and container smoke tests. Images are
+  scanned only when their Dockerfiles or dependencies change. Branch protection
+  should require the `Verification Passed` check, which also passes when jobs
+  are skipped.
 - [`Security Scan`](.github/workflows/security-scan.yml) scans dependencies and
   container images nightly, so newly published vulnerabilities surface without
   blocking unrelated pull requests.

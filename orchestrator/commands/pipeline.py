@@ -19,6 +19,7 @@ from . import (
     frontend_lint,
     frontend_models,
     frontend_playwright_install,
+    frontend_test,
     frontend_typecheck,
     python_format,
     python_install,
@@ -77,6 +78,7 @@ def frontend(context: Context, _args: Namespace) -> int:
             frontend_format.check,
             frontend_lint.run,
             frontend_typecheck.run,
+            frontend_test.run,
         ],
     )
 
@@ -149,7 +151,7 @@ def register(commands: object) -> None:
     add_command(
         commands,
         "frontend",
-        "Install, format-check, lint, and type-check the frontend",
+        "Install, format-check, lint, type-check, and test the frontend",
         frontend,
     )
     add_command(

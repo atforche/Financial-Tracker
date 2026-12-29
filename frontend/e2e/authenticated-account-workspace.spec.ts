@@ -1,19 +1,10 @@
-import { type Page, expect, test } from "@playwright/test";
-
-/**
- * Signs in as the local developer from the Account workspace.
- */
-const signInAsLocalDeveloper = async function (page: Page): Promise<void> {
-  await page.goto("/accounts/workspace");
-  await expect(page).toHaveURL(/\/login\?callbackUrl=/u);
-  await page.getByRole("button", { name: "Continue as Administrator" }).click();
-  await expect(page).toHaveURL(/\/accounts\/workspace$/u);
-};
+import { expect, test } from "@playwright/test";
+import { signIn } from "@/e2e/helpers";
 
 test("the browser creates a safe authenticated session and onboards an account", async ({
   page,
 }) => {
-  await signInAsLocalDeveloper(page);
+  await signIn(page, "/accounts/workspace");
   const onboardAccountLink = page.getByRole("link", {
     name: "Onboard Account",
   });
