@@ -1208,6 +1208,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/locations/fund-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets which Fund the next spending at each Location most likely uses, for Locations with any spending. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LocationFundSuggestionModel"][];
+                        "application/json": components["schemas"]["LocationFundSuggestionModel"][];
+                        "text/json": components["schemas"]["LocationFundSuggestionModel"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/locations/date-range": {
         parameters: {
             query?: never;
@@ -5307,6 +5345,26 @@ export interface components {
             accounts: components["schemas"]["LocationPaymentShareModel"][];
             /** @description Funds the Location was paid with, most first. */
             funds: components["schemas"]["LocationPaymentShareModel"][];
+        };
+        /** @description API model for the Funds that spending at a Location usually uses. */
+        LocationFundSuggestionModel: {
+            /**
+             * Format: uuid
+             * @description Location ID.
+             */
+            locationId: string;
+            /**
+             * Format: uuid
+             * @description Fund that the next spending most likely uses, or null when recent spending doesn't agree on one.
+             */
+            suggestedFundId: null | string;
+            /**
+             * Format: date
+             * @description First date that the suggested Fund can be used, or null when there is no limit.
+             */
+            suggestedFundStartDate: null | string;
+            /** @description Funds used by recent spending, latest first. */
+            recentFundIds: string[];
         };
         /** @description Selects an existing Location or explicitly requests a new one. */
         LocationInputModel: {

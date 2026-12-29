@@ -39,6 +39,17 @@ public sealed class LocationConverter
     };
 
     /// <summary>
+    /// Converts a Location's Fund suggestion to its API model.
+    /// </summary>
+    public LocationFundSuggestionModel ToModel(LocationFundSuggestion suggestion) => new()
+    {
+        LocationId = suggestion.LocationId.Value,
+        SuggestedFundId = suggestion.SuggestedFundId?.Value,
+        SuggestedFundStartDate = suggestion.SuggestedFundStartDate,
+        RecentFundIds = suggestion.RecentFundIds.Select(fundId => fundId.Value).ToList(),
+    };
+
+    /// <summary>
     /// Converts a page of Locations to an API collection.
     /// </summary>
     public CollectionModel<LocationModel> ToModel(QueryPage<Location> page) => new()

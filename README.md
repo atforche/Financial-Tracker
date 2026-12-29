@@ -289,9 +289,15 @@ To roll back an instance to its previous healthy release:
 ft deploy rollback --path /srv/financial-tracker
 ```
 
-Rollback restores the previous application release, but it does not undo
-database migrations. Take and verify a backup before deployments that change the
-database schema.
+Rollback restores the previous release together with the database as it was just
+before the latest deployment, which also undoes that deployment's migrations.
+**Anything entered since that deployment is removed from the application.** The
+replaced release and database are kept as the new recovery point, so running
+rollback again returns to them until the next deployment replaces that recovery
+point.
+
+Only one recovery point is kept, on the application host, so still take and
+verify a backup before deployments that change the database schema.
 
 ## Backups
 

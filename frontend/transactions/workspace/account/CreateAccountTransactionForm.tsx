@@ -15,8 +15,8 @@ import type { AccountWithBalance } from "@/accounts/types";
 import type { CreateTransactionRequest } from "@/transactions/types";
 import type { FundGoalWithProgress } from "@/fund-goals/types";
 import type { FundWithBalance } from "@/funds/types";
+import type { LocationFundSuggestion } from "@/locations/types";
 import type { TransactionDetails } from "@/transactions/workspace/TransactionForm";
-import { getUnassignedFund } from "@/funds/helpers";
 import { useCreateTransactionEditor } from "@/transactions/workspace/useTransactionEditor";
 
 /**
@@ -28,6 +28,7 @@ interface CreateAccountTransactionFormProps {
   readonly funds: FundWithBalance[];
   readonly fundGoals: FundGoalWithProgress[];
   readonly expectedIncomeSources: ExpectedIncomeSourcesByPeriod;
+  readonly fundSuggestions: LocationFundSuggestion[];
   readonly redirectUrl: string;
   readonly details: TransactionDetails;
 }
@@ -41,6 +42,7 @@ const CreateAccountTransactionForm = function ({
   funds,
   fundGoals,
   expectedIncomeSources,
+  fundSuggestions,
   redirectUrl,
   details,
 }: CreateAccountTransactionFormProps): JSX.Element {
@@ -49,7 +51,9 @@ const CreateAccountTransactionForm = function ({
     expectedIncomeSources[details.accountingPeriod?.id ?? ""] ?? [];
   const resolved = resolveAccountTransaction(draft, {
     expectedIncomeSources: periodIncomeSources,
-    unassignedFund: getUnassignedFund(funds),
+    funds,
+    fundSuggestions,
+    accountingPeriod: details.accountingPeriod,
   });
   const formProps = useCreateTransactionEditor({
     accountingPeriods,

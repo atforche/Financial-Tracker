@@ -4,7 +4,6 @@ import {
   addFundAssignment as appendFundAssignment,
   createFundAssignmentDraft,
   getEndingBalanceVariance,
-  getExplicitFundAssignments,
   getFullyAssignedFundAssignments,
   getFundOptionSecondaryLabel,
   getSpendingGoalRemainingAmount,
@@ -12,11 +11,11 @@ import {
   sortFundsByRemainingAmount,
   updateFundAssignment,
 } from "@/funds/assignmentPlanner/helpers";
-import { type JSX, useEffect } from "react";
 import BalanceChangeChip from "@/framework/view/BalanceChangeChip";
 import FundAssignmentPlanner from "@/funds/assignmentPlanner/FundAssignmentPlanner";
 import type { FundBalancesOnDate } from "@/funds/useFundBalancesOnDate";
 import type { FundGoalWithProgress } from "@/fund-goals/types";
+import type { JSX } from "react";
 import { Stack } from "@mui/material";
 import { compareCurrencyAmounts } from "@/framework/currencyHelpers";
 import getPostedBalanceChange from "@/balance-events/getPostedBalanceChange";
@@ -30,6 +29,11 @@ interface SpendingFundAssignmentPlannerProps {
   readonly fundGoals: FundGoalWithProgress[];
   readonly fundBalancesOnDate?: FundBalancesOnDate | null;
   readonly fundBalanceEvents?: FundBalanceEvent[];
+
+  /**
+   * The funds to offer first, in order.
+   */
+  readonly recentFundIds?: readonly string[] | undefined;
   readonly totalAmountToAssign: number | null;
   readonly fundAssignments: FundAssignmentDraft[];
   readonly setFundAssignments:
@@ -38,6 +42,7 @@ interface SpendingFundAssignmentPlannerProps {
 }
 
 const emptyFundBalanceEvents: FundBalanceEvent[] = [];
+const noFundIds: readonly string[] = [];
 
 /**
  * Displays the fund assignment planner for spending transactions. Shows each fund's goal change from its
@@ -48,6 +53,7 @@ const SpendingFundAssignmentPlanner = function ({
   fundGoals,
   fundBalancesOnDate = null,
   fundBalanceEvents = emptyFundBalanceEvents,
+  recentFundIds = noFundIds,
   totalAmountToAssign,
   fundAssignments,
   setFundAssignments,
@@ -55,38 +61,20 @@ const SpendingFundAssignmentPlanner = function ({
 }: SpendingFundAssignmentPlannerProps): JSX.Element {
   const unassignedFund = getUnassignedFund(funds);
 
-  const explicitFundAssignments = getExplicitFundAssignments(fundAssignments);
-  useEffect(() => {
-    if (
-      readOnly ||
-      setFundAssignments === null ||
-      explicitFundAssignments.length > 0
-    ) {
-      return;
-    }
-
-    setFundAssignments(
-      appendFundAssignment(
-        unassignedFund,
-        totalAmountToAssign,
-        fundAssignments,
-      ),
-    );
-  }, [
-    explicitFundAssignments.length,
-    fundAssignments,
-    readOnly,
-    setFundAssignments,
-    totalAmountToAssign,
-    unassignedFund,
-  ]);
-
   const plannerFundAssignments = getFullyAssignedFundAssignments(
     totalAmountToAssign,
     fundAssignments,
   );
 
   const sortFunds = function (left: Fund, right: Fund): number {
+    const getRecentOrder = ({ id }: Fund): number =>
+      recentFundIds.includes(id)
+        ? recentFundIds.indexOf(id)
+        : recentFundIds.length;
+    const recentOrder = getRecentOrder(left) - getRecentOrder(right);
+    if (recentOrder !== 0) {
+      return recentOrder;
+    }
     return sortFundsByRemainingAmount(left, right, (fundId: string) =>
       getEndingBalanceVariance(
         fundId,

@@ -21,6 +21,12 @@ type LocationRangeSummary = components["schemas"]["LocationRangeSummaryModel"];
 type LocationDetailRange = components["schemas"]["LocationDetailRangeModel"];
 
 /**
+ * Type representing the funds that spending at a location usually uses.
+ */
+type LocationFundSuggestion =
+  components["schemas"]["LocationFundSuggestionModel"];
+
+/**
  * A draft of a Location being entered in a form.
  */
 interface LocationDraft {
@@ -54,6 +60,7 @@ export {
   type Location,
   type LocationDetailRange,
   type LocationDraft,
+  type LocationFundSuggestion,
   type LocationRangeSummary,
   toLocationDraft,
   toLocationInput,
