@@ -1,22 +1,11 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { createContext, useCallback, useContext, useState } from "react";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import type { Transaction } from "@/transactions/types";
 import { getUnpostedAccountIds } from "@/transactions/postingHelpers";
 import previewTransactionPostings from "@/transactions/workspace/previewTransactionPostings";
-
-/**
- * Delay after the last posting date change before requesting a preview.
- */
-const previewDelayMilliseconds = 300;
+import useDebouncedRequest from "@/framework/data/useDebouncedRequest";
 
 /**
  * Reports the date an account is about to be posted on, or null when it is not being posted.
@@ -46,11 +35,10 @@ const usePostingDateReporter = function (): ReportPostingDate | null {
 };
 
 /**
- * A preview, and the saved transaction and postings it was produced for.
+ * A preview and the saved transaction it was produced for.
  */
 interface PostingPreview {
   readonly transactionKey: string;
-  readonly postingsKey: string;
   readonly transaction: Transaction;
 }
 
@@ -73,7 +61,6 @@ const useTransactionPostingPreview = function (
   const [postingDates, setPostingDates] = useState<
     Readonly<Record<string, string | null>>
   >({});
-  const [latest, setLatest] = useState<PostingPreview | null>(null);
   const postings = getUnpostedAccountIds(transaction).map((accountId) => ({
     accountId,
     date: postingDates[accountId] ?? transaction.date,
@@ -82,36 +69,21 @@ const useTransactionPostingPreview = function (
   const usesTransactionDate = postings.every(
     ({ date }) => date === transaction.date,
   );
-  const latestPostings = useRef(postings);
-
-  useEffect(() => {
-    latestPostings.current = postings;
-  });
-
-  useEffect(() => {
-    if (usesTransactionDate) {
-      return undefined;
-    }
-    let cancelled = false;
-    const timeout = setTimeout(() => {
-      previewTransactionPostings({
+  const { result, isStale } = useDebouncedRequest<PostingPreview>({
+    key: usesTransactionDate ? null : `${transactionKey}|${postingsKey}`,
+    request: async () => {
+      const preview = await previewTransactionPostings({
         transactionId,
-        postings: latestPostings.current,
-      })
-        .then((preview) => {
-          if (!cancelled && preview !== null) {
-            setLatest({ transactionKey, postingsKey, transaction: preview });
-          }
-        })
-        .catch(() => {
-          // The view keeps showing the last balances it previewed.
-        });
-    }, previewDelayMilliseconds);
-    return (): void => {
-      cancelled = true;
-      clearTimeout(timeout);
-    };
-  }, [postingsKey, transactionId, transactionKey, usesTransactionDate]);
+        postings,
+      });
+      return preview === null ? null : { transactionKey, transaction: preview };
+    },
+    keepsLastOnFailure: true,
+  });
+  const latest =
+    !usesTransactionDate && result?.value?.transactionKey === transactionKey
+      ? result.value
+      : null;
 
   const reportPostingDate = useCallback<ReportPostingDate>(
     (accountId, date) => {
@@ -126,14 +98,8 @@ const useTransactionPostingPreview = function (
 
   return {
     reportPostingDate,
-    preview:
-      usesTransactionDate || latest?.transactionKey !== transactionKey
-        ? fullyPostedTransaction
-        : latest.transaction,
-    isPreviewStale:
-      !usesTransactionDate &&
-      (latest?.transactionKey !== transactionKey ||
-        latest.postingsKey !== postingsKey),
+    preview: latest?.transaction ?? fullyPostedTransaction,
+    isPreviewStale: !usesTransactionDate && (latest === null || isStale),
   };
 };
 

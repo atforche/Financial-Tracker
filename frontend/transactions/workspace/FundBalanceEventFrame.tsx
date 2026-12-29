@@ -5,10 +5,11 @@ import type {
   FundBalanceEventDraft,
   FundWithBalance,
 } from "@/funds/types";
-import BalanceChangeChip from "@/framework/view/BalanceChangeChip";
+import BalanceEventChip from "@/balance-events/BalanceEventChip";
 import FundEntryField from "@/funds/FundEntryField";
 import type { JSX } from "react";
 import { createPortal } from "react-dom";
+import getPostedBalanceChange from "@/balance-events/getPostedBalanceChange";
 import { getSelectedTransactionFundDraft } from "@/transactions/workspace/fundBalanceEventDraft";
 import { useRowFooterSlot } from "@/transactions/workspace/EntityAmountRow";
 
@@ -44,21 +45,15 @@ const FundBalanceEventFrame = function ({
   // Balances from before the last edit can belong to a fund that is no longer the one chosen
   const matchingEvent =
     balanceEvent?.fund.id === fund?.fundId ? balanceEvent : null;
-  const previousBalance = matchingEvent?.previousBalance ?? null;
-  const newBalance = matchingEvent?.newBalance ?? null;
 
   const rowFooterSlot = useRowFooterSlot();
   const balanceContent =
-    previousBalance === null || newBalance === null ? null : (
+    getPostedBalanceChange(matchingEvent) === null ? null : (
       <Box
         // Sits closer to the row above than the frame's other content does
         sx={{ marginTop: setFund === null && rowFooterSlot !== null ? -1 : 0 }}
       >
-        <BalanceChangeChip
-          label="Balance"
-          previousValue={previousBalance.postedBalance}
-          newValue={newBalance.postedBalance}
-        />
+        <BalanceEventChip balanceEvent={matchingEvent} />
       </Box>
     );
 

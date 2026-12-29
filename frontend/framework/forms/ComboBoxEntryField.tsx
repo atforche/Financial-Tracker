@@ -6,6 +6,7 @@ import {
   createFilterOptions,
 } from "@mui/material";
 import { type JSX, useEffect, useRef, useState } from "react";
+import type { OptionProps } from "@/framework/forms/OptionProps";
 import ReadOnlyField from "@/framework/forms/ReadOnlyField";
 
 /**
@@ -128,8 +129,12 @@ const ComboBoxEntryField = function <T>({
       filterOptions={(sourceOptions, state) =>
         getFilteredOptions(sourceOptions, state.inputValue)
       }
-      renderOption={(props, option, { inputValue: optionInputValue }) => (
-        <Box component="li" {...props}>
+      renderOption={(
+        { key, ...optionProps }: OptionProps,
+        option,
+        { inputValue: optionInputValue },
+      ) => (
+        <Box component="li" key={key} {...optionProps}>
           <Box sx={{ minWidth: 0 }}>
             {renderOptionLabel(option.label, optionInputValue)}
             {typeof option.secondaryLabel === "string" ? (

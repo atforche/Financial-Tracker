@@ -141,6 +141,7 @@ const isPostingDateValid = function (
 export {
   getPostedTransactionAccounts,
   getPostingDateLimits,
+  getTransactionAccountBalanceEvents,
   getUnpostedAccountIds,
   isPostingDateValid,
 };
