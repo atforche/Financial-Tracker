@@ -5,6 +5,7 @@ import {
   createFundAssignmentDraft,
   getEndingBalanceVariance,
   getExplicitFundAssignments,
+  getFullyAssignedFundAssignments,
   getFundOptionSecondaryLabel,
   getSpendingGoalRemainingAmount,
   deleteFundAssignment as removeFundAssignment,
@@ -18,6 +19,7 @@ import type { FundBalancesOnDate } from "@/funds/useFundBalancesOnDate";
 import type { FundGoalWithProgress } from "@/fund-goals/types";
 import { Stack } from "@mui/material";
 import { compareCurrencyAmounts } from "@/framework/currencyHelpers";
+import getPostedBalanceChange from "@/balance-events/getPostedBalanceChange";
 import { getUnassignedFund } from "@/funds/helpers";
 
 /**
@@ -79,16 +81,10 @@ const SpendingFundAssignmentPlanner = function ({
     unassignedFund,
   ]);
 
-  const [singleExplicitAssignment] = explicitFundAssignments;
-  const plannerFundAssignments =
-    singleExplicitAssignment !== undefined &&
-    explicitFundAssignments.length === 1 &&
-    totalAmountToAssign !== null
-      ? explicitFundAssignments.map((assignment) => ({
-          ...assignment,
-          amount: totalAmountToAssign,
-        }))
-      : explicitFundAssignments;
+  const plannerFundAssignments = getFullyAssignedFundAssignments(
+    totalAmountToAssign,
+    fundAssignments,
+  );
 
   const sortFunds = function (left: Fund, right: Fund): number {
     return sortFundsByRemainingAmount(left, right, (fundId: string) =>
@@ -105,7 +101,7 @@ const SpendingFundAssignmentPlanner = function ({
       appendFundAssignment(
         unassignedFund,
         totalAmountToAssign,
-        fundAssignments,
+        plannerFundAssignments,
         false,
       ),
     );
@@ -167,15 +163,14 @@ const SpendingFundAssignmentPlanner = function ({
     const balanceEvent = fundBalanceEvents.find(
       (candidate) => candidate.fund.id === assignment.fundId,
     );
-    const previousBalance = balanceEvent?.previousBalance ?? null;
-    const newBalance = balanceEvent?.newBalance ?? null;
-    if (previousBalance === null || newBalance === null) {
+    const balanceChange = getPostedBalanceChange(balanceEvent);
+    if (balanceChange === null) {
       return null;
     }
     const newGoalAmount = getSpendingGoalRemainingAmount(
       assignment.fundId,
       fundGoals,
-      newBalance.postedBalance,
+      balanceChange.newValue,
     );
     return (
       <Stack direction={{ xs: "column", sm: "row" }} spacing={1} useFlexGap>
@@ -184,7 +179,7 @@ const SpendingFundAssignmentPlanner = function ({
           previousValue={getSpendingGoalRemainingAmount(
             assignment.fundId,
             fundGoals,
-            previousBalance.postedBalance,
+            balanceChange.previousValue,
           )}
           newValue={newGoalAmount}
           color={

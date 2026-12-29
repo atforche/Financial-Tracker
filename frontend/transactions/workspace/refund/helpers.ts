@@ -11,6 +11,10 @@ import type {
   UpdateTransactionRequest,
 } from "@/transactions/types";
 import {
+  type FundAssignmentDraft,
+  getFullyAssignedFundAssignments,
+} from "@/funds/assignmentPlanner/helpers";
+import {
   type LocationDraft,
   toLocationDraft,
   toLocationInput,
@@ -21,18 +25,14 @@ import {
   getCurrencyTotal,
 } from "@/framework/currencyHelpers";
 import {
-  hasIncompleteFundAssignments,
-  isUnassignedFund,
-} from "@/funds/helpers";
-import {
   validateDetails,
   validateSummary,
 } from "@/transactions/workspace/helpers";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import type { Dayjs } from "dayjs";
-import type { FundAssignmentDraft } from "@/funds/assignmentPlanner/helpers";
 import type { FundBalanceEvent } from "@/funds/types";
 import { getTransactionAccountDraftFromTransactionAccount } from "@/transactions/workspace/accountBalanceEventDraft";
+import { hasIncompleteFundAssignments } from "@/funds/helpers";
 import { isTrackedAccountType } from "@/accounts/helpers";
 
 /**
@@ -85,14 +85,14 @@ const createEmptyDestination = function (): RefundDestinationDraft {
  * Validates the fund assignments for a refund source.
  */
 const validateFundAssignments = function (source: RefundSourceDraft): boolean {
+  const fundAssignments = getFullyAssignedFundAssignments(
+    source.amount,
+    source.fundAssignments,
+  );
   return (
-    !hasIncompleteFundAssignments(source.fundAssignments) &&
+    !hasIncompleteFundAssignments(fundAssignments) &&
     getCurrencyDifference(
-      getCurrencyTotal(
-        source.fundAssignments
-          .filter((item) => !isUnassignedFund(item.fundName))
-          .map((item) => item.amount),
-      ),
+      getCurrencyTotal(fundAssignments.map(({ amount }) => amount)),
       source.amount ?? 0,
     ) === 0
   );
@@ -170,9 +170,10 @@ const buildRequestFields = function (
       location:
         source.account === null ? toLocationInput(source.location) : null,
       amount: source.amount ?? 0,
-      fundAssignments: source.fundAssignments
-        .filter((item) => !isUnassignedFund(item.fundName))
-        .map((item) => ({ fundId: item.fundId, amount: item.amount })),
+      fundAssignments: getFullyAssignedFundAssignments(
+        source.amount,
+        source.fundAssignments,
+      ).map(({ fundId, amount }) => ({ fundId, amount })),
     })),
     destination: { accountId: destination.account?.accountId ?? "" },
   };

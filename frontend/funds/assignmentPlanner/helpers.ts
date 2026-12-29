@@ -43,6 +43,23 @@ const getExplicitFundAssignments = function (
 };
 
 /**
+ * Returns the explicit assignments of a transaction whose funds must cover its whole amount. A single fund always takes
+ * the whole amount, whatever amount its draft was left with.
+ */
+const getFullyAssignedFundAssignments = function (
+  totalAmountToAssign: number | null,
+  fundAssignments: readonly FundAssignmentDraft[],
+): FundAssignmentDraft[] {
+  const explicitFundAssignments = getExplicitFundAssignments(fundAssignments);
+  return explicitFundAssignments.length === 1 && totalAmountToAssign !== null
+    ? explicitFundAssignments.map((assignment) => ({
+        ...assignment,
+        amount: totalAmountToAssign,
+      }))
+    : explicitFundAssignments;
+};
+
+/**
  * Sums the amounts explicitly assigned to named funds.
  */
 const getAssignedFundAmount = function (
@@ -420,6 +437,7 @@ export {
   deleteFundAssignment,
   getAvailableFundCount,
   getExplicitFundAssignments,
+  getFullyAssignedFundAssignments,
   getFundOptionSecondaryLabel,
   getRemainingContributions,
   getEndingBalanceVariance,

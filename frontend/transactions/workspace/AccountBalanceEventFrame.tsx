@@ -28,12 +28,13 @@ import {
 } from "@/transactions/postingHelpers";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import AccountEntryField from "@/accounts/AccountEntryField";
-import BalanceChangeChip from "@/framework/view/BalanceChangeChip";
+import BalanceEventChip from "@/balance-events/BalanceEventChip";
 import DateEntryField from "@/framework/forms/DateEntryField";
 import ErrorAlert from "@/framework/alerts/ErrorAlert";
 import UnpostTransactionForm from "@/transactions/workspace/UnpostTransactionForm";
 import { buildUrl } from "@/framework/routes/helpers";
 import { createPortal } from "react-dom";
+import getPostedBalanceChange from "@/balance-events/getPostedBalanceChange";
 import { getSelectedTransactionAccountDraft } from "@/transactions/workspace/accountBalanceEventDraft";
 import { isNotNullOrUndefined } from "@/framework/nullHelpers";
 import postTransaction from "@/transactions/workspace/postTransaction";
@@ -108,8 +109,6 @@ const AccountBalanceEventFrame = function ({
   // Balances from before the last edit can belong to an account that is no longer the one chosen
   const matchingEvent =
     balanceEvent?.account.id === account?.accountId ? balanceEvent : null;
-  const previousBalance = matchingEvent?.previousBalance ?? null;
-  const newBalance = matchingEvent?.newBalance ?? null;
   const reportPostingDate = usePostingDateReporter();
   const postingAccountId =
     postedDate === null && canWrite && setAccount === null
@@ -252,7 +251,7 @@ const AccountBalanceEventFrame = function ({
     />
   );
 
-  const hasBalances = previousBalance !== null && newBalance !== null;
+  const hasBalances = getPostedBalanceChange(matchingEvent) !== null;
   const balanceContent = (
     <Stack
       spacing={1}
@@ -266,13 +265,7 @@ const AccountBalanceEventFrame = function ({
         spacing={0.75}
         alignItems="center"
       >
-        {previousBalance === null || newBalance === null ? null : (
-          <BalanceChangeChip
-            label="Balance"
-            previousValue={previousBalance.postedBalance}
-            newValue={newBalance.postedBalance}
-          />
-        )}
+        <BalanceEventChip balanceEvent={matchingEvent} />
         {postedDate !== null ? helperContent : null}
       </Stack>
       {postedDate === null ? helperContent : null}

@@ -1,5 +1,6 @@
 import { Autocomplete, Checkbox, TextField } from "@mui/material";
 import type { JSX } from "react";
+import type { OptionProps } from "@/framework/forms/OptionProps";
 
 /**
  * Props for the MultiSelectAutocompleteFilter component.
@@ -62,8 +63,12 @@ const MultiSelectAutocompleteFilter = function <T>({
       onChange={(_, nextValue) => {
         onChange(nextValue);
       }}
-      renderOption={(props, option, { selected }) => (
-        <li {...props}>
+      renderOption={(
+        { key, ...optionProps }: OptionProps,
+        option,
+        { selected },
+      ) => (
+        <li key={key} {...optionProps}>
           <Checkbox size="small" checked={selected} sx={{ mr: 1 }} />
           {optionLabel(option)}
         </li>

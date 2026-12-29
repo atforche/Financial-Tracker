@@ -11,6 +11,10 @@ import type {
   UpdateTransactionRequest,
 } from "@/transactions/types";
 import {
+  type FundAssignmentDraft,
+  getFullyAssignedFundAssignments,
+} from "@/funds/assignmentPlanner/helpers";
+import {
   type LocationDraft,
   toLocationDraft,
   toLocationInput,
@@ -21,18 +25,14 @@ import {
   getCurrencyTotal,
 } from "@/framework/currencyHelpers";
 import {
-  hasIncompleteFundAssignments,
-  isUnassignedFund,
-} from "@/funds/helpers";
-import {
   validateDetails,
   validateSummary,
 } from "@/transactions/workspace/helpers";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import type { Dayjs } from "dayjs";
-import type { FundAssignmentDraft } from "@/funds/assignmentPlanner/helpers";
 import type { FundBalanceEvent } from "@/funds/types";
 import { getTransactionAccountDraftFromTransactionAccount } from "@/transactions/workspace/accountBalanceEventDraft";
+import { hasIncompleteFundAssignments } from "@/funds/helpers";
 import { isTrackedAccountType } from "@/accounts/helpers";
 
 /**
@@ -105,19 +105,16 @@ const validateSource = function (source: SpendingSourceDraft): boolean {
 const validateFundAssignments = function (
   destination: SpendingDestinationDraft,
 ): boolean {
-  const explicitFundAssignments = destination.fundAssignments.filter(
-    (assignment) => !isUnassignedFund(assignment.fundName),
+  const fundAssignments = getFullyAssignedFundAssignments(
+    destination.amount,
+    destination.fundAssignments,
   );
-  const assignedAmount =
-    explicitFundAssignments.length === 1
-      ? (destination.amount ?? 0)
-      : getCurrencyTotal(
-          explicitFundAssignments.map((assignment) => assignment.amount),
-        );
-
   return (
-    !hasIncompleteFundAssignments(destination.fundAssignments) &&
-    getCurrencyDifference(assignedAmount, destination.amount ?? 0) === 0
+    !hasIncompleteFundAssignments(fundAssignments) &&
+    getCurrencyDifference(
+      getCurrencyTotal(fundAssignments.map(({ amount }) => amount)),
+      destination.amount ?? 0,
+    ) === 0
   );
 };
 
@@ -209,15 +206,10 @@ const buildRequestFields = function (
           ? toLocationInput(destination.location)
           : null,
       amount: destination.amount ?? 0,
-      fundAssignments: destination.fundAssignments
-        .filter((fundAmount) => !isUnassignedFund(fundAmount.fundName))
-        .map((fundAmount, _, assignments) => ({
-          fundId: fundAmount.fundId,
-          amount:
-            assignments.length === 1
-              ? (destination.amount ?? 0)
-              : fundAmount.amount,
-        })),
+      fundAssignments: getFullyAssignedFundAssignments(
+        destination.amount,
+        destination.fundAssignments,
+      ).map(({ fundId, amount }) => ({ fundId, amount })),
     })),
   };
 };

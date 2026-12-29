@@ -19,9 +19,11 @@ import type {
 } from "@/fund-goals/types";
 import { type JSX, useState } from "react";
 import BalanceChangeChip from "@/framework/view/BalanceChangeChip";
+import BalanceEventChip from "@/balance-events/BalanceEventChip";
 import FundAssignmentPlanner from "@/funds/assignmentPlanner/FundAssignmentPlanner";
 import Toast from "@/framework/alerts/Toast";
 import { compareCurrencyAmounts } from "@/framework/currencyHelpers";
+import getPostedBalanceChange from "@/balance-events/getPostedBalanceChange";
 import { getUnassignedFund } from "@/funds/helpers";
 
 /**
@@ -211,15 +213,13 @@ const IncomeFundAssignmentPlanner = function ({
     const goalEvent = fundGoalBalanceEvents.find(
       (candidate) => candidate.fund.id === assignment.fundId,
     );
-    const previousBalance = balanceEvent?.previousBalance ?? null;
-    const newBalance = balanceEvent?.newBalance ?? null;
     const previousTotals = goalEvent?.previousTotals ?? null;
     const newTotals = goalEvent?.newTotals ?? null;
     const showGoal =
       previousTotals !== null &&
       newTotals !== null &&
       hasPlannedMonthlyContribution(assignment.fundId);
-    const showBalance = previousBalance !== null && newBalance !== null;
+    const showBalance = getPostedBalanceChange(balanceEvent) !== null;
     if (!showGoal && !showBalance) {
       return null;
     }
@@ -243,18 +243,7 @@ const IncomeFundAssignmentPlanner = function ({
             }
           />
         ) : null}
-        {showBalance ? (
-          <BalanceChangeChip
-            label="Balance"
-            previousValue={previousBalance.postedBalance}
-            newValue={newBalance.postedBalance}
-            color={
-              compareCurrencyAmounts(newBalance.postedBalance, 0) >= 0
-                ? "success"
-                : "error"
-            }
-          />
-        ) : null}
+        <BalanceEventChip balanceEvent={balanceEvent} showsStatus />
       </Stack>
     );
   };
