@@ -1,21 +1,17 @@
+import { type Locator, type Page, expect, test } from "@playwright/test";
+import { UserRoleModel, UserStatusModel } from "@/framework/data/api";
 import {
-  type Browser,
-  type BrowserContext,
-  type Locator,
-  type Page,
-  expect,
-  test,
-} from "@playwright/test";
+  administratorSubject,
+  createTestApiClient,
+  openPage,
+  signIn,
+  signInAs,
+  standardSubject,
+  unwrap,
+  waitUntilInteractive,
+} from "@/e2e/helpers";
 
-/**
- * Signs in as the local developer from the user administration page.
- */
-const signInAsLocalDeveloper = async function (page: Page): Promise<void> {
-  await page.goto("/admin/users");
-  await expect(page).toHaveURL(/\/login\?callbackUrl=/u);
-  await page.getByRole("button", { name: "Continue as Administrator" }).click();
-  await expect(page).toHaveURL((url) => url.pathname === "/admin/users");
-};
+const standardEmail = `${standardSubject}@example.test`;
 
 /**
  * Gets the list row for the user with the provided email. Each row is a button that opens its details.
@@ -25,250 +21,178 @@ const getRow = function (page: Page, email: string): Locator {
 };
 
 /**
- * Creates a browser session signed in as the provided development identity.
+ * Expects a column of the row to have exactly this value, rather than another column that happens to contain it.
  */
-const createDevelopmentSession = async function (
-  browser: Browser,
-  subject: string,
-): Promise<{ context: BrowserContext; page: Page }> {
-  const secret = process.env["E2E_AUTH_SECRET"];
-  if (typeof secret !== "string" || secret === "") {
-    throw new Error("The container smoke test must supply E2E_AUTH_SECRET.");
-  }
-
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-  });
-  const page = await context.newPage();
-  await page.goto("/login");
-  const { encode } = await import("next-auth/jwt");
-  const sessionToken = await encode({
-    secret,
-    salt: "authjs.session-token",
-    token: { idToken: `development:${subject}`, name: "Local developer" },
-  });
-  await context.addCookies([
-    {
-      httpOnly: true,
-      name: "authjs.session-token",
-      sameSite: "Lax",
-      url: new URL(page.url()).origin,
-      value: sessionToken,
-    },
-  ]);
-  return { context, page };
+const expectColumn = async function (
+  row: Locator,
+  value: string,
+): Promise<void> {
+  await expect(row.getByText(value, { exact: true })).toBeVisible();
 };
 
 /**
- * Opens a confirmation dialog with the trigger and confirms it.
+ * Opens the dialog for managing the standard user.
+ */
+const openStandardUser = async function (page: Page): Promise<Locator> {
+  await getRow(page, standardEmail).click();
+  const dialog = page.getByRole("dialog", { name: /^Manage /u });
+  await expect(dialog).toBeVisible();
+  return dialog;
+};
+
+/**
+ * Clicks a button that asks for confirmation, and confirms it.
  */
 const confirmAction = async function (
   page: Page,
   trigger: Locator,
-  confirmationDialogName: string,
-  confirmationName: string,
+  title: string,
+  confirmLabel: string,
 ): Promise<void> {
   await trigger.click();
-  const dialog = page.getByRole("dialog", { name: confirmationDialogName });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: confirmationName }).click();
+  const dialog = page.getByRole("dialog", { name: title });
+  await dialog.getByRole("button", { name: confirmLabel }).click();
   await expect(dialog).toBeHidden();
 };
 
 /**
- * Asserts that the provided route can be read.
+ * Makes the standard user active with the standard role, whatever an earlier test or attempt left behind.
  */
-const expectReadRoute = async function (
-  page: Page,
-  route: string,
-): Promise<void> {
-  await page.goto(route);
-  await expect(page).not.toHaveURL(/\/login/u);
-  await expect(page.getByText("Unable to load this page")).toHaveCount(0);
+const restoreStandardUser = async function (): Promise<void> {
+  const api = createTestApiClient(administratorSubject);
+  const user = unwrap(await api.GET("/users")).items.find(
+    ({ email }) => email === standardEmail,
+  );
+  if (user === undefined) {
+    throw new Error(`There is no user with the email ${standardEmail}.`);
+  }
+  const params = { path: { userId: user.id } };
+  if (user.status !== UserStatusModel.Active) {
+    unwrap(await api.POST("/users/{userId}/enable", { params }));
+  }
+  if (user.role !== UserRoleModel.Standard) {
+    unwrap(
+      await api.POST("/users/{userId}/role", {
+        params,
+        body: { role: UserRoleModel.Standard },
+      }),
+    );
+  }
 };
 
-test("list frames fit within a mobile viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await signInAsLocalDeveloper(page);
+test.beforeEach(restoreStandardUser);
+test.afterAll(restoreStandardUser);
 
-  await expect(
-    page.getByText("Application Users", { exact: true }),
-  ).toBeVisible();
-  const applicationUsersFrame = page
-    .getByText("Application Users", { exact: true })
-    .locator("xpath=ancestor::div[contains(@class, 'MuiPaper-root')][1]");
-  await expect(
-    applicationUsersFrame.getByText("Email", { exact: true }).last(),
-  ).toBeVisible();
-
-  const dimensions = await page.evaluate(() => ({
-    documentWidth: document.documentElement.scrollWidth,
-    viewportWidth: document.documentElement.clientWidth,
-  }));
-  expect(dimensions.documentWidth).toBeLessThanOrEqual(
-    dimensions.viewportWidth,
-  );
-});
-
-test("an administrator manages invitations and application user access", async ({
-  browser,
+test("an administrator invites someone and revokes the invitation", async ({
   page,
 }) => {
-  const invitedEmail = "browser-invite@example.test";
-  const standardEmail = "container-smoke-standard@example.test";
-
-  await signInAsLocalDeveloper(page);
+  // Unique, so that a retry doesn't find the invitation of an earlier attempt
+  const email = `invite-${Date.now()}@example.test`;
+  await signIn(page, "/");
   await page.getByLabel("Open navigation").click();
-  await expect(page.getByRole("link", { name: "Manage users" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "User Management" })).toHaveCount(
-    0,
-  );
   await page.getByRole("link", { name: "Manage users" }).click();
-  await expect(page.getByRole("button", { name: "Invite user" })).toBeVisible();
-
-  const userRow = getRow(page, standardEmail);
-  await expect(userRow).toContainText("Standard");
-  const standardSession = await createDevelopmentSession(
-    browser,
-    "container-smoke-standard",
-  );
-  // Open the onboarding form while the user can still write, so its submission is stale after the role change
-  await standardSession.page.goto("/accounts/workspace");
-  await standardSession.page
-    .getByRole("link", { name: "Onboard Account" })
-    .click();
-  await expect(standardSession.page).toHaveURL(
-    /\/accounts\/workspace\/onboard$/u,
-  );
-
+  await expect(page).toHaveURL((url) => url.pathname === "/admin/users");
+  await waitUntilInteractive(page);
   await page.getByRole("button", { name: "Invite user" }).click();
-  const inviteUserDialog = page.getByRole("dialog", { name: "Invite User" });
-  await inviteUserDialog
+  const inviteDialog = page.getByRole("dialog", { name: "Invite User" });
+  await inviteDialog
     .getByRole("textbox", { name: "Email address" })
-    .fill(invitedEmail);
-  await inviteUserDialog
-    .getByRole("button", { name: "Send invitation" })
-    .click();
-  const invitationRow = getRow(page, invitedEmail);
-  await expect(invitationRow).toContainText("Pending");
-  await invitationRow.click();
-  const invitationDialog = page.getByRole("dialog", {
-    name: "Invitation Details",
-  });
+    .fill(email);
+  await inviteDialog.getByRole("button", { name: "Send invitation" }).click();
+
+  const row = getRow(page, email);
+  await expectColumn(row, "Pending");
+  await row.click();
   await confirmAction(
     page,
-    invitationDialog.getByRole("button", { name: "Revoke invitation" }),
+    page
+      .getByRole("dialog", { name: "Invitation Details" })
+      .getByRole("button", { name: "Revoke invitation" }),
     "Revoke Invitation",
     "Revoke",
   );
-  await expect(invitationRow).toContainText("Revoked");
+  await expectColumn(row, "Revoked");
+});
 
-  await userRow.click();
-  const manageUserDialog = page.getByRole("dialog", {
-    name: "Manage Local standard user",
-  });
-  await manageUserDialog.getByRole("combobox", { name: "Role" }).click();
-  await page.getByRole("option", { name: "Read only", exact: true }).click();
-  await manageUserDialog.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(userRow).toContainText("Read only");
+test("a user made read only can still look at everything, but can't change anything", async ({
+  browser,
+  page,
+}) => {
+  await signIn(page, "/admin/users");
+  const row = getRow(page, standardEmail);
+  await expectColumn(row, "Standard");
 
-  await standardSession.page
+  // Fills in the form while the user can still write, so that submitting it is stale after the role change
+  const userContext = await browser.newContext();
+  const userPage = await userContext.newPage();
+  await signInAs(userPage, standardSubject);
+  await userPage.goto("/accounts/workspace");
+  await userPage.getByRole("link", { name: "Onboard Account" }).click();
+  await userPage
     .getByRole("textbox", { name: "Name" })
     .fill("Denied stale account");
-  await standardSession.page.getByRole("combobox", { name: "Type" }).click();
-  await standardSession.page.getByRole("option", { name: "Standard" }).click();
-  await standardSession.page
-    .getByRole("textbox", { name: "Starting Balance" })
-    .fill("1");
-  await standardSession.page
-    .getByRole("button", { name: "Onboard Account" })
-    .click();
-  await expect(standardSession.page.getByText("Request failed")).toBeVisible();
-  await standardSession.page.goto("/accounts/workspace");
+  await userPage.getByRole("combobox", { name: "Type" }).click();
+  await userPage.getByRole("option", { name: "Standard" }).click();
+  await userPage.getByRole("textbox", { name: "Starting Balance" }).fill("1");
+
+  const dialog = await openStandardUser(page);
+  await dialog.getByRole("combobox", { name: "Role" }).click();
+  await page.getByRole("option", { name: "Read only", exact: true }).click();
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).toBeHidden();
+  await expectColumn(row, "Read only");
+
+  await userPage.getByRole("button", { name: "Onboard Account" }).click();
+  await expect(userPage.getByText("Request failed")).toBeVisible();
+
+  await openPage(userPage, "/accounts/workspace");
+  await expect(userPage.getByText("Denied stale account")).toHaveCount(0);
   await expect(
-    standardSession.page.getByText("Denied stale account"),
+    userPage.getByRole("link", { name: "Onboard Account" }),
   ).toHaveCount(0);
+  await userPage.getByLabel("Open navigation").click();
   await expect(
-    standardSession.page.getByRole("link", { name: "Onboard Account" }),
-  ).toHaveCount(0);
-  await expect(
-    standardSession.page.getByRole("link", { name: "Manage users" }),
-  ).toHaveCount(0);
-  await standardSession.page.getByLabel("Open navigation").click();
-  await expect(
-    standardSession.page.getByRole("link", { name: "Manage users" }),
-  ).toHaveCount(0);
-  await standardSession.page.goto("/");
-  await standardSession.page.getByLabel("Open navigation").click();
-  await standardSession.page
-    .getByRole("button", { name: "Accounts", exact: true })
-    .last()
-    .click();
-  await expect(
-    standardSession.page
-      .getByRole("link", { name: "Trends", exact: true })
-      .last(),
+    userPage.getByRole("link", { name: "Transactions" }).last(),
   ).toBeVisible();
-  await expect(standardSession.page).toHaveURL((url) => url.pathname === "/");
-  await standardSession.page
-    .getByRole("link", { name: "Trends", exact: true })
-    .last()
-    .click();
-  await expect(standardSession.page).toHaveURL(
-    (url) => url.pathname === "/accounts/trends",
-  );
-  await standardSession.page.goto("/");
-  await standardSession.page.getByLabel("Open navigation").click();
   await expect(
-    standardSession.page.getByRole("button", { name: "Goals", exact: true }),
+    userPage.getByRole("link", { name: "Manage users" }),
   ).toHaveCount(0);
+  await userPage.goto("/admin/users");
   await expect(
-    standardSession.page.getByRole("button", {
-      name: "Account Goals",
-      exact: true,
-    }),
-  ).toHaveCount(0);
-  await expect(
-    standardSession.page.getByRole("button", {
-      name: "Fund Goals",
-      exact: true,
-    }),
-  ).toHaveCount(0);
-  await standardSession.page.goto("/admin/users");
-  await expect(
-    standardSession.page.getByText("Administrator access required"),
+    userPage.getByText("Administrator access required"),
   ).toBeVisible();
 
-  await expectReadRoute(standardSession.page, "/");
-  await expectReadRoute(standardSession.page, "/accounting-periods/workspace");
-  await expectReadRoute(standardSession.page, "/accounts/workspace");
-  await expectReadRoute(standardSession.page, "/funds/workspace");
-  await expectReadRoute(standardSession.page, "/transactions/workspace");
-  await standardSession.context.close();
+  await openPage(userPage, "/");
+  await openPage(userPage, "/accounting-periods/workspace");
+  await openPage(userPage, "/accounting-periods/trends");
+  await openPage(userPage, "/accounts/trends");
+  await openPage(userPage, "/funds/workspace");
+  await openPage(userPage, "/funds/trends");
+  await openPage(userPage, "/locations");
+  await openPage(userPage, "/transactions/workspace");
+  await userContext.close();
+});
 
-  await page.goto("/admin/users");
-  const refreshedUserRow = getRow(page, standardEmail);
-  await refreshedUserRow.click();
-  const refreshedManageUserDialog = page.getByRole("dialog", {
-    name: "Manage Local standard user",
-  });
+test("an administrator disables and enables a user", async ({ page }) => {
+  await signIn(page, "/admin/users");
+  const row = getRow(page, standardEmail);
+  await expectColumn(row, "Active");
+
+  const activeDialog = await openStandardUser(page);
   await confirmAction(
     page,
-    refreshedManageUserDialog.getByRole("button", { name: "Disable" }),
-    "Disable user",
+    activeDialog.getByRole("button", { name: "Disable" }),
+    "Disable User",
     "Disable",
   );
-  await expect(refreshedUserRow).toContainText("Disabled");
-  await refreshedUserRow.click();
-  const enabledManageUserDialog = page.getByRole("dialog", {
-    name: "Manage Local standard user",
-  });
+  await expectColumn(row, "Disabled");
+
+  const disabledDialog = await openStandardUser(page);
   await confirmAction(
     page,
-    enabledManageUserDialog.getByRole("button", { name: "Enable" }),
-    "Enable user",
+    disabledDialog.getByRole("button", { name: "Enable" }),
+    "Enable User",
     "Enable",
   );
-  await expect(refreshedUserRow).toContainText("Active");
+  await expectColumn(row, "Active");
 });

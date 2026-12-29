@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { sessionCookieName, setSessionToken, signIn } from "@/e2e/helpers";
 
 /**
  * Encodes the provided value as base64url JSON.
@@ -22,45 +23,14 @@ const createExpiredIdToken = function (): string {
 test("an expired provider token is rejected by the frontend session", async ({
   page,
 }) => {
-  const secret = process.env["E2E_AUTH_SECRET"];
-  test.skip(
-    typeof secret !== "string" || secret === "",
-    "The container smoke test supplies the Auth.js secret for this cookie-level test.",
-  );
-  if (typeof secret !== "string" || secret === "") {
-    return;
-  }
-
-  const { encode } = await import("next-auth/jwt");
-
-  await page.goto("/login");
-  const applicationOrigin = new URL(page.url()).origin;
-  const sessionToken = await encode({
-    secret,
-    salt: "authjs.session-token",
-    token: {
-      idToken: createExpiredIdToken(),
-      name: "Expired user",
-      sub: "expired-e2e-subject",
-    },
-  });
-
-  await page.context().addCookies([
-    {
-      httpOnly: true,
-      name: "authjs.session-token",
-      sameSite: "Lax",
-      url: applicationOrigin,
-      value: sessionToken,
-    },
-  ]);
+  await setSessionToken(page, createExpiredIdToken());
 
   await page.goto("/accounts/workspace");
   await expect(page).toHaveURL(/\/login\?callbackUrl=/u);
   await expect
     .poll(async () => {
       const cookies = await page.context().cookies();
-      return cookies.some((cookie) => cookie.name === "authjs.session-token");
+      return cookies.some((cookie) => cookie.name === sessionCookieName);
     })
     .toBe(false);
 });
@@ -68,10 +38,7 @@ test("an expired provider token is rejected by the frontend session", async ({
 test("a session the backend still accepts is sent back with a relative redirect", async ({
   page,
 }) => {
-  await page.goto("/accounts/workspace");
-  await expect(page).toHaveURL(/\/login\?callbackUrl=/u);
-  await page.getByRole("button", { name: "Continue as Administrator" }).click();
-  await expect(page).toHaveURL((url) => url.pathname === "/accounts/workspace");
+  await signIn(page, "/accounts/workspace");
 
   const response = await page.request.get(
     "/session-expired?callbackUrl=%2Faccounts%2Fworkspace",
