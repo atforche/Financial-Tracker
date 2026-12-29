@@ -8,6 +8,7 @@ import TransactionWorkspacePageHeader from "@/transactions/workspace/Transaction
 import type { TransactionWorkspaceSearchParams } from "@/transactions/workspace/TransactionWorkspace";
 import UpdateTransactionForm from "@/transactions/workspace/UpdateTransactionForm";
 import getFullyPostedTransaction from "@/transactions/workspace/getFullyPostedTransaction";
+import { getPostedTransactionAccounts } from "@/transactions/postingHelpers";
 import getTransactionPageBackLink from "@/transactions/workspace/getTransactionPageBackLink";
 import { redirect } from "next/navigation";
 import routes from "@/transactions/routes";
@@ -50,11 +51,14 @@ const TransactionWorkspaceEditPage = async function ({
     redirect(back.href);
   }
 
-  // Closed periods can't be changed, so their transactions can only be viewed
+  // Transactions that are posted or in a closed period can't be changed, only viewed
   const transactionAccountingPeriod = referenceData.openAccountingPeriods.find(
     (period) => period.id === transaction.accountingPeriodId,
   );
-  if (transactionAccountingPeriod === undefined) {
+  if (
+    transactionAccountingPeriod === undefined ||
+    getPostedTransactionAccounts(transaction).length > 0
+  ) {
     redirect(
       routes.workspaceDetail(transactionId, selectedWorkspaceSearchParams),
     );

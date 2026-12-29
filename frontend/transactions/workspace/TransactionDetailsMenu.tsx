@@ -20,8 +20,8 @@ interface TransactionDetailsMenuProps {
 }
 
 /**
- * Collects a transaction's actions in a menu: editing it, then unposting it from every posted account when more than one
- * is posted, or deleting it when nothing is.
+ * Collects a transaction's actions in a menu: editing it, unposting it from every posted account when more than one is
+ * posted, and deleting it. Posted transactions can't be edited or deleted until they are unposted.
  */
 const TransactionDetailsMenu = function ({
   transaction,
@@ -56,11 +56,15 @@ const TransactionDetailsMenu = function ({
         // Keeps the confirmation dialogs mounted after the menu closes
         keepMounted
       >
-        <MenuItem component={Link} href={editUrl}>
-          Edit
-        </MenuItem>
+        {postedAccountCount === 0 ? (
+          <MenuItem component={Link} href={editUrl}>
+            Edit
+          </MenuItem>
+        ) : (
+          <MenuItem disabled>Edit (unpost first)</MenuItem>
+        )}
+        <Divider />
         {/* With one posted account, that account's own Unpost button covers it */}
-        {postedAccountCount === 1 ? null : <Divider />}
         {postedAccountCount > 1 ? (
           <UnpostTransactionForm
             transaction={transaction}
@@ -83,7 +87,9 @@ const TransactionDetailsMenu = function ({
               </MenuItem>
             )}
           />
-        ) : null}
+        ) : (
+          <MenuItem disabled>Delete (unpost first)</MenuItem>
+        )}
       </Menu>
     </>
   );

@@ -12,6 +12,7 @@ import {
   getPostingDateLimits,
   isPostingDateValid,
 } from "@/transactions/postingHelpers";
+import AccountPostingBalance from "@/transactions/workspace/AccountPostingBalance";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import ActionIconButton from "@/framework/view/ActionIconButton";
 import DateEntryField from "@/framework/forms/DateEntryField";
@@ -133,6 +134,15 @@ const PostTransactionButton = function ({
             setValue={setDate}
             errorMessage={isSubmitted ? (state.dateErrors ?? null) : null}
             {...limits}
+          />
+          <AccountPostingBalance
+            transactionId={transactionId}
+            accountId={account.id}
+            date={
+              isPostingDateValid(date, limits)
+                ? date.format("YYYY-MM-DD")
+                : null
+            }
           />
           <ErrorAlert
             errorMessage={
