@@ -44,6 +44,11 @@ interface TransactionDetails {
   >;
   readonly date: Dayjs | null;
   readonly setDate: Dispatch<SetStateAction<Dayjs | null>>;
+
+  /**
+   * The date to use while the user hasn't chosen one.
+   */
+  readonly defaultDate: Dayjs | null;
   readonly note: string;
   readonly setNote: Dispatch<SetStateAction<string>>;
   readonly reset: () => void;

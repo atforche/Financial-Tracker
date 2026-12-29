@@ -96,7 +96,8 @@ const signInAs = async function (page: Page, subject: string): Promise<void> {
  */
 const openPage = async function (page: Page, path: string): Promise<void> {
   await page.goto(path);
-  await expect(page).toHaveURL((url) => url.pathname === path);
+  const [pathname] = path.split("?");
+  await expect(page).toHaveURL((url) => url.pathname === pathname);
   await expect(
     page.getByRole("main").locator(".MuiTypography-h4").first(),
   ).toBeVisible();

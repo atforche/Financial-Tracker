@@ -27,6 +27,11 @@ type LocationFundSuggestion =
   components["schemas"]["LocationFundSuggestionModel"];
 
 /**
+ * Type representing a payment that an accounting period will likely have but that isn't entered yet.
+ */
+type UsualSpending = components["schemas"]["UsualSpendingModel"];
+
+/**
  * A draft of a Location being entered in a form.
  */
 interface LocationDraft {
@@ -62,6 +67,7 @@ export {
   type LocationDraft,
   type LocationFundSuggestion,
   type LocationRangeSummary,
+  type UsualSpending,
   toLocationDraft,
   toLocationInput,
 };
