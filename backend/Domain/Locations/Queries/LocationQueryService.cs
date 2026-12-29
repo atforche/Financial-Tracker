@@ -1,4 +1,5 @@
 using Domain.AccountingPeriods.Queries;
+using Domain.Funds;
 
 namespace Domain.Locations.Queries;
 
@@ -14,6 +15,18 @@ public sealed class LocationQueryService(
     /// </summary>
     public Task<QueryPage<Location>> GetAsync(LocationQuery query, CancellationToken cancellationToken = default) =>
         locationQueryRepository.GetAsync(query, cancellationToken);
+
+    /// <summary>
+    /// Gets which Fund the next spending at each Location most likely uses, for Locations with any spending.
+    /// </summary>
+    public async Task<IReadOnlyCollection<LocationFundSuggestion>> GetFundSuggestionsAsync(CancellationToken cancellationToken = default)
+    {
+        IReadOnlyDictionary<FundId, DateOnly> fundStartDates = await locationQueryRepository.GetFundStartDatesAsync(cancellationToken);
+        return (await locationQueryRepository.GetSpendingAsync(cancellationToken))
+            .GroupBy(spending => spending.LocationId)
+            .Select(group => LocationFundSuggestion.Create(group.Key, group, fundStartDates))
+            .ToList();
+    }
 
     /// <summary>
     /// Gets the Locations' activity over a date range, optionally with transactions dated after it.

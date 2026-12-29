@@ -1,10 +1,13 @@
+import {
+  getLocationFundSuggestions,
+  getTransactionWorkspaceReferenceData,
+} from "@/transactions/workspace/getTransactionWorkspaceData";
 import CreateTransactionForm from "@/transactions/workspace/CreateTransactionForm";
 import type { JSX } from "react";
 import PageLayout from "@/framework/view/PageLayout";
 import TransactionWorkspacePageHeader from "@/transactions/workspace/TransactionWorkspacePageHeader";
 import type { TransactionWorkspaceSearchParams } from "@/transactions/workspace/TransactionWorkspace";
 import getTransactionPageBackLink from "@/transactions/workspace/getTransactionPageBackLink";
-import { getTransactionWorkspaceReferenceData } from "@/transactions/workspace/getTransactionWorkspaceData";
 import routes from "@/transactions/routes";
 import { toRepeatedSearchParams } from "@/framework/routes/helpers";
 
@@ -25,14 +28,20 @@ const TransactionWorkspaceCreatePage = async function ({
   const workspaceSearchParams = { ...resolvedSearchParams };
   delete workspaceSearchParams.selectedTransactionId;
   const { returnUrl } = workspaceSearchParams;
-  const {
-    openAccountingPeriods,
-    accounts,
-    funds,
-    fundGoals,
-    expectedIncomeSources,
-    locations,
-  } = await getTransactionWorkspaceReferenceData();
+  const [
+    {
+      openAccountingPeriods,
+      accounts,
+      funds,
+      fundGoals,
+      expectedIncomeSources,
+      locations,
+    },
+    fundSuggestions,
+  ] = await Promise.all([
+    getTransactionWorkspaceReferenceData(),
+    getLocationFundSuggestions(),
+  ]);
 
   const linkedPeriodIds = toRepeatedSearchParams(
     workspaceSearchParams.accountingPeriodIds,
@@ -54,6 +63,7 @@ const TransactionWorkspaceCreatePage = async function ({
         fundGoals={fundGoals}
         expectedIncomeSources={expectedIncomeSources}
         locations={locations}
+        fundSuggestions={fundSuggestions}
         redirectUrl={workspaceUrl}
         linkedAccountingPeriodId={
           linkedPeriodIds.length === 1 ? (linkedPeriodIds[0] ?? null) : null

@@ -57,6 +57,11 @@ interface AccountTransactionDestinationFrameProps {
   readonly isAmountReadOnly?: boolean;
   readonly balances: DestinationBalances | null;
   readonly fundBalancesOnDate?: FundBalancesOnDate | null;
+
+  /**
+   * The funds to offer first for spending and refunds.
+   */
+  readonly recentFundIds?: readonly string[] | undefined;
   readonly isPlanned: boolean;
   readonly remainingContributions?: ReadonlyMap<string, number> | undefined;
   readonly onRemove?: (() => void) | null;
@@ -82,6 +87,7 @@ const AccountTransactionDestinationFrame = function ({
   isAmountReadOnly = false,
   balances,
   fundBalancesOnDate = null,
+  recentFundIds,
   isPlanned,
   remainingContributions,
   onRemove = null,
@@ -171,6 +177,7 @@ const AccountTransactionDestinationFrame = function ({
           funds={funds}
           fundGoals={fundGoals}
           fundBalancesOnDate={fundBalancesOnDate}
+          recentFundIds={recentFundIds}
           fundBalanceEvents={fundBalanceEvents}
           totalAmountToAssign={destination.amount}
           fundAssignments={destination.spendingFundAssignments}

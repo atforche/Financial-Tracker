@@ -6,6 +6,7 @@ import {
   IncomingMoney,
   type ResolvedAccountTransaction,
   arePayDetailsComplete,
+  clearBlankSpendingFund,
   createEmptyDestination,
   createEmptyIncomeItem,
   findMatchingIncomeSource,
@@ -36,6 +37,7 @@ import TransactionForm from "@/transactions/workspace/TransactionForm";
 import TransactionSourceDestinationLayout from "@/transactions/workspace/TransactionSourceDestinationLayout";
 import { formatCurrency } from "@/framework/currencyHelpers";
 import { getTransactionTypeLabel } from "@/transactions/transactionTypeLabels";
+import { isNullOrUndefined } from "@/framework/nullHelpers";
 import useFundBalancesOnDate from "@/funds/useFundBalancesOnDate";
 
 /**
@@ -130,7 +132,14 @@ const AccountTransactionForm = function <RequestPayload>({
     changeDraft((current) => ({
       ...current,
       destinations: current.destinations.map((destination, currentIndex) =>
-        currentIndex === index ? { ...destination, ...changes } : destination,
+        currentIndex === index
+          ? {
+              ...("location" in changes
+                ? clearBlankSpendingFund(destination)
+                : destination),
+              ...changes,
+            }
+          : destination,
       ),
     }));
   };
@@ -149,6 +158,9 @@ const AccountTransactionForm = function <RequestPayload>({
         changeDraft((current) => ({
           ...current,
           source: { ...current.source, ...changes },
+          destinations: isNullOrUndefined(changes.location)
+            ? current.destinations
+            : current.destinations.map(clearBlankSpendingFund),
           expectedIncomeSourceId: isMatchingSource
             ? undefined
             : current.expectedIncomeSourceId,
@@ -277,6 +289,7 @@ const AccountTransactionForm = function <RequestPayload>({
           isAmountReadOnly={resolved.isAmountFromPayDetails}
           balances={previewedTransaction?.destinations[index] ?? null}
           fundBalancesOnDate={fundBalancesOnDate}
+          recentFundIds={destination.recentFundIds}
           isPlanned={isPlanned}
           // Destinations share one set of goals, so each only fills what the others leave over
           remainingContributions={getRemainingContributions(

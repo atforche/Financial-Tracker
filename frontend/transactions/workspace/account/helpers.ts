@@ -17,12 +17,14 @@ import {
 } from "@/framework/data/api";
 import {
   type FundAssignmentDraft,
+  createFundAssignmentDraft,
   getExplicitFundAssignments,
   getFullyAssignedFundAssignments,
   updateUnassignedFundAmount,
 } from "@/funds/assignmentPlanner/helpers";
 import {
   type LocationDraft,
+  type LocationFundSuggestion,
   toLocationDraft,
   toLocationInput,
 } from "@/locations/types";
@@ -31,11 +33,15 @@ import {
   getCurrencyDifference,
   getCurrencyTotal,
 } from "@/framework/currencyHelpers";
+import dayjs, { type Dayjs } from "dayjs";
+import {
+  getUnassignedFund,
+  hasIncompleteFundAssignments,
+  isUnassignedFund,
+} from "@/funds/helpers";
 import type { AccountBalanceEventDraft } from "@/accounts/types";
-import type { Dayjs } from "dayjs";
 import type { Fund } from "@/funds/types";
 import { getTransactionAccountDraftFromTransactionAccount } from "@/transactions/workspace/accountBalanceEventDraft";
-import { hasIncompleteFundAssignments } from "@/funds/helpers";
 import { isTrackedAccount } from "@/accounts/helpers";
 import { validateDetails } from "@/transactions/workspace/helpers";
 
@@ -69,6 +75,10 @@ interface PayDetailsDraft {
  */
 interface AccountTransactionDestinationDraft extends TransactionParty {
   readonly amount: number | null;
+
+  /**
+   * The user's choice, or empty to go by the funds usually used at the location.
+   */
   readonly spendingFundAssignments: FundAssignmentDraft[];
   readonly incomeFundAssignments: FundAssignmentDraft[];
 }
@@ -97,7 +107,17 @@ interface AccountTransactionDraft {
 }
 
 /**
- * A account transaction with everything that follows from what the user entered worked out.
+ * A destination with the values that follow from the rest of the transaction filled in.
+ */
+interface ResolvedAccountTransactionDestination extends AccountTransactionDestinationDraft {
+  /**
+   * The funds that recent spending at the transaction's location used, latest first.
+   */
+  readonly recentFundIds: readonly string[];
+}
+
+/**
+ * An account transaction with everything that follows from what the user entered worked out.
  */
 interface ResolvedAccountTransaction {
   /**
@@ -117,7 +137,7 @@ interface ResolvedAccountTransaction {
    * Whether the only destination takes the net amount of the pay details instead of an entered amount.
    */
   readonly isAmountFromPayDetails: boolean;
-  readonly destinations: AccountTransactionDestinationDraft[];
+  readonly destinations: ResolvedAccountTransactionDestination[];
   readonly total: number;
 }
 
@@ -321,6 +341,93 @@ const getAccountTransactionType = function (
 };
 
 /**
+ * Forgets that a destination's only spending fund was left blank, so a newly chosen location can suggest one. Keeps any
+ * fund the user chose, and any split they started.
+ */
+const clearBlankSpendingFund = function (
+  destination: AccountTransactionDestinationDraft,
+): AccountTransactionDestinationDraft {
+  const [fundAssignment, ...others] = getExplicitFundAssignments(
+    destination.spendingFundAssignments,
+  );
+  return others.length === 0 && fundAssignment?.fundId === ""
+    ? { ...destination, spendingFundAssignments: [] }
+    : destination;
+};
+
+/**
+ * Finds which funds are usually used at the location that a destination spends at or gets a refund from.
+ */
+const findFundSuggestion = function (
+  source: TransactionParty,
+  destination: TransactionParty,
+  fundSuggestions: readonly LocationFundSuggestion[],
+): LocationFundSuggestion | null {
+  const { location } = destination.account === null ? destination : source;
+  return (
+    fundSuggestions.find(
+      ({ locationId }) => locationId === (location?.id ?? null),
+    ) ?? null
+  );
+};
+
+/**
+ * Finds the suggested fund, or null when there is none or it doesn't exist yet in the accounting period.
+ */
+const findSuggestedFund = function (
+  suggestion: LocationFundSuggestion | null,
+  funds: readonly Fund[],
+  accountingPeriod: AccountingPeriod | null,
+): Fund | null {
+  const startDate = suggestion?.suggestedFundStartDate ?? null;
+  if (
+    startDate !== null &&
+    accountingPeriod !== null &&
+    dayjs(startDate).isAfter(
+      dayjs(new Date(accountingPeriod.year, accountingPeriod.month - 1)),
+    )
+  ) {
+    return null;
+  }
+  return (
+    funds.find(
+      ({ id, name }) =>
+        id === suggestion?.suggestedFundId && !isUnassignedFund(name),
+    ) ?? null
+  );
+};
+
+/**
+ * Fills in the suggested fund wherever the user hasn't chosen one, unless they already chose it for another part of the
+ * amount.
+ */
+const resolveSpendingFundAssignments = function (
+  fundAssignments: readonly FundAssignmentDraft[],
+  suggestedFund: Fund | null,
+  amount: number | null,
+): FundAssignmentDraft[] {
+  const explicitFundAssignments = getExplicitFundAssignments(fundAssignments);
+  const isAlreadyChosen = explicitFundAssignments.some(
+    ({ fundId, isSuggested }) =>
+      isSuggested !== true && fundId === suggestedFund?.id,
+  );
+  const fund = isAlreadyChosen ? null : suggestedFund;
+  return (
+    explicitFundAssignments.length > 0
+      ? explicitFundAssignments
+      : [{ ...createFundAssignmentDraft(amount ?? 0), isSuggested: true }]
+  ).map((fundAssignment) =>
+    fundAssignment.isSuggested === true
+      ? {
+          ...fundAssignment,
+          fundId: fund?.id ?? "",
+          fundName: fund?.name ?? "",
+        }
+      : fundAssignment,
+  );
+};
+
+/**
  * Works out an account transaction's type and derived values from what the user entered.
  */
 const resolveAccountTransaction = function (
@@ -328,7 +435,9 @@ const resolveAccountTransaction = function (
   {
     expectedIncomeSources,
     savedExpectedIncomeSourceId = null,
-    unassignedFund,
+    funds,
+    fundSuggestions = [],
+    accountingPeriod = null,
   }: {
     readonly expectedIncomeSources: readonly ExpectedIncomeSource[];
 
@@ -336,7 +445,17 @@ const resolveAccountTransaction = function (
      * The source a saved account transaction is already linked to, which it keeps even if the source was deleted since.
      */
     readonly savedExpectedIncomeSourceId?: string | null;
-    readonly unassignedFund: Fund | null;
+    readonly funds: readonly Fund[];
+
+    /**
+     * The funds usually used at each location, which only new transactions go by.
+     */
+    readonly fundSuggestions?: readonly LocationFundSuggestion[];
+
+    /**
+     * The period being entered, which suggested funds must already exist in.
+     */
+    readonly accountingPeriod?: AccountingPeriod | null;
   },
 ): ResolvedAccountTransaction {
   const { source, payDetails } = draft;
@@ -380,15 +499,23 @@ const resolveAccountTransaction = function (
     payDetails !== null &&
     draft.destinations.length === 1;
   const netAmount = payDetails === null ? 0 : getNetIncomeAmount(payDetails);
+  const unassignedFund = getUnassignedFund(funds);
   const destinations = draft.destinations.map((destination) => {
     const amount = isAmountFromPayDetails
       ? compareCurrencyAmounts(netAmount, 0) > 0
         ? netAmount
         : null
       : destination.amount;
+    const suggestion = findFundSuggestion(source, destination, fundSuggestions);
     return {
       ...destination,
       amount,
+      recentFundIds: suggestion?.recentFundIds ?? [],
+      spendingFundAssignments: resolveSpendingFundAssignments(
+        destination.spendingFundAssignments,
+        findSuggestedFund(suggestion, funds, accountingPeriod),
+        amount,
+      ),
       incomeFundAssignments: isTracked(destination)
         ? updateUnassignedFundAmount(
             unassignedFund,
@@ -607,6 +734,7 @@ export {
   buildUpdateRequest,
   createEmptyDestination,
   createEmptyIncomeItem,
+  clearBlankSpendingFund,
   createEmptyAccountTransaction,
   createAccountTransactionDraft,
   findMatchingIncomeSource,

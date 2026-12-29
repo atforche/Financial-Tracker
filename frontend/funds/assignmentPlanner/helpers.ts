@@ -18,6 +18,11 @@ interface FundAssignmentDraft {
   readonly fundId: string;
   readonly fundName: string;
   readonly amount: number;
+
+  /**
+   * Whether the fund follows the location instead of having been chosen by the user.
+   */
+  readonly isSuggested?: boolean;
 }
 
 /**

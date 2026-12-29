@@ -33,6 +33,15 @@ public sealed class LocationController(
         Ok(locationConverter.ToModel(await locationQueryService.GetAsync(locationConverter.ToDomain(query), cancellationToken)));
 
     /// <summary>
+    /// Gets which Fund the next spending at each Location most likely uses, for Locations with any spending.
+    /// </summary>
+    [HttpGet("fund-suggestions")]
+    [ProducesResponseType(typeof(IReadOnlyCollection<LocationFundSuggestionModel>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyCollection<LocationFundSuggestionModel>>> GetFundSuggestionsAsync(
+        CancellationToken cancellationToken) =>
+        Ok((await locationQueryService.GetFundSuggestionsAsync(cancellationToken)).Select(locationConverter.ToModel).ToList());
+
+    /// <summary>
     /// Retrieves the Locations' activity over a date range, most spent first by default.
     /// </summary>
     [HttpGet("date-range")]

@@ -20,7 +20,6 @@ import AccountTransactionForm from "@/transactions/workspace/account/AccountTran
 import type { AccountWithBalance } from "@/accounts/types";
 import type { FundGoalWithProgress } from "@/fund-goals/types";
 import type { FundWithBalance } from "@/funds/types";
-import { getUnassignedFund } from "@/funds/helpers";
 import { useUpdateTransactionEditor } from "@/transactions/workspace/useTransactionEditor";
 
 /**
@@ -58,7 +57,7 @@ const UpdateAccountTransactionForm = function ({
   const resolved = resolveAccountTransaction(draft, {
     expectedIncomeSources: periodIncomeSources,
     savedExpectedIncomeSourceId: transaction.expectedIncomeSourceId,
-    unassignedFund: getUnassignedFund(funds),
+    funds,
   });
   const formProps = useUpdateTransactionEditor({
     transaction,

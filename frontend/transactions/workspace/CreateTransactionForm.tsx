@@ -5,6 +5,7 @@ import type {
   ExpectedIncomeSourcesByPeriod,
 } from "@/accounting-periods/types";
 import { type JSX, useState } from "react";
+import type { Location, LocationFundSuggestion } from "@/locations/types";
 import type { AccountWithBalance } from "@/accounts/types";
 import ConstrainedContent from "@/framework/view/ConstrainedContent";
 import CreateAccountTransactionForm from "@/transactions/workspace/account/CreateAccountTransactionForm";
@@ -13,7 +14,6 @@ import CreateFundTransactionForm from "@/transactions/workspace/fund/CreateFundT
 import type { Dayjs } from "dayjs";
 import type { FundGoalWithProgress } from "@/fund-goals/types";
 import type { FundWithBalance } from "@/funds/types";
-import type { Location } from "@/locations/types";
 import { LocationProvider } from "@/locations/LocationProvider";
 import PageLayout from "@/framework/view/PageLayout";
 import SegmentedControl from "@/framework/view/SegmentedControl";
@@ -31,6 +31,7 @@ interface CreateTransactionFormProps {
   readonly fundGoals: FundGoalWithProgress[];
   readonly expectedIncomeSources: ExpectedIncomeSourcesByPeriod;
   readonly locations: Location[];
+  readonly fundSuggestions: LocationFundSuggestion[];
   readonly redirectUrl: string;
   readonly linkedAccountingPeriodId: string | null;
 }
@@ -51,6 +52,7 @@ const CreateTransactionForm = function ({
   fundGoals,
   expectedIncomeSources,
   locations,
+  fundSuggestions,
   redirectUrl,
   linkedAccountingPeriodId,
 }: CreateTransactionFormProps): JSX.Element | null {
@@ -103,6 +105,7 @@ const CreateTransactionForm = function ({
             funds={funds}
             fundGoals={fundGoals}
             expectedIncomeSources={expectedIncomeSources}
+            fundSuggestions={fundSuggestions}
             redirectUrl={redirectUrl}
             details={details}
           />
