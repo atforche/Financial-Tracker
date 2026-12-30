@@ -322,12 +322,17 @@ verification. Keep the backup repository off the application host.
 ## Repository layout
 
 ```text
-backend/       ASP.NET Core API, domain, data, and tests
-frontend/      Next.js application and Playwright tests
-orchestrator/  Repository management CLI
-config/        Toolchain and environment contracts
-compose*.yaml  Local and production container definitions
-.github/       CI, release, deployment, and backup workflows
+apps/finance/    The Financial Tracker
+  backend/       ASP.NET Core API, domain, data, and tests
+  frontend/      Next.js application and Playwright tests
+  docs/design/   Design notes for the Financial Tracker
+  compose*.yaml  Local and production container definitions
+packages/        Code and configuration shared by every app frontend
+proxy/           Caddy configuration for the public proxy
+docs/design/     Design notes for the app suite
+orchestrator/    Repository management CLI
+config/          Toolchain and environment contracts
+.github/         CI, release, deployment, and backup workflows
 ```
 
 ## Contributing
@@ -335,6 +340,9 @@ compose*.yaml  Local and production container definitions
 Keep changes focused and run the relevant `ft` checks before submitting a pull
 request. Backend schema changes should include a migration and verification of
 the generated API contract when applicable.
+
+The coding standards for every app and package are in [AGENTS.md](AGENTS.md),
+with rules for each app and package in its own `AGENTS.md`.
 
 ## License
 

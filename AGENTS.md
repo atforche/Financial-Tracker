@@ -1,0 +1,104 @@
+# Forche Apps
+
+A monorepo of personal apps that share one sign-in, one design language, and one toolchain. The suite design is in
+[docs/design/app-suite.md](docs/design/app-suite.md). This file holds the standards every app and package follows.
+Each app and package has its own `AGENTS.md` for rules that apply only there. A rule lives in the most general file it
+applies to, and is not repeated lower down.
+
+## Layout
+
+- `apps/<app>/`: one app, with its `frontend/`, `backend/`, `docs/design/`, and compose files.
+- `packages/`: code and configuration shared by every app frontend. `ui` holds the theme, layout, and generic
+  components. `eslint-config` and `tsconfig` hold the shared lint and compiler settings.
+- `proxy/`: the Caddy configuration for the public proxy.
+- `orchestrator/`: the repository CLI, used for every build, check, and deployment task.
+- `docs/design/`: suite-wide design notes. App design notes live in that app's `docs/design/`.
+- `Directory.Build.props`, `Directory.Packages.props`, `global.json`, `.editorconfig`: .NET settings for every app.
+
+## One design language, shared code by default
+
+The suite should look and behave like one product: the same layout, controls, colours, wording, and feedback in every
+app.
+
+- New components and helpers go in `packages/ui` unless only one app could ever use them. Code written for one app
+  that a second app needs moves to the shared package; it is not copied.
+- Apps do not restyle or override shared components, and no app creates its own theme. An app that needs something
+  different changes the shared component for every app.
+- Code about one app's domain stays in that app, even when it is a component.
+- View state that should survive navigation lives in the URL when it is worth sharing or reloading (filters, tabs,
+  date ranges), and in `usePageState` (`packages/ui/routes/usePageState.ts`) otherwise. Expandable or collapsible UI,
+  show-all toggles, and in-page search boxes use `usePageState` instead of `useState`, so returning to a page by a
+  back link, Cancel, or a redirect after saving restores it as the user left it. Give each value a key that is unique
+  within its page. Dialogs, menus, and form fields keep plain `useState`.
+
+## Package boundaries
+
+- Apps import shared code as `@shared/ui/<path>`, through the `@shared` path alias in their `tsconfig.json`. Never
+  `npm install` a package under `@shared`. The name belongs to someone else on the public registry, and the alias
+  never goes through npm.
+- Shared packages never import app code, and apps never import each other. ESLint enforces both
+  (`import/no-restricted-paths`).
+- Inside a package, files import each other by relative path.
+- Lint toolchain dependencies (ESLint, its plugins, Prettier) are development dependencies of the root `package.json`.
+  A dependency listed by a workspace counts as a production dependency, and would reach the production image.
+- The frontend Dockerfile copies the `package.json` of every workspace, because `npm ci` needs them all. A new app or
+  package adds a line there.
+
+## Code standards
+
+The linters and analyzers enforce most of these. A change passes them with no warnings, and does not disable a rule
+without a comment saying why.
+
+### TypeScript
+
+- Strict TypeScript, including `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`.
+- Top-level functions are `const name = function (...)`, and React components are function expressions.
+- Exported types, interfaces, classes, methods, and top-level functions have JSDoc with a complete-sentence
+  description.
+- Names are strict camelCase, with StrictPascalCase for types, components, and enum members.
+- No unused exports, no import cycles, no namespace imports, and exports go last.
+- Prettier formats everything.
+
+### C\#
+
+- Analyzers run with `AnalysisMode` All, and warnings are errors.
+- Every public member has an XML doc comment.
+- File-scoped namespaces, and explicit types except where the type is apparent.
+- Packages are versioned centrally in `Directory.Packages.props`.
+
+### Python
+
+- The orchestrator is typed and checked by mypy. Ruff formats and lints it.
+
+## Testing
+
+- Backend tests run with coverage, which must stay at least 70% for lines and 60% for branches.
+- Frontend logic is unit tested without a browser (`*.test.ts`). Browser tests live in each app's `e2e/`.
+- The container smoke test runs the browser tests against the built images.
+- When checking a frontend change in the running app, load each changed route directly with a full page load, and
+  check the dev server log for `⨯` errors. Navigating within the app can hide server rendering errors.
+- Start the app only for new pages, larger redesigns, or when asked. Small UI changes rely on typecheck and lint, and
+  the summary says they were not viewed.
+
+## Working in the repository
+
+- Run every task through the orchestrator: `ft <group> <command>`, installed from `pyproject.toml`, or
+  `python -m orchestrator`. The README lists the commands, and `ft ci <job>` runs what CI runs.
+- Use the .NET SDK pinned in `global.json`.
+- Never put the production domain, subdomains, or other deployment values in the repository. They are set at deploy
+  time.
+- A cleanup that only removes duplication should leave less code than it found. Before extracting a helper, check
+  that its call sites come out shorter. Changes that cut network calls, database work, or wasted work are judged on
+  those goals instead.
+- Say before starting when a change will touch many files or reach beyond the area being worked on.
+
+## Design documents
+
+Design documents are kept true, or deleted.
+
+- **Design notes** record decisions and why they were made. Update them in the same change as anything that alters a
+  decision, and keep their status line current: draft, agreed, or implemented. Delete a note whose decisions are fully
+  replaced, and say in its successor what changed.
+- **Plans** describe work to be done. Delete a plan in the change that completes it, and update the design notes it
+  served to say the step is done.
+- Suite-wide documents live in `docs/design/`, and app documents in that app's `docs/design/`.

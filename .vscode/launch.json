@@ -24,9 +24,9 @@
       "name": "REST API (swagger)",
       "type": "coreclr",
       "request": "launch",
-      "program": "${workspaceFolder}/backend/.artifacts/bin/Rest/Rest.dll",
+      "program": "${workspaceFolder}/apps/finance/backend/.artifacts/bin/Rest/Rest.dll",
       "args": [],
-      "cwd": "${workspaceFolder}/backend/Rest",
+      "cwd": "${workspaceFolder}/apps/finance/backend/Rest",
       "envFile": "${workspaceFolder}/debug/.env",
       "serverReadyAction": {
         "pattern": "\\bNow listening on:\\s+https?://.+:([0-9]+)", // Pattern to detect when the server is ready
@@ -40,9 +40,9 @@
       "name": "REST API (UI)",
       "type": "coreclr",
       "request": "launch",
-      "program": "${workspaceFolder}/backend/.artifacts/bin/Rest/Rest.dll",
+      "program": "${workspaceFolder}/apps/finance/backend/.artifacts/bin/Rest/Rest.dll",
       "args": [],
-      "cwd": "${workspaceFolder}/backend/Rest",
+      "cwd": "${workspaceFolder}/apps/finance/backend/Rest",
       "envFile": "${workspaceFolder}/debug/.env",
       "serverReadyAction": {
         "pattern": "\\bNow listening on:\\s+https?://.+:", // Pattern to detect when the server is ready

@@ -106,6 +106,10 @@ jobs:
             '{commit: $commit, backendImage: $backendImage, frontendImage: $frontendImage, migratorImage: $migratorImage}' \
             > release-manifest.json
 
+      # Deployment expects the release files side by side, as they sit in a deployed instance.
+      - name: Stage Release Files
+        run: cp apps/finance/compose.yaml proxy/Caddyfile .
+
       - name: Upload Release Manifest
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

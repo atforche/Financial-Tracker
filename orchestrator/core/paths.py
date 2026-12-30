@@ -23,12 +23,20 @@ class RepoPaths:
         return self.root / "orchestrator"
 
     @property
+    def packages(self) -> Path:
+        return self.root / "packages"
+
+    @property
+    def finance(self) -> Path:
+        return self.root / "apps" / "finance"
+
+    @property
     def backend(self) -> Path:
-        return self.root / "backend"
+        return self.finance / "backend"
 
     @property
     def frontend(self) -> Path:
-        return self.root / "frontend"
+        return self.finance / "frontend"
 
     @property
     def debug(self) -> Path:
@@ -48,7 +56,7 @@ class RepoPaths:
 
     @property
     def compose_dev(self) -> Path:
-        return self.root / "compose.dev.yaml"
+        return self.finance / "compose.dev.yaml"
 
     @property
     def artifacts(self) -> Path:
