@@ -29,6 +29,8 @@ def test_frontend_models_reads_openapi_contract_from_backend_artifacts(
         "openapi-typescript",
         str(
             tmp_path
+            / "apps"
+            / "finance"
             / "backend"
             / ".artifacts"
             / "obj"
@@ -40,4 +42,4 @@ def test_frontend_models_reads_openapi_contract_from_backend_artifacts(
         "--enum",
         "--check",
     ]
-    assert captured["kwargs"] == {"cwd": tmp_path / "frontend"}
+    assert captured["kwargs"] == {"cwd": tmp_path / "apps" / "finance" / "frontend"}

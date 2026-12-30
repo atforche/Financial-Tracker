@@ -28,9 +28,9 @@ jobs:
           setup-dotnet: "true"
           dotnet-cache: "true"
           dotnet-cache-dependency-path: |
-            backend/**/*.csproj
-            backend/Directory.Build.props
-            backend/Directory.Packages.props
+            apps/finance/backend/**/*.csproj
+            Directory.Build.props
+            Directory.Packages.props
             .config/dotnet-tools.json
           setup-node: "true"
 
