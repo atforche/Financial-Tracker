@@ -1,6 +1,5 @@
 using Domain.AccountingPeriods;
 using Domain.AccountingPeriods.Queries;
-using Domain.Accounts;
 
 namespace Domain.AccountGoals.Queries;
 
@@ -17,7 +16,7 @@ public sealed class AccountGoalQueryService(
     /// Retrieves the Account Goal with the specified ID, or null when it does not exist.
     /// </summary>
     public Task<AccountGoal?> GetByIdAsync(Guid accountGoalId, CancellationToken cancellationToken = default) =>
-        accountGoalQueryRepository.GetByIdAsync(new AccountGoalId(accountGoalId), cancellationToken);
+        accountGoalQueryRepository.GetByIdAsync(accountGoalId, cancellationToken);
 
     /// <summary>
     /// Retrieves the account's goals and their progress across an Accounting Period range, oldest first.
@@ -33,7 +32,7 @@ public sealed class AccountGoalQueryService(
         {
             return new AccountingPeriodRangeQueryResult<IReadOnlyCollection<AccountGoalPeriodProgress>>(null, resolution.Failure);
         }
-        var goalsByPeriod = accountGoalRepository.GetAllByAccount(new AccountId(accountId))
+        var goalsByPeriod = accountGoalRepository.GetAllByAccount(accountId)
             .Where(goal => goal.AccountingPeriod != null)
             .ToDictionary(goal => goal.AccountingPeriod!.Id);
         var historiesByPeriod = accountingPeriodBalanceHistoryRepository

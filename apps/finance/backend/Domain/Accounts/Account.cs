@@ -1,11 +1,9 @@
-using Domain.AccountingPeriods;
-
 namespace Domain.Accounts;
 
 /// <summary>
 /// Entity class representing an Account
 /// </summary> 
-public class Account : Entity<AccountId>
+public class Account : Entity
 {
     /// <summary>
     /// Name for this Account
@@ -25,7 +23,7 @@ public class Account : Entity<AccountId>
     /// <summary>
     /// Accounting Period that this Account was opened in
     /// </summary>
-    public AccountingPeriodId? OpeningAccountingPeriodId { get; private set; }
+    public Guid? OpeningAccountingPeriodId { get; private set; }
 
     /// <summary>
     /// Date that this Account was opened
@@ -59,9 +57,9 @@ public class Account : Entity<AccountId>
         string name,
         string? financialInstitution,
         AccountType type,
-        AccountingPeriodId openingAccountingPeriodId,
+        Guid openingAccountingPeriodId,
         DateOnly dateOpened)
-        : base(new AccountId(Guid.NewGuid()))
+        : base(Guid.NewGuid())
     {
         Name = name;
         FinancialInstitution = financialInstitution;
@@ -75,7 +73,7 @@ public class Account : Entity<AccountId>
     /// Constructs a new onboarded instance of this class
     /// </summary>
     internal Account(string name, string? financialInstitution, AccountType type, decimal onboardedBalance)
-        : base(new AccountId(Guid.NewGuid()))
+        : base(Guid.NewGuid())
     {
         Name = name;
         FinancialInstitution = financialInstitution;
@@ -92,19 +90,5 @@ public class Account : Entity<AccountId>
     {
         Name = "";
         OpeningAccountingPeriodId = null;
-    }
-}
-
-/// <summary>
-/// Value object class representing the ID of an <see cref="Account"/>
-/// </summary>
-public record AccountId : EntityId
-{
-    /// <summary>
-    /// Constructs a new instance of this class. 
-    /// </summary>
-    internal AccountId(Guid value)
-        : base(value)
-    {
     }
 }

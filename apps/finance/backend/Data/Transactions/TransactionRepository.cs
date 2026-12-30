@@ -1,6 +1,4 @@
-using Domain.AccountingPeriods;
 using Domain.Accounts;
-using Domain.Funds;
 using Domain.Transactions;
 using Domain.Transactions.Accounts;
 using Domain.Transactions.BalanceAdjustments;
@@ -32,29 +30,29 @@ public class TransactionRepository(DatabaseContext databaseContext) : ITransacti
             .Any(t => t.Account.Id == account.Id);
 
     /// <inheritdoc/>
-    public bool DoAnyTransactionsExistForAccountingPeriod(AccountingPeriodId accountingPeriodId) =>
+    public bool DoAnyTransactionsExistForAccountingPeriod(Guid accountingPeriodId) =>
         databaseContext.Transactions.Any(transaction => transaction.AccountingPeriodId == accountingPeriodId);
 
     /// <inheritdoc/>
-    public bool DoAnyTransactionsExistForFund(FundId fundId) =>
+    public bool DoAnyTransactionsExistForFund(Guid fundId) =>
         databaseContext.Transactions.OfType<AccountTransaction>()
             .Any(t => t.Destinations.Any(d => d.FundAssignments.Any(f => f.FundId == fundId))) ||
         databaseContext.Transactions.OfType<FundTransaction>()
             .Any(t => t.Source.Fund.Id == fundId || t.Destinations.Any(d => d.Fund.Id == fundId));
 
     /// <inheritdoc/>
-    public Transaction GetById(TransactionId id) => databaseContext.Transactions.AsSplitQuery().Single(transaction => transaction.Id == id);
+    public Transaction GetById(Guid id) => databaseContext.Transactions.AsSplitQuery().Single(transaction => transaction.Id == id);
 
     /// <inheritdoc/>
     public bool TryGetById(Guid id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out Transaction? transaction)
     {
-        transaction = databaseContext.Transactions.AsSplitQuery().SingleOrDefault(candidate => candidate.Id == new TransactionId(id))
-            ?? databaseContext.Transactions.Local.SingleOrDefault(candidate => candidate.Id == new TransactionId(id));
+        transaction = databaseContext.Transactions.AsSplitQuery().SingleOrDefault(candidate => candidate.Id == id)
+            ?? databaseContext.Transactions.Local.SingleOrDefault(candidate => candidate.Id == id);
         return transaction != null;
     }
 
     /// <inheritdoc/>
-    public IReadOnlyCollection<AccountTransaction> GetUnpostedPlannedIncome(AccountingPeriodId accountingPeriodId) =>
+    public IReadOnlyCollection<AccountTransaction> GetUnpostedPlannedIncome(Guid accountingPeriodId) =>
         databaseContext.Transactions.OfType<AccountTransaction>()
             .Where(transaction => transaction.AccountingPeriodId == accountingPeriodId
                 && transaction.ExpectedIncomeSourceId != null

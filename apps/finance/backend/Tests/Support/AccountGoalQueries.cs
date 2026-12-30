@@ -1,5 +1,4 @@
 using Domain.AccountGoals;
-using Domain.AccountingPeriods;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Tests.Support;
@@ -16,7 +15,7 @@ internal sealed class AccountGoalQueries(FinancialTrackerApplicationFactory fact
     {
         using IServiceScope scope = factory.Services.CreateScope();
         IAccountGoalRepository repository = scope.ServiceProvider.GetRequiredService<IAccountGoalRepository>();
-        return repository.GetAllByAccount(new global::Domain.Accounts.AccountId(accountId));
+        return repository.GetAllByAccount(accountId);
     }
 
     /// <summary>
@@ -26,6 +25,6 @@ internal sealed class AccountGoalQueries(FinancialTrackerApplicationFactory fact
     {
         using IServiceScope scope = factory.Services.CreateScope();
         IAccountGoalRepository repository = scope.ServiceProvider.GetRequiredService<IAccountGoalRepository>();
-        return repository.GetAllByAccountingPeriod(new AccountingPeriodId(accountingPeriodId));
+        return repository.GetAllByAccountingPeriod(accountingPeriodId);
     }
 }

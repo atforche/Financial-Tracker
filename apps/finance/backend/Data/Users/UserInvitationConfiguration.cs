@@ -13,19 +13,17 @@ internal sealed class UserInvitationConfiguration : IEntityTypeConfiguration<Use
     public void Configure(EntityTypeBuilder<UserInvitation> builder)
     {
         builder.HasKey(invitation => invitation.Id);
-        builder.Property(invitation => invitation.Id)
-            .HasConversion(invitationId => invitationId.Value, value => new UserInvitationId(value));
 
         builder.Property(invitation => invitation.Email).HasMaxLength(UserEmail.MaximumLength).IsRequired();
         builder.Property(invitation => invitation.NormalizedEmail).HasMaxLength(UserEmail.MaximumLength).IsRequired();
         builder.Property(invitation => invitation.Role).HasConversion<string>().IsRequired();
         builder.Property(invitation => invitation.Status).HasConversion<string>().IsRequired();
         builder.Property(invitation => invitation.InvitedByUserId)
-            .HasConversion(userId => userId == null ? (Guid?)null : userId.Value, value => value == null ? null : new UserId(value.Value));
+            ;
         builder.Property(invitation => invitation.AcceptedByUserId)
-            .HasConversion(userId => userId == null ? (Guid?)null : userId.Value, value => value == null ? null : new UserId(value.Value));
+            ;
         builder.Property(invitation => invitation.RevokedByUserId)
-            .HasConversion(userId => userId == null ? (Guid?)null : userId.Value, value => value == null ? null : new UserId(value.Value));
+            ;
 
         builder.HasIndex(invitation => new { invitation.NormalizedEmail, invitation.Status })
             .IsUnique()

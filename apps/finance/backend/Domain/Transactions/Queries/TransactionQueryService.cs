@@ -22,7 +22,7 @@ public sealed class TransactionQueryService(
     /// Retrieves the Transaction with the specified ID, or null when it does not exist.
     /// </summary>
     public Task<Transaction?> GetByIdAsync(Guid transactionId, CancellationToken cancellationToken = default) =>
-        transactionQueryRepository.GetByIdAsync(new TransactionId(transactionId), cancellationToken);
+        transactionQueryRepository.GetByIdAsync(transactionId, cancellationToken);
 
     /// <summary>
     /// Retrieves interpreted Transactions matching the provided query.
@@ -69,7 +69,7 @@ public sealed class TransactionQueryService(
         }
 
         IReadOnlyCollection<AccountingPeriod> periods = resolution.AccountingPeriods;
-        IReadOnlyCollection<AccountingPeriodId> periodIds = periods.Select(period => period.Id).ToList();
+        IReadOnlyCollection<Guid> periodIds = periods.Select(period => period.Id).ToList();
         TransactionAccountingPeriodRangeFacts facts = await transactionQueryRepository.GetAccountingPeriodRangeAsync(
             query,
             periodIds,
@@ -92,7 +92,7 @@ public sealed class TransactionQueryService(
         CancellationToken cancellationToken = default)
     {
         TransactionDetailsFacts? facts = await transactionQueryRepository.GetDetailsByIdAsync(
-            new TransactionId(transactionId),
+            transactionId,
             cancellationToken);
         return facts == null ? null : await ToDetailsAsync(facts, cancellationToken);
     }
@@ -106,7 +106,7 @@ public sealed class TransactionQueryService(
         CancellationToken cancellationToken = default)
     {
         TransactionDetailsFacts? facts = await transactionQueryRepository.GetDetailsByIdAsync(
-            new TransactionId(transactionId),
+            transactionId,
             cancellationToken);
         return facts == null ? null : await ToDetailsAsync(facts, cancellationToken, useCurrentContext: true);
     }

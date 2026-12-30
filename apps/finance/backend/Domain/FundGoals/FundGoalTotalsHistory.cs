@@ -1,5 +1,3 @@
-using Domain.AccountingPeriods;
-using Domain.Funds;
 using Domain.Transactions;
 
 namespace Domain.FundGoals;
@@ -7,22 +5,22 @@ namespace Domain.FundGoals;
 /// <summary>
 /// Entity representing Fund Goal assignment and spending totals after a Transaction.
 /// </summary>
-public sealed class FundGoalTotalsHistory : Entity<FundGoalTotalsHistoryId>
+public sealed class FundGoalTotalsHistory : Entity
 {
     /// <summary>
     /// Fund associated with these totals.
     /// </summary>
-    public FundId FundId { get; init; }
+    public Guid FundId { get; init; }
 
     /// <summary>
     /// Accounting Period in which these totals apply.
     /// </summary>
-    public AccountingPeriodId AccountingPeriodId { get; init; }
+    public Guid AccountingPeriodId { get; init; }
 
     /// <summary>
     /// Transaction that produced this history entry.
     /// </summary>
-    public TransactionId TransactionId { get; init; }
+    public Guid TransactionId { get; init; }
 
     /// <summary>
     /// Transaction date used to order this history entry.
@@ -73,8 +71,8 @@ public sealed class FundGoalTotalsHistory : Entity<FundGoalTotalsHistoryId>
     /// <summary>
     /// Constructs a Fund Goal totals history entry.
     /// </summary>
-    internal FundGoalTotalsHistory(FundId fundId, AccountingPeriodId accountingPeriodId, Transaction transaction, FundGoalTotals totals)
-        : base(new FundGoalTotalsHistoryId(Guid.NewGuid()))
+    internal FundGoalTotalsHistory(Guid fundId, Guid accountingPeriodId, Transaction transaction, FundGoalTotals totals)
+        : base(Guid.NewGuid())
     {
         FundId = fundId;
         AccountingPeriodId = accountingPeriodId;
@@ -89,19 +87,5 @@ public sealed class FundGoalTotalsHistory : Entity<FundGoalTotalsHistoryId>
     /// </summary>
     private FundGoalTotalsHistory()
     {
-        FundId = null!;
-        AccountingPeriodId = null!;
-        TransactionId = null!;
     }
-}
-
-/// <summary>
-/// Value object representing the ID of a Fund Goal totals history entry.
-/// </summary>
-public sealed record FundGoalTotalsHistoryId : EntityId
-{
-    /// <summary>
-    /// Constructs a Fund Goal totals history ID.
-    /// </summary>
-    internal FundGoalTotalsHistoryId(Guid value) : base(value) { }
 }

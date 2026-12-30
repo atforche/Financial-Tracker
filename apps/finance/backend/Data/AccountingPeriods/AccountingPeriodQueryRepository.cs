@@ -49,7 +49,7 @@ public sealed class AccountingPeriodQueryRepository(DatabaseContext databaseCont
 
     /// <inheritdoc/>
     public Task<AccountingPeriod?> GetByIdAsync(
-        AccountingPeriodId accountingPeriodId,
+        Guid accountingPeriodId,
         CancellationToken cancellationToken = default) =>
         databaseContext.AccountingPeriods.AsNoTracking()
             .SingleOrDefaultAsync(period => period.Id == accountingPeriodId, cancellationToken);
@@ -95,7 +95,7 @@ public sealed class AccountingPeriodQueryRepository(DatabaseContext databaseCont
 
     /// <inheritdoc/>
     public async Task<IReadOnlyCollection<AccountingPeriod>> GetByIdsAsync(
-        IReadOnlyCollection<AccountingPeriodId> ids,
+        IReadOnlyCollection<Guid> ids,
         CancellationToken cancellationToken = default) =>
         await databaseContext.AccountingPeriods.AsNoTracking()
             .Where(period => ids.Contains(period.Id))
@@ -121,7 +121,7 @@ public sealed class AccountingPeriodQueryRepository(DatabaseContext databaseCont
         IReadOnlyCollection<Guid> accountingPeriodIds,
         CancellationToken cancellationToken = default)
     {
-        var ids = accountingPeriodIds.Select(id => new AccountingPeriodId(id)).ToList();
+        var ids = accountingPeriodIds.Select(id => id).ToList();
         var facts = await databaseContext.Transactions.AsNoTracking().OfType<AccountTransaction>()
             .Where(transaction => transaction.Type == TransactionType.Income && ids.Contains(transaction.AccountingPeriodId))
             .SelectMany(transaction => transaction.Destinations, (transaction, destination) => new
@@ -134,12 +134,12 @@ public sealed class AccountingPeriodQueryRepository(DatabaseContext databaseCont
                     transaction.ExpectedIncomeSourceId),
             })
             .ToListAsync(cancellationToken);
-        return facts.ToLookup(item => item.AccountingPeriodId.Value, item => item.Fact);
+        return facts.ToLookup(item => item.AccountingPeriodId, item => item.Fact);
     }
 
     /// <inheritdoc/>
     public async Task<IReadOnlyCollection<AccountingPeriod>> GetWithExpectedIncomeSourcesByIdsAsync(
-        IReadOnlyCollection<AccountingPeriodId> ids,
+        IReadOnlyCollection<Guid> ids,
         CancellationToken cancellationToken = default) =>
         await databaseContext.AccountingPeriods.AsNoTracking()
             .AsSplitQuery()
@@ -149,7 +149,7 @@ public sealed class AccountingPeriodQueryRepository(DatabaseContext databaseCont
 
     /// <inheritdoc/>
     public async Task<ExpectedIncomeSourceDetail?> GetExpectedIncomeSourceDetailAsync(
-        AccountingPeriodId accountingPeriodId,
+        Guid accountingPeriodId,
         Guid expectedIncomeSourceId,
         CancellationToken cancellationToken = default)
     {
@@ -157,7 +157,7 @@ public sealed class AccountingPeriodQueryRepository(DatabaseContext databaseCont
             .AsSplitQuery()
             .Include(item => item.ExpectedIncomeSources)
             .SingleOrDefaultAsync(item => item.Id == accountingPeriodId, cancellationToken);
-        ExpectedIncomeSource? source = period?.ExpectedIncomeSources.SingleOrDefault(item => item.Id.Value == expectedIncomeSourceId);
+        ExpectedIncomeSource? source = period?.ExpectedIncomeSources.SingleOrDefault(item => item.Id == expectedIncomeSourceId);
         if (period == null || source == null)
         {
             return null;
@@ -182,7 +182,7 @@ public sealed class AccountingPeriodQueryRepository(DatabaseContext databaseCont
             .OrderBy(group => group.Key.Date)
             .ThenBy(group => group.Key.Sequence)
             .Select(group => new ExpectedIncomeSourceIncome(
-                group.Key.Id.Value,
+                group.Key.Id,
                 group.Key.Date,
                 group.Key.Note,
                 group.Sum(fact => fact.Amount),
@@ -195,7 +195,7 @@ public sealed class AccountingPeriodQueryRepository(DatabaseContext databaseCont
         IReadOnlyCollection<Guid> accountingPeriodIds,
         CancellationToken cancellationToken = default)
     {
-        var ids = accountingPeriodIds.Select(id => new AccountingPeriodId(id)).ToList();
+        var ids = accountingPeriodIds.Select(id => id).ToList();
         // Refunds undo spending when the money reaches each account
         List<FinancialRangeSpendingFact> spending = await databaseContext.Transactions.AsNoTracking().OfType<AccountTransaction>()
             .Where(transaction => transaction.Type == TransactionType.Spending && ids.Contains(transaction.AccountingPeriodId))

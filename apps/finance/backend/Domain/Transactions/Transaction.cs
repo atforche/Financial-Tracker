@@ -1,4 +1,3 @@
-using Domain.AccountingPeriods;
 using Domain.Accounts;
 using Domain.FundGoals;
 using Domain.Funds;
@@ -9,7 +8,7 @@ namespace Domain.Transactions;
 /// <summary>
 /// Abstract base class representing a Transaction
 /// </summary>
-public abstract class Transaction : Entity<TransactionId>
+public abstract class Transaction : Entity
 {
     /// <summary>
     /// Type for this Transaction
@@ -19,7 +18,7 @@ public abstract class Transaction : Entity<TransactionId>
     /// <summary>
     /// Accounting Period for this Transaction
     /// </summary>
-    public AccountingPeriodId AccountingPeriodId { get; private set; }
+    public Guid AccountingPeriodId { get; private set; }
 
     /// <summary>
     /// Date for this Transaction
@@ -48,22 +47,22 @@ public abstract class Transaction : Entity<TransactionId>
     /// <summary>
     /// Gets all Account IDs affected by this Transaction
     /// </summary>
-    public abstract IEnumerable<AccountId> GetAllAffectedAccountIds();
+    public abstract IEnumerable<Guid> GetAllAffectedAccountIds();
 
     /// <summary>
     /// Gets all Location IDs affected by this Transaction.
     /// </summary>
-    public abstract IEnumerable<LocationId> GetAllAffectedLocationIds();
+    public abstract IEnumerable<Guid> GetAllAffectedLocationIds();
 
     /// <summary>
     /// Gets the posted date for the provided account ID
     /// </summary>
-    public abstract DateOnly? GetPostedDateForAccount(AccountId accountId);
+    public abstract DateOnly? GetPostedDateForAccount(Guid accountId);
 
     /// <summary>
     /// Sets the posted date for the provided account ID
     /// </summary>
-    internal abstract void SetPostedDate(AccountId accountId, DateOnly? postedDate);
+    internal abstract void SetPostedDate(Guid accountId, DateOnly? postedDate);
 
     /// <summary>
     /// Clears the posted dates for all affected accounts
@@ -98,7 +97,7 @@ public abstract class Transaction : Entity<TransactionId>
     /// <summary>
     /// Gets all Fund IDs affected by this Transaction for the provided account ID
     /// </summary>
-    public abstract IEnumerable<FundId> GetAllAffectedFundIds(AccountId? accountId);
+    public abstract IEnumerable<Guid> GetAllAffectedFundIds(Guid? accountId);
 
     /// <summary>
     /// Applies this Transaction to the provided existing Fund Balance
@@ -106,7 +105,7 @@ public abstract class Transaction : Entity<TransactionId>
     public FundBalance ApplyToFundBalance(
         FundBalance existingFundBalance,
         DateOnly? asOfDate = null,
-        AccountId? accountId = null,
+        Guid? accountId = null,
         bool reverse = false,
         bool postingOnly = false)
     {
@@ -115,7 +114,7 @@ public abstract class Transaction : Entity<TransactionId>
         {
             newBalance = AddToFundBalance(existingFundBalance, reverse);
         }
-        foreach (AccountId affectedAccountId in GetAllAffectedAccountIds())
+        foreach (Guid affectedAccountId in GetAllAffectedAccountIds())
         {
             if (accountId != null && affectedAccountId != accountId)
             {
@@ -143,7 +142,7 @@ public abstract class Transaction : Entity<TransactionId>
             return Date == postedDate ? AddToFundBalance(existingFundBalance, reverse) : existingFundBalance;
         }
         FundBalance newBalance = existingFundBalance;
-        foreach (AccountId accountId in GetAllAffectedAccountIds().Where(accountId => GetPostedDateForAccount(accountId) == postedDate))
+        foreach (Guid accountId in GetAllAffectedAccountIds().Where(accountId => GetPostedDateForAccount(accountId) == postedDate))
         {
             newBalance = PostToFundBalance(newBalance, accountId, reverse);
         }
@@ -156,7 +155,7 @@ public abstract class Transaction : Entity<TransactionId>
     public FundBalance ApplyUnpostedEffectsToFundBalance(FundBalance existingFundBalance, bool reverse = false)
     {
         FundBalance newBalance = existingFundBalance;
-        foreach (AccountId accountId in GetAllAffectedAccountIds().Where(accountId => GetPostedDateForAccount(accountId) == null))
+        foreach (Guid accountId in GetAllAffectedAccountIds().Where(accountId => GetPostedDateForAccount(accountId) == null))
         {
             newBalance = PostToFundBalance(newBalance, accountId, reverse);
         }
@@ -169,7 +168,7 @@ public abstract class Transaction : Entity<TransactionId>
     public FundGoalTotals ApplyToFundGoalTotals(
         FundGoalTotals existingTotals,
         DateOnly? asOfDate = null,
-        AccountId? accountId = null,
+        Guid? accountId = null,
         bool reverse = false,
         bool postingOnly = false)
     {
@@ -178,7 +177,7 @@ public abstract class Transaction : Entity<TransactionId>
         {
             newTotals = AddToFundGoalTotals(existingTotals, reverse);
         }
-        foreach (AccountId affectedAccountId in GetAllAffectedAccountIds())
+        foreach (Guid affectedAccountId in GetAllAffectedAccountIds())
         {
             if (accountId != null && affectedAccountId != accountId)
             {
@@ -203,7 +202,7 @@ public abstract class Transaction : Entity<TransactionId>
             return AddToFundGoalTotals(existingTotals, reverse);
         }
         FundGoalTotals newTotals = existingTotals;
-        foreach (AccountId accountId in GetAllAffectedAccountIds().Where(accountId => GetPostedDateForAccount(accountId) != null))
+        foreach (Guid accountId in GetAllAffectedAccountIds().Where(accountId => GetPostedDateForAccount(accountId) != null))
         {
             newTotals = PostToFundGoalTotals(newTotals, accountId, reverse);
         }
@@ -213,13 +212,13 @@ public abstract class Transaction : Entity<TransactionId>
     /// <summary>
     /// Gets the amount this Transaction contributes toward the Fund's expected contribution, whether or not it has posted.
     /// </summary>
-    public virtual decimal GetExpectedContribution(FundId fundId) => 0;
+    public virtual decimal GetExpectedContribution(Guid fundId) => 0;
 
     /// <summary>
     /// Constructs a new instance of this class
     /// </summary>
     internal Transaction(CreateTransactionRequest request, int sequence, TransactionType type)
-        : base(new TransactionId(Guid.NewGuid()))
+        : base(Guid.NewGuid())
     {
         Type = type;
         AccountingPeriodId = request.AccountingPeriodId;
@@ -234,7 +233,6 @@ public abstract class Transaction : Entity<TransactionId>
     /// </summary>
     protected Transaction() : base()
     {
-        AccountingPeriodId = null!;
     }
 
     /// <summary>
@@ -250,7 +248,7 @@ public abstract class Transaction : Entity<TransactionId>
     /// <summary>
     /// Posts this Transaction to the provided fund balance
     /// </summary>
-    protected abstract FundBalance PostToFundBalance(FundBalance existingFundBalance, AccountId accountId, bool reverse);
+    protected abstract FundBalance PostToFundBalance(FundBalance existingFundBalance, Guid accountId, bool reverse);
 
     /// <summary>
     /// Adds this Transaction to the provided Fund Goal totals.
@@ -260,24 +258,10 @@ public abstract class Transaction : Entity<TransactionId>
     /// <summary>
     /// Posts this Transaction to the provided Fund Goal totals.
     /// </summary>
-    protected abstract FundGoalTotals PostToFundGoalTotals(FundGoalTotals existingTotals, AccountId accountId, bool reverse);
+    protected abstract FundGoalTotals PostToFundGoalTotals(FundGoalTotals existingTotals, Guid accountId, bool reverse);
 
     /// <summary>
     /// Replaces one Location with another while preserving Transaction values.
     /// </summary>
     internal abstract void ReplaceLocation(Location source, Location target);
-}
-
-/// <summary>
-/// Value object class representing the ID of a <see cref="Transaction"/>
-/// </summary>
-public record TransactionId : EntityId
-{
-    /// <summary>
-    /// Constructs a new instance of this class. 
-    /// </summary>
-    internal TransactionId(Guid value)
-        : base(value)
-    {
-    }
 }

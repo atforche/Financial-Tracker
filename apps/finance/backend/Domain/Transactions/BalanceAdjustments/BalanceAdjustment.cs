@@ -38,16 +38,16 @@ public class BalanceAdjustment : Transaction
     public decimal BalanceEventAmount => Math.Abs(Amount);
 
     /// <inheritdoc/>
-    public override IEnumerable<AccountId> GetAllAffectedAccountIds() => [Account.Id];
+    public override IEnumerable<Guid> GetAllAffectedAccountIds() => [Account.Id];
 
     /// <inheritdoc/>
-    public override IEnumerable<LocationId> GetAllAffectedLocationIds() => [];
+    public override IEnumerable<Guid> GetAllAffectedLocationIds() => [];
 
     /// <inheritdoc/>
-    public override DateOnly? GetPostedDateForAccount(AccountId accountId) => accountId == Account.Id ? Date : null;
+    public override DateOnly? GetPostedDateForAccount(Guid accountId) => accountId == Account.Id ? Date : null;
 
     /// <inheritdoc/>
-    public override IEnumerable<FundId> GetAllAffectedFundIds(AccountId? accountId) => [];
+    public override IEnumerable<Guid> GetAllAffectedFundIds(Guid? accountId) => [];
 
     /// <summary>
     /// Constructs a new instance of this class
@@ -67,7 +67,7 @@ public class BalanceAdjustment : Transaction
     /// <remarks>
     /// A Balance Adjustment is always posted on its date, so there is no separate posted date to set.
     /// </remarks>
-    internal override void SetPostedDate(AccountId accountId, DateOnly? postedDate) =>
+    internal override void SetPostedDate(Guid accountId, DateOnly? postedDate) =>
         throw new InvalidOperationException("Balance adjustments are always posted on their date.");
 
     /// <inheritdoc/>
@@ -94,13 +94,13 @@ public class BalanceAdjustment : Transaction
     protected override FundBalance AddToFundBalance(FundBalance existingFundBalance, bool reverse) => existingFundBalance;
 
     /// <inheritdoc/>
-    protected override FundBalance PostToFundBalance(FundBalance existingFundBalance, AccountId accountId, bool reverse) => existingFundBalance;
+    protected override FundBalance PostToFundBalance(FundBalance existingFundBalance, Guid accountId, bool reverse) => existingFundBalance;
 
     /// <inheritdoc/>
     protected override FundGoalTotals AddToFundGoalTotals(FundGoalTotals existingTotals, bool reverse) => existingTotals;
 
     /// <inheritdoc/>
-    protected override FundGoalTotals PostToFundGoalTotals(FundGoalTotals existingTotals, AccountId accountId, bool reverse) => existingTotals;
+    protected override FundGoalTotals PostToFundGoalTotals(FundGoalTotals existingTotals, Guid accountId, bool reverse) => existingTotals;
 
     /// <inheritdoc/>
     internal override void ReplaceLocation(Location source, Location target)

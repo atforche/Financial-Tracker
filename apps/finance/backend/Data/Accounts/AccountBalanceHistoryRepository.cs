@@ -1,6 +1,4 @@
-using Domain.AccountingPeriods;
 using Domain.Accounts;
-using Domain.Transactions;
 
 namespace Data.Accounts;
 
@@ -10,7 +8,7 @@ namespace Data.Accounts;
 public class AccountBalanceHistoryRepository(DatabaseContext databaseContext) : IAccountBalanceHistoryRepository
 {
     /// <inheritdoc/>
-    public AccountBalanceHistory? GetLatestPeriodHistoryEarlierThan(AccountId accountId, AccountingPeriodId accountingPeriodId, DateOnly historyDate, int sequence) =>
+    public AccountBalanceHistory? GetLatestPeriodHistoryEarlierThan(Guid accountId, Guid accountingPeriodId, DateOnly historyDate, int sequence) =>
         MergeWithTracked(
             databaseContext.AccountBalanceHistories.Where(history => history.Account.Id == accountId
                 && history.AccountingPeriodId == accountingPeriodId
@@ -20,7 +18,7 @@ public class AccountBalanceHistoryRepository(DatabaseContext databaseContext) : 
             .OrderByDescending(history => history.Date).ThenByDescending(history => history.Sequence).FirstOrDefault();
 
     /// <inheritdoc/>
-    public AccountBalanceHistory? GetLatestForAccount(AccountId accountId) =>
+    public AccountBalanceHistory? GetLatestForAccount(Guid accountId) =>
         MergeWithTracked(
             databaseContext.AccountBalanceHistories.Where(history => history.Account.Id == accountId),
             history => history.Account.Id == accountId)
@@ -29,7 +27,7 @@ public class AccountBalanceHistoryRepository(DatabaseContext databaseContext) : 
             .FirstOrDefault();
 
     /// <inheritdoc/>
-    public IReadOnlyCollection<AccountBalanceHistory> GetAllByTransactionId(TransactionId transactionId) =>
+    public IReadOnlyCollection<AccountBalanceHistory> GetAllByTransactionId(Guid transactionId) =>
         MergeWithTracked(
             databaseContext.AccountBalanceHistories.Where(history => history.TransactionId == transactionId),
             history => history.TransactionId == transactionId)
@@ -37,7 +35,7 @@ public class AccountBalanceHistoryRepository(DatabaseContext databaseContext) : 
             .ToList();
 
     /// <inheritdoc/>
-    public IReadOnlyCollection<AccountBalanceHistory> GetAllByTransactionIdAndAccountId(TransactionId transactionId, AccountId accountId) =>
+    public IReadOnlyCollection<AccountBalanceHistory> GetAllByTransactionIdAndAccountId(Guid transactionId, Guid accountId) =>
         MergeWithTracked(
             databaseContext.AccountBalanceHistories.Where(history => history.TransactionId == transactionId && history.Account.Id == accountId),
             history => history.TransactionId == transactionId && history.Account.Id == accountId)
@@ -45,7 +43,7 @@ public class AccountBalanceHistoryRepository(DatabaseContext databaseContext) : 
             .ToList();
 
     /// <inheritdoc/>
-    public AccountBalanceHistory? GetLatestHistoryEarlierThan(AccountId accountId, DateOnly historyDate, int sequenceNumber) =>
+    public AccountBalanceHistory? GetLatestHistoryEarlierThan(Guid accountId, DateOnly historyDate, int sequenceNumber) =>
         MergeWithTracked(
             databaseContext.AccountBalanceHistories.Where(history => history.Account.Id == accountId &&
                 (history.Date < historyDate || (history.Date == historyDate && history.Sequence < sequenceNumber))),
@@ -56,7 +54,7 @@ public class AccountBalanceHistoryRepository(DatabaseContext databaseContext) : 
             .FirstOrDefault();
 
     /// <inheritdoc/>
-    public IReadOnlyCollection<AccountBalanceHistory> GetAllHistoriesLaterThan(AccountId accountId, DateOnly historyDate, int sequence) =>
+    public IReadOnlyCollection<AccountBalanceHistory> GetAllHistoriesLaterThan(Guid accountId, DateOnly historyDate, int sequence) =>
         MergeWithTracked(
             databaseContext.AccountBalanceHistories.Where(history => history.Account.Id == accountId &&
                 (history.Date > historyDate || (history.Date == historyDate && history.Sequence > sequence))),

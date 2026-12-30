@@ -24,7 +24,7 @@ public sealed class LocationConverter
     /// </summary>
     public LocationModel ToModel(Location location) => new()
     {
-        Id = location.Id.Value,
+        Id = location.Id,
         Name = location.Name,
     };
 
@@ -33,7 +33,7 @@ public sealed class LocationConverter
     /// </summary>
     public LocationWithAmountModel ToModel(Location location, decimal amount) => new()
     {
-        Id = location.Id.Value,
+        Id = location.Id,
         Name = location.Name,
         Amount = amount,
     };
@@ -43,10 +43,10 @@ public sealed class LocationConverter
     /// </summary>
     public LocationFundSuggestionModel ToModel(LocationFundSuggestion suggestion) => new()
     {
-        LocationId = suggestion.LocationId.Value,
-        SuggestedFundId = suggestion.SuggestedFundId?.Value,
+        LocationId = suggestion.LocationId,
+        SuggestedFundId = suggestion.SuggestedFundId,
         SuggestedFundStartDate = suggestion.SuggestedFundStartDate,
-        RecentFundIds = suggestion.RecentFundIds.Select(fundId => fundId.Value).ToList(),
+        RecentFundIds = suggestion.RecentFundIds.Select(fundId => fundId).ToList(),
     };
 
     /// <summary>
@@ -84,7 +84,7 @@ public sealed class LocationConverter
     /// </summary>
     public LocationRangeSummaryModel ToModel(LocationRangeSummary summary) => new()
     {
-        Id = summary.Location.Id.Value,
+        Id = summary.Location.Id,
         Name = summary.Location.Name,
         Spent = summary.Spent,
         Received = summary.Received,

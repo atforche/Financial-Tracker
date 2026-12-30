@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using Domain.Accounts;
 using Domain.Transactions.Accounts;
 using Domain.Transactions.BalanceAdjustments;
 using Domain.Transactions.Funds;
@@ -66,7 +65,7 @@ public sealed class TransactionDispatcherService(
     /// <summary>
     /// Attempts to unpost the provided transaction.
     /// </summary>
-    public bool TryUnpost(Transaction transaction, AccountId? accountId, out IEnumerable<ValidationError> exceptions) =>
+    public bool TryUnpost(Transaction transaction, Guid? accountId, out IEnumerable<ValidationError> exceptions) =>
         transaction switch
         {
             FundTransaction => Fail(out exceptions, "Fund transactions cannot be unposted."),

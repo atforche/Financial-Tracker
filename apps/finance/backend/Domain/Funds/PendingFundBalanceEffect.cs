@@ -1,11 +1,9 @@
-using Domain.Transactions;
-
 namespace Domain.Funds;
 
 /// <summary>
 /// Persisted unposted Transaction effect for a Fund Balance.
 /// </summary>
-public sealed class PendingFundBalanceEffect : Entity<PendingFundBalanceEffectId>
+public sealed class PendingFundBalanceEffect : Entity
 {
     /// <summary>
     /// Fund affected by this pending effect.
@@ -15,7 +13,7 @@ public sealed class PendingFundBalanceEffect : Entity<PendingFundBalanceEffectId
     /// <summary>
     /// Transaction that created this pending effect.
     /// </summary>
-    public TransactionId TransactionId { get; init; }
+    public Guid TransactionId { get; init; }
 
     /// <summary>
     /// Pending debit amount for the Fund.
@@ -30,8 +28,8 @@ public sealed class PendingFundBalanceEffect : Entity<PendingFundBalanceEffectId
     /// <summary>
     /// Constructs a new instance of this class.
     /// </summary>
-    internal PendingFundBalanceEffect(Fund fund, TransactionId transactionId, decimal pendingDebitAmount, decimal pendingCreditAmount)
-        : base(new PendingFundBalanceEffectId(Guid.NewGuid()))
+    internal PendingFundBalanceEffect(Fund fund, Guid transactionId, decimal pendingDebitAmount, decimal pendingCreditAmount)
+        : base(Guid.NewGuid())
     {
         Fund = fund;
         TransactionId = transactionId;
@@ -45,14 +43,5 @@ public sealed class PendingFundBalanceEffect : Entity<PendingFundBalanceEffectId
     private PendingFundBalanceEffect()
     {
         Fund = null!;
-        TransactionId = null!;
     }
-}
-
-/// <summary>
-/// ID for a <see cref="PendingFundBalanceEffect"/>.
-/// </summary>
-public sealed record PendingFundBalanceEffectId : EntityId
-{
-    internal PendingFundBalanceEffectId(Guid value) : base(value) { }
 }

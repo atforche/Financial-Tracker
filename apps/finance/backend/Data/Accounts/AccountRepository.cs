@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using Domain.AccountingPeriods;
 using Domain.Accounts;
 
 namespace Data.Accounts;
@@ -13,18 +12,18 @@ public class AccountRepository(DatabaseContext databaseContext) : IAccountReposi
     public IReadOnlyCollection<Account> GetAll() => databaseContext.Accounts.ToList();
 
     /// <inheritdoc/>
-    public IReadOnlyCollection<Account> GetAllAccountsAddedInPeriod(AccountingPeriodId accountingPeriodId) =>
+    public IReadOnlyCollection<Account> GetAllAccountsAddedInPeriod(Guid accountingPeriodId) =>
         databaseContext.Accounts.Where(account => account.OpeningAccountingPeriodId == accountingPeriodId).ToList();
 
     /// <inheritdoc/>
-    public Account GetById(AccountId id) => databaseContext.Accounts.SingleOrDefault(account => account.Id == id)
+    public Account GetById(Guid id) => databaseContext.Accounts.SingleOrDefault(account => account.Id == id)
         ?? databaseContext.Accounts.Local.Single(account => account.Id == id);
 
     /// <inheritdoc/>
     public bool TryGetById(Guid id, [NotNullWhen(true)] out Account? account)
     {
-        account = databaseContext.Accounts.SingleOrDefault(candidate => candidate.Id == new AccountId(id))
-            ?? databaseContext.Accounts.Local.SingleOrDefault(candidate => candidate.Id == new AccountId(id));
+        account = databaseContext.Accounts.SingleOrDefault(candidate => candidate.Id == id)
+            ?? databaseContext.Accounts.Local.SingleOrDefault(candidate => candidate.Id == id);
         return account != null;
     }
 

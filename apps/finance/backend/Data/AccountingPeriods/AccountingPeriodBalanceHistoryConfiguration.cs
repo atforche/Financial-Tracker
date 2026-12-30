@@ -13,8 +13,6 @@ internal sealed class AccountingPeriodBalanceHistoryConfiguration : IEntityTypeC
     public void Configure(EntityTypeBuilder<AccountingPeriodBalanceHistory> builder)
     {
         builder.HasKey(accountingPeriodBalanceHistory => accountingPeriodBalanceHistory.Id);
-        builder.Property(accountingPeriodBalanceHistory => accountingPeriodBalanceHistory.Id)
-            .HasConversion(accountingPeriodBalanceHistoryId => accountingPeriodBalanceHistoryId.Value, value => new AccountingPeriodBalanceHistoryId(value));
 
         builder.HasOne(accountingPeriodBalanceHistory => accountingPeriodBalanceHistory.AccountingPeriod).WithMany();
         builder.Navigation(accountingPeriodBalanceHistory => accountingPeriodBalanceHistory.AccountingPeriod).AutoInclude();
@@ -24,8 +22,6 @@ internal sealed class AccountingPeriodBalanceHistoryConfiguration : IEntityTypeC
             builder.WithOwner().HasForeignKey("AccountingPeriodBalanceHistoryId");
 
             builder.HasKey(accountBalance => accountBalance.Id);
-            builder.Property(accountBalance => accountBalance.Id)
-                .HasConversion(accountBalanceId => accountBalanceId.Value, value => new AccountingPeriodAccountBalanceHistoryId(value));
 
             builder.HasOne(accountBalance => accountBalance.Account).WithMany();
             builder.Navigation(accountBalance => accountBalance.Account).AutoInclude();
@@ -40,8 +36,6 @@ internal sealed class AccountingPeriodBalanceHistoryConfiguration : IEntityTypeC
             builder.WithOwner().HasForeignKey("AccountingPeriodBalanceHistoryId");
 
             builder.HasKey(fundBalance => fundBalance.Id);
-            builder.Property(fundBalance => fundBalance.Id)
-                .HasConversion(fundBalanceId => fundBalanceId.Value, value => new AccountingPeriodFundBalanceHistoryId(value));
 
             builder.HasOne(fundBalance => fundBalance.Fund).WithMany();
             builder.Navigation(fundBalance => fundBalance.Fund).AutoInclude();
@@ -56,8 +50,6 @@ internal sealed class AccountingPeriodBalanceHistoryConfiguration : IEntityTypeC
             builder.WithOwner().HasForeignKey("AccountingPeriodBalanceHistoryId");
 
             builder.HasKey(totals => totals.Id);
-            builder.Property(totals => totals.Id)
-                .HasConversion(id => id.Value, value => new AccountingPeriodFundGoalTotalsId(value));
 
             builder.HasOne(totals => totals.Fund).WithMany();
             builder.Navigation(totals => totals.Fund).AutoInclude();

@@ -1,7 +1,4 @@
 using Domain;
-using Domain.AccountingPeriods;
-using Domain.Accounts;
-using Domain.Funds;
 using Domain.Locations;
 using Domain.Locations.Queries;
 using Domain.Transactions;
@@ -26,7 +23,7 @@ public sealed class LocationQueryRepository(DatabaseContext databaseContext) : I
         }
         if (query.Filter.Ids.Count > 0)
         {
-            var ids = query.Filter.Ids.Select(id => new LocationId(id)).ToList();
+            var ids = query.Filter.Ids.Select(id => id).ToList();
             locations = locations.Where(location => ids.Contains(location.Id));
         }
         locations = locations.OrderBy(location => location.Name).ThenBy(location => location.Id);
@@ -44,16 +41,16 @@ public sealed class LocationQueryRepository(DatabaseContext databaseContext) : I
         LocationFlowScope scope,
         CancellationToken cancellationToken = default) =>
         (await GetFlowLines(scope, null).ToListAsync(cancellationToken))
-            .Select(line => new LocationFlow(line.TransactionId, line.LocationId!, line.Date, line.AccountingPeriodId, line.Received, line.Spent))
+            .Select(line => new LocationFlow(line.TransactionId, line.LocationId!.Value, line.Date, line.AccountingPeriodId, line.Received, line.Spent))
             .ToList();
 
     /// <inheritdoc/>
     public async Task<IReadOnlyCollection<LocationTotals>> GetTotalsAsync(
         LocationFlowScope scope,
-        IReadOnlyCollection<LocationId>? locationIds,
+        IReadOnlyCollection<Guid>? locationIds,
         CancellationToken cancellationToken = default) =>
         await GetFlowLines(scope, locationIds)
-            .GroupBy(line => line.LocationId!)
+            .GroupBy(line => line.LocationId!.Value)
             .Select(group => new LocationTotals(
                 group.Key,
                 group.Sum(line => line.Spent),
@@ -68,13 +65,13 @@ public sealed class LocationQueryRepository(DatabaseContext databaseContext) : I
         LocationFlowScope scope,
         CancellationToken cancellationToken = default)
     {
-        LocationId locationId = scope.LocationId ?? throw new ArgumentException("Payments are read for one Location.", nameof(scope));
+        Guid locationId = scope.LocationId ?? throw new ArgumentException("Payments are read for one Location.", nameof(scope));
         IQueryable<Transaction> transactions = ApplyScope(scope);
         var accountAmounts = await transactions.OfType<AccountTransaction>()
             .SelectMany(transaction => transaction.Destinations, (transaction, destination) => new
             {
-                LocationId = EF.Property<LocationId?>(destination, "LocationId"),
-                AccountId = EF.Property<AccountId?>(transaction.Source, "AccountId"),
+                LocationId = EF.Property<Guid?>(destination, "LocationId"),
+                AccountId = EF.Property<Guid?>(transaction.Source, "AccountId"),
                 destination.Amount,
             })
             .Where(line => line.LocationId == locationId && line.AccountId != null)
@@ -83,26 +80,26 @@ public sealed class LocationQueryRepository(DatabaseContext databaseContext) : I
             .ToListAsync(cancellationToken);
         var fundAmounts = await transactions.OfType<AccountTransaction>()
             .SelectMany(transaction => transaction.Destinations)
-            .Where(destination => EF.Property<LocationId?>(destination, "LocationId") == locationId)
+            .Where(destination => EF.Property<Guid?>(destination, "LocationId") == locationId)
             .SelectMany(destination => destination.FundAssignments)
             .GroupBy(assignment => assignment.FundId)
             .Select(group => new { FundId = group.Key, Amount = group.Sum(assignment => assignment.Amount) })
             .ToListAsync(cancellationToken);
         var accountIds = accountAmounts.Select(item => item.AccountId).ToList();
-        Dictionary<AccountId, string> accountNames = await databaseContext.Accounts.AsNoTracking()
+        Dictionary<Guid, string> accountNames = await databaseContext.Accounts.AsNoTracking()
             .Where(account => accountIds.Contains(account.Id))
             .ToDictionaryAsync(account => account.Id, account => account.Name, cancellationToken);
         var fundIds = fundAmounts.Select(item => item.FundId).ToList();
-        Dictionary<FundId, string> fundNames = await databaseContext.Funds.AsNoTracking()
+        Dictionary<Guid, string> fundNames = await databaseContext.Funds.AsNoTracking()
             .Where(fund => fundIds.Contains(fund.Id))
             .ToDictionaryAsync(fund => fund.Id, fund => fund.Name, cancellationToken);
         return new LocationPaymentShares(
             accountAmounts
-                .Select(item => new LocationPaymentShare(item.AccountId.Value, accountNames[item.AccountId], item.Amount))
+                .Select(item => new LocationPaymentShare(item.AccountId!.Value, accountNames[item.AccountId.Value], item.Amount))
                 .OrderByDescending(share => share.Amount)
                 .ToList(),
             fundAmounts
-                .Select(item => new LocationPaymentShare(item.FundId.Value, fundNames[item.FundId], item.Amount))
+                .Select(item => new LocationPaymentShare(item.FundId, fundNames[item.FundId], item.Amount))
                 .OrderByDescending(share => share.Amount)
                 .ToList());
     }
@@ -113,7 +110,7 @@ public sealed class LocationQueryRepository(DatabaseContext databaseContext) : I
             .Where(transaction => transaction.Type == TransactionType.Spending)
             .SelectMany(transaction => transaction.Destinations, (transaction, destination) => new
             {
-                LocationId = EF.Property<LocationId?>(destination, "LocationId"),
+                LocationId = EF.Property<Guid?>(destination, "LocationId"),
                 transaction.Id,
                 transaction.Date,
                 transaction.Sequence,
@@ -131,7 +128,7 @@ public sealed class LocationQueryRepository(DatabaseContext databaseContext) : I
             .ToListAsync(cancellationToken))
             .GroupBy(item => (item.LocationId, item.Id, item.Date, item.Sequence))
             .Select(group => new LocationSpending(
-                group.Key.LocationId!,
+                group.Key.LocationId!.Value,
                 group.Key.Id,
                 group.Key.Date,
                 group.Key.Sequence,
@@ -139,7 +136,7 @@ public sealed class LocationQueryRepository(DatabaseContext databaseContext) : I
             .ToList();
 
     /// <inheritdoc/>
-    public async Task<IReadOnlyDictionary<FundId, DateOnly>> GetFundStartDatesAsync(CancellationToken cancellationToken = default) =>
+    public async Task<IReadOnlyDictionary<Guid, DateOnly>> GetFundStartDatesAsync(CancellationToken cancellationToken = default) =>
         await databaseContext.Funds.AsNoTracking()
             .Join(
                 databaseContext.AccountingPeriods.AsNoTracking(),
@@ -152,14 +149,14 @@ public sealed class LocationQueryRepository(DatabaseContext databaseContext) : I
     /// Builds one query over every transaction line that names a Location, limited to one Location, a set of them, or
     /// neither. Each transaction type keeps its Locations on different sides, so each side is read and then combined.
     /// </summary>
-    private IQueryable<FlowLine> GetFlowLines(LocationFlowScope scope, IReadOnlyCollection<LocationId>? locationIds)
+    private IQueryable<FlowLine> GetFlowLines(LocationFlowScope scope, IReadOnlyCollection<Guid>? locationIds)
     {
         IQueryable<AccountTransaction> accountTransactions = ApplyScope(scope).OfType<AccountTransaction>();
         IQueryable<FlowLine> lines = accountTransactions
             .Select(transaction => new FlowLine
             {
                 TransactionId = transaction.Id,
-                LocationId = EF.Property<LocationId?>(transaction.Source, "LocationId"),
+                LocationId = EF.Property<Guid?>(transaction.Source, "LocationId"),
                 Date = transaction.Date,
                 AccountingPeriodId = transaction.AccountingPeriodId,
                 Received = transaction.Amount,
@@ -169,7 +166,7 @@ public sealed class LocationQueryRepository(DatabaseContext databaseContext) : I
                 .SelectMany(transaction => transaction.Destinations, (transaction, destination) => new FlowLine
                 {
                     TransactionId = transaction.Id,
-                    LocationId = EF.Property<LocationId?>(destination, "LocationId"),
+                    LocationId = EF.Property<Guid?>(destination, "LocationId"),
                     Date = transaction.Date,
                     AccountingPeriodId = transaction.AccountingPeriodId,
                     Received = 0m,
@@ -182,7 +179,7 @@ public sealed class LocationQueryRepository(DatabaseContext databaseContext) : I
         }
         if (locationIds != null)
         {
-            lines = lines.Where(line => locationIds.Contains(line.LocationId));
+            lines = lines.Where(line => locationIds.Contains(line.LocationId!.Value));
         }
         return lines;
     }
@@ -213,13 +210,13 @@ public sealed class LocationQueryRepository(DatabaseContext databaseContext) : I
     /// </summary>
     private sealed class FlowLine
     {
-        public required TransactionId TransactionId { get; init; }
+        public required Guid TransactionId { get; init; }
 
-        public required LocationId? LocationId { get; init; }
+        public required Guid? LocationId { get; init; }
 
         public required DateOnly Date { get; init; }
 
-        public required AccountingPeriodId AccountingPeriodId { get; init; }
+        public required Guid AccountingPeriodId { get; init; }
 
         public required decimal Received { get; init; }
 

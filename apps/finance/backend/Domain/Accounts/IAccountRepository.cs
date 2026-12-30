@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using Domain.AccountingPeriods;
 
 namespace Domain.Accounts;
 
@@ -16,12 +15,12 @@ public interface IAccountRepository
     /// <summary>
     /// Gets all the Accounts that were added in the specified accounting period.
     /// </summary>
-    IReadOnlyCollection<Account> GetAllAccountsAddedInPeriod(AccountingPeriodId accountingPeriodId);
+    IReadOnlyCollection<Account> GetAllAccountsAddedInPeriod(Guid accountingPeriodId);
 
     /// <summary>
     /// Gets the Account with the specified ID.
     /// </summary>
-    Account GetById(AccountId id);
+    Account GetById(Guid id);
 
     /// <summary>
     /// Attempts to get the Account with the specified ID.

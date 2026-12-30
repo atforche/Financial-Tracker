@@ -30,7 +30,7 @@ public interface ILocationRepository
     /// <summary>
     /// Returns whether a Location is referenced by any Transaction or Recurring Charge.
     /// </summary>
-    bool IsReferenced(LocationId locationId);
+    bool IsReferenced(Guid locationId);
 
     /// <summary>
     /// Replaces references to one Location with another and removes the source.

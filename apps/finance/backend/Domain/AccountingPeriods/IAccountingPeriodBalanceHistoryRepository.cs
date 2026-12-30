@@ -8,12 +8,12 @@ public interface IAccountingPeriodBalanceHistoryRepository
     /// <summary>
     /// Gets the Accounting Period Balance History for the specified Accounting Period ID
     /// </summary>
-    AccountingPeriodBalanceHistory GetForAccountingPeriod(AccountingPeriodId accountingPeriodId);
+    AccountingPeriodBalanceHistory GetForAccountingPeriod(Guid accountingPeriodId);
 
     /// <summary>
     /// Gets the Accounting Period Balance Histories for the specified Accounting Period IDs
     /// </summary>
-    IReadOnlyCollection<AccountingPeriodBalanceHistory> GetForAccountingPeriods(IReadOnlyCollection<AccountingPeriodId> accountingPeriodIds);
+    IReadOnlyCollection<AccountingPeriodBalanceHistory> GetForAccountingPeriods(IReadOnlyCollection<Guid> accountingPeriodIds);
 
     /// <summary>
     /// Adds the provided Accounting Period Balance History to the repository

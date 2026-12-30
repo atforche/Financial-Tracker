@@ -9,7 +9,7 @@ namespace Data.AccountingPeriods;
 public class AccountingPeriodBalanceHistoryRepository(DatabaseContext databaseContext) : IAccountingPeriodBalanceHistoryRepository
 {
     /// <inheritdoc/>
-    public AccountingPeriodBalanceHistory GetForAccountingPeriod(AccountingPeriodId accountingPeriodId) =>
+    public AccountingPeriodBalanceHistory GetForAccountingPeriod(Guid accountingPeriodId) =>
         databaseContext.AccountingPeriodBalanceHistories
             .AsSplitQuery()
             .SingleOrDefault(accountingPeriodBalanceHistory => accountingPeriodBalanceHistory.AccountingPeriod.Id == accountingPeriodId)
@@ -17,7 +17,7 @@ public class AccountingPeriodBalanceHistoryRepository(DatabaseContext databaseCo
             .Single(accountingPeriodBalanceHistory => accountingPeriodBalanceHistory.AccountingPeriod.Id == accountingPeriodId);
 
     /// <inheritdoc/>
-    public IReadOnlyCollection<AccountingPeriodBalanceHistory> GetForAccountingPeriods(IReadOnlyCollection<AccountingPeriodId> accountingPeriodIds) =>
+    public IReadOnlyCollection<AccountingPeriodBalanceHistory> GetForAccountingPeriods(IReadOnlyCollection<Guid> accountingPeriodIds) =>
         databaseContext.AccountingPeriodBalanceHistories
             .AsSplitQuery()
             .Where(accountingPeriodBalanceHistory => accountingPeriodIds.Contains(accountingPeriodBalanceHistory.AccountingPeriod.Id))

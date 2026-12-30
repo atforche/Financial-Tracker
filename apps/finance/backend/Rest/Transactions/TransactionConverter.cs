@@ -137,9 +137,9 @@ public sealed class TransactionConverter(
     {
         AccountTransaction accountTransaction => new AccountTransactionModel
         {
-            Id = accountTransaction.Id.Value,
+            Id = accountTransaction.Id,
             TransactionType = TransactionTypeConverter.ToModel(accountTransaction.Type),
-            AccountingPeriodId = details.AccountingPeriod.Id.Value,
+            AccountingPeriodId = details.AccountingPeriod.Id,
             AccountingPeriodName = details.AccountingPeriod.Name,
             Date = accountTransaction.Date,
             Sequence = accountTransaction.Sequence,
@@ -166,16 +166,16 @@ public sealed class TransactionConverter(
                 Description = deduction.Description,
                 Amount = deduction.Amount,
             }).ToList(),
-            ExpectedIncomeSourceId = accountTransaction.ExpectedIncomeSourceId?.Value,
+            ExpectedIncomeSourceId = accountTransaction.ExpectedIncomeSourceId,
             RecurringCharge = accountTransaction is { RecurringChargeId: { } recurringChargeId, RecurringChargeDate: { } recurringChargeDate }
-                ? new RecurringChargeLinkModel { RecurringChargeId = recurringChargeId.Value, Date = recurringChargeDate }
+                ? new RecurringChargeLinkModel { RecurringChargeId = recurringChargeId, Date = recurringChargeDate }
                 : null,
         },
         FundTransaction fund => new FundTransactionModel
         {
-            Id = fund.Id.Value,
+            Id = fund.Id,
             TransactionType = TransactionTypeModel.Fund,
-            AccountingPeriodId = details.AccountingPeriod.Id.Value,
+            AccountingPeriodId = details.AccountingPeriod.Id,
             AccountingPeriodName = details.AccountingPeriod.Name,
             Date = fund.Date,
             Sequence = fund.Sequence,
@@ -207,9 +207,9 @@ public sealed class TransactionConverter(
         },
         BalanceAdjustment adjustment => new BalanceAdjustmentModel
         {
-            Id = adjustment.Id.Value,
+            Id = adjustment.Id,
             TransactionType = TransactionTypeModel.BalanceAdjustment,
-            AccountingPeriodId = details.AccountingPeriod.Id.Value,
+            AccountingPeriodId = details.AccountingPeriod.Id,
             AccountingPeriodName = details.AccountingPeriod.Name,
             Date = adjustment.Date,
             Sequence = adjustment.Sequence,

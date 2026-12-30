@@ -1,6 +1,3 @@
-using Domain.Funds;
-using Domain.Transactions;
-
 namespace Domain.RecurringCharges.Queries;
 
 /// <summary>
@@ -8,9 +5,9 @@ namespace Domain.RecurringCharges.Queries;
 /// when the charge has gone elsewhere since
 /// </summary>
 public sealed record RecurringChargePayment(
-    RecurringChargeId RecurringChargeId,
+    Guid RecurringChargeId,
     DateOnly DueDate,
-    TransactionId TransactionId,
+    Guid TransactionId,
     DateOnly Date,
     decimal Amount,
     IReadOnlyList<decimal>? DestinationAmounts);
@@ -18,7 +15,7 @@ public sealed record RecurringChargePayment(
 /// <summary>
 /// What a <see cref="RecurringCharge"/> takes from one of the Funds that pay for it, or null while the amount isn't known
 /// </summary>
-public sealed record RecurringChargeFundAmount(FundId FundId, decimal? ExpectedAmount, decimal? AverageMonthlyAmount);
+public sealed record RecurringChargeFundAmount(Guid FundId, decimal? ExpectedAmount, decimal? AverageMonthlyAmount);
 
 /// <summary>
 /// <see cref="RecurringCharge"/> with its payments and what they say about it

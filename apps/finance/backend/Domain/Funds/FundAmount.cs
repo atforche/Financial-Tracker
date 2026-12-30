@@ -8,7 +8,7 @@ public class FundAmount
     /// <summary>
     /// Fund ID for this Fund Amount
     /// </summary>
-    public required FundId FundId { get; init; }
+    public required Guid FundId { get; init; }
 
     /// <summary>
     /// Amount for this Fund Amount

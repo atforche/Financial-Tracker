@@ -1,7 +1,4 @@
-using Domain.AccountingPeriods;
 using Domain.FundGoals;
-using Domain.Funds;
-using Domain.Transactions;
 
 namespace Data.FundGoals;
 
@@ -11,7 +8,7 @@ namespace Data.FundGoals;
 public sealed class FundGoalTotalsHistoryRepository(DatabaseContext databaseContext) : IFundGoalTotalsHistoryRepository
 {
     /// <inheritdoc/>
-    public IReadOnlyCollection<FundGoalTotalsHistory> GetAllByTransaction(TransactionId transactionId) =>
+    public IReadOnlyCollection<FundGoalTotalsHistory> GetAllByTransaction(Guid transactionId) =>
         MergeWithTracked(
             databaseContext.FundGoalTotalsHistories.Where(history => history.TransactionId == transactionId),
             history => history.TransactionId == transactionId)
@@ -21,8 +18,8 @@ public sealed class FundGoalTotalsHistoryRepository(DatabaseContext databaseCont
 
     /// <inheritdoc/>
     public FundGoalTotalsHistory? GetLatestEarlierThan(
-        FundId fundId,
-        AccountingPeriodId accountingPeriodId,
+        Guid fundId,
+        Guid accountingPeriodId,
         DateOnly historyDate,
         int sequence) => MergeWithTracked(
             Query(fundId, accountingPeriodId)
@@ -35,8 +32,8 @@ public sealed class FundGoalTotalsHistoryRepository(DatabaseContext databaseCont
 
     /// <inheritdoc/>
     public IReadOnlyCollection<FundGoalTotalsHistory> GetAllLaterThan(
-        FundId fundId,
-        AccountingPeriodId accountingPeriodId,
+        Guid fundId,
+        Guid accountingPeriodId,
         DateOnly historyDate,
         int sequence) => MergeWithTracked(
             Query(fundId, accountingPeriodId)
@@ -53,7 +50,7 @@ public sealed class FundGoalTotalsHistoryRepository(DatabaseContext databaseCont
     /// <inheritdoc/>
     public void Delete(FundGoalTotalsHistory history) => databaseContext.Remove(history);
 
-    private IQueryable<FundGoalTotalsHistory> Query(FundId fundId, AccountingPeriodId accountingPeriodId) =>
+    private IQueryable<FundGoalTotalsHistory> Query(Guid fundId, Guid accountingPeriodId) =>
         databaseContext.FundGoalTotalsHistories.Where(history =>
             history.FundId == fundId && history.AccountingPeriodId == accountingPeriodId);
 

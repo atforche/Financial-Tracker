@@ -3,12 +3,12 @@ namespace Domain.Users;
 /// <summary>
 /// Audit record for a user or invitation administration operation.
 /// </summary>
-public sealed class UserAdministrationAuditEvent : Entity<UserAdministrationAuditEventId>
+public sealed class UserAdministrationAuditEvent : Entity
 {
     /// <summary>
     /// Application user that performed the operation, when applicable.
     /// </summary>
-    public UserId? ActorUserId { get; private set; }
+    public Guid? ActorUserId { get; private set; }
 
     /// <summary>
     /// Indicates that the operation was performed by an explicit system/bootstrap actor.
@@ -23,12 +23,12 @@ public sealed class UserAdministrationAuditEvent : Entity<UserAdministrationAudi
     /// <summary>
     /// User affected by the operation, when applicable.
     /// </summary>
-    public UserId? TargetUserId { get; private set; }
+    public Guid? TargetUserId { get; private set; }
 
     /// <summary>
     /// Invitation affected by the operation, when applicable.
     /// </summary>
-    public UserInvitationId? TargetInvitationId { get; private set; }
+    public Guid? TargetInvitationId { get; private set; }
 
     /// <summary>
     /// Role before the operation, when applicable.
@@ -50,14 +50,14 @@ public sealed class UserAdministrationAuditEvent : Entity<UserAdministrationAudi
     /// </summary>
     internal UserAdministrationAuditEvent(
         UserAdministrationAction action,
-        UserId? actorUserId,
+        Guid? actorUserId,
         bool isSystemActor,
-        UserId? targetUserId,
-        UserInvitationId? targetInvitationId,
+        Guid? targetUserId,
+        Guid? targetInvitationId,
         UserRole? previousRole,
         UserRole? newRole,
         DateTime occurredAt)
-        : base(new UserAdministrationAuditEventId(Guid.NewGuid()))
+        : base(Guid.NewGuid())
     {
         Action = action;
         ActorUserId = actorUserId;
@@ -74,21 +74,6 @@ public sealed class UserAdministrationAuditEvent : Entity<UserAdministrationAudi
     /// </summary>
     private UserAdministrationAuditEvent()
         : base()
-    {
-    }
-}
-
-/// <summary>
-/// Value object identifying a user-management audit event.
-/// </summary>
-public record UserAdministrationAuditEventId : EntityId
-{
-    /// <summary>
-    /// Constructs an audit event identifier.
-    /// </summary>
-    /// <param name="value">Identifier value.</param>
-    public UserAdministrationAuditEventId(Guid value)
-        : base(value)
     {
     }
 }

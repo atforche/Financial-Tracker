@@ -13,7 +13,7 @@ public sealed class LocationRepository(DatabaseContext databaseContext) : ILocat
     /// <inheritdoc/>
     public bool TryGetById(Guid id, [NotNullWhen(true)] out Location? location)
     {
-        LocationId locationId = new(id);
+        Guid locationId = id;
         location = databaseContext.Locations.SingleOrDefault(candidate => candidate.Id == locationId)
             ?? databaseContext.Locations.Local.SingleOrDefault(candidate => candidate.Id == locationId);
         return location != null;
@@ -34,7 +34,7 @@ public sealed class LocationRepository(DatabaseContext databaseContext) : ILocat
     public void Delete(Location location) => databaseContext.Locations.Remove(location);
 
     /// <inheritdoc/>
-    public bool IsReferenced(LocationId locationId) =>
+    public bool IsReferenced(Guid locationId) =>
         databaseContext.Transactions.OfType<AccountTransaction>().Any(transaction =>
             (transaction.Source.Location != null && transaction.Source.Location.Id == locationId)
             || transaction.Destinations.Any(destination => destination.Location != null && destination.Location.Id == locationId))

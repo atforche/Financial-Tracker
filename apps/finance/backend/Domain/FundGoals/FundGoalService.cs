@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using Domain.AccountingPeriods;
-using Domain.Funds;
 using Domain.Transactions;
 using Domain.Validation;
 
@@ -117,7 +116,7 @@ public sealed class FundGoalService(
     /// <summary>
     /// Calculates progress for Fund Goals in the same Accounting Period using one balance-history lookup.
     /// </summary>
-    public IReadOnlyDictionary<FundGoalId, FundGoalProgress> GetProgresses(
+    public IReadOnlyDictionary<Guid, FundGoalProgress> GetProgresses(
         IReadOnlyCollection<FundGoal> fundGoals,
         AccountingPeriod accountingPeriod) =>
         GetProgresses(fundGoals, accountingPeriodBalanceHistoryRepository.GetForAccountingPeriod(accountingPeriod.Id));
@@ -125,12 +124,12 @@ public sealed class FundGoalService(
     /// <summary>
     /// Calculates progress for Fund Goals in the Accounting Period of the provided balance history.
     /// </summary>
-    public static IReadOnlyDictionary<FundGoalId, FundGoalProgress> GetProgresses(
+    public static IReadOnlyDictionary<Guid, FundGoalProgress> GetProgresses(
         IReadOnlyCollection<FundGoal> fundGoals,
         AccountingPeriodBalanceHistory balanceHistory)
     {
         AccountingPeriod accountingPeriod = balanceHistory.AccountingPeriod;
-        var results = new Dictionary<FundGoalId, FundGoalProgress>();
+        var results = new Dictionary<Guid, FundGoalProgress>();
         foreach (FundGoal fundGoal in fundGoals)
         {
             if (fundGoal.AccountingPeriod?.Id != accountingPeriod.Id)
@@ -160,7 +159,7 @@ public sealed class FundGoalService(
     /// Gets the amount each Fund will receive toward its expected contribution once the planned income in the
     /// Accounting Period has posted. Funds without any such income are omitted.
     /// </summary>
-    public IReadOnlyDictionary<FundId, decimal> GetPendingContributions(AccountingPeriod accountingPeriod) =>
+    public IReadOnlyDictionary<Guid, decimal> GetPendingContributions(AccountingPeriod accountingPeriod) =>
         transactionRepository.GetUnpostedPlannedIncome(accountingPeriod.Id)
             .SelectMany(transaction => transaction.Destinations)
             .Where(destination => destination.PostedDate == null)

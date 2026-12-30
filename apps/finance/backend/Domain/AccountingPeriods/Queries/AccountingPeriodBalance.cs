@@ -55,23 +55,23 @@ public sealed record ReceivedIncome(decimal Total, decimal Tracked)
 /// </summary>
 public sealed class ReceivedIncomeBySource
 {
-    private readonly IReadOnlyDictionary<ExpectedIncomeSourceId, ReceivedIncome> _receivedIncome;
+    private readonly IReadOnlyDictionary<Guid, ReceivedIncome> _receivedIncome;
 
     /// <summary>
     /// Totals the posted income in the provided facts by the Expected Income Source it is linked to.
     /// </summary>
     public static ReceivedIncomeBySource From(IEnumerable<FinancialRangeIncomeFact> incomeFacts) => new(incomeFacts
         .Where(fact => fact.ExpectedIncomeSourceId != null)
-        .GroupBy(fact => fact.ExpectedIncomeSourceId!)
+        .GroupBy(fact => fact.ExpectedIncomeSourceId!.Value)
         .ToDictionary(group => group.Key, ReceivedIncome.From));
 
     /// <summary>
     /// Gets the posted income linked to the provided Expected Income Source.
     /// </summary>
-    public ReceivedIncome Get(ExpectedIncomeSourceId expectedIncomeSourceId) =>
+    public ReceivedIncome Get(Guid expectedIncomeSourceId) =>
         _receivedIncome.GetValueOrDefault(expectedIncomeSourceId) ?? new ReceivedIncome(0, 0);
 
-    private ReceivedIncomeBySource(IReadOnlyDictionary<ExpectedIncomeSourceId, ReceivedIncome> receivedIncome)
+    private ReceivedIncomeBySource(IReadOnlyDictionary<Guid, ReceivedIncome> receivedIncome)
     {
         _receivedIncome = receivedIncome;
     }

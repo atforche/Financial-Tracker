@@ -8,7 +8,7 @@ public interface IAccountQueryRepository
     /// <summary>
     /// Retrieves the Account with the specified ID, or null when it does not exist.
     /// </summary>
-    Task<Account?> GetByIdAsync(AccountId accountId, CancellationToken cancellationToken = default);
+    Task<Account?> GetByIdAsync(Guid accountId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Retrieves the Accounts matching the provided query.
@@ -60,7 +60,7 @@ public interface IAccountQueryRepository
     /// Retrieves Account balance history facts for the provided date range and Accounts.
     /// </summary>
     Task<IReadOnlyCollection<AccountDateBalanceFact>> GetDateBalanceFactsAsync(
-        IReadOnlyCollection<AccountId> accountIds,
+        IReadOnlyCollection<Guid> accountIds,
         DateOnly? startDate,
         DateOnly? endDate,
         CancellationToken cancellationToken = default);

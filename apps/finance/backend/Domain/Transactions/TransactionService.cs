@@ -51,7 +51,7 @@ public abstract class TransactionService(
     /// <summary>
     /// Attempts to unpost an existing Transaction from the provided Account, or from all Accounts when none is provided
     /// </summary>
-    public bool TryUnpost(Transaction transaction, AccountId? accountId, out IEnumerable<ValidationError> exceptions)
+    public bool TryUnpost(Transaction transaction, Guid? accountId, out IEnumerable<ValidationError> exceptions)
     {
         if (!ValidateUnposting(transaction, accountId, out exceptions))
         {
@@ -64,7 +64,7 @@ public abstract class TransactionService(
         }
         else
         {
-            transaction.SetPostedDate(accountId, null);
+            transaction.SetPostedDate(accountId.Value, null);
         }
         fundBalanceService.PostTransaction(transaction);
         fundGoalTotalsHistoryService.PostTransaction(transaction);
@@ -269,7 +269,7 @@ public abstract class TransactionService(
     /// <summary>
     /// Posts a Transaction to an Account
     /// </summary>
-    protected void PostTransaction(Transaction transaction, AccountId accountId)
+    protected void PostTransaction(Transaction transaction, Guid accountId)
     {
         accountingPeriodBalanceService.PostTransaction(transaction, accountId);
         accountBalanceService.PostTransaction(transaction, accountId);
@@ -282,7 +282,7 @@ public abstract class TransactionService(
     /// <summary>
     /// Validates the unposting of this Transaction
     /// </summary>
-    protected bool ValidateUnposting(Transaction transaction, AccountId? accountId, out IEnumerable<ValidationError> exceptions)
+    protected bool ValidateUnposting(Transaction transaction, Guid? accountId, out IEnumerable<ValidationError> exceptions)
     {
         exceptions = [];
 
@@ -293,11 +293,11 @@ public abstract class TransactionService(
         if (accountId != null)
         {
             var accountPath = new ValidationErrorPath(nameof(PostTransactionRequest.AccountId));
-            if (!transaction.GetAllAffectedAccountIds().Contains(accountId))
+            if (!transaction.GetAllAffectedAccountIds().Contains(accountId.Value))
             {
                 exceptions = exceptions.Append(new ValidationError(accountPath, "The Transaction does not affect this Account."));
             }
-            else if (transaction.GetPostedDateForAccount(accountId) == null)
+            else if (transaction.GetPostedDateForAccount(accountId.Value) == null)
             {
                 exceptions = exceptions.Append(new ValidationError(accountPath, "The Transaction has not been posted to this Account."));
             }
@@ -313,7 +313,7 @@ public abstract class TransactionService(
     /// Unposts a Transaction from the provided Account, or from all Accounts when none is provided.
     /// Fund and Fund Goal histories are removed entirely and must be rebuilt once the posted dates are updated.
     /// </summary>
-    protected void UnpostTransaction(Transaction transaction, AccountId? accountId)
+    protected void UnpostTransaction(Transaction transaction, Guid? accountId)
     {
         accountingPeriodBalanceService.UnpostTransaction(transaction, accountId);
         accountBalanceService.UnpostTransaction(transaction, accountId);
@@ -480,7 +480,7 @@ public abstract class TransactionService(
         {
             return !exceptions.Any();
         }
-        AccountingPeriod accountInitialPeriod = AccountingPeriodRepository.GetById(account.OpeningAccountingPeriodId);
+        AccountingPeriod accountInitialPeriod = AccountingPeriodRepository.GetById(account.OpeningAccountingPeriodId.Value);
         if (accountingPeriod.PeriodStartDate < accountInitialPeriod.PeriodStartDate)
         {
             exceptions = exceptions.Append(new ValidationError(accountPath, $"Account {account.Name} did not exist during the provided Accounting Period."));
@@ -500,7 +500,7 @@ public abstract class TransactionService(
         {
             return !exceptions.Any();
         }
-        AccountingPeriod fundInitialPeriod = AccountingPeriodRepository.GetById(fund.OpeningAccountingPeriodId);
+        AccountingPeriod fundInitialPeriod = AccountingPeriodRepository.GetById(fund.OpeningAccountingPeriodId.Value);
         if (accountingPeriod.PeriodStartDate < fundInitialPeriod.PeriodStartDate)
         {
             exceptions = exceptions.Append(new ValidationError(fundPath, $"Fund {fund.Name} did not exist during the provided Accounting Period."));

@@ -1,4 +1,3 @@
-using Domain.Funds;
 using Domain.Transactions;
 
 namespace Domain.FundGoals;
@@ -45,7 +44,7 @@ public sealed class FundGoalTotalsHistoryService(IFundGoalTotalsHistoryRepositor
     private void SynchronizePostedHistories(Transaction transaction)
     {
         DeleteTransaction(transaction);
-        foreach (FundId fundId in transaction.GetAllAffectedFundIds(null).Distinct())
+        foreach (Guid fundId in transaction.GetAllAffectedFundIds(null).Distinct())
         {
             if (!HasPostedEffect(transaction, fundId))
             {
@@ -69,7 +68,7 @@ public sealed class FundGoalTotalsHistoryService(IFundGoalTotalsHistoryRepositor
     /// <summary>
     /// Determines whether the Transaction currently has a posted effect for the Fund.
     /// </summary>
-    private static bool HasPostedEffect(Transaction transaction, FundId fundId)
+    private static bool HasPostedEffect(Transaction transaction, Guid fundId)
     {
         var accountIds = transaction.GetAllAffectedAccountIds().ToList();
         return accountIds.Count == 0 || accountIds.Any(accountId =>
@@ -80,7 +79,7 @@ public sealed class FundGoalTotalsHistoryService(IFundGoalTotalsHistoryRepositor
     /// <summary>
     /// Retrieves the most recent Fund Goal totals for a given fund prior to a specific transaction, or returns default totals if none exist.
     /// </summary>
-    private FundGoalTotals GetPrevious(FundId fundId, Transaction transaction) =>
+    private FundGoalTotals GetPrevious(Guid fundId, Transaction transaction) =>
         repository.GetLatestEarlierThan(fundId, transaction.AccountingPeriodId, transaction.Date, transaction.Sequence)?.ToTotals()
         ?? new FundGoalTotals(fundId, 0, 0);
 }

@@ -1,5 +1,4 @@
 using Domain.Funds;
-using Domain.Transactions;
 
 namespace Data.Funds;
 
@@ -9,11 +8,11 @@ namespace Data.Funds;
 public sealed class PendingFundBalanceEffectRepository(DatabaseContext databaseContext) : IFundPendingBalanceEffectRepository
 {
     /// <inheritdoc/>
-    public IReadOnlyCollection<PendingFundBalanceEffect> GetAllByFundIds(IReadOnlyCollection<FundId> fundIds) =>
+    public IReadOnlyCollection<PendingFundBalanceEffect> GetAllByFundIds(IReadOnlyCollection<Guid> fundIds) =>
         fundIds.Count == 0 ? [] : databaseContext.PendingFundBalanceEffects.Where(effect => fundIds.Contains(effect.Fund.Id)).ToList();
 
     /// <inheritdoc/>
-    public IReadOnlyCollection<PendingFundBalanceEffect> GetAllByTransactionId(TransactionId transactionId) =>
+    public IReadOnlyCollection<PendingFundBalanceEffect> GetAllByTransactionId(Guid transactionId) =>
         databaseContext.PendingFundBalanceEffects.Where(effect => effect.TransactionId == transactionId).ToList();
 
     /// <inheritdoc/>

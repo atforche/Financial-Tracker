@@ -4,7 +4,6 @@ using Domain.AccountingPeriods.Queries;
 using Domain.BalanceEvents;
 using Domain.FundGoals;
 using Domain.FundGoals.Queries;
-using Domain.Funds;
 using Domain.Validation;
 using Microsoft.AspNetCore.Mvc;
 using Models;
@@ -61,7 +60,7 @@ public sealed class FundGoalController(
                         item => item.IsPosted, item => item.Type, item => item.Amount);
                     return new AccountingPeriodBalanceEventTotalsModel
                     {
-                        AccountingPeriodId = period.Key.Value,
+                        AccountingPeriodId = period.Key,
                         TotalInflow = periodTotals.TotalInflow,
                         TotalOutflow = periodTotals.TotalOutflow,
                     };
@@ -99,10 +98,10 @@ public sealed class FundGoalController(
                 return NotFound();
             }
             IReadOnlyCollection<FundGoal> fundGoals = fundGoalRepository.GetAllByAccountingPeriod(accountingPeriod.Id);
-            IReadOnlyDictionary<FundGoalId, FundGoalProgress> progressByFundGoalId = fundGoalService.GetProgresses(
+            IReadOnlyDictionary<Guid, FundGoalProgress> progressByFundGoalId = fundGoalService.GetProgresses(
                 fundGoals,
                 accountingPeriod);
-            IReadOnlyDictionary<FundId, decimal> pendingContributions = fundGoalService.GetPendingContributions(accountingPeriod);
+            IReadOnlyDictionary<Guid, decimal> pendingContributions = fundGoalService.GetPendingContributions(accountingPeriod);
             results.AddRange(fundGoals
                 .Where(fundGoal => progressByFundGoalId.ContainsKey(fundGoal.Id))
                 .Select(fundGoal => new FundGoalProgressResultModel

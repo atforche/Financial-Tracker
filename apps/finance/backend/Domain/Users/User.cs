@@ -3,7 +3,7 @@ namespace Domain.Users;
 /// <summary>
 /// Application-owned identity and authorization state for a Google subject.
 /// </summary>
-public sealed class User : Entity<UserId>
+public sealed class User : Entity
 {
     /// <summary>
     /// Immutable Google subject used as the durable identity key.
@@ -65,7 +65,7 @@ public sealed class User : Entity<UserId>
         string? displayName,
         UserRole role,
         DateTime createdAt)
-        : base(new UserId(Guid.NewGuid()))
+        : base(Guid.NewGuid())
     {
         GoogleSubject = googleSubject;
         Email = email;
@@ -127,20 +127,5 @@ public sealed class User : Entity<UserId>
     {
         Status = UserStatus.Active;
         UpdatedAt = changedAt;
-    }
-}
-
-/// <summary>
-/// Value object identifying an application user.
-/// </summary>
-public record UserId : EntityId
-{
-    /// <summary>
-    /// Constructs a user identifier.
-    /// </summary>
-    /// <param name="value">Identifier value.</param>
-    public UserId(Guid value)
-        : base(value)
-    {
     }
 }

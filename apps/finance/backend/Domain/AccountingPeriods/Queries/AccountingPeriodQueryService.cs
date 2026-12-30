@@ -59,7 +59,7 @@ public sealed class AccountingPeriodQueryService(
     public Task<AccountingPeriod?> GetByIdAsync(
         Guid accountingPeriodId,
         CancellationToken cancellationToken = default) =>
-        accountingPeriodQueryRepository.GetByIdAsync(new AccountingPeriodId(accountingPeriodId), cancellationToken);
+        accountingPeriodQueryRepository.GetByIdAsync(accountingPeriodId, cancellationToken);
 
     /// <summary>
     /// Retrieves the provided Accounting Periods in date order with their Expected Income Sources and the income received
@@ -70,15 +70,15 @@ public sealed class AccountingPeriodQueryService(
         CancellationToken cancellationToken = default)
     {
         IReadOnlyCollection<AccountingPeriod> periods = await accountingPeriodQueryRepository.GetWithExpectedIncomeSourcesByIdsAsync(
-            accountingPeriodIds.Select(id => new AccountingPeriodId(id)).ToList(),
+            accountingPeriodIds.Select(id => id).ToList(),
             cancellationToken);
         ILookup<Guid, FinancialRangeIncomeFact> incomeFacts = await accountingPeriodQueryRepository.GetIncomeFactsByAccountingPeriodAsync(
-            periods.Select(period => period.Id.Value).ToList(),
+            periods.Select(period => period.Id).ToList(),
             cancellationToken);
         return periods
             .OrderBy(period => period.Year)
             .ThenBy(period => period.Month)
-            .Select(period => new AccountingPeriodExpectedIncome(period, ReceivedIncomeBySource.From(incomeFacts[period.Id.Value])))
+            .Select(period => new AccountingPeriodExpectedIncome(period, ReceivedIncomeBySource.From(incomeFacts[period.Id])))
             .ToList();
     }
 
@@ -91,7 +91,7 @@ public sealed class AccountingPeriodQueryService(
         Guid expectedIncomeSourceId,
         CancellationToken cancellationToken = default) =>
         accountingPeriodQueryRepository.GetExpectedIncomeSourceDetailAsync(
-            new AccountingPeriodId(accountingPeriodId),
+            accountingPeriodId,
             expectedIncomeSourceId,
             cancellationToken);
 
@@ -115,8 +115,8 @@ public sealed class AccountingPeriodQueryService(
         AccountingPeriodBalanceHistory history = accountingPeriodBalanceHistoryRepository.GetForAccountingPeriod(period.Id);
         IReadOnlyCollection<FundGoal> fundGoals = fundGoalRepository.GetAllByAccountingPeriod(period.Id);
         IReadOnlyCollection<AccountGoal> accountGoals = accountGoalRepository.GetAllByAccountingPeriod(period.Id);
-        IReadOnlyDictionary<FundGoalId, FundGoalProgress> fundProgress = FundGoalService.GetProgresses(fundGoals, history);
-        IReadOnlyDictionary<AccountGoalId, AccountGoalProgress> accountProgress = AccountGoalService.GetProgresses(accountGoals, history);
+        IReadOnlyDictionary<Guid, FundGoalProgress> fundProgress = FundGoalService.GetProgresses(fundGoals, history);
+        IReadOnlyDictionary<Guid, AccountGoalProgress> accountProgress = AccountGoalService.GetProgresses(accountGoals, history);
         var fundProgressByFund = fundGoals.Where(goal => fundProgress.ContainsKey(goal.Id))
             .ToDictionary(goal => goal.Fund.Id, goal => fundProgress[goal.Id]);
         var accountProgressByAccount = accountGoals.Where(goal => accountProgress.ContainsKey(goal.Id))
@@ -165,7 +165,7 @@ public sealed class AccountingPeriodQueryService(
             return new AccountingPeriodRangeQueryResult<AccountingPeriodRange>(null, AccountingPeriodRangeQueryFailure.NotContiguous);
         }
 
-        IReadOnlyCollection<Guid> ids = periods.Select(period => period.Id.Value).ToList();
+        IReadOnlyCollection<Guid> ids = periods.Select(period => period.Id).ToList();
         ILookup<Guid, FinancialRangeIncomeFact> incomeFacts = await accountingPeriodQueryRepository.GetIncomeFactsByAccountingPeriodAsync(ids, cancellationToken);
         IReadOnlyCollection<FinancialRangeSpendingFact> spendingFacts = await accountingPeriodQueryRepository.GetRangeSpendingFactsAsync(ids, cancellationToken);
         var range = new AccountingPeriodRange(
@@ -182,7 +182,7 @@ public sealed class AccountingPeriodQueryService(
         CancellationToken cancellationToken)
     {
         ILookup<Guid, FinancialRangeIncomeFact> incomeFacts = await accountingPeriodQueryRepository.GetIncomeFactsByAccountingPeriodAsync(
-            periods.Select(period => period.Id.Value).ToList(),
+            periods.Select(period => period.Id).ToList(),
             cancellationToken);
         return EnrichBalances(periods, incomeFacts);
     }
@@ -194,7 +194,7 @@ public sealed class AccountingPeriodQueryService(
         Guid accountingPeriodId,
         CancellationToken cancellationToken) =>
         (await accountingPeriodQueryRepository.GetWithExpectedIncomeSourcesByIdsAsync(
-            [new AccountingPeriodId(accountingPeriodId)],
+            [accountingPeriodId],
             cancellationToken)).SingleOrDefault();
 
     /// <summary>
@@ -208,13 +208,13 @@ public sealed class AccountingPeriodQueryService(
         var ids = periods.Select(period => period.Id).ToList();
         var histories = accountingPeriodBalanceHistoryRepository.GetForAccountingPeriods(ids)
             .ToDictionary(history => history.AccountingPeriod.Id);
-        ILookup<AccountingPeriodId, FundGoal> fundGoals = fundGoalRepository.GetAllByAccountingPeriods(ids)
+        ILookup<Guid, FundGoal> fundGoals = fundGoalRepository.GetAllByAccountingPeriods(ids)
             .ToLookup(goal => goal.AccountingPeriod!.Id);
         return periods.Select(period => EnrichBalance(
             period,
             histories[period.Id],
             fundGoals[period.Id].ToList(),
-            incomeFacts[period.Id.Value])).ToList();
+            incomeFacts[period.Id])).ToList();
     }
 
     /// <summary>
@@ -228,8 +228,8 @@ public sealed class AccountingPeriodQueryService(
         CancellationToken cancellationToken)
     {
         ILookup<Guid, FinancialRangeIncomeFact> incomeFacts = await accountingPeriodQueryRepository.GetIncomeFactsByAccountingPeriodAsync(
-            [accountingPeriod.Id.Value], cancellationToken);
-        return EnrichBalance(accountingPeriod, history, fundGoals, incomeFacts[accountingPeriod.Id.Value]);
+            [accountingPeriod.Id], cancellationToken);
+        return EnrichBalance(accountingPeriod, history, fundGoals, incomeFacts[accountingPeriod.Id]);
     }
 
     /// <summary>

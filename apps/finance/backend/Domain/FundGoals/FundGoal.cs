@@ -6,7 +6,7 @@ namespace Domain.FundGoals;
 /// <summary>
 /// Entity class representing the Fund Goal for a Fund in an Accounting Period.
 /// </summary>
-public sealed class FundGoal : Entity<FundGoalId>
+public sealed class FundGoal : Entity
 {
     /// <summary>
     /// Fund associated with this Fund Goal.
@@ -64,7 +64,7 @@ public sealed class FundGoal : Entity<FundGoalId>
         decimal? minimumEndingBalance,
         decimal? maximumEndingBalance,
         bool allowExpectedContributionAboveMaximum)
-        : base(new FundGoalId(Guid.NewGuid()))
+        : base(Guid.NewGuid())
     {
         Fund = fund;
         AccountingPeriod = accountingPeriod;
@@ -78,15 +78,4 @@ public sealed class FundGoal : Entity<FundGoalId>
     {
         Fund = null!;
     }
-}
-
-/// <summary>
-/// Value object class representing the ID of a <see cref="FundGoal"/>.
-/// </summary>
-public sealed record FundGoalId : EntityId
-{
-    /// <summary>
-    /// Constructs a new instance of this class.
-    /// </summary>
-    internal FundGoalId(Guid value) : base(value) { }
 }

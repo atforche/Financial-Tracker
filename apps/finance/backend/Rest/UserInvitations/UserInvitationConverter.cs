@@ -13,7 +13,7 @@ internal static class UserInvitationConverter
     /// </summary>
     internal static UserInvitationModel ToModel(UserInvitation invitation) => new()
     {
-        Id = invitation.Id.Value,
+        Id = invitation.Id,
         Email = invitation.Email,
         Role = ToModelRole(invitation.Role),
         Status = invitation.Status switch
@@ -26,11 +26,11 @@ internal static class UserInvitationConverter
         },
         CreatedAt = invitation.CreatedAt,
         ExpiresAt = invitation.ExpiresAt,
-        InvitedByUserId = invitation.InvitedByUserId?.Value,
+        InvitedByUserId = invitation.InvitedByUserId,
         AcceptedAt = invitation.AcceptedAt,
-        AcceptedByUserId = invitation.AcceptedByUserId?.Value,
+        AcceptedByUserId = invitation.AcceptedByUserId,
         RevokedAt = invitation.RevokedAt,
-        RevokedByUserId = invitation.RevokedByUserId?.Value,
+        RevokedByUserId = invitation.RevokedByUserId,
     };
 
     /// <summary>

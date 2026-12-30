@@ -1,5 +1,3 @@
-using Domain.Accounts;
-
 namespace Domain.Transactions;
 
 /// <summary>
@@ -10,7 +8,7 @@ public record PostTransactionRequest
     /// <summary>
     /// Account to post the Transaction to
     /// </summary>
-    public required AccountId AccountId { get; init; }
+    public required Guid AccountId { get; init; }
 
     /// <summary>
     /// Date the Transaction was posted

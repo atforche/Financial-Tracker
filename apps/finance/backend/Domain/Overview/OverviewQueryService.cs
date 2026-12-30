@@ -49,9 +49,9 @@ public sealed class OverviewQueryService(
         {
             AccountingPeriodBalanceHistory balanceHistory = accountingPeriodBalanceHistoryRepository.GetForAccountingPeriod(period.Id);
             IReadOnlyCollection<FundGoal> fundGoals = fundGoalRepository.GetAllByAccountingPeriod(period.Id);
-            IReadOnlyDictionary<FundGoalId, FundGoalProgress> fundGoalProgress = FundGoalService.GetProgresses(fundGoals, balanceHistory);
+            IReadOnlyDictionary<Guid, FundGoalProgress> fundGoalProgress = FundGoalService.GetProgresses(fundGoals, balanceHistory);
             IReadOnlyCollection<AccountGoal> accountGoals = accountGoalRepository.GetAllByAccountingPeriod(period.Id);
-            IReadOnlyDictionary<AccountGoalId, AccountGoalProgress> accountGoalProgress = AccountGoalService.GetProgresses(accountGoals, balanceHistory);
+            IReadOnlyDictionary<Guid, AccountGoalProgress> accountGoalProgress = AccountGoalService.GetProgresses(accountGoals, balanceHistory);
             AccountingPeriodBalance balance = await accountingPeriodQueryService.EnrichBalanceAsync(period, balanceHistory, fundGoals, cancellationToken);
             currentPeriod = await GetCurrentPeriodAsync(balance, cancellationToken);
             attention.Add(CreateGroup(OverviewAttentionKind.FundGoalsOutOfRange, GetOutOfRangeItems(fundGoals
@@ -96,7 +96,7 @@ public sealed class OverviewQueryService(
     private async Task<OverviewPeriod> GetCurrentPeriodAsync(AccountingPeriodBalance balance, CancellationToken cancellationToken)
     {
         IReadOnlyCollection<FinancialRangeSpendingFact> spendingFacts =
-            await accountingPeriodQueryRepository.GetRangeSpendingFactsAsync([balance.AccountingPeriod.Id.Value], cancellationToken);
+            await accountingPeriodQueryRepository.GetRangeSpendingFactsAsync([balance.AccountingPeriod.Id], cancellationToken);
         return new OverviewPeriod(
             balance.AccountingPeriod,
             balance.AccountingPeriod.ExpectedIncomeSources.Sum(source => source.ExpectedTrackedAmount),
@@ -124,7 +124,7 @@ public sealed class OverviewQueryService(
     /// </summary>
     private static OverviewAttentionGroup? GetGoalsBehind(
         IReadOnlyCollection<FundGoal> fundGoals,
-        IReadOnlyDictionary<FundGoalId, FundGoalProgress> fundGoalProgress) =>
+        IReadOnlyDictionary<Guid, FundGoalProgress> fundGoalProgress) =>
         CreateGroup(OverviewAttentionKind.GoalsBehind, fundGoals
             .Select(goal => (goal.Fund.Name, fundGoalProgress.GetValueOrDefault(goal.Id)?.Contribution))
             .Where(item => item.Contribution is { IsSatisfied: false })

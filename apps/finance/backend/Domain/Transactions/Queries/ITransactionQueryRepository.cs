@@ -1,5 +1,3 @@
-using Domain.AccountingPeriods;
-
 namespace Domain.Transactions.Queries;
 
 /// <summary>
@@ -10,7 +8,7 @@ public interface ITransactionQueryRepository
     /// <summary>
     /// Retrieves the Transaction with the specified ID, or null when it does not exist.
     /// </summary>
-    Task<Transaction?> GetByIdAsync(TransactionId transactionId, CancellationToken cancellationToken = default);
+    Task<Transaction?> GetByIdAsync(Guid transactionId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Retrieves a Transaction page and all facts required to interpret it.
@@ -31,13 +29,13 @@ public interface ITransactionQueryRepository
     /// </summary>
     Task<TransactionAccountingPeriodRangeFacts> GetAccountingPeriodRangeAsync(
         TransactionAccountingPeriodRangeQuery query,
-        IReadOnlyCollection<AccountingPeriodId> accountingPeriodIds,
+        IReadOnlyCollection<Guid> accountingPeriodIds,
         CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Retrieves all facts required to interpret a Transaction, or null when it does not exist.
     /// </summary>
     Task<TransactionDetailsFacts?> GetDetailsByIdAsync(
-        TransactionId transactionId,
+        Guid transactionId,
         CancellationToken cancellationToken = default);
 }

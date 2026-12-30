@@ -28,7 +28,7 @@ public sealed class PendingFundBalanceService(
     internal void SynchronizeTransaction(Transaction transaction)
     {
         DeleteEffectsForTransaction(transaction.Id);
-        foreach (FundId fundId in transaction.GetAllAffectedFundIds(null).Distinct())
+        foreach (Guid fundId in transaction.GetAllAffectedFundIds(null).Distinct())
         {
             Fund fund = fundRepository.GetById(fundId);
             decimal change = transaction.ApplyUnpostedEffectsToFundBalance(new FundBalance(fund, 0)).PostedBalance;
@@ -44,7 +44,7 @@ public sealed class PendingFundBalanceService(
     /// <summary>
     /// Deletes all pending effects for a Transaction.
     /// </summary>
-    internal void DeleteEffectsForTransaction(TransactionId transactionId)
+    internal void DeleteEffectsForTransaction(Guid transactionId)
     {
         foreach (PendingFundBalanceEffect effect in repository.GetAllByTransactionId(transactionId))
         {

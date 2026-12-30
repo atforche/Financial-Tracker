@@ -1,6 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using Domain.AccountingPeriods;
-using Domain.Accounts;
 
 namespace Domain.AccountGoals;
 
@@ -12,7 +10,7 @@ public interface IAccountGoalRepository
     /// <summary>
     /// Gets the Account Goal with the specified ID.
     /// </summary>
-    AccountGoal GetById(AccountGoalId id);
+    AccountGoal GetById(Guid id);
 
     /// <summary>
     /// Attempts to get the Account Goal with the specified ID.
@@ -22,17 +20,17 @@ public interface IAccountGoalRepository
     /// <summary>
     /// Gets all Account Goals associated with the specified Account.
     /// </summary>
-    IReadOnlyCollection<AccountGoal> GetAllByAccount(AccountId accountId);
+    IReadOnlyCollection<AccountGoal> GetAllByAccount(Guid accountId);
 
     /// <summary>
     /// Gets all Account Goals associated with the specified Accounting Period.
     /// </summary>
-    IReadOnlyCollection<AccountGoal> GetAllByAccountingPeriod(AccountingPeriodId? accountingPeriodId);
+    IReadOnlyCollection<AccountGoal> GetAllByAccountingPeriod(Guid? accountingPeriodId);
 
     /// <summary>
     /// Attempts to get the Account Goal associated with the specified Account and Accounting Period.
     /// </summary>
-    AccountGoal? GetByAccountAndAccountingPeriod(AccountId accountId, AccountingPeriodId? accountingPeriodId);
+    AccountGoal? GetByAccountAndAccountingPeriod(Guid accountId, Guid? accountingPeriodId);
 
     /// <summary>
     /// Atomically attempts to add the provided Account Goal when no Account Goal exists for its Account and Accounting Period.

@@ -1,5 +1,4 @@
 using Domain.AccountingPeriods.Queries;
-using Domain.Funds;
 
 namespace Domain.Locations.Queries;
 
@@ -21,7 +20,7 @@ public sealed class LocationQueryService(
     /// </summary>
     public async Task<IReadOnlyCollection<LocationFundSuggestion>> GetFundSuggestionsAsync(CancellationToken cancellationToken = default)
     {
-        IReadOnlyDictionary<FundId, DateOnly> fundStartDates = await locationQueryRepository.GetFundStartDatesAsync(cancellationToken);
+        IReadOnlyDictionary<Guid, DateOnly> fundStartDates = await locationQueryRepository.GetFundStartDatesAsync(cancellationToken);
         return (await locationQueryRepository.GetSpendingAsync(cancellationToken))
             .GroupBy(spending => spending.LocationId)
             .Select(group => LocationFundSuggestion.Create(group.Key, group, fundStartDates))
@@ -158,7 +157,7 @@ public sealed class LocationQueryService(
             new LocationQuery(new LocationFilter(query.NameSearch, []), 0, null),
             cancellationToken)).Items;
         // A name search narrows the totals to the matching Locations
-        IReadOnlyCollection<LocationId>? locationIds = string.IsNullOrWhiteSpace(query.NameSearch)
+        IReadOnlyCollection<Guid>? locationIds = string.IsNullOrWhiteSpace(query.NameSearch)
             ? null
             : locations.Select(location => location.Id).ToList();
         var totals = (await locationQueryRepository.GetTotalsAsync(scope, locationIds, cancellationToken))

@@ -8,7 +8,7 @@ public interface IFundQueryRepository
     /// <summary>
     /// Retrieves the Fund with the specified ID, or null when it does not exist.
     /// </summary>
-    Task<Fund?> GetByIdAsync(FundId fundId, CancellationToken cancellationToken = default);
+    Task<Fund?> GetByIdAsync(Guid fundId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Retrieves the Funds matching the provided query.
@@ -53,7 +53,7 @@ public interface IFundQueryRepository
     /// Retrieves Fund balance history facts for the provided date range and Funds.
     /// </summary>
     Task<IReadOnlyCollection<FundDateBalanceFact>> GetDateBalanceFactsAsync(
-        IReadOnlyCollection<FundId> fundIds,
+        IReadOnlyCollection<Guid> fundIds,
         DateOnly? startDate,
         DateOnly? endDate,
         CancellationToken cancellationToken = default);

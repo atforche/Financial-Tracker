@@ -13,8 +13,6 @@ internal sealed class FundGoalConfiguration : IEntityTypeConfiguration<FundGoal>
     public void Configure(EntityTypeBuilder<FundGoal> builder)
     {
         builder.HasKey(fundGoal => fundGoal.Id);
-        builder.Property(fundGoal => fundGoal.Id)
-            .HasConversion(id => id.Value, value => new FundGoalId(value));
         builder.HasOne(fundGoal => fundGoal.Fund).WithMany().HasForeignKey("FundId");
         builder.Navigation(fundGoal => fundGoal.Fund).AutoInclude();
         builder.HasOne(fundGoal => fundGoal.AccountingPeriod).WithMany();

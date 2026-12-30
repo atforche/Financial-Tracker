@@ -15,7 +15,7 @@ internal static class UserConverter
     /// </summary>
     internal static UserModel ToModel(User user) => new()
     {
-        Id = user.Id.Value,
+        Id = user.Id,
         Email = user.Email,
         DisplayName = user.DisplayName,
         Role = ToModel(user.Role),

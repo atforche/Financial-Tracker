@@ -130,11 +130,11 @@ public sealed class UserAdministrationEndpointTests
         using HttpClient client = CreateClient(factory);
 
         using HttpResponseMessage roleResponse = await client.PostAsJsonAsync(
-            $"/users/{managedUser.Id.Value}/role",
+            $"/users/{managedUser.Id}/role",
             new ChangeUserRoleModel { Role = UserRoleModel.ReadOnly },
             JsonOptions);
-        using HttpResponseMessage disableResponse = await client.PostAsync(new Uri($"/users/{managedUser.Id.Value}/disable", UriKind.Relative), null);
-        using HttpResponseMessage enableResponse = await client.PostAsync(new Uri($"/users/{managedUser.Id.Value}/enable", UriKind.Relative), null);
+        using HttpResponseMessage disableResponse = await client.PostAsync(new Uri($"/users/{managedUser.Id}/disable", UriKind.Relative), null);
+        using HttpResponseMessage enableResponse = await client.PostAsync(new Uri($"/users/{managedUser.Id}/enable", UriKind.Relative), null);
         User persistedUser = Assert.IsType<User>(await factory.GetUserAsync("managed-user"));
 
         Assert.Equal(HttpStatusCode.OK, roleResponse.StatusCode);
@@ -160,10 +160,10 @@ public sealed class UserAdministrationEndpointTests
         int initialAuditCount = (await GetAuditsAsync(factory)).Count;
 
         using HttpResponseMessage roleResponse = await client.PostAsJsonAsync(
-            $"/users/{admin.Id.Value}/role",
+            $"/users/{admin.Id}/role",
             new ChangeUserRoleModel { Role = UserRoleModel.Standard },
             JsonOptions);
-        using HttpResponseMessage disableResponse = await client.PostAsync(new Uri($"/users/{admin.Id.Value}/disable", UriKind.Relative), null);
+        using HttpResponseMessage disableResponse = await client.PostAsync(new Uri($"/users/{admin.Id}/disable", UriKind.Relative), null);
         User persistedAdmin = Assert.IsType<User>(await factory.GetUserAsync("test-user"));
 
         Assert.Equal(HttpStatusCode.Conflict, roleResponse.StatusCode);

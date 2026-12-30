@@ -1,12 +1,9 @@
-using Domain.AccountingPeriods;
-using Domain.Transactions;
-
 namespace Domain.Locations.Queries;
 
 /// <summary>
 /// Money that moved to or from a Location in one transaction line.
 /// </summary>
-public sealed record LocationFlow(TransactionId TransactionId, LocationId LocationId, DateOnly Date, AccountingPeriodId AccountingPeriodId, decimal Received, decimal Spent);
+public sealed record LocationFlow(Guid TransactionId, Guid LocationId, DateOnly Date, Guid AccountingPeriodId, decimal Received, decimal Spent);
 
 /// <summary>
 /// Transactions to read Location flows from: those dated within a range, or those in a set of Accounting Periods,
@@ -15,14 +12,14 @@ public sealed record LocationFlow(TransactionId TransactionId, LocationId Locati
 public sealed record LocationFlowScope(
     DateOnly? Start,
     DateOnly? End,
-    IReadOnlyCollection<AccountingPeriodId>? AccountingPeriodIds,
-    LocationId? LocationId);
+    IReadOnlyCollection<Guid>? AccountingPeriodIds,
+    Guid? LocationId);
 
 /// <summary>
 /// One Location's totals over the scoped transactions.
 /// </summary>
 public sealed record LocationTotals(
-    LocationId LocationId,
+    Guid LocationId,
     decimal Spent,
     decimal Received,
     int TransactionCount,

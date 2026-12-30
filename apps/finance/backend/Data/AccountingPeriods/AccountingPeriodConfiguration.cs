@@ -14,8 +14,6 @@ internal sealed class AccountingPeriodConfiguration : IEntityTypeConfiguration<A
     public void Configure(EntityTypeBuilder<AccountingPeriod> builder)
     {
         builder.HasKey(accountingPeriod => accountingPeriod.Id);
-        builder.Property(accountingPeriod => accountingPeriod.Id)
-            .HasConversion(accountingPeriodId => accountingPeriodId.Value, value => new AccountingPeriodId(value));
 
         builder.HasIndex(accountingPeriod => accountingPeriod.Name);
         builder.OwnsMany(accountingPeriod => accountingPeriod.ExpectedIncomeSources, sourceBuilder =>
@@ -24,8 +22,6 @@ internal sealed class AccountingPeriodConfiguration : IEntityTypeConfiguration<A
             sourceBuilder.WithOwner(source => source.AccountingPeriod)
                 .HasForeignKey("AccountingPeriodId");
             sourceBuilder.HasKey(source => source.Id);
-            sourceBuilder.Property(source => source.Id)
-                .HasConversion(id => id.Value, value => new ExpectedIncomeSourceId(value));
             sourceBuilder.Property(source => source.Name);
             sourceBuilder.OwnsMany<IncomeLine>(nameof(ExpectedIncomeSource.IncomeLines), lineBuilder =>
             {
