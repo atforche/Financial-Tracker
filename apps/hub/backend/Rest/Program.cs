@@ -13,6 +13,11 @@ if (environmentManager.UsesDevelopmentAuthentication && !builder.Environment.IsD
     throw new InvalidOperationException("AUTH_MODE=development is allowed only when ASPNETCORE_ENVIRONMENT is Development.");
 }
 
+// OpenIddict's dispatcher writes each request it receives at Information level, and it redacts codes, tokens, and client
+// secrets but not the PKCE code verifier. Keeping it to warnings keeps every secret out of the logs.
+const string openIddictDispatcher = "OpenIddict.Server.OpenIddictServerDispatcher";
+_ = builder.Logging.AddFilter(openIddictDispatcher, LogLevel.Warning);
+
 _ = builder.Services.AddHttpContextAccessor();
 _ = builder.Services.AddHealthChecks()
     .AddCheck<Rest.Health.DatabaseHealthCheck>("database", tags: ["ready"]);
@@ -32,6 +37,7 @@ if (shouldLaunchAPI && environmentManager.LogDirectory != null)
     _ = builder.Host.UseSerilog((context, configuration) =>
     {
         _ = configuration.ReadFrom.Configuration(context.Configuration)
+            .MinimumLevel.Override(openIddictDispatcher, Serilog.Events.LogEventLevel.Warning)
             .WriteTo.Console(formatProvider: CultureInfo.InvariantCulture)
             .WriteTo.File(environmentManager.LogDirectory + "/hub-log-.log",
                 rollingInterval: RollingInterval.Day,

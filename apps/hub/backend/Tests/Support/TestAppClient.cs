@@ -36,6 +36,16 @@ internal sealed class TestAppClient : IDisposable
     public HttpClient Browser { get; }
 
     /// <summary>
+    /// The session cookie the identity service set at the last development sign-in.
+    /// </summary>
+    public string? SessionCookie { get; private set; }
+
+    /// <summary>
+    /// The authorization code and PKCE verifier of the last code exchange.
+    /// </summary>
+    public (string Code, string Verifier)? LastExchange { get; private set; }
+
+    /// <summary>
     /// Creates a browser for one or more app clients to share.
     /// </summary>
     public static HttpClient CreateBrowser(HubFactory factory)
@@ -74,6 +84,9 @@ internal sealed class TestAppClient : IDisposable
         using FormUrlEncodedContent form = new(new Dictionary<string, string> { ["subject"] = subject, ["returnUrl"] = returnUrl });
         using HttpResponseMessage response = await Browser.PostAsync(new Uri("/development/sign-in", UriKind.Relative), form);
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        SessionCookie = response.Headers.TryGetValues("Set-Cookie", out IEnumerable<string>? cookies)
+            ? cookies.Select(cookie => cookie.Split(';')[0].Split('=', 2)[1]).FirstOrDefault()
+            : null;
         return response.Headers.Location!;
     }
 
@@ -99,6 +112,7 @@ internal sealed class TestAppClient : IDisposable
         (Uri callback, string verifier) = await SignInAsync(subject);
         string code = QueryHelpers.ParseQuery(callback.Query)["code"].ToString();
         Assert.NotEmpty(code);
+        LastExchange = (code, verifier);
         return await RequestTokensAsync(new Dictionary<string, string>
         {
             ["grant_type"] = "authorization_code",

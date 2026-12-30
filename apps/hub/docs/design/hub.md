@@ -134,8 +134,10 @@ taken, and limits what a stolen one is worth:
 - **Browsers never hold tokens.** They stay inside each app's Auth.js session cookie, which Auth.js encrypts with
   the app's own secret, and which is `HttpOnly`, `Secure`, and `SameSite`.
 - **Tokens are never logged.** No service writes the `Authorization` header, a token, or the session cookie to its
-  logs. A test in each backend sends an authenticated request and checks that the token appears nowhere in the log
-  output.
+  logs. A test in each backend sends authenticated requests with every log level captured, and checks that no secret
+  appears in the output. In the identity service that covers codes, PKCE verifiers, refresh and ID tokens, the session
+  cookie, and client secrets too. OpenIddict redacts most of these in its request logs but not the PKCE verifier, so
+  its dispatcher logs only warnings. Finance gains its test when it moves onto hub tokens.
 - **Refresh tokens rotate, and reuse is caught.** Each refresh issues a new refresh token. If an old one is used
   again, which means a copy exists, the identity service revokes every token from that sign-in, signing the user out
   of that session. OpenIddict does this itself, revoking the authorization that a replayed token belongs to. It allows reuse

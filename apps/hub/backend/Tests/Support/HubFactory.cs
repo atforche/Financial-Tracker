@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using OpenIddict.Server;
 
 namespace Tests.Support;
@@ -57,6 +58,11 @@ internal sealed class HubFactory : WebApplicationFactory<Program>
     /// </summary>
     public TestClock Clock { get; } = new();
 
+    /// <summary>
+    /// Every log message the host writes, at every level.
+    /// </summary>
+    public CapturedLogs Logs { get; } = new();
+
     private string DatabasePath => Path.Combine(DirectoryPath, "hub.db");
 
     /// <summary>
@@ -71,6 +77,7 @@ internal sealed class HubFactory : WebApplicationFactory<Program>
 
     /// <inheritdoc/>
     protected override void ConfigureWebHost(IWebHostBuilder builder) => builder
+        .ConfigureLogging(logging => logging.AddProvider(Logs).SetMinimumLevel(LogLevel.Trace))
         .UseSetting("DATABASE_PATH", DatabasePath)
         .UseSetting("KEYS_DIRECTORY", Path.Combine(DirectoryPath, "keys"))
         .UseSetting("HUB_ISSUER", "http://localhost/")

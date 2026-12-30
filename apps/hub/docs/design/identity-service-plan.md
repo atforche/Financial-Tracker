@@ -146,6 +146,11 @@ database.
 
 ### 7. Logging and tests
 
+Done. The log test found that OpenIddict writes the PKCE code verifier in its request logs, so its dispatcher now logs
+only warnings. The hub's logging settings match finance's. Coverage is above the minimums.
+
+Planned:
+
 - **Logging.** No log ever includes the `Authorization` header, a token, or a cookie. A test sends an authenticated
   request, and checks that the token appears nowhere in the captured log output.
 - **Sign-in tests.** An integration test acting as a client signs in through the development page, exchanges the
