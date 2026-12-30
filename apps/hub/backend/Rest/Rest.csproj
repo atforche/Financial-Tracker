@@ -2,11 +2,13 @@
   <ItemGroup>
     <ProjectReference Include="../Domain/Domain.csproj" />
     <ProjectReference Include="../Data/Data.csproj" />
+    <ProjectReference Include="../Models/Models.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
     <PackageReference Include="OpenIddict.AspNetCore" />
+    <PackageReference Include="Serilog.AspNetCore" />
   </ItemGroup>
 
   <ItemGroup>

@@ -8,8 +8,8 @@ launcher. The suite-wide standards are in the root [AGENTS.md](../../AGENTS.md).
 
 - `backend/`: the identity service. `Domain` holds users, grants, invitations, the audit log, and their rules, and
   references no other project. `Data` persists them, and OpenIddict's own tables, with Entity Framework Core and
-  SQLite. `Rest` hosts the service. `Migrator` applies migrations and creates the bootstrap invitation. `Tests` covers
-  them all.
+  SQLite. `Models` holds the API request and response types. `Rest` holds the controllers and the application
+  setup. `Migrator` applies migrations and creates the bootstrap invitation. `Tests` covers them all.
 - The launcher frontend is not built yet.
 
 ## Rules

@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Migrator", "Migrator\Migrat
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests", "Tests\Tests.csproj", "{EC928334-FFDB-4ED7-A2AF-DAF9BDA06DBE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Models", "Models\Models.csproj", "{7BF8A0F3-B12D-4940-804E-94535417011F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -83,6 +85,18 @@ Global
 		{EC928334-FFDB-4ED7-A2AF-DAF9BDA06DBE}.Release|x64.Build.0 = Release|Any CPU
 		{EC928334-FFDB-4ED7-A2AF-DAF9BDA06DBE}.Release|x86.ActiveCfg = Release|Any CPU
 		{EC928334-FFDB-4ED7-A2AF-DAF9BDA06DBE}.Release|x86.Build.0 = Release|Any CPU
+		{7BF8A0F3-B12D-4940-804E-94535417011F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7BF8A0F3-B12D-4940-804E-94535417011F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7BF8A0F3-B12D-4940-804E-94535417011F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{7BF8A0F3-B12D-4940-804E-94535417011F}.Debug|x64.Build.0 = Debug|Any CPU
+		{7BF8A0F3-B12D-4940-804E-94535417011F}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{7BF8A0F3-B12D-4940-804E-94535417011F}.Debug|x86.Build.0 = Debug|Any CPU
+		{7BF8A0F3-B12D-4940-804E-94535417011F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7BF8A0F3-B12D-4940-804E-94535417011F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7BF8A0F3-B12D-4940-804E-94535417011F}.Release|x64.ActiveCfg = Release|Any CPU
+		{7BF8A0F3-B12D-4940-804E-94535417011F}.Release|x64.Build.0 = Release|Any CPU
+		{7BF8A0F3-B12D-4940-804E-94535417011F}.Release|x86.ActiveCfg = Release|Any CPU
+		{7BF8A0F3-B12D-4940-804E-94535417011F}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

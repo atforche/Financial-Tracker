@@ -24,6 +24,17 @@ public class DatabaseContext(DbContextOptions<DatabaseContext> options) : DbCont
     internal DbSet<AuditEvent> AuditEvents { get; set; } = default!;
 
     /// <summary>
+    /// Checks that the database can be reached and is fully migrated, throwing when it is not.
+    /// </summary>
+    public void RunHealthCheck()
+    {
+        if (!Database.CanConnect() || Database.GetPendingMigrations().Any())
+        {
+            throw new InvalidOperationException("The database is not reachable or not fully migrated.");
+        }
+    }
+
+    /// <summary>
     /// Configures a context for a SQLite database file, with OpenIddict's entities included.
     /// </summary>
     public static void Configure(DbContextOptionsBuilder options, string databasePath)

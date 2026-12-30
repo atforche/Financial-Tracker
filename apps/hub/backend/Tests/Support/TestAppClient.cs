@@ -9,11 +9,6 @@ using Microsoft.IdentityModel.Tokens;
 namespace Tests.Support;
 
 /// <summary>
-/// Tokens, or the error, from the identity service's token endpoint.
-/// </summary>
-internal sealed record TokenResult(HttpStatusCode Status, string? AccessToken, string? RefreshToken, string? IdentityToken, string? Error);
-
-/// <summary>
 /// Plays the part of one app's frontend: signs in through the identity service in a browser that keeps cookies, and
 /// exchanges and refreshes tokens over a back channel.
 /// </summary>

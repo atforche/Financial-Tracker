@@ -65,6 +65,19 @@ without a comment saying why.
 - Every public member has an XML doc comment.
 - File-scoped namespaces, and explicit types except where the type is apparent.
 - Packages are versioned centrally in `Directory.Packages.props`.
+- One type per file.
+- Every backend is laid out as the Financial Tracker's is: `Domain`, `Data`, `Models`, `Rest`, `Migrator`, and
+  `Tests`. Each project registers its own services in a `ServiceManager`, and reads its environment variables in an
+  `EnvironmentManager`.
+- The API is controllers (`[ApiController]`, attribute routes, `[Authorize(Policy = ...)]`, and
+  `[ProducesResponseType]` for each response), not minimal API endpoints. Requests and responses are `Models` classes
+  with `init` properties and their own enums, converted to and from the domain by an internal static converter in the
+  controller's folder. Lists are returned as `CollectionModel<T>`.
+- Refused changes are problem responses: 403, 404, 409 for conflicts, and 422 with errors by field. Changes are saved
+  through `UnitOfWork`, in a serializable transaction when a rule spans rows.
+- The signed-in user comes from a current-user accessor, and access is checked by authorization requirements and
+  their handlers.
+- Identifiers are plain `Guid`s.
 
 ### Python
 

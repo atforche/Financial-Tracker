@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using Microsoft.IdentityModel.Tokens;
 
-namespace Rest.SignIn;
+namespace Rest.Authentication;
 
 /// <summary>
 /// The RSA keys that sign and encrypt tokens, kept as files in the data volume so that they survive restarts and are

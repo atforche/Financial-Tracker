@@ -1,32 +1,66 @@
-using Data;
-using Data.Users;
-using Domain.Apps;
-using Domain.Users;
-using Rest.Apps;
-using Rest.SignIn;
+using System.Globalization;
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
+using Serilog;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
-string databasePath = builder.Configuration["DATABASE_PATH"]
-    ?? throw new InvalidOperationException("Environment variable 'DATABASE_PATH' is not set.");
-Dictionary<string, AppSettings> apps = builder.Configuration.GetSection("Apps").Get<Dictionary<string, AppSettings>>()
-    ?? throw new InvalidOperationException("No apps are configured.");
+bool shouldLaunchAPI = Rest.EnvironmentManager.ShouldLaunchAPI();
+bool isTesting = builder.Environment.IsEnvironment("Testing");
+Rest.EnvironmentManager environmentManager = new(builder.Configuration);
+if (environmentManager.UsesDevelopmentAuthentication && !builder.Environment.IsDevelopment() && !isTesting)
+{
+    throw new InvalidOperationException("AUTH_MODE=development is allowed only when ASPNETCORE_ENVIRONMENT is Development.");
+}
 
-builder.Services.AddDbContext<DatabaseContext>(options => DatabaseContext.Configure(options, databasePath));
-builder.Services.AddOpenIddict().AddCore(options => options.UseEntityFrameworkCore().UseDbContext<DatabaseContext>());
-builder.Services.AddSingleton<IReadOnlyDictionary<string, AppSettings>>(apps);
-ConfiguredAppCatalog catalog = new(apps);
-builder.Services.AddSingleton<IAppCatalog>(catalog);
-builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddScoped<IUserRepository, UserRepository>();
-builder.Services.AddScoped<IInvitationRepository, InvitationRepository>();
-builder.Services.AddScoped<IAuditEventRepository, AuditEventRepository>();
-builder.Services.AddScoped<UserManagementService>();
-builder.Services.AddHostedService<ClientRegistration>();
-var signInSettings = SignInSettings.Read(builder.Configuration);
-builder.Services.AddHubSignIn(signInSettings, catalog);
+_ = builder.Services.AddHttpContextAccessor();
+_ = builder.Services.AddHealthChecks()
+    .AddCheck<Rest.Health.DatabaseHealthCheck>("database", tags: ["ready"]);
+
+// Configure the JSON serializer to serialize enums as their string values
+_ = builder.Services.AddControllers().AddJsonOptions(options =>
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+// Register needed DI services
+Data.ServiceManager.Register(builder.Services);
+Domain.ServiceManager.Register(builder.Services);
+Rest.ServiceManager.Register(builder.Services, builder.Configuration, environmentManager);
+
+if (shouldLaunchAPI && environmentManager.LogDirectory != null)
+{
+    // Configure logging
+    _ = builder.Host.UseSerilog((context, configuration) =>
+    {
+        _ = configuration.ReadFrom.Configuration(context.Configuration)
+            .WriteTo.Console(formatProvider: CultureInfo.InvariantCulture)
+            .WriteTo.File(environmentManager.LogDirectory + "/hub-log-.log",
+                rollingInterval: RollingInterval.Day,
+                formatProvider: CultureInfo.InvariantCulture);
+    });
+}
 
 WebApplication app = builder.Build();
-app.UseHubSignIn(signInSettings);
-app.MapGet("/health", () => Results.Ok());
-await app.RunAsync();
 
+// The service is reachable only through Caddy, which terminates HTTPS and supplies these headers.
+// Clearing the defaults permits Caddy's dynamically assigned Compose address.
+ForwardedHeadersOptions forwardedHeadersOptions = new()
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
+    ForwardLimit = 1
+};
+forwardedHeadersOptions.KnownIPNetworks.Clear();
+forwardedHeadersOptions.KnownProxies.Clear();
+_ = app.UseForwardedHeaders(forwardedHeadersOptions);
+app.UseAuthentication();
+app.UseAuthorization();
+_ = app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = _ => false
+}).AllowAnonymous();
+_ = app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = registration => registration.Tags.Contains("ready")
+}).AllowAnonymous();
+app.MapControllers();
+
+await app.RunAsync();

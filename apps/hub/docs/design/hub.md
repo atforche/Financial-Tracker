@@ -15,11 +15,11 @@ The hub is two pieces, built like the Financial Tracker:
 
 ## Hosts
 
-| Host | Serves |
-| --- | --- |
-| `auth.<domain>` | The identity service: OpenID Connect endpoints, the Google callback, and the admin API |
-| `<domain>` | The launcher |
-| `finance.<domain>`, ... | The apps |
+| Host                    | Serves                                                                                 |
+| ----------------------- | -------------------------------------------------------------------------------------- |
+| `auth.<domain>`         | The identity service: OpenID Connect endpoints, the Google callback, and the admin API |
+| `<domain>`              | The launcher                                                                           |
+| `finance.<domain>`, ... | The apps                                                                               |
 
 This puts the identity service on its own subdomain rather than at the root, which changes `app-suite.md` slightly:
 
@@ -31,12 +31,12 @@ This puts the identity service on its own subdomain rather than at the root, whi
 
 ## Data model
 
-| Entity | Fields | Rules |
-| --- | --- | --- |
-| User | Id, GoogleSubject, Email, NormalizedEmail, DisplayName, IsAdministrator, Status (Active, Disabled), CreatedAt, ActivatedAt, LastSignInAt, UpdatedAt | GoogleSubject and NormalizedEmail are unique. Id is the `sub` in every token. |
-| AppGrant | UserId, AppId, Role, GrantedAt, GrantedBy | One per user per app. Role is one of the app's roles. No grant means no access, and the app is hidden. |
-| Invitation | Email, NormalizedEmail, IsAdministrator, Grants (AppId, Role), Status (Pending, Accepted, Revoked), ExpiresAt (optional), InvitedBy, AcceptedUserId, CreatedAt | At most one pending invitation per email address. |
-| AuditEvent | At, Actor, Action, TargetUser or TargetInvitation, AppId, PreviousValue, NewValue | Written for every admin change and every first sign-in. |
+| Entity     | Fields                                                                                                                                                         | Rules                                                                                                  |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| User       | Id, GoogleSubject, Email, NormalizedEmail, DisplayName, IsAdministrator, Status (Active, Disabled), CreatedAt, ActivatedAt, LastSignInAt, UpdatedAt            | GoogleSubject and NormalizedEmail are unique. Id is the `sub` in every token.                          |
+| AppGrant   | UserId, AppId, Role, GrantedAt, GrantedBy                                                                                                                      | One per user per app. Role is one of the app's roles. No grant means no access, and the app is hidden. |
+| Invitation | Email, NormalizedEmail, IsAdministrator, Grants (AppId, Role), Status (Pending, Accepted, Revoked), ExpiresAt (optional), InvitedBy, AcceptedUserId, CreatedAt | At most one pending invitation per email address.                                                      |
+| AuditEvent | At, Actor, Action, TargetUser or TargetInvitation, AppId, PreviousValue, NewValue                                                                              | Written for every admin change and every first sign-in.                                                |
 
 **Apps are defined in committed configuration**, not in the database, because they change only with a deployment:
 
@@ -89,11 +89,11 @@ Every client, including the launcher, uses the authorization code flow with PKCE
 
 **Tokens:**
 
-| Token | Lifetime | Contents |
-| --- | --- | --- |
-| Access token | 10 minutes | `sub`, `aud` (the app's id), `role` (their role in that app), `name`, `email` |
-| Refresh token | Rotated at each use, and revoked with its whole sign-in if an old one is reused | |
-| Identity token | Short | `sub`, `name`, `email` |
+| Token          | Lifetime                                                                        | Contents                                                                      |
+| -------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Access token   | 10 minutes                                                                      | `sub`, `aud` (the app's id), `role` (their role in that app), `name`, `email` |
+| Refresh token  | Rotated at each use, and revoked with its whole sign-in if an old one is reused |                                                                               |
+| Identity token | Short                                                                           | `sub`, `name`, `email`                                                        |
 
 - **Refreshing re-checks access.** When an app refreshes, the identity service checks again that the user is
   active and still holds the grant, and refuses the refresh otherwise. Removing access or disabling someone therefore
@@ -173,20 +173,31 @@ refresh and consent code.
 
 The identity service serves the admin API, which accepts only launcher tokens with the administrator role:
 
-| Endpoint | Purpose |
-| --- | --- |
-| `GET /users` | Users with their status, administrator flag, and grants |
-| `GET /users/{id}` | One user, with their recent activity |
-| `PUT /users/{id}/grants/{appId}` | Grant an app or change the role |
-| `DELETE /users/{id}/grants/{appId}` | Remove an app |
-| `PUT /users/{id}/administrator` | Add or remove the administrator flag |
-| `PUT /users/{id}/status` | Disable or enable |
-| `GET /invitations`, `POST /invitations`, `DELETE /invitations/{id}` | List, create, and revoke invitations |
-| `GET /activity` | The audit log, filtered by user, app, or action |
-| `GET /apps` | The configured apps and their roles |
+| Endpoint                                                            | Purpose                                                 |
+| ------------------------------------------------------------------- | ------------------------------------------------------- |
+| `GET /users`                                                        | Users with their status, administrator flag, and grants |
+| `GET /users/{id}`                                                   | One user, with their recent activity                    |
+| `PUT /users/{id}/grants/{appId}`                                    | Grant an app or change the role                         |
+| `DELETE /users/{id}/grants/{appId}`                                 | Remove an app                                           |
+| `PUT /users/{id}/administrator`                                     | Add or remove the administrator flag                    |
+| `PUT /users/{id}/status`                                            | Disable or enable                                       |
+| `GET /invitations`, `POST /invitations`, `DELETE /invitations/{id}` | List, create, and revoke invitations                    |
+| `GET /activity`                                                     | The audit log, filtered by user, app, or action         |
+| `GET /apps`                                                         | The configured apps and their roles                     |
 
-`GET /me` returns the current user's own apps and roles, and any signed-in launcher token may call it. The
+`GET /users/me` returns the current user's own apps and roles, and any signed-in launcher token may call it. The
 launcher uses it for the home page.
+
+- **Launcher tokens.** The launcher's client identifier, audience, and scope are all `hub`. Every active user may sign
+  in to it, as `administrator` or `member`. The identity service validates these tokens itself, with OpenIddict's
+  validation library reading its own keys, so app tokens are refused here by their audience.
+- **Two checks for administrators.** The token's role admits a request, and an authorization handler checks the
+  database again, so someone who loses the flag is refused at once, not when their token expires.
+- **Changes are serialized.** Each change runs in a serializable transaction, so rules such as keeping one active
+  administrator hold when two changes race.
+- **Errors** are problem responses: 403 when the caller may not, 422 with errors by field for invalid input, 404 for
+  an unknown user or invitation, and 409 for a change that conflicts with the current state. Enums are sent as names, and lists come as
+  `{ items, totalCount }`, as in the Financial Tracker.
 
 ## Launcher and admin pages
 
@@ -212,13 +223,13 @@ Every app's current-user menu gains a link back to the launcher, and **Sign out*
 **Data.** On its first start, the hub's migrator imports finance's users, invitations, and audit events from finance's
 database, read-only, when the hub's own database is empty:
 
-| Finance | Hub |
-| --- | --- |
-| User with role Admin | User with the administrator flag and a `finance` grant as `standard` |
-| User with role Standard | User with a `finance` grant as `standard` |
-| User with role ReadOnly | User with a `finance` grant as `read-only` |
-| Pending invitation | Invitation with the same email, expiry, and a matching `finance` grant |
-| Audit event | Audit event with the same actor, target, and time |
+| Finance                 | Hub                                                                    |
+| ----------------------- | ---------------------------------------------------------------------- |
+| User with role Admin    | User with the administrator flag and a `finance` grant as `standard`   |
+| User with role Standard | User with a `finance` grant as `standard`                              |
+| User with role ReadOnly | User with a `finance` grant as `read-only`                             |
+| Pending invitation      | Invitation with the same email, expiry, and a matching `finance` grant |
+| Audit event             | Audit event with the same actor, target, and time                      |
 
 Google subjects carry over, so everyone signs in as themselves.
 
@@ -252,6 +263,5 @@ and the .NET service runs with workstation garbage collection and a heap limit.
 
 ## Open questions
 
-- The scope and audience name for the launcher: `hub`, or something else.
 - Whether a user's own recent activity is shown to them, or only to administrators.
 - The access-denied page's wording, and whether it names the administrator to ask.

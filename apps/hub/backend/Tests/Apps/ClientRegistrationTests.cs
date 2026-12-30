@@ -18,7 +18,7 @@ public sealed class ClientRegistrationTests
     {
         await using HubFactory factory = new();
         using HttpClient client = factory.CreateClient();
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/health", UriKind.Relative))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(new Uri("/health/ready", UriKind.Relative))).StatusCode);
 
         await factory.WithScopeAsync(async services =>
         {
@@ -30,6 +30,7 @@ public sealed class ClientRegistrationTests
             Assert.Contains(OpenIddictConstants.Permissions.Prefixes.Scope + "finance", await manager.GetPermissionsAsync(finance));
             Assert.True(await manager.ValidateClientSecretAsync(finance, HubFactory.ClientSecret));
             Assert.NotNull(await manager.FindByClientIdAsync("notes"));
+            Assert.NotNull(await manager.FindByClientIdAsync(ClientRegistration.LauncherClientId));
             Assert.Null(await manager.FindByClientIdAsync("photos"));
         });
     }
@@ -51,7 +52,7 @@ public sealed class ClientRegistrationTests
             await second.WithScopeAsync(async services =>
             {
                 IOpenIddictApplicationManager manager = services.GetRequiredService<IOpenIddictApplicationManager>();
-                Assert.Equal(2, await manager.CountAsync());
+                Assert.Equal(3, await manager.CountAsync());
                 object finance = await manager.FindByClientIdAsync("finance") ?? throw new InvalidOperationException();
                 Assert.True(await manager.ValidateClientSecretAsync(finance, "second-secret"));
             });

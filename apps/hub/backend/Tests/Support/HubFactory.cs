@@ -20,6 +20,11 @@ internal sealed class HubFactory : WebApplicationFactory<Program>
     public const string FinanceUrl = "https://finance.example.test/";
 
     /// <summary>
+    /// Public address of the launcher in tests.
+    /// </summary>
+    public const string LauncherUrl = "https://launcher.example.test/";
+
+    /// <summary>
     /// Client secret of every app in tests.
     /// </summary>
     public const string ClientSecret = "test-secret";
@@ -76,6 +81,8 @@ internal sealed class HubFactory : WebApplicationFactory<Program>
         .UseSetting("Apps:notes:Roles:0", "editor")
         .UseSetting("Apps:notes:Url", "https://notes.example.test/")
         .UseSetting("Apps:notes:ClientSecret", ClientSecret)
+        .UseSetting("Launcher:Url", LauncherUrl)
+        .UseSetting("Launcher:ClientSecret", ClientSecret)
         .UseSetting("Apps:photos:Name", "Photos")
         .UseSetting("Apps:photos:Roles:0", "viewer")
         .ConfigureTestServices(services =>

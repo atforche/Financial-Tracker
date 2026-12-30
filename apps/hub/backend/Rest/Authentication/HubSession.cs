@@ -3,7 +3,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
-namespace Rest.SignIn;
+namespace Rest.Authentication;
 
 /// <summary>
 /// The identity service's own session: the cookie that keeps a user signed in to the suite.

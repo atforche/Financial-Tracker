@@ -7,7 +7,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
-using Rest.SignIn;
+using Rest.Authentication;
 
 namespace Tests.SignIn;
 
@@ -102,7 +102,7 @@ public sealed class SignInFlowTests
 
         Assert.Equal("invalid_grant", (await finance.RefreshAsync(tokens.RefreshToken)).Error);
         (Uri location, _) = await finance.AuthorizeAsync();
-        Assert.Equal(SignInPages.DevelopmentPath, location.AbsolutePath);
+        Assert.Equal(HubAuthenticationDefaults.DevelopmentPath, location.AbsolutePath);
     }
 
     /// <summary>
@@ -118,7 +118,7 @@ public sealed class SignInFlowTests
         TokenResult second = await finance.RefreshAsync(first.RefreshToken);
         Assert.Equal(HttpStatusCode.OK, (await finance.RefreshAsync(first.RefreshToken)).Status);
 
-        factory.Clock.Advance(SignInSetup.RefreshTokenReuseLeeway + TimeSpan.FromSeconds(1));
+        factory.Clock.Advance(HubAuthenticationDefaults.RefreshTokenReuseLeeway + TimeSpan.FromSeconds(1));
 
         Assert.Equal("invalid_grant", (await finance.RefreshAsync(first.RefreshToken)).Error);
         Assert.Equal("invalid_grant", (await finance.RefreshAsync(second.RefreshToken)).Error);
@@ -144,7 +144,7 @@ public sealed class SignInFlowTests
         Assert.Equal("invalid_grant", (await finance.RefreshAsync(financeTokens.RefreshToken)).Error);
         Assert.Equal("invalid_grant", (await notes.RefreshAsync(notesTokens.RefreshToken)).Error);
         (location, _) = await notes.AuthorizeAsync();
-        Assert.Equal(SignInPages.DevelopmentPath, location.AbsolutePath);
+        Assert.Equal(HubAuthenticationDefaults.DevelopmentPath, location.AbsolutePath);
     }
 
     /// <summary>
@@ -156,16 +156,16 @@ public sealed class SignInFlowTests
         await using HubFactory factory = new();
         using HttpClient browser = TestAppClient.CreateBrowser(factory);
 
-        string page = await browser.GetStringAsync(new Uri(SignInPages.DevelopmentPath + "?returnUrl=/", UriKind.Relative));
+        string page = await browser.GetStringAsync(new Uri(HubAuthenticationDefaults.DevelopmentPath + "?returnUrl=/", UriKind.Relative));
         Assert.All(DevelopmentUsers.Identities, identity => Assert.Contains(identity.DisplayName, page, StringComparison.Ordinal));
 
         using FormUrlEncodedContent unknown = new(new Dictionary<string, string> { ["subject"] = "nobody", ["returnUrl"] = "/" });
-        using HttpResponseMessage refused = await browser.PostAsync(new Uri(SignInPages.DevelopmentPath, UriKind.Relative), unknown);
-        Assert.Equal(SignInPages.RefusedPath, refused.Headers.Location?.OriginalString);
-        Assert.Contains("can't sign in", await browser.GetStringAsync(new Uri(SignInPages.RefusedPath, UriKind.Relative)), StringComparison.Ordinal);
+        using HttpResponseMessage refused = await browser.PostAsync(new Uri(HubAuthenticationDefaults.DevelopmentPath, UriKind.Relative), unknown);
+        Assert.Equal(HubAuthenticationDefaults.RefusedPath, refused.Headers.Location?.OriginalString);
+        Assert.Contains("can't sign in", await browser.GetStringAsync(new Uri(HubAuthenticationDefaults.RefusedPath, UriKind.Relative)), StringComparison.Ordinal);
 
         using FormUrlEncodedContent offSite = new(new Dictionary<string, string> { ["subject"] = "local-standard", ["returnUrl"] = "//evil.example" });
-        using HttpResponseMessage redirected = await browser.PostAsync(new Uri(SignInPages.DevelopmentPath, UriKind.Relative), offSite);
+        using HttpResponseMessage redirected = await browser.PostAsync(new Uri(HubAuthenticationDefaults.DevelopmentPath, UriKind.Relative), offSite);
         Assert.Equal("/", redirected.Headers.Location?.OriginalString);
     }
 

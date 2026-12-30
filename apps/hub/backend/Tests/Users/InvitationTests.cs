@@ -144,10 +144,10 @@ public sealed class InvitationTests
             administrator, "person@example.com", false, [], null, TestStore.Now, out Invitation? invitation, out _));
         _ = await store.Context.SaveChangesAsync();
 
-        Assert.True(store.Service.TryRevokeInvitation(administrator, invitation!, TestStore.Now, out _));
+        Assert.True(store.Service.TryRevokeInvitation(administrator, invitation, TestStore.Now, out _));
         _ = await store.Context.SaveChangesAsync();
 
-        Assert.True(store.Invitations.TryGetById(invitation!.Id, out Invitation? reloaded));
+        Assert.True(store.Invitations.TryGetById(invitation.Id, out Invitation? reloaded));
         Assert.Equal(InvitationStatus.Revoked, reloaded.Status);
         Assert.False(store.Service.TryRevokeInvitation(administrator, invitation, TestStore.Now, out IEnumerable<UserManagementError> errors));
         Assert.Equal(UserManagementErrorKind.Conflict, Assert.Single(errors).Kind);

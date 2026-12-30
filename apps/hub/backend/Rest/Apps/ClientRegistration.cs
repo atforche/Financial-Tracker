@@ -4,11 +4,11 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 namespace Rest.Apps;
 
 /// <summary>
-/// Registers each configured app as an OpenID Connect client when the service starts.
+/// Registers each configured app, and the launcher, as an OpenID Connect client when the service starts.
 /// </summary>
 public sealed partial class ClientRegistration(
     IServiceScopeFactory scopeFactory,
-    IReadOnlyDictionary<string, AppSettings> apps,
+    ClientList clients,
     ILogger<ClientRegistration> logger) : IHostedService
 {
     /// <summary>
@@ -16,12 +16,17 @@ public sealed partial class ClientRegistration(
     /// </summary>
     public const string CallbackPath = "api/auth/callback/hub";
 
+    /// <summary>
+    /// Client identifier, audience, and scope of the launcher.
+    /// </summary>
+    public const string LauncherClientId = "hub";
+
     /// <inheritdoc/>
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         await using AsyncServiceScope scope = scopeFactory.CreateAsyncScope();
         IOpenIddictApplicationManager manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
-        foreach ((string appId, AppSettings settings) in apps)
+        foreach ((string appId, AppSettings settings) in clients.Clients)
         {
             if (settings.Url == null || string.IsNullOrEmpty(settings.ClientSecret))
             {

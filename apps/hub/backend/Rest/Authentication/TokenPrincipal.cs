@@ -5,7 +5,7 @@ using OpenIddict.Abstractions;
 using OpenIddict.Server.AspNetCore;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
-namespace Rest.SignIn;
+namespace Rest.Authentication;
 
 /// <summary>
 /// Builds the principal that the identity service issues tokens for: one user, for one app.
@@ -18,20 +18,24 @@ public static class TokenPrincipal
     private static readonly string[] SharedScopes = [Scopes.OpenId, Scopes.Profile, Scopes.Email, Scopes.OfflineAccess];
 
     /// <summary>
-    /// Creates the principal for a user's grant to an app, with the scopes the app asked for and may have.
+    /// Creates the principal for a user's role in an app, with the scopes the app asked for and may have.
     /// </summary>
-    public static ClaimsPrincipal Create(User user, AppGrant grant, DateTimeOffset signedInAt, IEnumerable<string> requestedScopes)
+    public static ClaimsPrincipal Create(
+        User user,
+        string appId,
+        string role,
+        DateTimeOffset signedInAt,
+        IEnumerable<string> requestedScopes)
     {
         ArgumentNullException.ThrowIfNull(user);
-        ArgumentNullException.ThrowIfNull(grant);
         ClaimsIdentity identity = new(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme, Claims.Name, Claims.Role);
         _ = identity.SetClaim(Claims.Subject, user.Id.ToString())
             .SetClaim(Claims.Name, user.DisplayName ?? user.Email)
             .SetClaim(Claims.Email, user.Email)
-            .SetClaim(Claims.Role, grant.Role)
+            .SetClaim(Claims.Role, role)
             .SetClaim(HubSession.SignedInAtClaim, signedInAt.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture));
-        _ = identity.SetScopes(requestedScopes.Where(scope => SharedScopes.Contains(scope) || scope == grant.AppId));
-        _ = identity.SetResources(grant.AppId);
+        _ = identity.SetScopes(requestedScopes.Where(scope => SharedScopes.Contains(scope) || scope == appId));
+        _ = identity.SetResources(appId);
         _ = identity.SetDestinations(claim => GetDestinations(claim, identity));
         return new ClaimsPrincipal(identity);
     }

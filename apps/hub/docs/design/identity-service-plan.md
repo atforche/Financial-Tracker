@@ -72,7 +72,7 @@ comes before any hub code.
 - **The `forche` command.** The orchestrator is installed as `forche` instead of `ft`, and its Python package is
   renamed from `financial-tracker-orchestrator`. The README, `AGENTS.md` files, workflows, and editor tasks follow.
 - **Command groups per app.** Commands that belong to one app sit under that app's name: `forche finance backend
-  test`, `forche finance frontend models`, `forche finance debug stack-up`, `forche hub backend test`. Commands for
+test`, `forche finance frontend models`, `forche finance debug stack-up`, `forche hub backend test`. Commands for
   the whole repository stay at the top level: `ci`, `python`, `deps`, `security`, `env`, `release`, `deploy`, and
   `backup`. `forche ci <job>` still runs a job for every app.
 - **An app list.** Each app's groups are registered from a short list giving its folder and which kinds of commands
@@ -134,8 +134,8 @@ Planned:
 
 ### 5. Admin API
 
-The endpoints in `hub.md`, accepting only launcher tokens with the administrator role, plus `GET /me` for any launcher
-token.
+Done: the endpoints in `hub.md` as controllers, with tests that call them with real launcher tokens and an app token
+that they refuse.
 
 ### 6. Migrator
 

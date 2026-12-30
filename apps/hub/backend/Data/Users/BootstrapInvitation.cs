@@ -1,6 +1,4 @@
 using System.Data;
-using System.Diagnostics.CodeAnalysis;
-using Domain.Apps;
 using Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -23,7 +21,7 @@ public sealed class BootstrapInvitation(DatabaseContext databaseContext)
             new UserRepository(databaseContext),
             new InvitationRepository(databaseContext),
             new AuditEventRepository(databaseContext),
-            new NoApps());
+            new NoAppCatalog());
         if (!service.TryCreateBootstrapInvitation(email, DateTime.UtcNow, out _, out IEnumerable<UserManagementError> errors))
         {
             throw new InvalidOperationException(string.Join(" ", errors.Select(error => error.Message)));
@@ -31,21 +29,5 @@ public sealed class BootstrapInvitation(DatabaseContext databaseContext)
 
         _ = await databaseContext.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-    }
-
-    /// <summary>
-    /// An empty app list: the bootstrap invitation grants no apps, so it needs none.
-    /// </summary>
-    private sealed class NoApps : IAppCatalog
-    {
-        /// <inheritdoc/>
-        public IReadOnlyCollection<App> Apps => [];
-
-        /// <inheritdoc/>
-        public bool TryGet(string? appId, [NotNullWhen(true)] out App? app)
-        {
-            app = null;
-            return false;
-        }
     }
 }

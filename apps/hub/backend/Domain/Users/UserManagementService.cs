@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Domain.Apps;
 
 namespace Domain.Users;
@@ -29,7 +30,7 @@ public sealed class UserManagementService(
         IReadOnlyCollection<InvitationGrant> grants,
         DateTime? expiresAt,
         DateTime now,
-        out Invitation? invitation,
+        [NotNullWhen(true)] out Invitation? invitation,
         out IEnumerable<UserManagementError> errors)
     {
         invitation = null;
@@ -419,7 +420,7 @@ public sealed class UserManagementService(
         string? email,
         out string displayEmail,
         out string normalizedEmail,
-        [System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out UserManagementError? error)
+        [NotNullWhen(false)] out UserManagementError? error)
     {
         if (UserEmail.TryNormalize(email, out string? validDisplayEmail, out string? validNormalizedEmail))
         {

@@ -4,7 +4,7 @@ using Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
-namespace Rest.SignIn;
+namespace Rest.Authentication;
 
 /// <summary>
 /// Turns a Google identity into a user at sign-in, accepting their invitation the first time.

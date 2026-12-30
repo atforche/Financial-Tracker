@@ -116,7 +116,7 @@ public sealed class AdministrationTests
         IEnumerable<UserManagementError>[] refusals =
         [
             Refuse(store.Service.TryCreateInvitation(member, "other@example.com", false, [], null, TestStore.Now, out _, out IEnumerable<UserManagementError> e1), e1),
-            Refuse(store.Service.TryRevokeInvitation(member, invitation!, TestStore.Now, out IEnumerable<UserManagementError> e2), e2),
+            Refuse(store.Service.TryRevokeInvitation(member, invitation, TestStore.Now, out IEnumerable<UserManagementError> e2), e2),
             Refuse(store.Service.TrySetGrant(member, target, "finance", "standard", TestStore.Now, out IEnumerable<UserManagementError> e3), e3),
             Refuse(store.Service.TryRemoveGrant(member, target, "finance", TestStore.Now, out IEnumerable<UserManagementError> e4), e4),
             Refuse(store.Service.TrySetAdministrator(member, target, true, TestStore.Now, out IEnumerable<UserManagementError> e5), e5),
