@@ -1,6 +1,6 @@
 # Balance adjustments: design notes
 
-Status: implemented on branch balance-adjustments (2026-11-12), uncommitted.
+Status: implemented (2026-11-12).
 
 ## Problem
 

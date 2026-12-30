@@ -1,6 +1,6 @@
 # App suite: design notes
 
-Status: draft (2026-12-30), under discussion.
+Status: agreed (2026-12-30). Step 1 of the plan, the monorepo restructure, is done.
 
 ## Problem
 
@@ -74,7 +74,7 @@ apps/
   hub/                frontend/ + backend/
   finance/            frontend/ + backend/   (the Financial Tracker)
 packages/
-  ui/                 MUI theme and the shared framework components
+  ui/                 MUI theme and the shared framework components, imported as @shared/ui
   auth-client/        Auth.js setup for signing in through the hub
   eslint-config/
   tsconfig/
@@ -86,6 +86,9 @@ proxy/                one Caddy for every host
 
 `Directory.Build.props`, `Directory.Packages.props`, and `global.json` sit at the root, where MSBuild and the SDK find
 them for every app.
+
+Apps import shared code through an `@shared` path alias in their `tsconfig.json`, not as npm packages, so the name
+needs no npm scope. The root `AGENTS.md` describes the package boundaries and how the workspace is built.
 
 Every app moves to new versions of the .NET SDK, Node, and shared packages at the same time. That keeps the apps
 consistent, at the cost of upgrading them together.
@@ -238,11 +241,15 @@ Moving to the 4 GB plan is the fallback, and nothing in the design depends on it
 
 ## Plan
 
-1. **Restructure.** Rename the repository, move the Financial Tracker under `apps/finance`, and pull out `packages/ui`,
-   the lint and TypeScript configs, and `dotnet/` props. CI and deployment work as before, and nothing changes for users.
+1. **Restructure. Done.** The Financial Tracker is under `apps/finance`, generic frontend code is in `packages/ui`, the
+   lint and TypeScript configs are shared packages, and the .NET props are at the root. CI, deployment, and backups
+   work as before. The repository is renamed `forche-apps` once the change merges.
 2. **Hub backend.** Add OpenIddict, Google sign-in, the data model, development sign-in, and the user migration.
 3. **Finance on the hub.** Add `Suite.Authentication` and `packages/auth-client`, and remove the Users domain from the
-   Financial Tracker.
+   Financial Tracker. Move to `packages/ui` the framework code that step 1 left in finance because it depends on the
+   finance API or the Google token: the application shell (`ApplicationShell`, `Navigation`, `CurrentUserMenu`, and
+   `NavigationLinks`, which takes its menu as a prop), the API client (`createApiClient`), and the error helpers
+   (`apiError`, `describeActionFailure`, `mapActionError`, `mapApiValidationError`).
 4. **Hub frontend.** Build the launcher and the redesigned admin pages.
 5. **Deployment.** Add the edge Caddy routing by host, the wildcard DNS record, a compose project per app, and the
    orchestrator changes, and the backup workflow for every app. Move Financial Tracker to its subdomain and redirect the
@@ -250,6 +257,16 @@ Moving to the 4 GB plan is the fallback, and nothing in the design depends on it
 
 Steps 2 to 5 go live together, because the Financial Tracker can't switch to the hub until the hub can be deployed.
 They can be built and tested locally in that order.
+
+## Follow-ups from the restructure
+
+- Measure memory on the server with `docker stats`, and replace the estimates in the memory budget.
+- Switch the frontend images to Next.js standalone output. The finance frontend image is 1.09 GB because it ships all
+  production `node_modules`.
+- Check that Dependabot's NuGet job finds `Directory.Packages.props` at the root.
+- Add a unit test runner to `packages/ui` with its first test.
+- Find a way to check for unused exports in packages. `import/no-unused-modules` is off there, because a package's
+  exports are used by the apps.
 
 ## Other decisions
 
