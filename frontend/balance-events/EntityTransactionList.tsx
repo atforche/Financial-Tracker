@@ -111,18 +111,23 @@ const EntityTransactionList = function ({
       event.accountingPeriod !== undefined
       ? {
           ...row,
-          action: (
-            <PostTransactionButton
-              transactionId={event.transactionId}
-              transactionDate={event.transactionDate}
-              accountingPeriod={event.accountingPeriod}
-              account={event.account}
-              otherParty={formatBalanceEventCounterparty(event)}
-              isIncoming={event.type === BalanceEventType.Credit}
-              amount={event.amount}
-              redirectUrl={returnUrl}
-            />
-          ),
+          actions: [
+            {
+              key: "post",
+              button: (
+                <PostTransactionButton
+                  transactionId={event.transactionId}
+                  transactionDate={event.transactionDate}
+                  accountingPeriod={event.accountingPeriod}
+                  account={event.account}
+                  otherParty={formatBalanceEventCounterparty(event)}
+                  isIncoming={event.type === BalanceEventType.Credit}
+                  amount={event.amount}
+                  redirectUrl={returnUrl}
+                />
+              ),
+            },
+          ],
         }
       : row;
   });

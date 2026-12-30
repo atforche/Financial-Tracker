@@ -16,6 +16,7 @@ import type { FundWithBalance } from "@/funds/types";
 import type { JSX } from "react";
 import type { Location } from "@/locations/types";
 import { LocationProvider } from "@/locations/LocationProvider";
+import type { RecurringChargeOccurrence } from "@/recurring-charges/types";
 import { TransactionTypeContext } from "@/transactions/workspace/TransactionTypeField";
 import UpdateAccountTransactionForm from "@/transactions/workspace/account/UpdateAccountTransactionForm";
 import UpdateBalanceAdjustmentForm from "@/transactions/workspace/balance-adjustment/UpdateBalanceAdjustmentForm";
@@ -33,6 +34,12 @@ interface UpdateTransactionFormProps {
   readonly fundGoals: FundGoalWithProgress[];
   readonly expectedIncomeSources: ExpectedIncomeSourcesByPeriod;
   readonly locations: Location[];
+  readonly outstandingCharges: readonly RecurringChargeOccurrence[];
+
+  /**
+   * The recurring charge that the transaction already pays, if any.
+   */
+  readonly savedCharge: RecurringChargeOccurrence | null;
   readonly redirectUrl: string;
 }
 
@@ -48,6 +55,8 @@ const UpdateTransactionForm = function ({
   fundGoals,
   expectedIncomeSources,
   locations,
+  outstandingCharges,
+  savedCharge,
   redirectUrl,
 }: UpdateTransactionFormProps): JSX.Element | null {
   let form: JSX.Element | null = null;
@@ -61,6 +70,8 @@ const UpdateTransactionForm = function ({
         funds={funds}
         fundGoals={fundGoals}
         expectedIncomeSources={expectedIncomeSources}
+        outstandingCharges={outstandingCharges}
+        savedCharge={savedCharge}
         redirectUrl={redirectUrl}
       />
     );

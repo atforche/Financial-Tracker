@@ -6,6 +6,7 @@ import { TextField } from "@mui/material";
  * Props for the IntegerEntryField component.
  */
 interface IntegerEntryFieldProps {
+  readonly label: string;
   readonly value: number | null;
   readonly setValue?: ((value: number | null) => void) | null;
   readonly errorMessage?: string | null;
@@ -15,6 +16,7 @@ interface IntegerEntryFieldProps {
  * Component the presents the user with an entry field where they can enter integer values.
  */
 const IntegerEntryField = function ({
+  label,
   value,
   setValue = null,
   errorMessage = null,
@@ -28,7 +30,7 @@ const IntegerEntryField = function ({
   if (setValue === null) {
     return (
       <ReadOnlyField
-        label="Year"
+        label={label}
         value={value === null ? null : value.toLocaleString()}
       />
     );
@@ -36,7 +38,7 @@ const IntegerEntryField = function ({
 
   return (
     <TextField
-      label="Year"
+      label={label}
       variant="outlined"
       value={stringValue}
       error={errorMessage !== null}

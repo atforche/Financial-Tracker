@@ -116,6 +116,11 @@ interface PeriodFundGoalCardProps {
   readonly progress: FundGoalProgress;
   readonly accountingPeriod: AccountingPeriod;
   readonly redirectUrl: string;
+
+  /**
+   * What recurring charges take from the fund per month on average, or null when it has none.
+   */
+  readonly recurringMonthlyAmount: number | null;
 }
 
 /**
@@ -127,6 +132,7 @@ const PeriodFundGoalCard = function ({
   progress,
   accountingPeriod,
   redirectUrl,
+  recurringMonthlyAmount,
 }: PeriodFundGoalCardProps): JSX.Element {
   return (
     <ContentSurface>
@@ -142,6 +148,7 @@ const PeriodFundGoalCard = function ({
               fundGoal={goal}
               accountingPeriodId={accountingPeriod.id}
               redirectUrl={redirectUrl}
+              recurringMonthlyAmount={recurringMonthlyAmount}
             />
           ) : null}
         </Stack>

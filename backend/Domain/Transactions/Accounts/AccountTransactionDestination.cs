@@ -27,6 +27,11 @@ public class AccountTransactionDestination
     public Location? Location { get; private set; }
 
     /// <summary>
+    /// ID of the account or location
+    /// </summary>
+    internal Guid PartyId => Account?.Id.Value ?? Location!.Id.Value;
+
+    /// <summary>
     /// Amount for this destination
     /// </summary>
     public decimal Amount { get; private set; }

@@ -1,6 +1,5 @@
 "use client";
 
-import { Button, Stack } from "@mui/material";
 import {
   type Dispatch,
   type JSX,
@@ -19,6 +18,8 @@ import BalancesUpdatingContext from "@/framework/view/BalancesUpdatingContext";
 import ConstrainedContent from "@/framework/view/ConstrainedContent";
 import type { Dayjs } from "dayjs";
 import ErrorAlert from "@/framework/alerts/ErrorAlert";
+import FormActions from "@/framework/forms/FormActions";
+import { Stack } from "@mui/material";
 import TransactionDetailsFrame from "@/transactions/workspace/TransactionDetailsFrame";
 import TransactionSection from "@/transactions/workspace/TransactionSection";
 import TransactionSourceDestinationLayout from "@/transactions/workspace/TransactionSourceDestinationLayout";
@@ -198,37 +199,25 @@ const TransactionForm = function <RequestPayload>({
                 errorMessage={state.errorTitle ?? null}
                 unmappedErrors={state.unmappedErrors ?? null}
               />
-              <Stack
-                direction={{ xs: "column", sm: "row" }}
-                spacing={1.5}
-                justifyContent="flex-end"
+              <FormActions
+                submitLabel={submitLabel}
+                canSubmit={request !== null && onSubmit !== null}
+                pending={pending}
+                onReset={() => {
+                  setIsNoteOpen(false);
+                  onReset?.();
+                }}
+                onSubmit={() => {
+                  if (request === null || onSubmit === null) {
+                    return;
+                  }
+                  startTransition(() => {
+                    onSubmit(request);
+                  });
+                }}
               >
                 {actionsContent}
-                <Button
-                  variant="outlined"
-                  onClick={() => {
-                    setIsNoteOpen(false);
-                    onReset?.();
-                  }}
-                >
-                  Reset
-                </Button>
-                <Button
-                  variant="contained"
-                  loading={pending}
-                  disabled={request === null || onSubmit === null}
-                  onClick={(): void => {
-                    if (request === null || onSubmit === null) {
-                      return;
-                    }
-                    startTransition(() => {
-                      onSubmit(request);
-                    });
-                  }}
-                >
-                  {submitLabel}
-                </Button>
-              </Stack>
+              </FormActions>
             </>
           ) : null}
         </Stack>

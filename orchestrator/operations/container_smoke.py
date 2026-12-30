@@ -31,7 +31,10 @@ SMOKE_TEST_SUBJECT = "container-smoke-test"
 SMOKE_TEST_EMAIL = "container-smoke-test@example.test"
 SMOKE_TEST_STANDARD_SUBJECT = "container-smoke-standard"
 # The transaction browser tests make many requests, which are limited per user, so they take turns with these users.
-SMOKE_TEST_TRANSACTION_SUBJECTS = "container-smoke-editor-1,container-smoke-editor-2"
+SMOKE_TEST_WRITES_PER_MINUTE = 300
+SMOKE_TEST_TRANSACTION_SUBJECTS = (
+    "container-smoke-editor-1,container-smoke-editor-2,container-smoke-editor-3"
+)
 
 
 def prepare_smoke_test_database(
@@ -158,6 +161,9 @@ class ContainerSmokeTest:
                         f"{SMOKE_TEST_STANDARD_SUBJECT},{SMOKE_TEST_TRANSACTION_SUBJECTS}",
                         "--env",
                         "GOOGLE_CLIENT_ID=container-smoke-test",
+                        # The browser tests save far more often than a person would.
+                        "--env",
+                        f"RATE_LIMIT_WRITES_PER_MINUTE={SMOKE_TEST_WRITES_PER_MINUTE}",
                         self.backend_image,
                     ]
                 )

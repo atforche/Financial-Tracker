@@ -10,18 +10,15 @@ import type {
   ExpectedIncomeSourcesByPeriod,
 } from "@/accounting-periods/types";
 import { type JSX, useState } from "react";
-import {
-  type RepeatedTransaction,
-  createInitialDraft,
-  isSamePlace,
-} from "@/transactions/workspace/account/lastTimeHelpers";
 import AccountTransactionForm from "@/transactions/workspace/account/AccountTransactionForm";
 import type { AccountWithBalance } from "@/accounts/types";
 import type { CreateTransactionRequest } from "@/transactions/types";
 import type { FundGoalWithProgress } from "@/fund-goals/types";
 import type { FundWithBalance } from "@/funds/types";
 import type { LocationFundSuggestion } from "@/locations/types";
+import type { RecurringChargeOccurrence } from "@/recurring-charges/types";
 import type { TransactionDetails } from "@/transactions/workspace/TransactionForm";
+import { createInitialDraft } from "@/transactions/workspace/account/lastTimeHelpers";
 import { useCreateTransactionEditor } from "@/transactions/workspace/useTransactionEditor";
 import useLastTime from "@/transactions/workspace/account/useLastTime";
 
@@ -36,7 +33,12 @@ interface CreateAccountTransactionFormProps {
   readonly expectedIncomeSources: ExpectedIncomeSourcesByPeriod;
   readonly fundSuggestions: LocationFundSuggestion[];
   readonly linkedAccountId: string | null;
-  readonly repeated: RepeatedTransaction | null;
+  readonly outstandingCharges: readonly RecurringChargeOccurrence[];
+
+  /**
+   * The date of a recurring charge being entered, if any.
+   */
+  readonly enteredCharge: RecurringChargeOccurrence | null;
   readonly redirectUrl: string;
   readonly details: TransactionDetails;
 }
@@ -52,15 +54,13 @@ const CreateAccountTransactionForm = function ({
   expectedIncomeSources,
   fundSuggestions,
   linkedAccountId,
-  repeated,
+  outstandingCharges,
+  enteredCharge,
   redirectUrl,
   details,
 }: CreateAccountTransactionFormProps): JSX.Element {
   const createDraft = (): AccountTransactionDraft =>
-    createInitialDraft(
-      accounts.find(({ id }) => id === linkedAccountId) ?? null,
-      repeated,
-    );
+    createInitialDraft(accounts, linkedAccountId, enteredCharge);
   const [draft, setDraft] = useState(createDraft);
   const lastTime = useLastTime(draft, details.accountingPeriod);
   const periodIncomeSources =
@@ -70,6 +70,8 @@ const CreateAccountTransactionForm = function ({
     funds,
     fundSuggestions,
     accountingPeriod: details.accountingPeriod,
+    outstandingCharges,
+    paidDate: details.date ?? details.defaultDate,
   });
   const formProps = useCreateTransactionEditor({
     accountingPeriods,
@@ -99,13 +101,6 @@ const CreateAccountTransactionForm = function ({
       setDraft={setDraft}
       resolved={resolved}
       lastTime={lastTime}
-      repeatedWithoutAmount={
-        repeated === null ||
-        repeated.keepsAmount ||
-        !isSamePlace(draft, repeated.transaction)
-          ? null
-          : repeated.transaction
-      }
     />
   );
 };

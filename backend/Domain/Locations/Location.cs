@@ -16,6 +16,11 @@ public sealed class Location : Entity<LocationId>
     public string NormalizedName { get; internal set; }
 
     /// <summary>
+    /// Whether the user dismissed the suggestion that money is spent at this Location regularly.
+    /// </summary>
+    public bool IgnoresRecurringChargeSuggestions { get; private set; }
+
+    /// <summary>
     /// Constructs a new Location.
     /// </summary>
     internal Location(string name, string normalizedName)
@@ -24,6 +29,11 @@ public sealed class Location : Entity<LocationId>
         Name = name;
         NormalizedName = normalizedName;
     }
+
+    /// <summary>
+    /// Stops suggesting that money is spent at this Location regularly.
+    /// </summary>
+    public void DismissRecurringChargeSuggestions() => IgnoresRecurringChargeSuggestions = true;
 
     /// <summary>
     /// Constructs a default Location for persistence.

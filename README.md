@@ -17,6 +17,7 @@ progress over time.
 - Track accounts, financial institutions, account types, and balance history.
 - Record income, spending, account, and fund transactions.
 - Organize money into funds and fund goals.
+- Set up recurring charges, see which ones are due but not entered yet, and compare them with fund goals.
 - Review balances, progress, assignments, and trends by accounting period.
 - Manage users, invitations, administrator access, and read-only access.
 - Use deterministic local identities during development.

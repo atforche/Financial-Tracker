@@ -2,9 +2,13 @@ import type { JSX } from "react";
 import PeriodAccountGoalCard from "@/accounting-periods/workspace/PeriodAccountGoalCard";
 import PeriodEntityLayout from "@/accounting-periods/workspace/PeriodEntityLayout";
 import PeriodEntityTransactions from "@/accounting-periods/workspace/PeriodEntityTransactions";
+import PeriodRecurringCharges from "@/accounting-periods/workspace/PeriodRecurringCharges";
 import accountRoutes from "@/accounts/routes";
+import { countDueSoon } from "@/recurring-charges/helpers";
 import createApiClient from "@/framework/data/createApiClient";
+import dayjs from "dayjs";
 import { getAllPeriodsHref } from "@/accounting-periods/workspace/helpers";
+import getRecurringChargeSummary from "@/recurring-charges/getRecurringChargeSummary";
 import { isDebtAccountType } from "@/accounts/helpers";
 import { redirect } from "next/navigation";
 import routes from "@/accounting-periods/routes";
@@ -57,6 +61,11 @@ const PeriodAccountDetailPage = async function ({
   const period = detail.accountingPeriod;
   const item = detail.account;
   const { goal } = detail;
+  const recurringCharges = await getRecurringChargeSummary(
+    { type: "account", id: accountId },
+    period,
+  );
+  const dueCharges = recurringCharges?.due ?? [];
   const currentUrl = routes.accountDetail(
     period.id,
     accountId,
@@ -84,22 +93,32 @@ const PeriodAccountDetailPage = async function ({
       closingBalance={item.closingBalance}
       isIncreaseGood={!isDebtAccountType(item.account.type)}
       goalCard={
-        goal === null ||
-        item.goalProgress === null ||
-        item.goalProgress === undefined ? null : (
-          <PeriodAccountGoalCard
-            goal={goal}
-            progress={item.goalProgress}
-            isOpen={period.isOpen}
-            redirectUrl={currentUrl}
-          />
-        )
+        <>
+          {goal === null ||
+          item.goalProgress === null ||
+          item.goalProgress === undefined ? null : (
+            <PeriodAccountGoalCard
+              goal={goal}
+              progress={item.goalProgress}
+              isOpen={period.isOpen}
+              redirectUrl={currentUrl}
+            />
+          )}
+          {recurringCharges === null ? null : (
+            <PeriodRecurringCharges
+              summary={recurringCharges}
+              payerType="account"
+            />
+          )}
+        </>
       }
       balanceLabel="Account Balance"
       transactions={
         <PeriodEntityTransactions
           entityName="account"
           events={detail.events}
+          dueCharges={dueCharges}
+          initialDueCount={countDueSoon(dueCharges, dayjs())}
           addTransactionHref={transactionRoutes.workspaceCreate({
             accountingPeriodIds: [period.id],
             accountIds: [accountId],

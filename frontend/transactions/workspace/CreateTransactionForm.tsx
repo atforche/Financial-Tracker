@@ -20,7 +20,7 @@ import type { FundGoalWithProgress } from "@/fund-goals/types";
 import type { FundWithBalance } from "@/funds/types";
 import { LocationProvider } from "@/locations/LocationProvider";
 import PageLayout from "@/framework/view/PageLayout";
-import type { RepeatedTransaction } from "@/transactions/workspace/account/lastTimeHelpers";
+import type { RecurringChargeOccurrence } from "@/recurring-charges/types";
 import SegmentedControl from "@/framework/view/SegmentedControl";
 import type { TransactionDetails } from "@/transactions/workspace/TransactionForm";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
@@ -39,7 +39,12 @@ interface CreateTransactionFormProps {
   readonly redirectUrl: string;
   readonly linkedAccountingPeriodId: string | null;
   readonly linkedAccountId: string | null;
-  readonly repeated: RepeatedTransaction | null;
+  readonly outstandingCharges: readonly RecurringChargeOccurrence[];
+
+  /**
+   * The date of a recurring charge being entered, if any.
+   */
+  readonly enteredCharge: RecurringChargeOccurrence | null;
 }
 
 /**
@@ -62,7 +67,8 @@ const CreateTransactionForm = function ({
   redirectUrl,
   linkedAccountingPeriodId,
   linkedAccountId,
-  repeated,
+  outstandingCharges,
+  enteredCharge,
 }: CreateTransactionFormProps): JSX.Element | null {
   const canWrite = useWriteAccess();
   const [kind, setKind] = useState<TransactionKind>("account");
@@ -78,13 +84,7 @@ const CreateTransactionForm = function ({
     setAccountingPeriod,
     date,
     setDate,
-    // The expected date belongs to the accounting period that the payment was listed in
-    defaultDate: getDefaultDate(
-      accountingPeriod,
-      accountingPeriod?.id === initialAccountingPeriod?.id
-        ? (repeated?.expectedDate ?? null)
-        : null,
-    ),
+    defaultDate: getDefaultDate(accountingPeriod, enteredCharge?.date ?? null),
     note,
     setNote,
     reset: (): void => {
@@ -122,7 +122,8 @@ const CreateTransactionForm = function ({
             expectedIncomeSources={expectedIncomeSources}
             fundSuggestions={fundSuggestions}
             linkedAccountId={linkedAccountId}
-            repeated={repeated}
+            outstandingCharges={outstandingCharges}
+            enteredCharge={enteredCharge}
             redirectUrl={redirectUrl}
             details={details}
           />

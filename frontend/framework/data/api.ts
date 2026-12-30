@@ -1122,6 +1122,537 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/recurring-charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets every Recurring Charge, by when it is expected next, with those that ended last. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["RecurringChargeModel"][];
+                        "application/json": components["schemas"]["RecurringChargeModel"][];
+                        "text/json": components["schemas"]["RecurringChargeModel"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Creates a Recurring Charge. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateRecurringChargeModel"];
+                    "text/json": components["schemas"]["CreateRecurringChargeModel"];
+                    "application/*+json": components["schemas"]["CreateRecurringChargeModel"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-charges/outstanding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets the dates that Recurring Charges are still expected on up to the provided one, earliest first. */
+        get: {
+            parameters: {
+                query?: {
+                    through?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["RecurringChargeOccurrenceModel"][];
+                        "application/json": components["schemas"]["RecurringChargeOccurrenceModel"][];
+                        "text/json": components["schemas"]["RecurringChargeOccurrenceModel"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-charges/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets the charges that recent spending looks like but that aren't set up yet, by name. */
+        get: {
+            parameters: {
+                query?: {
+                    today?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["RecurringChargeSuggestionModel"][];
+                        "application/json": components["schemas"]["RecurringChargeSuggestionModel"][];
+                        "text/json": components["schemas"]["RecurringChargeSuggestionModel"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-charges/{recurringChargeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets a Recurring Charge with its history and the dates it is still expected on up to the provided one. */
+        get: {
+            parameters: {
+                query?: {
+                    through?: string;
+                };
+                header?: never;
+                path: {
+                    recurringChargeId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["RecurringChargeDetailModel"];
+                        "application/json": components["schemas"]["RecurringChargeDetailModel"];
+                        "text/json": components["schemas"]["RecurringChargeDetailModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Updates a Recurring Charge. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    recurringChargeId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateRecurringChargeModel"];
+                    "text/json": components["schemas"]["UpdateRecurringChargeModel"];
+                    "application/*+json": components["schemas"]["UpdateRecurringChargeModel"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        /** Deletes a Recurring Charge, leaving the Transactions that paid it. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    recurringChargeId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-charges/{recurringChargeId}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Records that a Recurring Charge didn't happen on one of its dates. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    recurringChargeId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RecurringChargeDateModel"];
+                    "text/json": components["schemas"]["RecurringChargeDateModel"];
+                    "application/*+json": components["schemas"]["RecurringChargeDateModel"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-charges/{recurringChargeId}/unskip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Makes a Recurring Charge expected again on a date that was skipped. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    recurringChargeId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RecurringChargeDateModel"];
+                    "text/json": components["schemas"]["RecurringChargeDateModel"];
+                    "application/*+json": components["schemas"]["RecurringChargeDateModel"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-charges/{recurringChargeId}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ends a Recurring Charge, so it isn't expected anymore. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    recurringChargeId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-charges/{recurringChargeId}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Starts a Recurring Charge that ended again, from the provided date. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    recurringChargeId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RecurringChargeDateModel"];
+                    "text/json": components["schemas"]["RecurringChargeDateModel"];
+                    "application/*+json": components["schemas"]["RecurringChargeDateModel"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-charges/suggestions/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stops suggesting that money goes to accounts or locations regularly. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DismissRecurringChargeSuggestionModel"];
+                    "text/json": components["schemas"]["DismissRecurringChargeSuggestionModel"];
+                    "application/*+json": components["schemas"]["DismissRecurringChargeSuggestionModel"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/overview": {
         parameters: {
             query?: never;
@@ -1234,57 +1765,6 @@ export interface paths {
                         "text/plain": components["schemas"]["LocationFundSuggestionModel"][];
                         "application/json": components["schemas"]["LocationFundSuggestionModel"][];
                         "text/json": components["schemas"]["LocationFundSuggestionModel"][];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/locations/usual-spending": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Gets the payments that an Accounting Period will likely have but that aren't entered yet, earliest first. */
-        get: {
-            parameters: {
-                query?: {
-                    accountingPeriodId?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["UsualSpendingModel"][];
-                        "application/json": components["schemas"]["UsualSpendingModel"][];
-                        "text/json": components["schemas"]["UsualSpendingModel"][];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
                     };
                 };
             };
@@ -4678,6 +5158,7 @@ export interface components {
              * @description ID of the Expected Income Source this income was planned as, or null when it is unplanned or not income
              */
             expectedIncomeSourceId?: null | string;
+            recurringCharge?: null | components["schemas"]["RecurringChargeLinkModel"];
         };
         /** @description Model representing a request for the account or location that an account transaction takes money from */
         CreateAccountTransactionSourceModel: {
@@ -4770,6 +5251,30 @@ export interface components {
              * @description Amount for the income line.
              */
             amount: number;
+        };
+        /** @description Model representing a request to create a recurring charge */
+        CreateRecurringChargeModel: {
+            /** @description IDs of the transactions that already paid the charge */
+            transactionIds?: string[];
+            /**
+             * Format: uuid
+             * @description ID of the account that usually pays the charge
+             */
+            accountId: string;
+            /** @description Accounts and locations that the charge sends money to */
+            destinations: components["schemas"]["RecurringChargeDestinationInputModel"][];
+            /**
+             * Format: int32
+             * @description Number of weeks or months between charges
+             */
+            intervalCount: number;
+            /** @description Whether the interval is in weeks or months */
+            intervalUnit: components["schemas"]["RecurringChargeIntervalUnitModel"];
+            /**
+             * Format: date
+             * @description Next date to expect the charge
+             */
+            nextDate: string;
         };
         /** @description Model representing a request to create a Transaction. */
         CreateTransactionModel: components["schemas"]["CreateTransactionModelCreateAccountTransactionModel"] | components["schemas"]["CreateTransactionModelCreateFundTransactionModel"] | components["schemas"]["CreateTransactionModelCreateBalanceAdjustmentModel"];
@@ -4871,6 +5376,13 @@ export interface components {
              * @description Optional UTC expiration time.
              */
             expiresAt?: null | string;
+        };
+        /** @description Model representing a request to stop suggesting that money goes to accounts or locations regularly */
+        DismissRecurringChargeSuggestionModel: {
+            /** @description IDs of the accounts */
+            accountIds?: string[];
+            /** @description IDs of the locations */
+            locationIds?: string[];
         };
         /** @description Model representing everything shown for a single Expected Income Source. */
         ExpectedIncomeSourceDetailModel: {
@@ -5851,6 +6363,260 @@ export interface components {
             detail?: null | string;
             instance?: null | string;
         };
+        /** @description Model representing a request about one date of a recurring charge */
+        RecurringChargeDateModel: {
+            /**
+             * Format: date
+             * @description The date
+             */
+            date: string;
+        };
+        /** @description Model representing an account or location that a recurring charge should send money to */
+        RecurringChargeDestinationInputModel: {
+            /**
+             * Format: uuid
+             * @description ID of the account, when the money goes to an account
+             */
+            accountId?: null | string;
+            location?: null | components["schemas"]["LocationInputModel"];
+            /**
+             * Format: uuid
+             * @description ID of the fund that usually pays for this destination
+             */
+            fundId: string;
+            /**
+             * Format: double
+             * @description Amount to expect, or null when it is different every time
+             */
+            amount: null | number;
+        };
+        /** @description Model representing one of the accounts or locations that a recurring charge sends money to */
+        RecurringChargeDestinationModel: {
+            /**
+             * Format: uuid
+             * @description ID of the account, or null when the money goes to a location
+             */
+            accountId: null | string;
+            /**
+             * Format: uuid
+             * @description ID of the location, or null when the money goes to an account
+             */
+            locationId: null | string;
+            /** @description Name of the account or location */
+            name: string;
+            /**
+             * Format: uuid
+             * @description ID of the fund that usually pays for this destination
+             */
+            fundId: string;
+            /** @description Name of the fund that usually pays for this destination */
+            fundName: string;
+            /**
+             * Format: double
+             * @description Amount to expect, which follows the latest payment, or null when it is different every time
+             */
+            amount: null | number;
+        };
+        /** @description Model representing a recurring charge with its history */
+        RecurringChargeDetailModel: {
+            /** @description Transactions that paid the charge, latest first */
+            payments: components["schemas"]["RecurringChargePaymentModel"][];
+            /** @description Dates of the current schedule that were skipped, latest first */
+            skippedDates: string[];
+            /** @description Dates up to the requested one that were neither paid nor skipped, earliest first */
+            outstandingDates: string[];
+            /**
+             * Format: uuid
+             * @description ID of the recurring charge
+             */
+            id: string;
+            /** @description Accounts and locations that the charge sends money to */
+            destinations: components["schemas"]["RecurringChargeDestinationModel"][];
+            /**
+             * Format: uuid
+             * @description ID of the account that usually pays the charge
+             */
+            accountId: string;
+            /** @description Name of the account that usually pays the charge */
+            accountName: string;
+            /**
+             * Format: double
+             * @description Amount to expect altogether, or null when it is different every time
+             */
+            amount: null | number;
+            /**
+             * Format: double
+             * @description What the charge comes to per month on average, or null while its amount isn't known
+             */
+            averageMonthlyAmount: null | number;
+            /** @description What the charge takes from each of the funds that pay for it */
+            funds: components["schemas"]["RecurringChargeFundModel"][];
+            /**
+             * Format: int32
+             * @description Number of weeks or months between charges
+             */
+            intervalCount: number;
+            /** @description Whether the interval is in weeks or months */
+            intervalUnit: components["schemas"]["RecurringChargeIntervalUnitModel"];
+            /**
+             * Format: date
+             * @description Earliest date that was neither paid nor skipped, which can be in the past, or null when the charge has ended
+             */
+            nextDate: null | string;
+            lastPayment: null | components["schemas"]["RecurringChargePaymentModel"];
+        };
+        /** @description Model representing what a recurring charge takes from one of the funds that pay for it */
+        RecurringChargeFundModel: {
+            /**
+             * Format: uuid
+             * @description ID of the fund
+             */
+            fundId: string;
+            /**
+             * Format: double
+             * @description Amount to expect each time, averaged when it varies, or null while it isn't known
+             */
+            expectedAmount: null | number;
+            /**
+             * Format: double
+             * @description What the charge takes from the fund per month on average, or null while its amount isn't known
+             */
+            monthlyAmount: null | number;
+        };
+        /**
+         * @description Units that the time between charges is counted in
+         * @enum {unknown}
+         */
+        RecurringChargeIntervalUnitModel: RecurringChargeIntervalUnitModel;
+        /** @description Model representing which of a recurring charge's dates a transaction pays */
+        RecurringChargeLinkModel: {
+            /**
+             * Format: uuid
+             * @description ID of the recurring charge
+             */
+            recurringChargeId: string;
+            /**
+             * Format: date
+             * @description Date that the recurring charge was due, which can be different from when it was paid
+             */
+            date: string;
+        };
+        /** @description Model representing spending that happens on a regular schedule */
+        RecurringChargeModel: {
+            /**
+             * Format: uuid
+             * @description ID of the recurring charge
+             */
+            id: string;
+            /** @description Accounts and locations that the charge sends money to */
+            destinations: components["schemas"]["RecurringChargeDestinationModel"][];
+            /**
+             * Format: uuid
+             * @description ID of the account that usually pays the charge
+             */
+            accountId: string;
+            /** @description Name of the account that usually pays the charge */
+            accountName: string;
+            /**
+             * Format: double
+             * @description Amount to expect altogether, or null when it is different every time
+             */
+            amount: null | number;
+            /**
+             * Format: double
+             * @description What the charge comes to per month on average, or null while its amount isn't known
+             */
+            averageMonthlyAmount: null | number;
+            /** @description What the charge takes from each of the funds that pay for it */
+            funds: components["schemas"]["RecurringChargeFundModel"][];
+            /**
+             * Format: int32
+             * @description Number of weeks or months between charges
+             */
+            intervalCount: number;
+            /** @description Whether the interval is in weeks or months */
+            intervalUnit: components["schemas"]["RecurringChargeIntervalUnitModel"];
+            /**
+             * Format: date
+             * @description Earliest date that was neither paid nor skipped, which can be in the past, or null when the charge has ended
+             */
+            nextDate: null | string;
+            lastPayment: null | components["schemas"]["RecurringChargePaymentModel"];
+        };
+        /** @description Model representing one date that a recurring charge is still expected on */
+        RecurringChargeOccurrenceModel: {
+            /** @description The recurring charge */
+            recurringCharge: components["schemas"]["RecurringChargeModel"];
+            /**
+             * Format: date
+             * @description Date that the charge is due
+             */
+            date: string;
+        };
+        /** @description Model representing a transaction that paid a recurring charge */
+        RecurringChargePaymentModel: {
+            /**
+             * Format: uuid
+             * @description ID of the transaction
+             */
+            transactionId: string;
+            /**
+             * Format: date
+             * @description Date that the charge was due
+             */
+            dueDate: string;
+            /**
+             * Format: date
+             * @description Date of the transaction
+             */
+            date: string;
+            /**
+             * Format: double
+             * @description Amount paid
+             */
+            amount: number;
+        };
+        /** @description Model representing payments that look like a recurring charge which isn't set up yet */
+        RecurringChargeSuggestionModel: {
+            /** @description Accounts and locations that the charge sends money to */
+            destinations: components["schemas"]["RecurringChargeDestinationModel"][];
+            /**
+             * Format: uuid
+             * @description ID of the account that the latest payment came from
+             */
+            accountId: string;
+            /** @description Name of the account that the latest payment came from */
+            accountName: string;
+            /**
+             * Format: double
+             * @description Amount to expect altogether, or null when it seems to be different every time
+             */
+            amount: null | number;
+            /**
+             * Format: double
+             * @description Amount of the latest payment
+             */
+            lastAmount: number;
+            /**
+             * Format: date
+             * @description Date of the latest payment
+             */
+            lastDate: string;
+            /**
+             * Format: int32
+             * @description Number of weeks or months between charges
+             */
+            intervalCount: number;
+            /** @description Whether the interval is in weeks or months */
+            intervalUnit: components["schemas"]["RecurringChargeIntervalUnitModel"];
+            /**
+             * Format: date
+             * @description Next date to expect the charge
+             */
+            nextDate: string;
+            /** @description IDs of the transactions that look like the charge, earliest first */
+            transactionIds: string[];
+        };
         /** @description Model representing a Transaction. */
         TransactionModel: components["schemas"]["TransactionModelAccountTransactionModel"] | components["schemas"]["TransactionModelFundTransactionModel"] | components["schemas"]["TransactionModelBalanceAdjustmentModel"];
         /** @description Model representing money moving from one account or location to others */
@@ -5870,6 +6636,7 @@ export interface components {
              * @description ID of the Expected Income Source this income was planned as, or null when it is unplanned or not income
              */
             expectedIncomeSourceId: null | string;
+            recurringCharge: null | components["schemas"]["RecurringChargeLinkModel"];
             /**
              * Format: uuid
              * @description ID for the Transaction.
@@ -6102,6 +6869,28 @@ export interface components {
             /** @description New canonical Location name. */
             name: string;
         };
+        /** @description Model representing a request to update a recurring charge */
+        UpdateRecurringChargeModel: {
+            /**
+             * Format: uuid
+             * @description ID of the account that usually pays the charge
+             */
+            accountId: string;
+            /** @description Accounts and locations that the charge sends money to */
+            destinations: components["schemas"]["RecurringChargeDestinationInputModel"][];
+            /**
+             * Format: int32
+             * @description Number of weeks or months between charges
+             */
+            intervalCount: number;
+            /** @description Whether the interval is in weeks or months */
+            intervalUnit: components["schemas"]["RecurringChargeIntervalUnitModel"];
+            /**
+             * Format: date
+             * @description Next date to expect the charge
+             */
+            nextDate: string;
+        };
         /** @description Model representing a request to update a Transaction. */
         UpdateTransactionModel: components["schemas"]["UpdateTransactionModelUpdateAccountTransactionModel"] | components["schemas"]["UpdateTransactionModelUpdateFundTransactionModel"] | components["schemas"]["UpdateTransactionModelUpdateBalanceAdjustmentModel"];
         /** @description Model representing a request to update an account transaction */
@@ -6269,35 +7058,6 @@ export interface components {
          * @enum {unknown}
          */
         UserStatusModel: UserStatusModel;
-        /** @description API model for a payment that an Accounting Period will likely have but that isn't entered yet. */
-        UsualSpendingModel: {
-            /** @description Location that is usually paid. */
-            location: components["schemas"]["LocationModel"];
-            /**
-             * Format: uuid
-             * @description ID of the Account that paid last time.
-             */
-            accountId: string;
-            /** @description Name of the Account that paid last time. */
-            accountName: string;
-            /**
-             * Format: uuid
-             * @description ID of the last Transaction.
-             */
-            lastTransactionId: string;
-            /**
-             * Format: double
-             * @description Amount of the last Transaction.
-             */
-            lastAmount: number;
-            /** @description True if the last two amounts were the same. */
-            isAmountRepeated: boolean;
-            /**
-             * Format: date
-             * @description Date around which the next payment is expected.
-             */
-            expectedDate: string;
-        };
         ValidationProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -6402,6 +7162,10 @@ export enum OverviewHistoryRangeModel {
     ThreeMonths = "ThreeMonths",
     OneYear = "OneYear",
     FiveYears = "FiveYears"
+}
+export enum RecurringChargeIntervalUnitModel {
+    Week = "Week",
+    Month = "Month"
 }
 export enum TransactionModelAccountTransactionModelType {
     Account = "Account"

@@ -28,6 +28,11 @@ interface UpdateFundGoalFormProps {
   readonly fundGoal: FundGoal;
   readonly accountingPeriodId: string;
   readonly redirectUrl: string;
+
+  /**
+   * What recurring charges take from the fund per month on average, or null when it has none.
+   */
+  readonly recurringMonthlyAmount: number | null;
 }
 
 /**
@@ -37,6 +42,7 @@ const UpdateFundGoalForm = function ({
   fundGoal,
   accountingPeriodId,
   redirectUrl,
+  recurringMonthlyAmount,
 }: UpdateFundGoalFormProps): JSX.Element | null {
   const canWrite = useWriteAccess();
   const [open, setOpen] = useState(false);
@@ -131,6 +137,7 @@ const UpdateFundGoalForm = function ({
             originalPlannedMonthlyContribution={
               fundGoal.plannedMonthlyContribution ?? null
             }
+            recurringMonthlyAmount={recurringMonthlyAmount}
             plannedMonthlyContribution={plannedMonthlyContribution}
             setPlannedMonthlyContribution={setPlannedMonthlyContribution}
             minimumEndingBalance={minimumEndingBalance}

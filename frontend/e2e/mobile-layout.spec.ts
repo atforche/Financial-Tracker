@@ -61,6 +61,8 @@ for (const path of [
   "/accounts/workspace",
   "/funds/workspace",
   "/locations",
+  "/recurring-charges",
+  "/recurring-charges/create",
   "/transactions/workspace",
   "/transactions/workspace/create",
 ]) {

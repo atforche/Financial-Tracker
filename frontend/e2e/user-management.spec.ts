@@ -169,6 +169,7 @@ test("a user made read only can still look at everything, but can't change anyth
   await openPage(userPage, "/funds/workspace");
   await openPage(userPage, "/funds/trends");
   await openPage(userPage, "/locations");
+  await openPage(userPage, "/recurring-charges");
   await openPage(userPage, "/transactions/workspace");
   await userContext.close();
 });

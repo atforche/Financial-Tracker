@@ -11,6 +11,8 @@ using Domain.Funds.Queries;
 using Domain.Locations;
 using Domain.Locations.Queries;
 using Domain.Overview;
+using Domain.RecurringCharges;
+using Domain.RecurringCharges.Queries;
 using Domain.Transactions;
 using Domain.Transactions.Accounts;
 using Domain.Transactions.BalanceAdjustments;
@@ -63,6 +65,8 @@ public static class ServiceManager
         _ = serviceCollection.AddScoped<Transactions.Queries.TransactionQueryService>();
         _ = serviceCollection.AddScoped<LocationService>();
         _ = serviceCollection.AddScoped<LocationQueryService>();
+        _ = serviceCollection.AddScoped<RecurringChargeService>();
+        _ = serviceCollection.AddScoped<RecurringChargeQueryService>();
         _ = serviceCollection.AddScoped<OverviewQueryService>();
         _ = serviceCollection.AddScoped<UserManagementService>();
     }
