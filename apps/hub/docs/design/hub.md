@@ -1,7 +1,8 @@
 # Hub: design notes
 
-Status: draft (2026-12-30), for review. This covers steps 2 to 4 of the plan in
-[app-suite.md](../../../../docs/design/app-suite.md): the hub backend, finance on the hub, and the hub frontend.
+Status: agreed (2026-12-30). The identity service, step 2 of the plan in
+[app-suite.md](../../../../docs/design/app-suite.md), is implemented. Finance on the hub and the hub frontend, steps 3
+and 4, are not built yet.
 
 ## What the hub is
 
@@ -167,8 +168,9 @@ refresh and consent code.
 - The development identities are fixed (`local-developer`, `local-standard`, `local-read-only`, the subjects finance
   uses now) and created on first start. The administrator and standard user get each app's first role, and the
   read-only user gets `read-only` where an app has it, and no grant where it does not.
-- The local container stack runs the identity service beside each app, and the native debug commands gain a hub
-  backend.
+- `forche hub debug create` and `forche hub debug backend` run the identity service natively on port 8082, beside
+  finance's local stack. Its database is under `debug/hub`, and it imports finance's native debug users the first
+  time. The container stack gains the identity service with deployment, in step 5 of the suite plan.
 - Browser tests sign in through the development page, so they cover the real sign-in flow.
 
 ## Admin API

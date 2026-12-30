@@ -13,15 +13,16 @@ class App:
     description: str
     backend: bool = True
     frontend: bool = True
-    debug: bool = True
+    #: Local run commands: "stack" for the full set (native and container stack), "service" for a native backend only.
+    debug: str = "stack"
 
 
 APPS: tuple[App, ...] = (
     App("finance", "Build, test, and run the Financial Tracker"),
     App(
         "hub",
-        "Build and test the hub's identity service",
+        "Build, test, and run the hub's identity service",
         frontend=False,
-        debug=False,
+        debug="service",
     ),
 )

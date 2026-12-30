@@ -105,6 +105,19 @@ forche finance debug stack-destroy
 `stack-destroy` removes the local container database and logs. Run it only when
 you are ready to recreate the local data.
 
+## Running the hub locally
+
+The hub's identity service runs natively beside the Financial Tracker, on port
+8082, with the development sign-in page instead of Google. Create its database
+once; when finance's native debug database exists, its users are imported:
+
+```sh
+forche hub debug create
+forche hub debug backend
+```
+
+`forche hub debug destroy` removes `debug/hub`, leaving finance's data alone.
+
 ## Native VS Code debugging
 
 Use the native workflow when you need to debug the frontend or API process
@@ -179,20 +192,20 @@ The native frontend and API use the same local ports as the container stack:
 All repository operations are available through the `forche` command. Run
 `forche --help` or a command-specific `--help` for the complete interface.
 
-| Command | Purpose |
-| --- | --- |
-| `forche deps install` | Install Python, frontend, backend, .NET tool, and Trivy dependencies |
-| `forche deps check` | Verify the configured toolchain versions |
-| `forche finance backend build` | Build the .NET solution |
-| `forche finance backend test` | Run backend tests |
-| `forche finance backend create-migration <name>` | Create a database migration |
-| `forche finance frontend build` | Build the Next.js application |
-| `forche finance frontend test` | Run frontend logic tests, which need no browser |
-| `forche finance frontend install-browser` | Install Chromium for frontend end-to-end tests |
-| `forche ci run` | Run the complete repository verification pipeline |
-| `forche security scan-dependencies` | Scan application dependencies |
-| `forche security scan-images` | Scan deployable container images |
-| `forche env validate --profile debug --file debug/.env` | Validate local configuration |
+| Command                                                 | Purpose                                                              |
+| ------------------------------------------------------- | -------------------------------------------------------------------- |
+| `forche deps install`                                   | Install Python, frontend, backend, .NET tool, and Trivy dependencies |
+| `forche deps check`                                     | Verify the configured toolchain versions                             |
+| `forche finance backend build`                          | Build the .NET solution                                              |
+| `forche finance backend test`                           | Run backend tests                                                    |
+| `forche finance backend create-migration <name>`        | Create a database migration                                          |
+| `forche finance frontend build`                         | Build the Next.js application                                        |
+| `forche finance frontend test`                          | Run frontend logic tests, which need no browser                      |
+| `forche finance frontend install-browser`               | Install Chromium for frontend end-to-end tests                       |
+| `forche ci run`                                         | Run the complete repository verification pipeline                    |
+| `forche security scan-dependencies`                     | Scan application dependencies                                        |
+| `forche security scan-images`                           | Scan deployable container images                                     |
+| `forche env validate --profile debug --file debug/.env` | Validate local configuration                                         |
 
 When an API contract changes, the backend-generated OpenAPI document and the
 frontend models are checked together by the backend verification job.

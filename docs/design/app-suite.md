@@ -135,13 +135,13 @@ done. The root `AGENTS.md` states both rules.
 
 ## Hub data model
 
-| Entity | Fields | Notes |
-| --- | --- | --- |
-| User | Id, GoogleSubject, Email, NormalizedEmail, DisplayName, IsAdministrator, Status (Active, Disabled), CreatedAt, ActivatedAt, LastLoginAt, UpdatedAt | Id is what every token's `sub` carries. GoogleSubject stays the key for the Google account. |
-| App | Id (e.g. `finance`), DisplayName, Description, Icon, Roles | Defined in committed config, without URLs. The URLs come from deploy config. |
-| AppGrant | UserId, AppId, Role, GrantedAt, GrantedBy | One per user per app. Role must be one of the app's roles. |
-| Invitation | Email, NormalizedEmail, IsAdministrator, Grants (AppId, Role), Status, ExpiresAt, InvitedBy, CreatedAt | Accepting it creates the user and their grants. |
-| AuditEvent | Actor, Action, Target, Details, At | Carries over the Financial Tracker's user administration audit events, with grant actions added. |
+| Entity     | Fields                                                                                                                                             | Notes                                                                                            |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| User       | Id, GoogleSubject, Email, NormalizedEmail, DisplayName, IsAdministrator, Status (Active, Disabled), CreatedAt, ActivatedAt, LastLoginAt, UpdatedAt | Id is what every token's `sub` carries. GoogleSubject stays the key for the Google account.      |
+| App        | Id (e.g. `finance`), DisplayName, Description, Icon, Roles                                                                                         | Defined in committed config, without URLs. The URLs come from deploy config.                     |
+| AppGrant   | UserId, AppId, Role, GrantedAt, GrantedBy                                                                                                          | One per user per app. Role must be one of the app's roles.                                       |
+| Invitation | Email, NormalizedEmail, IsAdministrator, Grants (AppId, Role), Status, ExpiresAt, InvitedBy, CreatedAt                                             | Accepting it creates the user and their grants.                                                  |
+| AuditEvent | Actor, Action, Target, Details, At                                                                                                                 | Carries over the Financial Tracker's user administration audit events, with grant actions added. |
 
 OpenIddict keeps its own tables for clients, authorizations, and tokens.
 
@@ -224,12 +224,12 @@ once after the switch.
 Measured on 2026-12-30, `free -m` on the server shows about 1,000 MB available with the Financial Tracker running, so
 the current stack and the system use about 900 MB of the 2 GB. Per container, these are still estimates:
 
-| Piece | Estimate |
-| --- | --- |
-| Caddy | ~30 MB |
-| Each .NET backend | ~100-150 MB, less with workstation GC and a heap limit |
-| Each Next.js server | ~150-250 MB |
-| System, Docker | ~300 MB |
+| Piece               | Estimate                                               |
+| ------------------- | ------------------------------------------------------ |
+| Caddy               | ~30 MB                                                 |
+| Each .NET backend   | ~100-150 MB, less with workstation GC and a heap limit |
+| Each Next.js server | ~150-250 MB                                            |
+| System, Docker      | ~300 MB                                                |
 
 The hub adds about 250-400 MB, leaving roughly 600-750 MB with both running. Each further app with its own backend and frontend adds
 about 300-400 MB. To make room:
@@ -246,12 +246,15 @@ Moving to the 4 GB plan is the fallback, and nothing in the design depends on it
 1. **Restructure. Done.** The Financial Tracker is under `apps/finance`, generic frontend code is in `packages/ui`, the
    lint and TypeScript configs are shared packages, and the .NET props are at the root. CI, deployment, and backups
    work as before. The repository is renamed `forche-apps` once the change merges.
-2. **Hub backend.** Add OpenIddict, Google sign-in, the data model, development sign-in, and the user migration.
+2. **Hub backend. Done.** OpenIddict, Google sign-in, the data model, the admin API, development sign-in, and the
+   import of finance's users, as [hub.md](../../apps/hub/docs/design/hub.md) describes.
 3. **Finance on the hub.** Add `Suite.Authentication` and `packages/auth-client`, and remove the Users domain from the
    Financial Tracker. Move to `packages/ui` the framework code that step 1 left in finance because it depends on the
    finance API or the Google token: the application shell (`ApplicationShell`, `Navigation`, `CurrentUserMenu`, and
    `NavigationLinks`, which takes its menu as a prop), the API client (`createApiClient`), and the error helpers
-   (`apiError`, `describeActionFailure`, `mapActionError`, `mapApiValidationError`).
+   (`apiError`, `describeActionFailure`, `mapActionError`, `mapApiValidationError`). First, check whether Auth.js,
+   which says it is now part of Better Auth, is still maintained for Next.js, or whether Better Auth is the better
+   base for `packages/auth-client`. Finance's current Google sign-in is also on Auth.js.
 4. **Hub frontend.** Build the launcher and the redesigned admin pages.
 5. **Deployment.** Add the edge Caddy routing by host, the wildcard DNS record, a compose project per app, and the
    orchestrator changes, and the backup workflow for every app. Move Financial Tracker to its subdomain and redirect the

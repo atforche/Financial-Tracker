@@ -36,6 +36,7 @@ def build_parser() -> argparse.ArgumentParser:
         deps,
         env,
         frontend,
+        hub_debug,
         pipeline,
         python,
         release,
@@ -56,8 +57,10 @@ def build_parser() -> argparse.ArgumentParser:
             frontend.register(
                 _group(app_groups, "frontend", "Build and test the frontend")
             )
-        if app.debug:
+        if app.debug == "stack":
             debug.register(_group(app_groups, "debug", "Run the app locally"))
+        elif app.debug == "service":
+            hub_debug.register(_group(app_groups, "debug", "Run the app locally"))
 
     python.register(_group(groups, "python", "Maintain the repository Python tooling"))
     deps.register(_group(groups, "deps", "Install and verify repository dependencies"))
