@@ -61,16 +61,26 @@ validation library instead, which the documentation supports, and `hub.md` chang
 
 ### 2. Tooling for a second app
 
-Today the orchestrator's backend and frontend commands act on finance alone.
+Today the orchestrator's commands act on finance alone, and it still carries the Financial Tracker's names. This step
+is its own pull request, before any hub code.
 
-- **Orchestrator.** Commands take an app (`ft backend build --app hub`), defaulting to every app. `RepoPaths` gains
-  paths for each app.
-- **CI.** The verification workflow gets path filters and jobs per app, so a change to the hub does not rebuild
-  finance.
-- **Docker.** Container builds and image names per app (`forche-apps-hub-backend`). Finance's image names stay as they
-  are, so its deployments are unchanged.
+- **The `forche` command.** The orchestrator is installed as `forche` instead of `ft`, and its Python package is
+  renamed from `financial-tracker-orchestrator`. The README, `AGENTS.md` files, workflows, and editor tasks follow.
+- **Command groups per app.** Commands that belong to one app sit under that app's name: `forche finance backend
+  test`, `forche finance frontend models`, `forche finance debug stack-up`, `forche hub backend test`. Commands for
+  the whole repository stay at the top level: `ci`, `python`, `deps`, `security`, `env`, `release`, `deploy`, and
+  `backup`. `forche ci <job>` still runs a job for every app.
+- **An app list.** Each app's groups are registered from a short list giving its folder and which kinds of commands
+  it has (backend, frontend, API models, debug stack). A new app is one entry, and its commands appear in
+  `forche --help`.
+- **Per-app local data.** `debug/` holds one folder per app (`debug/finance/`), and the dev compose project is named
+  per app (`finance-dev`).
+- **CI.** The verification workflow gets path filters and jobs per app, calling the per-app commands, so a change to
+  one app does not rebuild another.
+- **Docker.** Container builds per app. Finance's image names (`financial-tracker-*`) stay as they are, because
+  releases, deployments, and rollbacks refer to them. Step 5 renames them along with the rest of the deployment.
 
-Finance's builds, tests, and releases must work exactly as before at the end of this step.
+Finance's builds, tests, releases, and deployments must work exactly as before at the end of this step.
 
 ### 3. Projects and data model
 
