@@ -37,7 +37,8 @@ Other options were considered and rejected:
 
 ### Apps on subdomains
 
-The hub is at the root domain and apps are on subdomains (`finance.<domain>`, ...). Each app has its own origin, so a
+The hub's launcher is at the root domain, its identity service at `auth.<domain>`, and apps are on subdomains
+(`finance.<domain>`, ...). [hub.md](../../apps/hub/docs/design/hub.md) explains the split. Each app has its own origin, so a
 bug in one app cannot send requests to another with the user's cookies, and the apps' cookies cannot collide. Apps need
 no Next.js `basePath`. DNS needs one wildcard record, and Caddy obtains a certificate per host. The old Financial
 Tracker URL redirects to its subdomain.
@@ -54,8 +55,8 @@ Tracker keeps two roles: `standard` and `read-only`.
 
 The flag is independent of grants: an administrator can be `read-only` in an app, or have no grant for it. Because an
 administrator can grant themselves anything, the flag amounts to full control of the suite. Today's safety rules apply
-to the flag: the last active administrator cannot lose the flag or be disabled, and the first sign-in becomes an
-administrator when there is none. Administrators of a single app are not needed now, but could be added later as a
+to the flag: the last active administrator cannot lose the flag or be disabled, and when there is no active
+administrator, the migrator creates an administrator invitation for `BOOTSTRAP_ADMIN_EMAIL`. Administrators of a single app are not needed now, but could be added later as a
 per-app permission.
 
 ### The domain stays out of the repository
@@ -122,7 +123,7 @@ Rules:
 - **App-specific code stays in the app.** Not everything in today's `framework/` is generic. Balance trend charts, goal
   history, period navigation, and balance change chips belong to finance and stay in `apps/finance`. The restructure
   sorts `framework/` into shared and finance-only code.
-- **The hub is built only from shared pieces.** It has no domain of its own beyond people and apps, so anything it
+- **The hub is built only from shared pieces.** It has no domain of its own beyond users and apps, so anything it
   needs that the shared packages lack shows a gap to fill there.
 - **Shared packages are tested once.** Their unit and browser tests live with them, not repeated in each app.
 
@@ -165,7 +166,7 @@ Tokens:
 - **Refresh token:** rotated each time it is used. The hub refuses it when the user is disabled or the grant is gone,
   so revoking access ends the app session within about 10 minutes.
 - **Session length:** the hub keeps the current limit of 7 days from sign-in, however often tokens are refreshed.
-- **Single sign-on:** the hub's own session cookie, set for the root host only, lets a second app sign in without
+- **Single sign-on:** the identity service's own session cookie, set for `auth.<domain>` only, lets a second app sign in without
   showing Google again.
 
 Signing out of any app ends the hub session and revokes the user's refresh tokens, so every app's session ends within
@@ -204,10 +205,10 @@ The finance data never refers to a user, so the app needs no user table of its o
 
 The admin pages are redesigned rather than ported. To start the discussion:
 
-- A **People** list shows each person's status and has a column per app with their role, or nothing for no access.
-- From a person, an administrator can change roles, grant or remove apps, and disable or re-enable the account.
+- A **Users** list shows each user's status and has a column per app with their role, or nothing for no access.
+- From a user, an administrator can change roles, grant or remove apps, and disable or re-enable the account.
 - An administrator invites someone by email, choosing their starting apps and roles.
-- Pending invitations are listed beside people, and can be revoked.
+- Pending invitations are listed beside users, and can be revoked.
 - An activity view shows the audit log.
 
 ## Moving existing users
@@ -220,7 +221,8 @@ once after the switch.
 
 ## Memory budget
 
-These are estimates, to be replaced with `docker stats` measurements from the server:
+Measured on 2026-12-30, `free -m` on the server shows about 1,000 MB available with the Financial Tracker running, so
+the current stack and the system use about 900 MB of the 2 GB. Per container, these are still estimates:
 
 | Piece | Estimate |
 | --- | --- |
@@ -229,7 +231,7 @@ These are estimates, to be replaced with `docker stats` measurements from the se
 | Each Next.js server | ~150-250 MB |
 | System, Docker | ~300 MB |
 
-The hub and the Financial Tracker together come to about 1 GB. Each further app with its own backend and frontend adds
+The hub adds about 250-400 MB, leaving roughly 600-750 MB with both running. Each further app with its own backend and frontend adds
 about 300-400 MB. To make room:
 
 - Set a memory limit on every container.
@@ -260,7 +262,7 @@ They can be built and tested locally in that order.
 
 ## Follow-ups from the restructure
 
-- Measure memory on the server with `docker stats`, and replace the estimates in the memory budget.
+- Measure memory per container on the server with `sudo docker stats --no-stream`, to replace the per-container estimates.
 - Switch the frontend images to Next.js standalone output. The finance frontend image is 1.09 GB because it ships all
   production `node_modules`.
 - Check that Dependabot's NuGet job finds `Directory.Packages.props` at the root.
