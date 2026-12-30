@@ -2,9 +2,11 @@ import type { JSX } from "react";
 import PeriodEntityLayout from "@/accounting-periods/workspace/PeriodEntityLayout";
 import PeriodEntityTransactions from "@/accounting-periods/workspace/PeriodEntityTransactions";
 import PeriodFundGoalCard from "@/accounting-periods/workspace/PeriodFundGoalCard";
+import PeriodRecurringCharges from "@/accounting-periods/workspace/PeriodRecurringCharges";
 import createApiClient from "@/framework/data/createApiClient";
 import fundRoutes from "@/funds/routes";
 import { getAllPeriodsHref } from "@/accounting-periods/workspace/helpers";
+import getRecurringChargeSummary from "@/recurring-charges/getRecurringChargeSummary";
 import { redirect } from "next/navigation";
 import routes from "@/accounting-periods/routes";
 import transactionRoutes from "@/transactions/routes";
@@ -56,6 +58,10 @@ const PeriodFundDetailPage = async function ({
   const period = detail.accountingPeriod;
   const item = detail.fund;
   const { goal } = detail;
+  const recurringCharges = await getRecurringChargeSummary(
+    { type: "fund", id: fundId },
+    period,
+  );
   const currentUrl = routes.fundDetail(period.id, fundId, resolvedSearchParams);
   // A return link belongs to the period it was opened from, so a neighbor goes back to its own period instead
   const neighborParams = periodTab === undefined ? {} : { periodTab };
@@ -75,16 +81,25 @@ const PeriodFundDetailPage = async function ({
       openingBalance={item.openingBalance}
       closingBalance={item.closingBalance}
       goalCard={
-        goal === null ||
-        item.goalProgress === null ||
-        item.goalProgress === undefined ? null : (
-          <PeriodFundGoalCard
-            goal={goal}
-            progress={item.goalProgress}
-            accountingPeriod={period}
-            redirectUrl={currentUrl}
-          />
-        )
+        <>
+          {goal === null ||
+          item.goalProgress === null ||
+          item.goalProgress === undefined ? null : (
+            <PeriodFundGoalCard
+              goal={goal}
+              progress={item.goalProgress}
+              accountingPeriod={period}
+              redirectUrl={currentUrl}
+              recurringMonthlyAmount={recurringCharges?.monthlyAmount ?? null}
+            />
+          )}
+          {recurringCharges === null ? null : (
+            <PeriodRecurringCharges
+              summary={recurringCharges}
+              payerType="fund"
+            />
+          )}
+        </>
       }
       balanceLabel="Fund Balance"
       transactions={

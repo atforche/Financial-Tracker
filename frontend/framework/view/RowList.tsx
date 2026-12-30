@@ -33,9 +33,13 @@ interface RowListItem {
   readonly icon?: ReactNode;
 
   /**
-   * Icon button shown in place of the row's arrow. It overlays the link, since a link can't contain a button.
+   * Icon buttons shown in place of the row's arrow, or before its icon. They overlay the link, since a link can't contain
+   * a button.
    */
-  readonly action?: ReactNode;
+  readonly actions?: readonly {
+    readonly key: string;
+    readonly button: ReactNode;
+  }[];
 }
 
 /**
@@ -50,6 +54,8 @@ interface RowListProps {
    */
   readonly stateKey?: string;
 }
+
+const actionWidth = 36;
 
 /**
  * Lists linked items as compact rows on a surface, one line each on wider screens and two on a phone. A long list
@@ -135,38 +141,54 @@ const RowList = function ({
             >
               {row.value}
             </Typography>
-            <Box sx={{ gridArea: "chevron", display: "flex" }}>
+            <Box
+              sx={{
+                gridArea: "chevron",
+                display: "flex",
+                // Leaves room for the buttons, of which the last takes the arrow's place when there is no icon
+                pl: `${(Math.max((row.actions?.length ?? 0) - (row.icon === undefined ? 1 : 0), 0) * actionWidth).toString()}px`,
+              }}
+            >
               {row.icon ?? (
                 <ChevronRight
                   fontSize="small"
                   color="action"
                   // Still takes its space behind an action, so the columns line up with other rows
                   sx={{
-                    visibility: row.action === undefined ? "visible" : "hidden",
+                    visibility:
+                      row.actions === undefined ? "visible" : "hidden",
                   }}
                 />
               )}
             </Box>
           </ButtonBase>
-          {row.action === undefined ? null : (
+          {row.actions === undefined ? null : (
             <Box
               sx={{
                 position: "absolute",
                 top: 0,
                 bottom: 0,
-                // Centers the button where the arrow would be
-                right: 0,
-                width: 36,
+                // Centers the last button where the arrow would be
+                right: row.icon === undefined ? 0 : actionWidth,
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "center",
                 // Leaves the space around the button to the link underneath
                 pointerEvents: "none",
-                "& > *": { pointerEvents: "auto" },
-                "& > button": { p: 0.75 },
+                "& button": { p: 0.75, pointerEvents: "auto" },
               }}
             >
-              {row.action}
+              {row.actions.map(({ key, button }) => (
+                <Box
+                  key={key}
+                  sx={{
+                    width: actionWidth,
+                    display: "flex",
+                    justifyContent: "center",
+                  }}
+                >
+                  {button}
+                </Box>
+              ))}
             </Box>
           )}
         </Stack>

@@ -7,6 +7,7 @@ import type { FundGoalWithProgress } from "@/fund-goals/types";
 import type { FundWithBalance } from "@/funds/types";
 import IncomeItemSection from "@/transactions/workspace/account/IncomeItemSection";
 import type { JSX } from "react";
+import RecurringChargeEntryField from "@/recurring-charges/RecurringChargeEntryField";
 import TransactionSourceDestinationLayout from "@/transactions/workspace/TransactionSourceDestinationLayout";
 import { createAccountTransactionDraft } from "@/transactions/workspace/account/helpers";
 
@@ -38,6 +39,7 @@ const AccountTransactionView = function ({
   const { source, destinations, payDetails } =
     createAccountTransactionDraft(accountTransaction);
   const { expectedIncomeSourceId, transactionType } = accountTransaction;
+  const recurringCharge = accountTransaction.recurringCharge ?? null;
   return (
     <TransactionSourceDestinationLayout
       sourceFrame={
@@ -80,7 +82,14 @@ const AccountTransactionView = function ({
           destination={destination}
           balances={preview.destinations[index] ?? null}
           isPlanned={expectedIncomeSourceId !== null}
-        />
+        >
+          {index === 0 && recurringCharge !== null ? (
+            <RecurringChargeEntryField
+              value={recurringCharge}
+              setValue={null}
+            />
+          ) : null}
+        </AccountTransactionDestinationFrame>
       ))}
     />
   );

@@ -43,6 +43,16 @@ public class Account : Entity<AccountId>
     public bool IsOnboarded => OpeningAccountingPeriodId == null && DateOpened == null;
 
     /// <summary>
+    /// Whether the user dismissed the suggestion that money goes to this Account regularly
+    /// </summary>
+    public bool IgnoresRecurringChargeSuggestions { get; private set; }
+
+    /// <summary>
+    /// Stops suggesting that money goes to this Account regularly
+    /// </summary>
+    public void DismissRecurringChargeSuggestions() => IgnoresRecurringChargeSuggestions = true;
+
+    /// <summary>
     /// Constructs a new instance of this class
     /// </summary>
     internal Account(

@@ -43,6 +43,11 @@ interface ViewTransactionFormProps {
   readonly fundGoals: FundGoalWithProgress[];
   readonly currentUrl: string;
   readonly editUrl: string;
+
+  /**
+   * Where to set up a recurring charge from the transaction, or null when it can't become one.
+   */
+  readonly makeRecurringUrl: string | null;
   readonly deleteRedirectUrl: string;
 }
 
@@ -59,6 +64,7 @@ const ViewTransactionForm = function ({
   fundGoals,
   currentUrl,
   editUrl,
+  makeRecurringUrl,
   deleteRedirectUrl,
 }: ViewTransactionFormProps): JSX.Element {
   const canWrite = useWriteAccess();
@@ -150,10 +156,14 @@ const ViewTransactionForm = function ({
               ) : undefined
             }
             headerContent={
-              !canWrite || !transactionAccountingPeriod.isOpen ? undefined : (
+              !canWrite ||
+              (!transactionAccountingPeriod.isOpen &&
+                makeRecurringUrl === null) ? undefined : (
                 <TransactionDetailsMenu
                   transaction={transaction}
+                  isPeriodOpen={transactionAccountingPeriod.isOpen}
                   editUrl={editUrl}
+                  makeRecurringUrl={makeRecurringUrl}
                   postedAccountCount={postedAccountCount}
                   currentUrl={currentUrl}
                   deleteRedirectUrl={deleteRedirectUrl}

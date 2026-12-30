@@ -8,6 +8,7 @@ import {
   type TransactionParty,
   createAccountTransactionDraft,
   createEmptyAccountTransaction,
+  createEmptyDestination,
 } from "@/transactions/workspace/account/helpers";
 import {
   compareCurrencyAmounts,
@@ -15,18 +16,10 @@ import {
 } from "@/framework/currencyHelpers";
 import type { AccountWithBalance } from "@/accounts/types";
 import type { AccountingPeriod } from "@/accounting-periods/types";
+import type { RecurringChargeOccurrence } from "@/recurring-charges/types";
 import { createTransactionAccountDraftFromAccount } from "@/transactions/workspace/accountBalanceEventDraft";
 import dayjs from "dayjs";
-
-/**
- * A past transaction whose details a new one starts with, whether that includes its amount, and when the new one is
- * expected, if that is known.
- */
-interface RepeatedTransaction {
-  readonly transaction: AccountTransaction;
-  readonly keepsAmount: boolean;
-  readonly expectedDate: string | null;
-}
+import { toLink } from "@/recurring-charges/helpers";
 
 /**
  * A location to look up the last transaction for, and the side of the transaction that it is on.
@@ -120,8 +113,8 @@ const findLastTime = function (
 };
 
 /**
- * Fills in a draft from the last transaction. Keeps the expected income source, because last time's belongs to its own
- * accounting period, and an account that the user already chose, unless last time's money went to several. Leaves out the
+ * Fills in a draft from the last transaction. Keeps the expected income source and recurring charge, because last
+ * time's belong to when it was, and an account that the user already chose, unless last time's money went to several. Leaves out the
  * posted dates, and the funds of income, which depend on what the fund goals still need.
  */
 const applyLastTime = function (
@@ -155,6 +148,7 @@ const applyLastTime = function (
       }),
     ),
     expectedIncomeSourceId: draft.expectedIncomeSourceId,
+    recurringCharge: draft.recurringCharge,
   };
 };
 
@@ -185,16 +179,20 @@ const describeLastTime = function (
 
 /**
  * Creates the draft that a new transaction starts with. Money comes from the account that the user was looking at, if
- * any, and the rest is empty unless they are repeating a transaction. Without its amount, a split between funds means
- * nothing.
+ * any, and the rest is empty unless they are entering a recurring charge.
  */
 const createInitialDraft = function (
-  account: AccountWithBalance | null,
-  repeated: RepeatedTransaction | null,
+  accounts: readonly AccountWithBalance[],
+  linkedAccountId: string | null,
+  occurrence: RecurringChargeOccurrence | null,
 ): AccountTransactionDraft {
+  const recurringCharge = occurrence?.recurringCharge ?? null;
+  const account = accounts.find(
+    ({ id }) => id === (recurringCharge?.accountId ?? linkedAccountId),
+  );
   const empty = createEmptyAccountTransaction();
   const draft: AccountTransactionDraft =
-    account === null
+    account === undefined
       ? empty
       : {
           ...empty,
@@ -203,46 +201,34 @@ const createInitialDraft = function (
             location: null,
           },
         };
-  if (repeated === null) {
+  if (occurrence === null || recurringCharge === null) {
     return draft;
   }
-  const filled = applyLastTime(draft, repeated.transaction);
-  return repeated.keepsAmount
-    ? filled
-    : {
-        ...filled,
-        destinations: filled.destinations.map((destination) => ({
-          ...destination,
-          amount: null,
-          spendingFundAssignments:
-            destination.spendingFundAssignments.length === 1
-              ? destination.spendingFundAssignments.map((assignment) => ({
-                  ...assignment,
-                  amount: 0,
-                }))
-              : [],
-        })),
-      };
+  return {
+    ...draft,
+    destinations: recurringCharge.destinations.map(
+      ({ accountId, locationId, name, fundId, fundName, amount }) => {
+        const paidAccount = accounts.find(({ id }) => id === accountId);
+        return {
+          ...createEmptyDestination(),
+          account:
+            paidAccount === undefined
+              ? null
+              : createTransactionAccountDraftFromAccount(paidAccount),
+          location: locationId === null ? null : { id: locationId, name },
+          amount,
+          spendingFundAssignments: [
+            { fundId, fundName, amount: amount ?? 0, isFromLastTime: true },
+          ],
+        };
+      },
+    ),
+    recurringCharge: toLink(occurrence),
+  };
 };
 
-/**
- * Determines whether the draft still pays the place that the repeated transaction paid.
- */
-const isSamePlace = function (
-  { destinations }: AccountTransactionDraft,
-  last: AccountTransaction,
-): boolean {
-  return (
-    destinations.length === 1 &&
-    destinations[0]?.location?.id !== undefined &&
-    destinations[0].location.id === last.destinations[0]?.location?.id
-  );
-};
-
-export type { RepeatedTransaction };
 export {
   createInitialDraft,
-  isSamePlace,
   applyLastTime,
   describeLastTime,
   findLastTime,

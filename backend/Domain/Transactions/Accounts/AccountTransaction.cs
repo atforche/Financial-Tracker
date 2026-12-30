@@ -3,6 +3,7 @@ using Domain.Accounts;
 using Domain.FundGoals;
 using Domain.Funds;
 using Domain.Locations;
+using Domain.RecurringCharges;
 
 namespace Domain.Transactions.Accounts;
 
@@ -43,6 +44,16 @@ public class AccountTransaction : Transaction
     /// ID of the Expected Income Source this income was planned as, or null when it is unplanned or not income
     /// </summary>
     public ExpectedIncomeSourceId? ExpectedIncomeSourceId { get; private set; }
+
+    /// <summary>
+    /// ID of the Recurring Charge that this spending pays, or null when it doesn't pay any
+    /// </summary>
+    public RecurringChargeId? RecurringChargeId { get; private set; }
+
+    /// <summary>
+    /// Date that the Recurring Charge being paid was due, which can be different from when it was paid
+    /// </summary>
+    public DateOnly? RecurringChargeDate { get; private set; }
 
     /// <inheritdoc/>
     public override IEnumerable<AccountId> GetAllAffectedAccountIds()
@@ -89,6 +100,18 @@ public class AccountTransaction : Transaction
         ExpectedIncomeSourceId == null ? 0 : GetFundAmount(null, fundId);
 
     /// <summary>
+    /// Gets the amount spent at each of a Recurring Charge's destinations, or null when this isn't spending at all of them
+    /// </summary>
+    public IReadOnlyList<decimal>? GetAmountsPaidTo(IReadOnlyList<RecurringChargeDestination> destinations)
+    {
+        var amounts = destinations
+            .Select(destination => _destinations.Find(candidate => candidate.PartyId == destination.PartyId)?.Amount)
+            .OfType<decimal>()
+            .ToList();
+        return Type == TransactionType.Spending && amounts.Count == destinations.Count ? amounts : null;
+    }
+
+    /// <summary>
     /// Constructs a new instance of this class
     /// </summary>
     internal AccountTransaction(CreateAccountTransactionRequest request, TransactionType type, int sequence)
@@ -109,6 +132,8 @@ public class AccountTransaction : Transaction
         ReplaceAll(_incomeLines, details.IncomeLines);
         ReplaceAll(_incomeDeductions, details.IncomeDeductions);
         ExpectedIncomeSourceId = details.ExpectedIncomeSourceId is Guid id ? new ExpectedIncomeSourceId(id) : null;
+        RecurringChargeId = details.RecurringCharge?.Id;
+        RecurringChargeDate = details.RecurringCharge == null ? null : details.RecurringChargeDate;
         if (type != TransactionType.Income)
         {
             return;
@@ -118,6 +143,17 @@ public class AccountTransaction : Transaction
             destination.AssignRemainder();
         }
     }
+
+    /// <summary>
+    /// Records that this spending paid a Recurring Charge
+    /// </summary>
+    internal void LinkToRecurringCharge(RecurringChargeId recurringChargeId, DateOnly date) =>
+        (RecurringChargeId, RecurringChargeDate) = (recurringChargeId, date);
+
+    /// <summary>
+    /// Forgets which Recurring Charge this spending paid
+    /// </summary>
+    internal void UnlinkFromRecurringCharge() => (RecurringChargeId, RecurringChargeDate) = (null, null);
 
     /// <inheritdoc/>
     internal override void SetPostedDate(AccountId accountId, DateOnly? postedDate)

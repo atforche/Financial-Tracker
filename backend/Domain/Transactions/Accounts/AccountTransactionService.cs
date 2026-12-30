@@ -3,6 +3,7 @@ using Domain.AccountingPeriods;
 using Domain.Accounts;
 using Domain.FundGoals;
 using Domain.Funds;
+using Domain.RecurringCharges;
 using Domain.Validation;
 
 namespace Domain.Transactions.Accounts;
@@ -19,6 +20,7 @@ public class AccountTransactionService(
     FundGoalTotalsHistoryService fundGoalTotalsHistoryService,
     IAccountingPeriodRepository accountingPeriodRepository,
     IFundRepository fundRepository,
+    IRecurringChargeRepository recurringChargeRepository,
     ITransactionRepository transactionRepository) :
     TransactionService(
         accountBalanceService,
@@ -57,13 +59,14 @@ public class AccountTransactionService(
             GetFundAssignmentPath,
             out exceptions);
         TransactionType? type = details.GetTransactionType();
-        exceptions = exceptions.Concat(ValidateDetails(details, type, request.Amount, request.AccountingPeriodId, null)).ToList();
+        exceptions = exceptions.Concat(ValidateDetails(details, type, request.Amount, request.AccountingPeriodId, null)).Concat(ValidateRecurringCharge(details, type, null)).ToList();
         if (exceptions.Any() || type == null)
         {
             return false;
         }
         transaction = new AccountTransaction(request, type.Value, TransactionRepository.GetNextSequenceForDate(request.TransactionDate));
         AddTransaction(transaction);
+        FollowPaidAmount(transaction, details.RecurringCharge, null);
         return true;
     }
 
@@ -95,12 +98,17 @@ public class AccountTransactionService(
         TransactionType? type = details.GetTransactionType();
         exceptions = exceptions
             .Concat(ValidateDetails(details, type, request.Amount, transaction.AccountingPeriodId, transaction.ExpectedIncomeSourceId))
+            .Concat(ValidateRecurringCharge(details, type, transaction))
             .ToList();
         if (exceptions.Any() || type == null)
         {
             return false;
         }
+        IReadOnlyList<decimal>? previousAmounts = details.RecurringCharge != null && transaction.RecurringChargeId == details.RecurringCharge.Id
+            ? transaction.GetAmountsPaidTo(details.RecurringCharge.Destinations)
+            : null;
         UpdateTransaction(transaction, request, () => transaction.UpdateDetails(details, type.Value));
+        FollowPaidAmount(transaction, details.RecurringCharge, previousAmounts);
         return true;
     }
 
@@ -109,6 +117,58 @@ public class AccountTransactionService(
 
     private static ValidationErrorPath GetFundAssignmentPath(int index, int fundIndex) =>
         GetDestinationPath(index).AppendWithIndex(nameof(AccountTransactionDestination.FundAssignments), fundIndex);
+
+    /// <summary>
+    /// Expects the amounts of a Recurring Charge's latest payment from now on, unless they are different every time or this
+    /// payment's amounts were already taken into account
+    /// </summary>
+    private void FollowPaidAmount(AccountTransaction transaction, RecurringCharge? recurringCharge, IReadOnlyList<decimal>? previousAmounts)
+    {
+        if (recurringCharge?.Amount == null ||
+            transaction.GetAmountsPaidTo(recurringCharge.Destinations) is not IReadOnlyList<decimal> amounts ||
+            (previousAmounts != null && amounts.SequenceEqual(previousAmounts)) ||
+            recurringChargeRepository.GetPaidDates(recurringCharge.Id, transaction.Id).Any(date => date > transaction.RecurringChargeDate))
+        {
+            return;
+        }
+        foreach ((RecurringChargeDestination destination, decimal amount) in recurringCharge.Destinations.Zip(amounts))
+        {
+            destination.Amount = amount;
+        }
+    }
+
+    private IReadOnlyCollection<ValidationError> ValidateRecurringCharge(
+        AccountTransactionDetails details,
+        TransactionType? type,
+        AccountTransaction? transaction)
+    {
+        ValidationErrorPath path = DetailsPath.Append(nameof(AccountTransactionDetails.RecurringCharge));
+        if (details.RecurringCharge is not RecurringCharge recurringCharge)
+        {
+            return [];
+        }
+        if (details.RecurringChargeDate is not DateOnly date)
+        {
+            return [new ValidationError(path, "The date that the recurring charge was due is required")];
+        }
+        bool isSaved = transaction?.RecurringChargeId == recurringCharge.Id && transaction.RecurringChargeDate == date;
+        var partyIds = details.Destinations.Select(destination => destination.Account?.Id.Value ?? destination.Location?.Id.Value).ToHashSet();
+        // A saved transaction keeps its link when the charge has gone elsewhere since, as long as the transaction hasn't
+        if (type != TransactionType.Spending ||
+            (!recurringCharge.Destinations.All(destination => partyIds.Contains(destination.PartyId)) &&
+                !(isSaved && partyIds.SetEquals(transaction!.Destinations.Select(destination => (Guid?)destination.PartyId)))))
+        {
+            return [new ValidationError(path, "Only spending at each of the recurring charge's accounts and locations can pay it")];
+        }
+        // It also keeps its link to a date that isn't on the schedule anymore
+        return isSaved
+            ? []
+            : RecurringChargeService.ValidateOutstanding(
+                recurringCharge,
+                date,
+                recurringChargeRepository.GetPaidDates(recurringCharge.Id, transaction?.Id),
+                path);
+    }
 
     private List<IReadOnlyCollection<Fund>> GetFunds(AccountTransactionDetails details) => details.Destinations
         .Select(destination => (IReadOnlyCollection<Fund>)destination.FundAssignments

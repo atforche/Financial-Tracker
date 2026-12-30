@@ -93,6 +93,10 @@ _ = builder.Services.AddAuthorizationBuilder()
         .RequireAuthenticatedUser()
         .AddRequirements(new AdministratorRequirement()))
     .SetFallbackPolicy(authorizationPolicyBuilder.Build());
+// Each user's requests per minute. Tests that make many requests raise these rather than spreading them across users.
+int readPermitLimit = ReadPermitLimit("RATE_LIMIT_READS_PER_MINUTE", 300);
+int previewPermitLimit = ReadPermitLimit("RATE_LIMIT_PREVIEWS_PER_MINUTE", 60);
+int writePermitLimit = ReadPermitLimit("RATE_LIMIT_WRITES_PER_MINUTE", 30);
 _ = builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -103,7 +107,7 @@ _ = builder.Services.AddRateLimiter(options =>
             || HttpMethods.IsOptions(context.Request.Method);
         // Previews never persist anything, so they get their own budget rather than consuming the one that
         // real saves need. They briefly write and roll back, so that budget is lower than the read budget.
-        int permitLimit = isReadRequest ? 300 : IsTransactionPreviewRequest(context.Request) ? 60 : 30;
+        int permitLimit = isReadRequest ? readPermitLimit : IsTransactionPreviewRequest(context.Request) ? previewPermitLimit : writePermitLimit;
         string subject = context.User.FindFirst("sub")?.Value
             ?? context.Connection.RemoteIpAddress?.ToString()
             ?? "unknown";
@@ -254,4 +258,17 @@ static bool IsTransactionPreviewRequest(HttpRequest request)
         ["transactions", var id, "post", "preview"] => Guid.TryParse(id, out _),
         _ => false,
     };
+}
+
+// Reads a per-minute rate limit from an environment variable, or uses the default when it is not set.
+static int ReadPermitLimit(string variable, int defaultLimit)
+{
+    string? value = Environment.GetEnvironmentVariable(variable);
+    if (string.IsNullOrWhiteSpace(value))
+    {
+        return defaultLimit;
+    }
+    return int.TryParse(value, CultureInfo.InvariantCulture, out int limit) && limit > 0
+        ? limit
+        : throw new InvalidOperationException($"{variable} must be a positive whole number.");
 }

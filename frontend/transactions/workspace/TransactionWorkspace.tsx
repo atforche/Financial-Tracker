@@ -34,11 +34,10 @@ interface TransactionWorkspaceSearchParams {
   returnUrl?: string;
 
   /**
-   * A transaction whose details a new one starts with, whether that includes its amount, and when it is expected.
+   * A date of a recurring charge that a new transaction is for.
    */
-  repeatTransactionId?: string;
-  repeatAmount?: string;
-  repeatDate?: string;
+  recurringChargeId?: string;
+  recurringChargeDate?: string;
 }
 
 /**

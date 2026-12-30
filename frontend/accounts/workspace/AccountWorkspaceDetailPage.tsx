@@ -13,14 +13,16 @@ import BalanceTrendChart from "@/framework/charts/BalanceTrendChart";
 import EntityHistoryLayout from "@/balance-events/EntityHistoryLayout";
 import EntityTransactionList from "@/balance-events/EntityTransactionList";
 import type { JSX } from "react";
-import UsualSpendingList from "@/locations/UsualSpendingList";
+import OutstandingChargeList from "@/recurring-charges/OutstandingChargeList";
 import accountingPeriodRoutes from "@/accounting-periods/routes";
 import { buildBalanceTrendChartPoints } from "@/framework/charts/balanceTrendHelpers";
+import { countDueSoon } from "@/recurring-charges/helpers";
 import createApiClient from "@/framework/data/createApiClient";
+import dayjs from "dayjs";
 import { getCurrencyDifference } from "@/framework/currencyHelpers";
 import getDateSummary from "@/balance-events/getDateSummary";
 import getDetailViewParams from "@/balance-events/getDetailViewParams";
-import getUsualSpendingByPeriod from "@/accounts/workspace/getUsualSpendingByPeriod";
+import getDueCharges from "@/accounts/workspace/getDueCharges";
 import { isDebtAccountType } from "@/accounts/helpers";
 import isEntityId from "@/framework/data/isEntityId";
 import { redirect } from "next/navigation";
@@ -58,7 +60,7 @@ const AccountWorkspaceDetailPage = async function ({
   }
   const apiClient = await createApiClient();
   // Only the By Period view needs the accounting periods
-  const [periodsResponse, accountsResponse, usualSpending] = await Promise.all([
+  const [periodsResponse, accountsResponse, dueCharges] = await Promise.all([
     resolvedSearchParams.tab === periodTab
       ? apiClient.GET("/accounting-periods", {
           params: {
@@ -70,7 +72,7 @@ const AccountWorkspaceDetailPage = async function ({
       params: { query: { "Filter.Ids": [accountId] } },
     }),
     // Only the By Period view doesn't list transactions
-    resolvedSearchParams.tab === periodTab ? [] : getUsualSpendingByPeriod(),
+    resolvedSearchParams.tab === periodTab ? [] : getDueCharges(),
   ]);
   const periods =
     periodsResponse === null
@@ -245,6 +247,12 @@ const AccountWorkspaceDetailPage = async function ({
                   }),
             };
 
+  const accountDueCharges = dueCharges.map((period) => ({
+    ...period,
+    occurrences: period.occurrences.filter(
+      ({ recurringCharge }) => recurringCharge.accountId === account.id,
+    ),
+  }));
   return (
     <EntityHistoryLayout
       entityName="account"
@@ -348,14 +356,17 @@ const AccountWorkspaceDetailPage = async function ({
             returnUrl: currentUrl,
           })}
         >
-          {usualSpending.map(({ accountingPeriod, items }) => (
-            <UsualSpendingList
-              key={accountingPeriod.id}
-              accountingPeriod={accountingPeriod}
-              items={items.filter((item) => item.accountId === account.id)}
-              returnUrl={currentUrl}
-            />
-          ))}
+          {accountDueCharges.map(
+            ({ accountingPeriodId, title, occurrences }) => (
+              <OutstandingChargeList
+                key={accountingPeriodId}
+                title={title}
+                occurrences={occurrences}
+                initialCount={countDueSoon(occurrences, dayjs())}
+                returnUrl={currentUrl}
+              />
+            ),
+          )}
         </EntityTransactionList>
       ) : null}
     </EntityHistoryLayout>

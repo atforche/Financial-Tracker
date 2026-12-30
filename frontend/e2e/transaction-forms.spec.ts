@@ -1,10 +1,11 @@
 import {
   AccountTypeModel,
   CreateTransactionModelCreateAccountTransactionModelType,
+  RecurringChargeIntervalUnitModel,
   type components,
   type paths,
 } from "@/framework/data/api";
-import { type Page, expect, test } from "@playwright/test";
+import { type Locator, type Page, expect, test } from "@playwright/test";
 import {
   administratorSubject,
   createTestApiClient,
@@ -72,6 +73,21 @@ const getAccountingPeriod = async function (
 };
 
 /**
+ * Lists every charge that is due on an account's page, because the ones more than a week away start out hidden.
+ */
+const showAllDue = async function (page: Page): Promise<void> {
+  const heading = page.getByText(/^Due (?:this|in) /u);
+  await expect(heading).toBeVisible();
+  const showAll = heading
+    .locator("..")
+    .getByRole("button", { name: /^Show all/u });
+  if (await showAll.isVisible()) {
+    await showAll.click();
+    await expect(showAll).toBeHidden();
+  }
+};
+
+/**
  * Gets the first day of the accounting period.
  */
 const getFirstDate = function (
@@ -96,9 +112,10 @@ const createSpending = async function (
   >,
   fund: Schemas["FundModel"],
   amount: number,
+  day = 1,
 ): Promise<{ readonly id: string; readonly date: string }> {
   const period = await getAccountingPeriod(setupApi);
-  const date = getFirstDate(period);
+  const date = `${getFirstDate(period).slice(0, 8)}${String(day).padStart(2, "0")}`;
   const { id } = unwrap(
     await setupApi.POST("/transactions", {
       body: {
@@ -674,42 +691,278 @@ test("adding a transaction from an account's page moves money from that account"
   await expect(from).toHaveValue(checking.name);
 });
 
-test("entering a usual payment starts from last time's details", async ({
+test("a recurring charge is entered from the account's page, or skipped when it didn't happen", async ({
   page,
 }) => {
-  const { checking, dining, groceries, market, suffix } = await getTestData();
-  const location = `Power ${suffix}`;
-  const { id, date } = await createSpending(
-    checking,
-    { location: { newLocationName: location } },
-    dining,
-    62,
-  );
-  const url = `/transactions/workspace/create?repeatTransactionId=${id}&repeatDate=${date}`;
-  const amount = page.getByRole("textbox", { name: "Amount", exact: true });
-  await openPage(page, `${url}&repeatAmount=true`);
-  await expect(amount).toHaveValue(/62\.00/u);
-  await expectFunds(page, [dining.name]);
-  await choose(page, "To", market);
-  await expectFunds(page, [groceries.name]);
+  const { checking, dining, suffix } = await getTestData();
+  const name = `Lessons ${suffix}`;
+  const [year = "", month = "", day = ""] = getFirstDate(
+    await getAccountingPeriod(setupApi),
+  ).split("-");
+  await openPage(page, "/recurring-charges/create");
+  await page.getByRole("combobox", { name: "To", exact: true }).fill(name);
+  await page.getByRole("option", { name }).click();
+  await enterAmount(page, "Amount", "62");
+  await choose(page, "Unit", "Weeks");
+  await page
+    .getByRole("group", { name: "Next Date" })
+    .getByRole("spinbutton", { name: "Month" })
+    .click();
+  await page.keyboard.type(`${month}${day}${year}`);
+  await choose(page, "From", checking.name);
+  await choose(page, "Fund", dining.name);
+  await page.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(page).toHaveURL(/\/recurring-charges$/u);
+  await expect(page.getByRole("link", { name })).toContainText("Weekly");
 
-  // An amount that changes is left for the user, with last time's for reference
-  await openPage(page, `${url}&repeatAmount=false`);
-  await expect(page.getByText(/^Last time: .*62\.00/u)).toBeVisible();
-  await expect(amount).not.toHaveValue(/62/u);
+  // Every week of the month is due until it is entered or skipped
+  const accountUrl = `/accounts/workspace/${checking.id}`;
+  await openPage(page, accountUrl);
+  await showAllDue(page);
+  const due = page.getByRole("link", {
+    name: new RegExp(`${name}.*62\\.00`, "u"),
+  });
+  const skips = page.getByRole("button", { name: `Skip ${name}` });
+  await expect(skips.first()).toBeVisible();
+  const dueCount = await skips.count();
+  expect(dueCount).toBeGreaterThanOrEqual(4);
+  await skips.nth(1).click();
+  await expect(skips).toHaveCount(dueCount - 1);
+
+  await due.first().click();
+  await expect(
+    page.getByRole("combobox", { name: "Recurring Charge" }),
+  ).toHaveValue(/^Due .*62\.00$/u);
   await expectFunds(page, [dining.name]);
-  await enterAmount(page, "Amount", "70");
   expect(await save(page, "Create")).toMatchObject({
-    transactionType: "Spending",
-    amount: 70,
-    date,
+    amount: 62,
     source: { account: { account: { id: checking.id }, isPosted: false } },
     destinations: [
       {
-        location: { name: location },
-        fundAssignments: [{ fund: { id: dining.id }, amount: 70 }],
+        location: { name },
+        fundAssignments: [{ fund: { id: dining.id }, amount: 62 }],
       },
     ],
+  });
+  await openPage(page, accountUrl);
+  await showAllDue(page);
+  await expect(skips).toHaveCount(dueCount - 2);
+
+  await openPage(page, "/recurring-charges");
+  await page.getByRole("link", { name }).click();
+  await expect(page.getByRole("heading", { name: "Payments" })).toBeVisible();
+  const skipped = page.getByRole("button", { name: /^Undo skipping/u });
+  await expect(skipped).toHaveCount(1);
+  await skipped.press("Delete");
+  await expect(skipped).toHaveCount(0);
+  await expect(skips).toHaveCount(dueCount - 1);
+});
+
+test("a recurring charge that is split fills in every part of the payment", async ({
+  page,
+}) => {
+  const { checking, brokerage, groceries, dining, cafe } = await getTestData();
+  await openPage(page, "/recurring-charges/create");
+  await choose(page, "From", checking.name);
+  await page
+    .getByRole("group", { name: "Next Date" })
+    .getByRole("spinbutton", { name: "Month" })
+    .click();
+  const [year = "", month = "", day = ""] = getFirstDate(
+    await getAccountingPeriod(setupApi),
+  ).split("-");
+  await page.keyboard.type(`${month}${day}${year}`);
+  await choose(page, "To", brokerage.name);
+  await enterAmount(page, "Amount", "270");
+  await choose(page, "Fund", dining.name);
+  const create = page.getByRole("button", { name: "Create", exact: true });
+  await expect(create).toBeEnabled();
+  await page.getByRole("button", { name: "Add another destination" }).click();
+  await expect(create).toBeDisabled();
+  await choose(page, "To", cafe, 1);
+  await enterAmount(page, "Amount", "90", 1);
+  await choose(page, "Fund", groceries.name, 1);
+  await create.click();
+  await expect(page).toHaveURL(/\/recurring-charges$/u);
+
+  const name = `${brokerage.name} and ${cafe}`;
+
+  // The fund's goal only counts the part that the fund pays
+  const { id: periodId } = await getAccountingPeriod(setupApi);
+  await openPage(
+    page,
+    `/accounting-periods/workspace/${periodId}/funds/${groceries.id}`,
+  );
+  const getFigure = (label: string): Locator =>
+    page.getByText(label).locator("..");
+  await expect(getFigure("Monthly average")).toContainText("90.00");
+  await expect(getFigure("Still due this period")).toContainText("90.00");
+  await page.getByRole("button", { name: "Edit fund goal" }).click();
+  await expect(
+    page.getByText(/^Recurring charges: .*90\.00 per month$/u),
+  ).toBeVisible();
+
+  // The account's page counts all of it, and lists it to be entered
+  await openPage(
+    page,
+    `/accounting-periods/workspace/${periodId}/accounts/${checking.id}`,
+  );
+  await expect(
+    page.getByRole("link", { name }).filter({ hasText: "Monthly" }),
+  ).toContainText("360.00");
+  await showAllDue(page);
+  await expect(
+    page.getByRole("button", { name: `Skip ${name}` }).first(),
+  ).toBeVisible();
+  await openPage(page, "/recurring-charges");
+  await page.getByRole("link", { name }).click();
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+  await page
+    .getByRole("link", { name: new RegExp(`${name}.*360\\.00`, "u") })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("combobox", { name: "Recurring Charge" }),
+  ).toHaveValue(/^Due .*360\.00$/u);
+  await expectFunds(page, [dining.name, groceries.name]);
+  expect(await save(page, "Create")).toMatchObject({
+    amount: 360,
+    recurringCharge: { date: `${year}-${month}-${day}` },
+    destinations: [
+      { account: { account: { id: brokerage.id } }, amount: 270 },
+      { location: { name: cafe }, amount: 90 },
+    ],
+  });
+});
+
+test("spending pays the recurring charge that is due, unless the user says that it doesn't", async ({
+  page,
+}) => {
+  const { checking, dining, suffix } = await getTestData();
+  const name = `Power ${suffix}`;
+  const period = await getAccountingPeriod(setupApi);
+  const today = new Date();
+  // What the form starts with
+  const date =
+    period.year === today.getFullYear() && period.month === today.getMonth() + 1
+      ? `${getFirstDate(period).slice(0, 8)}${String(today.getDate()).padStart(2, "0")}`
+      : getFirstDate(period);
+  const { response } = await setupApi.POST("/recurring-charges", {
+    body: {
+      accountId: checking.id,
+      destinations: [
+        {
+          location: { newLocationName: name },
+          fundId: dining.id,
+          amount: 80,
+        },
+      ],
+      intervalCount: 1,
+      intervalUnit: RecurringChargeIntervalUnitModel.Month,
+      nextDate: date,
+      transactionIds: [],
+    },
+  });
+  expect(response.status).toBe(204);
+  const id =
+    unwrap(await setupApi.GET("/recurring-charges")).find(
+      ({ destinations }) => destinations[0]?.name === name,
+    )?.id ?? "";
+  await openPage(page, "/transactions/workspace/create");
+  await choose(page, "From", checking.name);
+  await choose(page, "To", name);
+  const field = page.getByRole("combobox", { name: "Recurring Charge" });
+  await expect(field).toHaveValue("Not a recurring charge");
+  await enterAmount(page, "Amount", "85");
+  await expect(field).toHaveValue(/^Due /u);
+  // The location has no past spending to suggest a fund from
+  await choose(page, "Fund Assignment", dining.name);
+  expect(await save(page, "Create")).toMatchObject({
+    recurringCharge: { recurringChargeId: id, date },
+  });
+
+  // It expects the latest amount from now on, and is due again once the transaction doesn't pay it
+  const getCharge = async (): Promise<Schemas["RecurringChargeDetailModel"]> =>
+    unwrap(
+      await setupApi.GET("/recurring-charges/{recurringChargeId}", {
+        params: { path: { recurringChargeId: id }, query: { through: date } },
+      }),
+    );
+  expect(await getCharge()).toMatchObject({ amount: 85, outstandingDates: [] });
+  await openEdit(page);
+  await choose(page, "Recurring Charge", "Not a recurring charge");
+  expect(await save(page, "Update")).toMatchObject({ recurringCharge: null });
+  expect(await getCharge()).toMatchObject({ outstandingDates: [date] });
+});
+
+test("spending that looks recurring can be set up from its own page", async ({
+  page,
+}) => {
+  const { checking, dining, suffix } = await getTestData();
+  const name = `Class ${suffix}`;
+  const pay = async (day: number): ReturnType<typeof createSpending> =>
+    createSpending(
+      checking,
+      { location: { newLocationName: name } },
+      dining,
+      24,
+      day,
+    );
+  await pay(1);
+  await pay(8);
+  await pay(15);
+  const { id: latestId, date } = await pay(22);
+  await openPage(page, `/transactions/workspace/${latestId}`);
+  const prompt = page.getByRole("heading", { name: "This looks recurring" });
+  await expect(prompt).toBeVisible();
+  await expect(page.getByText(/^Weekly · /u)).toBeVisible();
+  await page.getByRole("button", { name: `Set up ${name}` }).click();
+  await expect(prompt).toBeHidden();
+  await expect(
+    page.getByText("Recurring Charge", { exact: true }),
+  ).toBeVisible();
+  expect(await getTransaction(latestId)).toMatchObject({
+    recurringCharge: { date },
+  });
+});
+
+test("a single payment can be made recurring from its menu", async ({
+  page,
+}) => {
+  const { checking, dining, suffix } = await getTestData();
+  const name = `Membership ${suffix}`;
+  const { id, date } = await createSpending(
+    checking,
+    { location: { newLocationName: name } },
+    dining,
+    139,
+  );
+  await openPage(page, `/transactions/workspace/${id}`);
+  await openActions(page);
+  await page.getByRole("menuitem", { name: "Make Recurring" }).click();
+  await expect(
+    page.getByRole("combobox", { name: "To", exact: true }),
+  ).toHaveValue(name);
+  await choose(page, "Unit", "Years");
+  await page.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(page).toHaveURL(
+    (url) => url.pathname === `/transactions/workspace/${id}`,
+  );
+  await expect(
+    page.getByText("Recurring Charge", { exact: true }),
+  ).toBeVisible();
+
+  // The next date followed the change from months to years
+  const charge = unwrap(await setupApi.GET("/recurring-charges")).find(
+    ({ destinations }) => destinations[0]?.name === name,
+  );
+  expect(charge).toMatchObject({
+    amount: 139,
+    accountId: checking.id,
+    destinations: [{ fundId: dining.id }],
+    intervalCount: 12,
+    nextDate: `${Number(date.slice(0, 4)) + 1}${date.slice(4)}`,
+    lastPayment: { transactionId: id },
   });
 });
 

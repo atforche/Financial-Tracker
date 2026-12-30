@@ -29,6 +29,7 @@ import {
   applyLastTime,
   describeLastTime,
 } from "@/transactions/workspace/account/lastTimeHelpers";
+import { isSameLink, toLink } from "@/recurring-charges/helpers";
 import AccountTransactionDestinationFrame from "@/transactions/workspace/account/AccountTransactionDestinationFrame";
 import AccountTransactionSourceFrame from "@/transactions/workspace/account/AccountTransactionSourceFrame";
 import type { AccountWithBalance } from "@/accounts/types";
@@ -40,10 +41,12 @@ import type { FundGoalWithProgress } from "@/fund-goals/types";
 import type { FundWithBalance } from "@/funds/types";
 import IncomeItemSection from "@/transactions/workspace/account/IncomeItemSection";
 import LastTimeOffer from "@/transactions/workspace/account/LastTimeOffer";
+import RecurringChargeEntryField from "@/recurring-charges/RecurringChargeEntryField";
 import SegmentedControl from "@/framework/view/SegmentedControl";
 import type { TransactionEditorFormProps } from "@/transactions/workspace/useTransactionEditor";
 import TransactionForm from "@/transactions/workspace/TransactionForm";
 import TransactionSourceDestinationLayout from "@/transactions/workspace/TransactionSourceDestinationLayout";
+import dayjs from "dayjs";
 import { formatCurrency } from "@/framework/currencyHelpers";
 import { getTransactionTypeLabel } from "@/transactions/transactionTypeLabels";
 import useFundBalancesOnDate from "@/funds/useFundBalancesOnDate";
@@ -70,11 +73,6 @@ type AccountTransactionFormProps<RequestPayload> =
      * The last transaction at the chosen location, when it is worth offering to repeat.
      */
     readonly lastTime?: AccountTransaction | null;
-
-    /**
-     * The transaction that the form was filled in from, when its amount was left for the user to enter.
-     */
-    readonly repeatedWithoutAmount?: AccountTransaction | null;
   };
 
 const noFundAssignments: readonly FundAssignmentDraft[] = [];
@@ -93,7 +91,6 @@ const AccountTransactionForm = function <RequestPayload>({
   resolved,
   replacedFundAssignments = noFundAssignments,
   lastTime = null,
-  repeatedWithoutAmount = null,
   preview,
   isPreviewStale,
   ...formProps
@@ -152,11 +149,17 @@ const AccountTransactionForm = function <RequestPayload>({
     changeDraft((current) => changeDestination(current, index, changes));
   };
 
+  // For reference when the amount is different every time
+  const paidCharge = resolved.payableCharges.find((occurrence) =>
+    isSameLink(toLink(occurrence), resolved.recurringCharge),
+  )?.recurringCharge;
+  const lastPayment =
+    paidCharge?.amount === null ? (paidCharge.lastPayment ?? null) : null;
   const lastTimeOffer =
     lastTime === null ? (
-      repeatedWithoutAmount === null ? null : (
+      lastPayment === null ? null : (
         <LastTimeOffer
-          description={describeLastTime(draft, repeatedWithoutAmount)}
+          description={`Last time: ${dayjs(lastPayment.date).format("MMM D, YYYY")}, ${formatCurrency(lastPayment.amount)}`}
           onUse={null}
         />
       )
@@ -320,6 +323,15 @@ const AccountTransactionForm = function <RequestPayload>({
           autoFocus={controls.autoFocus}
         >
           {isFromLocation ? null : lastTimeOffer}
+          {index === resolved.recurringChargeIndex ? (
+            <RecurringChargeEntryField
+              payableCharges={resolved.payableCharges}
+              value={resolved.recurringCharge}
+              setValue={(recurringCharge): void => {
+                updateDraft({ recurringCharge });
+              }}
+            />
+          ) : null}
         </AccountTransactionDestinationFrame>
       )}
     />

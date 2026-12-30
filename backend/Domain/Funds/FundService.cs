@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Domain.AccountingPeriods;
 using Domain.FundGoals;
+using Domain.RecurringCharges;
 using Domain.Transactions;
 using Domain.Validation;
 
@@ -14,6 +15,7 @@ public class FundService(
     IAccountingPeriodRepository accountingPeriodRepository,
     IFundGoalRepository fundGoalRepository,
     ITransactionRepository transactionRepository,
+    IRecurringChargeRepository recurringChargeRepository,
     AccountingPeriodBalanceService accountingPeriodBalanceService,
     FundGoalService fundGoalService)
 {
@@ -345,6 +347,10 @@ public class FundService(
         if (transactionRepository.DoAnyTransactionsExistForFund(fund.Id))
         {
             exceptions = exceptions.Append(new ValidationError(ValidationErrorPath.Empty, "Cannot delete a Fund that has Transactions."));
+        }
+        if (recurringChargeRepository.DoAnyExistForFund(fund.Id))
+        {
+            exceptions = exceptions.Append(new ValidationError(ValidationErrorPath.Empty, "Cannot delete a Fund that has Recurring Charges."));
         }
         return !exceptions.Any();
     }

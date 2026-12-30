@@ -29,4 +29,9 @@ public sealed class AccountTransactionModel : TransactionModel
     /// ID of the Expected Income Source this income was planned as, or null when it is unplanned or not income
     /// </summary>
     public required Guid? ExpectedIncomeSourceId { get; init; }
+
+    /// <summary>
+    /// The recurring charge that this spending pays, or null when it doesn't pay any
+    /// </summary>
+    public required RecurringChargeLinkModel? RecurringCharge { get; init; }
 }

@@ -28,12 +28,23 @@ import {
   toLocationDraft,
   toLocationInput,
 } from "@/locations/types";
+import type {
+  RecurringChargeLink,
+  RecurringChargeOccurrence,
+} from "@/recurring-charges/types";
 import {
   compareCurrencyAmounts,
   getCurrencyDifference,
   getCurrencyTotal,
 } from "@/framework/currencyHelpers";
 import dayjs, { type Dayjs } from "dayjs";
+import {
+  findPaidOccurrence,
+  getPartyId,
+  getPayableOccurrences,
+  isSameLink,
+  toLink,
+} from "@/recurring-charges/helpers";
 import {
   getUnassignedFund,
   hasIncompleteFundAssignments,
@@ -101,6 +112,11 @@ interface AccountTransactionDraft {
   readonly expectedIncomeSourceId: string | null | undefined;
 
   /**
+   * The user's choice of recurring charge to pay, null for none, or undefined to find one that is due.
+   */
+  readonly recurringCharge: RecurringChargeLink | null | undefined;
+
+  /**
    * The breakdown of a paycheck, or null when the income is just an amount.
    */
   readonly payDetails: PayDetailsDraft | null;
@@ -134,6 +150,21 @@ interface ResolvedAccountTransaction {
   readonly expectedIncomeSourceId: string | null;
 
   /**
+   * The date of a recurring charge that this spending pays, if any.
+   */
+  readonly recurringCharge: RecurringChargeLink | null;
+
+  /**
+   * The dates of recurring charges that this spending could pay.
+   */
+  readonly payableCharges: readonly RecurringChargeOccurrence[];
+
+  /**
+   * Which destination's location the recurring charges belong to, or null when there are none to choose from.
+   */
+  readonly recurringChargeIndex: number | null;
+
+  /**
    * Whether the only destination takes the net amount of the pay details instead of an entered amount.
    */
   readonly isAmountFromPayDetails: boolean;
@@ -163,6 +194,7 @@ const createEmptyAccountTransaction = function (): AccountTransactionDraft {
     destinations: [createEmptyDestination()],
     incomingMoney: null,
     expectedIncomeSourceId: undefined,
+    recurringCharge: undefined,
     payDetails: null,
   };
 };
@@ -218,6 +250,7 @@ const createAccountTransactionDraft = function (
     expectedIncomeSourceId: isIncome
       ? accountTransaction.expectedIncomeSourceId
       : undefined,
+    recurringCharge: accountTransaction.recurringCharge ?? null,
     payDetails:
       accountTransaction.incomeLines.length > 0
         ? {
@@ -495,6 +528,90 @@ const resolveSpendingFundAssignments = function (
 };
 
 /**
+ * A recurring charge that a saved transaction pays, and the accounts and locations that the transaction goes to.
+ */
+interface SavedRecurringPayment {
+  readonly occurrence: RecurringChargeOccurrence;
+  readonly partyIds: readonly string[];
+}
+
+/**
+ * Works out which date of a recurring charge spending pays, and which others the user could choose.
+ */
+const resolveRecurringCharge = function (
+  { recurringCharge: choice }: AccountTransactionDraft,
+  destinations: readonly AccountTransactionDestinationDraft[],
+  outstandingCharges: readonly RecurringChargeOccurrence[],
+  savedPayment: SavedRecurringPayment | null,
+  paidDate: Dayjs,
+): Pick<
+  ResolvedAccountTransaction,
+  "recurringCharge" | "payableCharges" | "recurringChargeIndex"
+> {
+  const paidAmounts = new Map(
+    destinations.map(({ account, location, amount }) => [
+      account?.accountId ?? location?.id ?? "",
+      amount,
+    ]),
+  );
+  const partyIds = destinations.map(
+    ({ account, location }) => account?.accountId ?? location?.id ?? "",
+  );
+  // Matches when the server lets a saved transaction keep its date, which isn't outstanding
+  const canKeepSaved =
+    savedPayment !== null &&
+    (savedPayment.occurrence.recurringCharge.destinations.every((destination) =>
+      partyIds.includes(getPartyId(destination)),
+    ) ||
+      new Set(partyIds).symmetricDifference(new Set(savedPayment.partyIds))
+        .size === 0);
+  const payableCharges = [
+    ...(canKeepSaved ? [savedPayment.occurrence] : []),
+    ...getPayableOccurrences(
+      outstandingCharges,
+      partyIds,
+      paidDate,
+      choice ?? null,
+    ),
+  ].sort((left, right) => left.date.localeCompare(right.date));
+  const getIndex = (link: RecurringChargeLink): number => {
+    const occurrence = payableCharges.find((candidate) =>
+      isSameLink(toLink(candidate), link),
+    );
+    if (occurrence === undefined) {
+      return -1;
+    }
+    const chargePartyIds =
+      occurrence.recurringCharge.destinations.map(getPartyId);
+    return Math.max(
+      partyIds.findIndex((id) => chargePartyIds.includes(id)),
+      0,
+    );
+  };
+  const isChoiceKept =
+    choice === null || (choice !== undefined && getIndex(choice) >= 0);
+  const found = isChoiceKept
+    ? null
+    : findPaidOccurrence(payableCharges, paidAmounts, paidDate);
+  const recurringCharge = isChoiceKept
+    ? choice
+    : found === null
+      ? null
+      : toLink(found);
+  const index =
+    recurringCharge !== null
+      ? getIndex(recurringCharge)
+      : payableCharges[0] === undefined
+        ? -1
+        : getIndex(toLink(payableCharges[0]));
+  return {
+    recurringCharge,
+    payableCharges,
+    recurringChargeIndex: index < 0 ? null : index,
+  };
+};
+
+/**
  * Works out an account transaction's type and derived values from what the user entered.
  */
 const resolveAccountTransaction = function (
@@ -505,6 +622,9 @@ const resolveAccountTransaction = function (
     funds,
     fundSuggestions = [],
     accountingPeriod = null,
+    outstandingCharges = [],
+    savedPayment = null,
+    paidDate = null,
   }: {
     readonly expectedIncomeSources: readonly ExpectedIncomeSource[];
 
@@ -523,6 +643,21 @@ const resolveAccountTransaction = function (
      * The period being entered, which suggested funds must already exist in.
      */
     readonly accountingPeriod?: AccountingPeriod | null;
+
+    /**
+     * The dates of recurring charges that aren't entered yet.
+     */
+    readonly outstandingCharges?: readonly RecurringChargeOccurrence[];
+
+    /**
+     * What the transaction being changed already pays, if that is a recurring charge.
+     */
+    readonly savedPayment?: SavedRecurringPayment | null;
+
+    /**
+     * The transaction's date, which recurring charges due around then are found for.
+     */
+    readonly paidDate?: Dayjs | null;
   },
 ): ResolvedAccountTransaction {
   const { source, payDetails } = draft;
@@ -601,6 +736,19 @@ const resolveAccountTransaction = function (
     expectedIncomeSourceId,
     isAmountFromPayDetails,
     destinations,
+    ...(type === TransactionType.Spending && paidDate !== null
+      ? resolveRecurringCharge(
+          draft,
+          destinations,
+          outstandingCharges,
+          savedPayment,
+          paidDate,
+        )
+      : {
+          recurringCharge: null,
+          payableCharges: [],
+          recurringChargeIndex: null,
+        }),
     total: getCurrencyTotal(destinations.map(({ amount }) => amount)),
   };
 };
@@ -689,6 +837,7 @@ const buildRequestFields = function (
     destinations,
     incomingMoney,
     expectedIncomeSourceId,
+    recurringCharge,
     total,
   }: ResolvedAccountTransaction,
   date: Dayjs | null,
@@ -745,6 +894,7 @@ const buildRequestFields = function (
       incomeDeductions:
         incomePayDetails?.incomeDeductions.map(toItemRequest) ?? [],
       expectedIncomeSourceId: isIncome ? expectedIncomeSourceId : null,
+      recurringCharge,
     },
   };
 };

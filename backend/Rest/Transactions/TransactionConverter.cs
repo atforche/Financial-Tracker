@@ -167,6 +167,9 @@ public sealed class TransactionConverter(
                 Amount = deduction.Amount,
             }).ToList(),
             ExpectedIncomeSourceId = accountTransaction.ExpectedIncomeSourceId?.Value,
+            RecurringCharge = accountTransaction is { RecurringChargeId: { } recurringChargeId, RecurringChargeDate: { } recurringChargeDate }
+                ? new RecurringChargeLinkModel { RecurringChargeId = recurringChargeId.Value, Date = recurringChargeDate }
+                : null,
         },
         FundTransaction fund => new FundTransactionModel
         {

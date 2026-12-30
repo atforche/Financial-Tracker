@@ -58,7 +58,7 @@ public sealed partial class LocationService(ILocationRepository locationReposito
     public bool TryDelete(Location location, out IEnumerable<ValidationError> errors)
     {
         errors = locationRepository.IsReferenced(location.Id)
-            ? [new ValidationError(new ValidationErrorPath(nameof(Location.Id)), "Locations used by Transactions cannot be deleted")]
+            ? [new ValidationError(new ValidationErrorPath(nameof(Location.Id)), "Locations used by Transactions or Recurring Charges cannot be deleted")]
             : [];
         if (errors.Any())
         {

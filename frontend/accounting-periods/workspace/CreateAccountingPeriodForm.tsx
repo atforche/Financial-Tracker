@@ -97,6 +97,7 @@ const CreateAccountingPeriodForm = function ({
         {nextPeriod === null ? (
           <>
             <IntegerEntryField
+              label="Year"
               value={year}
               setValue={setYear}
               errorMessage={state.yearErrors ?? null}

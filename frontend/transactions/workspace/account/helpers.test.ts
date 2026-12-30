@@ -24,6 +24,7 @@ import { AccountType } from "@/accounts/types";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import { BalanceEventTypeModel } from "@/framework/data/api";
 import type { Fund } from "@/funds/types";
+import createOccurrence from "@/recurring-charges/testOccurrence";
 import dayjs from "dayjs";
 
 /**
@@ -847,6 +848,7 @@ test.describe("create request", () => {
         incomeLines: [],
         incomeDeductions: [],
         expectedIncomeSourceId: null,
+        recurringCharge: null,
       },
     });
   });
@@ -875,6 +877,111 @@ test.describe("create request", () => {
     ]) {
       expect(buildRequest(unfinished)).toBeNull();
     }
+  });
+});
+
+test.describe("recurring charge", () => {
+  const spend = (
+    recurringCharge: AccountTransactionDraft["recurringCharge"],
+    location = market,
+    source = checking,
+  ): AccountTransactionDraft =>
+    createDraft(source, [createDestination(location, { amount: 20 })], {
+      recurringCharge,
+    });
+  const resolve = (
+    draft: AccountTransactionDraft,
+  ): ResolvedAccountTransaction =>
+    resolveAccountTransaction(draft, {
+      ...options,
+      outstandingCharges: [
+        createOccurrence({}, "2026-07-10"),
+        createOccurrence({}, "2026-08-10"),
+      ],
+      paidDate: dayjs("2026-07-11"),
+    });
+  const due = { recurringChargeId: "charge", date: "2026-07-10" };
+  const later = { recurringChargeId: "charge", date: "2026-08-10" };
+
+  test("is the one that is due unless the user chose another or none", () => {
+    expect(resolve(spend(undefined))).toMatchObject({
+      recurringCharge: due,
+      recurringChargeIndex: 0,
+    });
+    expect(resolve(spend(later)).recurringCharge).toEqual(later);
+    expect(resolve(spend(null))).toMatchObject({
+      recurringCharge: null,
+      recurringChargeIndex: 0,
+    });
+    const draft = spend(undefined);
+    expect(
+      buildCreateRequest(draft, resolve(draft), july, dayjs(), "")?.type,
+    ).toBe("Account");
+    expect(
+      buildCreateRequest(draft, resolve(draft), july, dayjs(), ""),
+    ).toMatchObject({ details: { recurringCharge: due } });
+  });
+
+  test("is dropped once the money goes elsewhere or isn't spending", () => {
+    expect(resolve(spend(due, cafe))).toMatchObject({
+      recurringCharge: null,
+      recurringChargeIndex: null,
+    });
+    expect(resolve(spend(due, checking, market)).recurringCharge).toBeNull();
+  });
+
+  test("a saved one stays available while the payment still covers it", () => {
+    const { recurringCharge } = createOccurrence();
+    const [atMarket] = recurringCharge.destinations;
+    const saved = { recurringChargeId: "charge", date: "2026-06-10" };
+    const split = [market, cafe].map((place) =>
+      createDestination(place, { amount: 20 }),
+    );
+    const resolveSaved = (
+      choice: typeof saved | null,
+      destinations: typeof split,
+      chargePlaces: readonly string[],
+    ): ResolvedAccountTransaction =>
+      resolveAccountTransaction(
+        createDraft(checking, destinations, { recurringCharge: choice }),
+        {
+          ...options,
+          savedPayment: {
+            occurrence: createOccurrence(
+              {
+                destinations: chargePlaces.flatMap((locationId) =>
+                  atMarket === undefined ? [] : [{ ...atMarket, locationId }],
+                ),
+              },
+              saved.date,
+            ),
+            partyIds: ["market", "cafe"],
+          },
+          paidDate: dayjs("2026-06-10"),
+        },
+      );
+
+    // Choosing none leaves it to be chosen again
+    expect(resolveSaved(null, split, ["market", "cafe"])).toMatchObject({
+      recurringCharge: null,
+      payableCharges: [{ date: saved.date }],
+      recurringChargeIndex: 0,
+    });
+    // Only the part that the charge doesn't cover can go
+    const marketOnly = split.slice(0, 1);
+    expect(resolveSaved(saved, marketOnly, ["market"])).toMatchObject({
+      recurringCharge: saved,
+    });
+    expect(resolveSaved(saved, marketOnly, ["market", "cafe"])).toMatchObject({
+      recurringCharge: null,
+      payableCharges: [],
+      recurringChargeIndex: null,
+    });
+    // The charge goes elsewhere now, but the payment hasn't changed
+    expect(resolveSaved(saved, split, ["elsewhere"])).toMatchObject({
+      recurringCharge: saved,
+      recurringChargeIndex: 0,
+    });
   });
 });
 
@@ -932,6 +1039,7 @@ test("saving a transaction without changing it keeps everything", () => {
     incomeLines: [{ description: "Salary", amount: 100 }],
     incomeDeductions: [{ description: "Tax", amount: 10 }],
     expectedIncomeSourceId: "deleted-source",
+    recurringCharge: null,
   };
   const draft = createAccountTransactionDraft(income);
 
@@ -965,6 +1073,7 @@ test("saving a transaction without changing it keeps everything", () => {
       incomeLines: [{ description: "Salary", amount: 100 }],
       incomeDeductions: [{ description: "Tax", amount: 10 }],
       expectedIncomeSourceId: "deleted-source",
+      recurringCharge: null,
     },
   });
 });
