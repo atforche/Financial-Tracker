@@ -341,6 +341,9 @@ Keep changes focused and run the relevant `ft` checks before submitting a pull
 request. Backend schema changes should include a migration and verification of
 the generated API contract when applicable.
 
+The coding standards for every app and package are in [AGENTS.md](AGENTS.md),
+with rules for each app and package in its own `AGENTS.md`.
+
 ## License
 
 No license file is currently included in this repository.
