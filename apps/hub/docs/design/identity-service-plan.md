@@ -97,7 +97,7 @@ Done, with the step 2 work it waited for:
   match any app. Jobs per app can come when the hub has a frontend and images.
 - Users, grants, invitations, and the audit log are in `Domain` and `Data`, with one migration that also creates
   OpenIddict's tables. Each configured app is registered as a client at startup.
-- Packages: the Microsoft 10.0 family moved to 10.0.15 for every app, because OpenIddict 7.10.1 needs it, and
+- Packages: the Microsoft 10.0 family moved to 10.0.16 for every app (OpenIddict 7.10.1 needs at least 10.0.15, and 10.0.16 fixes CVE-2026-128145), and
   `Microsoft.OpenApi` to 2.13.1 to match. Central transitive pinning holds `Microsoft.Bcl.Cryptography` at 10.0.16.
 
 Planned:
