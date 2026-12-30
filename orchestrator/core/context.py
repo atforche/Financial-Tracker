@@ -19,3 +19,14 @@ class Context:
     @property
     def root(self) -> Path:
         return self.paths.root
+
+    def backend_apps(self) -> list[Context]:
+        """Return a context for each app that has a backend, sharing this runner."""
+
+        from .apps import APPS
+
+        return [
+            Context(RepoPaths(self.root, app.name), self.runner)
+            for app in APPS
+            if app.backend
+        ]

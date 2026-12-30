@@ -58,16 +58,18 @@ def python_workflow(context: Context, _args: Namespace) -> int:
 
 
 def backend(context: Context, _args: Namespace) -> int:
-    return _run(
-        context,
-        [
-            deps_check.check_dotnet,
-            backend_restore.run,
-            backend_format.run,
-            backend_build.run,
-            backend_coverage.run,
-        ],
-    )
+    deps_check.check_dotnet(context, Namespace())
+    for app_context in context.backend_apps():
+        _run(
+            app_context,
+            [
+                backend_restore.run,
+                backend_format.run,
+                backend_build.run,
+                backend_coverage.run,
+            ],
+        )
+    return 0
 
 
 def frontend(context: Context, _args: Namespace) -> int:
@@ -89,7 +91,9 @@ def api_contract(context: Context, _args: Namespace) -> int:
 
 
 def dependencies(context: Context, _args: Namespace) -> int:
-    return _run(context, [backend_restore.run, security_dependencies.run])
+    for app_context in context.backend_apps():
+        backend_restore.run(app_context, Namespace())
+    return security_dependencies.run(context, Namespace())
 
 
 def container_images(context: Context, _args: Namespace) -> int:

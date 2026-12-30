@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Allow the Data and Tests projects to construct and change entities -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Data" />
+    <InternalsVisibleTo Include="Tests" />
+  </ItemGroup>
+</Project>

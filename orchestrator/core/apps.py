@@ -16,4 +16,12 @@ class App:
     debug: bool = True
 
 
-APPS: tuple[App, ...] = (App("finance", "Build, test, and run the Financial Tracker"),)
+APPS: tuple[App, ...] = (
+    App("finance", "Build, test, and run the Financial Tracker"),
+    App(
+        "hub",
+        "Build and test the hub's identity service",
+        frontend=False,
+        debug=False,
+    ),
+)

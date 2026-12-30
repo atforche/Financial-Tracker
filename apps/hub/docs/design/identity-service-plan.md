@@ -55,7 +55,7 @@ A throwaway OpenIddict 7.10.1 server and API, outside the repository, answered t
 - **Key files work.** Signing and encryption keys created as PEM files on first start and loaded with
   `AddSigningKey` and `AddEncryptionKey` survive restarts.
 - **Packages.** OpenIddict 7.10.1 pulls in `Microsoft.Bcl.Cryptography` 10.0.2, which has a high-severity advisory.
-  The hub pins 10.0.13 or later centrally, and `SQLitePCLRaw.bundle_e_sqlite3` as finance does.
+  The hub pins 10.0.16, the first patched version, centrally, and `SQLitePCLRaw.bundle_e_sqlite3` as finance does.
 
 Still open: **Google sign-in**, through OpenIddict's client or ASP.NET Core's handler. It needs real Google
 credentials, so step 4 decides it.
@@ -89,6 +89,18 @@ comes before any hub code.
 Finance's builds, tests, releases, and deployments must work exactly as before at the end of this step.
 
 ### 3. Projects and data model
+
+Done, with the step 2 work it waited for:
+
+- The hub is in the app list, with backend commands only (`forche hub backend ...`).
+- One backend CI job, and the NuGet vulnerability scan, cover every app with a backend, and the backend path filters
+  match any app. Jobs per app can come when the hub has a frontend and images.
+- Users, grants, invitations, and the audit log are in `Domain` and `Data`, with one migration that also creates
+  OpenIddict's tables. Each configured app is registered as a client at startup.
+- Packages: the Microsoft 10.0 family moved to 10.0.15 for every app, because OpenIddict 7.10.1 needs it, and
+  `Microsoft.OpenApi` to 2.13.1 to match. Central transitive pinning holds `Microsoft.Bcl.Cryptography` at 10.0.16.
+
+Planned:
 
 - **Projects.** `apps/hub/backend` mirrors finance: `Domain`, `Data`, `Models`, `Rest`, `Migrator`, and `Tests`, in
   one solution, using the root props.
