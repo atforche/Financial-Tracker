@@ -78,8 +78,10 @@ Every client, including the launcher, uses the authorization code flow with PKCE
 
 1. Someone opens an app without a session. Auth.js redirects to `auth.<domain>/connect/authorize`, asking for
    `openid profile email offline_access` and the app's own scope (for example `finance`).
-2. Without a hub session, the identity service sends them to Google. On return it applies the rules above. If they
-   pass, it sets its own session cookie, so later sign-ins to other apps skip Google.
+2. Without a hub session, the identity service sends them to Google, through ASP.NET Core's OpenID Connect handler,
+   which reads Google's identity token, including `email_verified`. On return it applies the rules above. If they
+   pass, it sets its own session cookie, so later sign-ins to other apps skip Google. If not, it shows its own
+   refused page.
 3. The identity service checks that the user is active and holds a grant for the app the client belongs to. If
    not, it returns an `access_denied` error and the app shows its access-denied page. It asks for no consent, because
    every client is part of the suite.
@@ -160,8 +162,9 @@ refresh and consent code.
 - The identity service has a development mode in which the sign-in page offers the development identities instead
   of Google: Administrator, Standard user, and Read-only user. It still issues real tokens for them, so apps run the
   same code as in production.
-- The development identities are created on first start with grants for every app. Their names and roles come from
-  the same environment variables that finance uses now.
+- The development identities are fixed (`local-developer`, `local-standard`, `local-read-only`, the subjects finance
+  uses now) and created on first start. The administrator and standard user get each app's first role, and the
+  read-only user gets `read-only` where an app has it, and no grant where it does not.
 - The local container stack runs the identity service beside each app, and the native debug commands gain a hub
   backend.
 - Browser tests sign in through the development page, so they cover the real sign-in flow.

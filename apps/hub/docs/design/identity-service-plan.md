@@ -57,8 +57,7 @@ A throwaway OpenIddict 7.10.1 server and API, outside the repository, answered t
 - **Packages.** OpenIddict 7.10.1 pulls in `Microsoft.Bcl.Cryptography` 10.0.2, which has a high-severity advisory.
   The hub pins 10.0.16, the first patched version, centrally, and `SQLitePCLRaw.bundle_e_sqlite3` as finance does.
 
-Still open: **Google sign-in**, through OpenIddict's client or ASP.NET Core's handler. It needs real Google
-credentials, so step 4 decides it.
+Google sign-in was decided in step 4: ASP.NET Core's OpenID Connect handler, pointed at Google.
 
 ### 2. Tooling for a second app
 
@@ -112,6 +111,14 @@ Planned:
   OpenID Connect client for each app.
 
 ### 4. Sign-in and tokens
+
+Done. Tests sign in through the development page as a client would, and cover tokens, refresh, a missing grant,
+removed access, disabled users, the 7-day limit, refresh token reuse, and signing out of every app. The service reads
+`AUTH_MODE`, `HUB_ISSUER`, `KEYS_DIRECTORY`, and, with Google, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; the suite
+plan's deployment step adds them to the environment profiles. Signing in with a real Google account is checked by hand once a
+Google client exists for the hub.
+
+Planned:
 
 - **Session.** A cookie for `auth.<domain>` keeps a user signed in to the suite.
 - **Google sign-in**, with the method chosen in step 1, applying the rules carried over from finance.
