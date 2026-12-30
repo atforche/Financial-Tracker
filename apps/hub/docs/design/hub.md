@@ -136,7 +136,9 @@ taken, and limits what a stolen one is worth:
   output.
 - **Refresh tokens rotate, and reuse is caught.** Each refresh issues a new refresh token. If an old one is used
   again, which means a copy exists, the identity service revokes every token from that sign-in, signing the user out
-  of that session. OpenIddict does this itself since 7.10, revoking the authorization that a replayed token belongs to.
+  of that session. OpenIddict does this itself, revoking the authorization that a replayed token belongs to. It allows reuse
+  within a short leeway by default, so that two requests refreshing at the same moment do not sign the user out. The
+  leeway is kept, set to a few seconds.
 - **Sessions end 7 days after sign-in**, and signing out revokes the refresh tokens, so a copied session cookie stops
   working within 10 minutes.
 - **Tokens bound to their holder** (DPoP) would make a stolen token useless on its own. Every holder here is one of

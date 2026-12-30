@@ -34,35 +34,36 @@ Checked against the OpenIddict documentation and release notes on 2026-12-30:
 - **Google.** OpenIddict's client includes a Google web provider. ASP.NET Core's own Google handler is the other
   choice.
 
-Not answered by the documentation, so step 1 tests them:
-
-- Whether apps can validate tokens with Microsoft's JWT bearer handler, which the design assumes. The documentation
-  only shows OpenIddict's own validation library.
-- Whether OpenIddict's Entity Framework Core stores work on SQLite. The documentation's examples all use SQL Server.
-- Whether refresh tokens rotate by default, and how much leeway there is before reuse counts.
+The questions the documentation did not answer were settled by the spike in step 1.
 
 ## Steps
 
 Each step leaves the full CI pipeline passing.
 
-### 1. Spike the open questions
+### 1. Spike the open questions (done)
 
-A small throwaway server and API, kept out of the repository, to answer the questions above:
+A throwaway OpenIddict 7.10.1 server and API, outside the repository, answered these on 2026-12-30:
 
-- OpenIddict on SQLite with Entity Framework Core migrations.
-- Access tokens without encryption, validated by an API using Microsoft's JWT bearer handler, with the issuer and
-  audience checked.
-- Refresh tokens: rotation on each use, a reused one revoking the sign-in, and the leeway setting.
-- Signing in with Google through OpenIddict's client, compared with ASP.NET Core's Google handler. Choose the one
-  needing less code around the authorization endpoint.
+- **The standard JWT bearer handler works.** With access token encryption off, the API validated OpenIddict's tokens
+  with Microsoft's handler from the published metadata, checking issuer and audience, and mapped `role` to its role
+  policy. A tampered token was refused.
+- **SQLite works** with OpenIddict's Entity Framework Core stores. The spike created its schema directly, so
+  migrations are first exercised in step 3.
+- **Refresh tokens rotate** on each use. Reusing an old one inside the default leeway still succeeds. With no leeway,
+  reuse is refused and the newer refresh token from the same sign-in stops working too, so the whole sign-in is
+  revoked.
+- **Key files work.** Signing and encryption keys created as PEM files on first start and loaded with
+  `AddSigningKey` and `AddEncryptionKey` survive restarts.
+- **Packages.** OpenIddict 7.10.1 pulls in `Microsoft.Bcl.Cryptography` 10.0.2, which has a high-severity advisory.
+  The hub pins 10.0.13 or later centrally, and `SQLitePCLRaw.bundle_e_sqlite3` as finance does.
 
-Record the answers in `hub.md`. If the JWT bearer handler cannot validate the tokens, apps use OpenIddict's
-validation library instead, which the documentation supports, and `hub.md` changes to say so.
+Still open: **Google sign-in**, through OpenIddict's client or ASP.NET Core's handler. It needs real Google
+credentials, so step 4 decides it.
 
 ### 2. Tooling for a second app
 
 Today the orchestrator's commands act on finance alone, and it still carries the Financial Tracker's names. This step
-is its own pull request, before any hub code.
+comes before any hub code.
 
 - **The `forche` command.** The orchestrator is installed as `forche` instead of `ft`, and its Python package is
   renamed from `financial-tracker-orchestrator`. The README, `AGENTS.md` files, workflows, and editor tasks follow.
