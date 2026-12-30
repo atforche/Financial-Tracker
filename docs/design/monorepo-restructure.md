@@ -103,6 +103,8 @@ imports do not change.
 
 - `backend/` moves to `apps/finance/backend/` unchanged inside.
 - `Directory.Build.props`, `Directory.Packages.props`, and `.editorconfig` move to the root so later apps share them.
+  The backend Docker build context is `apps/finance/backend/`, which cannot see the root, so this happens in step 2,
+  when both Dockerfiles change to build from the root.
 - The dotnet tool manifest (`.config/dotnet-tools.json`) stays at the root.
 
 ## Tooling and CI
@@ -161,10 +163,12 @@ remembered.
 
 Each step leaves the full CI pipeline passing, so the branch can be reviewed in commits.
 
-1. Move the files with `git mv` only: `backend/`, `frontend/`, the compose files, the `Caddyfile`, and the finance docs
-   go to `apps/finance/`, and the .NET props go to the root. Update `RepoPaths`, the Dockerfile contexts, the
-   workflows, and the editor config. CI should pass with no code changes. Move the `Caddyfile` to `proxy/`.
-2. Add the npm workspace and the root lockfile, the config packages, and Prettier at the root. Update the Dockerfile.
+1. Move the files with `git mv` only: `backend/`, `frontend/`, the compose files, and the finance docs go to
+   `apps/finance/`, and the `Caddyfile` to `proxy/`. Update `RepoPaths`, the workflows, and the editor config. The
+   release workflow copies `compose.yaml` and `Caddyfile` side by side into the release, as deployment expects. CI
+   should pass with no code changes.
+2. Add the npm workspace and the root lockfile, the config packages, and Prettier at the root. Move the .NET props and
+   `.editorconfig` to the root, and change both Dockerfiles to build from the root.
 3. Create `packages/ui`, move the generic framework files and their tests, run the import codemod, and add the
    boundary lint rule.
 4. Write the root, finance, and `packages/ui` `AGENTS.md` files and their `CLAUDE.md` files, sorting today's

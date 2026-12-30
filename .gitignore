@@ -17,6 +17,6 @@ debug
 next-env.d.ts
 tsconfig.tsbuildinfo
 .env
-frontend/playwright-report
-frontend/test-results
+apps/finance/frontend/playwright-report
+apps/finance/frontend/test-results
 *.egg-info/

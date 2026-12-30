@@ -59,7 +59,7 @@ services:
       args:
         NODE_IMAGE: "${NODE_IMAGE:?NODE_IMAGE must be configured}"
     env_file:
-      - ./debug/.env
+      - ../../debug/.env
     ports:
       - "127.0.0.1:${DEBUG_FRONTEND_PORT:?DEBUG_FRONTEND_PORT must be configured}:3000"
     environment:

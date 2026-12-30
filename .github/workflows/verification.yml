@@ -46,33 +46,33 @@ jobs:
               - "config/**"
             backend:
               - *shared
-              - "backend/**"
+              - "apps/finance/backend/**"
               - "global.json"
               - ".config/dotnet-tools.json"
-              - "frontend/framework/data/api.ts"
+              - "apps/finance/frontend/framework/data/api.ts"
             frontend:
               - *shared
-              - "frontend/**"
+              - "apps/finance/frontend/**"
             dependencies:
               - *shared
-              - "frontend/package.json"
-              - "frontend/package-lock.json"
-              - "backend/**/*.csproj"
-              - "backend/Directory.Packages.props"
+              - "apps/finance/frontend/package.json"
+              - "apps/finance/frontend/package-lock.json"
+              - "apps/finance/backend/**/*.csproj"
+              - "apps/finance/backend/Directory.Packages.props"
             containers:
               - *shared
-              - "backend/**"
-              - "frontend/**"
+              - "apps/finance/backend/**"
+              - "apps/finance/frontend/**"
             images:
               - *shared
-              - "backend/Dockerfile"
-              - "backend/.dockerignore"
-              - "backend/**/*.csproj"
-              - "backend/Directory.Packages.props"
-              - "frontend/Dockerfile"
-              - "frontend/.dockerignore"
-              - "frontend/package.json"
-              - "frontend/package-lock.json"
+              - "apps/finance/backend/Dockerfile"
+              - "apps/finance/backend/.dockerignore"
+              - "apps/finance/backend/**/*.csproj"
+              - "apps/finance/backend/Directory.Packages.props"
+              - "apps/finance/frontend/Dockerfile"
+              - "apps/finance/frontend/.dockerignore"
+              - "apps/finance/frontend/package.json"
+              - "apps/finance/frontend/package-lock.json"
 
   python-quality:
     name: Python Formatting, Linting, Types, and Tests
@@ -107,13 +107,13 @@ jobs:
           setup-dotnet: "true"
           dotnet-cache: "true"
           dotnet-cache-dependency-path: |
-            backend/**/*.csproj
-            backend/Directory.Build.props
-            backend/Directory.Packages.props
+            apps/finance/backend/**/*.csproj
+            apps/finance/backend/Directory.Build.props
+            apps/finance/backend/Directory.Packages.props
             .config/dotnet-tools.json
           setup-node: "true"
           node-cache: npm
-          node-cache-dependency-path: frontend/package-lock.json
+          node-cache-dependency-path: apps/finance/frontend/package-lock.json
 
       - name: Format, Build, and Test Backend
         run: python -m orchestrator ci backend
@@ -135,7 +135,7 @@ jobs:
         with:
           setup-node: "true"
           node-cache: npm
-          node-cache-dependency-path: frontend/package-lock.json
+          node-cache-dependency-path: apps/finance/frontend/package-lock.json
 
       - name: Format, Lint, Type-Check, and Test Frontend
         run: python -m orchestrator ci frontend
@@ -155,9 +155,9 @@ jobs:
           setup-dotnet: "true"
           dotnet-cache: "true"
           dotnet-cache-dependency-path: |
-            backend/**/*.csproj
-            backend/Directory.Build.props
-            backend/Directory.Packages.props
+            apps/finance/backend/**/*.csproj
+            apps/finance/backend/Directory.Build.props
+            apps/finance/backend/Directory.Packages.props
             .config/dotnet-tools.json
           setup-node: "true"
 
@@ -178,7 +178,7 @@ jobs:
         with:
           setup-node: "true"
           node-cache: npm
-          node-cache-dependency-path: frontend/package-lock.json
+          node-cache-dependency-path: apps/finance/frontend/package-lock.json
           cache-playwright: "true"
           cache-trivy: ${{ needs.changes.outputs.images }}
 
@@ -203,8 +203,8 @@ jobs:
         with:
           name: playwright-artifacts
           path: |
-            frontend/playwright-report
-            frontend/test-results
+            apps/finance/frontend/playwright-report
+            apps/finance/frontend/test-results
           if-no-files-found: ignore
           retention-days: 7
 

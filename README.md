@@ -322,12 +322,16 @@ verification. Keep the backup repository off the application host.
 ## Repository layout
 
 ```text
-backend/       ASP.NET Core API, domain, data, and tests
-frontend/      Next.js application and Playwright tests
-orchestrator/  Repository management CLI
-config/        Toolchain and environment contracts
-compose*.yaml  Local and production container definitions
-.github/       CI, release, deployment, and backup workflows
+apps/finance/    The Financial Tracker
+  backend/       ASP.NET Core API, domain, data, and tests
+  frontend/      Next.js application and Playwright tests
+  docs/design/   Design notes for the Financial Tracker
+  compose*.yaml  Local and production container definitions
+proxy/           Caddy configuration for the public proxy
+docs/design/     Design notes for the app suite
+orchestrator/    Repository management CLI
+config/          Toolchain and environment contracts
+.github/         CI, release, deployment, and backup workflows
 ```
 
 ## Contributing
