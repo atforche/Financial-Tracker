@@ -1,6 +1,6 @@
 import type { RecurringChargeOccurrence } from "@/recurring-charges/types";
 import createApiClient from "@/framework/data/createApiClient";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Fetches the dates of recurring charges that aren't entered yet, up to and including the provided one, earliest first.

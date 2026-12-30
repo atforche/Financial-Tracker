@@ -1,6 +1,6 @@
 import { formatAccountType, isTrackedAccountType } from "@/accounts/helpers";
 import { AccountType } from "@/accounts/types";
-import enumValues from "@/framework/data/enumValues";
+import enumValues from "@shared/ui/data/enumValues";
 
 /**
  * Collection of account types.

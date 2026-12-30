@@ -1,7 +1,7 @@
 import type { RecurringChargeSuggestion } from "@/recurring-charges/types";
 import createApiClient from "@/framework/data/createApiClient";
 import dayjs from "dayjs";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Fetches the charges that recent spending looks like but that aren't set up yet.

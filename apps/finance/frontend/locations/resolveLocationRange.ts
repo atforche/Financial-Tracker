@@ -8,7 +8,7 @@ import type { Route } from "next";
 import createApiClient from "@/framework/data/createApiClient";
 import { getPeriods } from "@/framework/routes/dateRange";
 import { redirect } from "next/navigation";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * A date or period range in the shape of its search parameters.

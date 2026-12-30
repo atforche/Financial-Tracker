@@ -1,12 +1,12 @@
 import {
   compareCurrencyAmounts,
   formatCurrency,
-} from "@/framework/currencyHelpers";
-import CardResponsiveGrid from "@/framework/view/CardResponsiveGrid";
-import EntityCard from "@/framework/view/EntityCard";
+} from "@shared/ui/currencyHelpers";
+import CardResponsiveGrid from "@shared/ui/view/CardResponsiveGrid";
+import EntityCard from "@shared/ui/view/EntityCard";
 import type { FundWithBalance } from "@/funds/types";
 import type { JSX } from "react";
-import WorkspaceEmptyState from "@/framework/view/WorkspaceEmptyState";
+import WorkspaceEmptyState from "@shared/ui/view/WorkspaceEmptyState";
 import routes from "@/funds/routes";
 
 /**

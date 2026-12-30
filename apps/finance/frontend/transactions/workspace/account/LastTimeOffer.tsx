@@ -1,5 +1,5 @@
 import { Button, Stack, Typography } from "@mui/material";
-import InsetFrame from "@/framework/view/InsetFrame";
+import InsetFrame from "@shared/ui/view/InsetFrame";
 import type { JSX } from "react";
 
 /**

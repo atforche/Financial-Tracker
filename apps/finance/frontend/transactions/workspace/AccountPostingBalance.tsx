@@ -7,7 +7,7 @@ import type { JSX } from "react";
 import getPostedBalanceChange from "@/balance-events/getPostedBalanceChange";
 import { getTransactionAccountBalanceEvents } from "@/transactions/postingHelpers";
 import previewTransactionPostings from "@/transactions/workspace/previewTransactionPostings";
-import useDebouncedRequest from "@/framework/data/useDebouncedRequest";
+import useDebouncedRequest from "@shared/ui/data/useDebouncedRequest";
 
 /**
  * Props for the AccountPostingBalance component.

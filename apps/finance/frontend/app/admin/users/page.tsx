@@ -1,12 +1,12 @@
-import ContentSurface from "@/framework/view/ContentSurface";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import type { JSX } from "react";
-import PageLayout from "@/framework/view/PageLayout";
+import PageLayout from "@shared/ui/view/PageLayout";
 import { Typography } from "@mui/material";
 import UserManagement from "@/users/UserManagement";
 import { UserRoleModel } from "@/framework/data/api";
 import createApiClient from "@/framework/data/createApiClient";
 import getCurrentApplicationUser from "@/framework/auth/currentApplicationUser";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Displays administration controls for application users and invitations.

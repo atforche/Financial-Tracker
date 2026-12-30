@@ -1,8 +1,8 @@
 import type { RecurringChargeDetail } from "@/recurring-charges/types";
 import createApiClient from "@/framework/data/createApiClient";
 import dayjs from "dayjs";
-import isEntityId from "@/framework/data/isEntityId";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import isEntityId from "@shared/ui/data/isEntityId";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Fetches a recurring charge with the dates that aren't entered yet up to the end of this month, or null when it doesn't

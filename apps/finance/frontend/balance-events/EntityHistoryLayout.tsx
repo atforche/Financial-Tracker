@@ -8,16 +8,16 @@ import { Stack, Typography } from "@mui/material";
 import {
   formatCurrency,
   getCurrencyDifference,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import type { BalanceEventTotals } from "@/balance-events/types";
-import PageLayout from "@/framework/view/PageLayout";
-import ResponsiveGrid from "@/framework/view/ResponsiveGrid";
-import ReturnLink from "@/framework/view/ReturnLink";
+import PageLayout from "@shared/ui/view/PageLayout";
+import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
+import ReturnLink from "@shared/ui/view/ReturnLink";
 import type { Route } from "next";
-import SignedChange from "@/framework/view/SignedChange";
-import StatCard from "@/framework/view/StatCard";
-import UrlTabs from "@/framework/view/UrlTabs";
-import WorkspaceEmptyState from "@/framework/view/WorkspaceEmptyState";
+import SignedChange from "@shared/ui/view/SignedChange";
+import StatCard from "@shared/ui/view/StatCard";
+import UrlTabs from "@shared/ui/view/UrlTabs";
+import WorkspaceEmptyState from "@shared/ui/view/WorkspaceEmptyState";
 
 /**
  * Balances and activity across the selected range, or null when there is nothing to summarize.

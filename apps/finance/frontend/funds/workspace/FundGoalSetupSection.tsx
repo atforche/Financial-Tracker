@@ -5,9 +5,9 @@ import {
   formatCurrency,
   getCurrencyDifference,
   getCurrencyTotal,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import type { AccountingPeriodWithBalance } from "@/accounting-periods/types";
-import CurrencyEntryField from "@/framework/forms/CurrencyEntryField";
+import CurrencyEntryField from "@shared/ui/forms/CurrencyEntryField";
 import GoalAmountOption from "@/framework/forms/GoalAmountOption";
 
 /**

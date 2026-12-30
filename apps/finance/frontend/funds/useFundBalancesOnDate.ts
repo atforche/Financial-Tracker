@@ -1,7 +1,7 @@
 "use client";
 
 import getFundBalancesOnDate from "@/funds/getFundBalancesOnDate";
-import useDebouncedRequest from "@/framework/data/useDebouncedRequest";
+import useDebouncedRequest from "@shared/ui/data/useDebouncedRequest";
 
 /**
  * Every fund's posted balance through the end of a date, by fund ID.

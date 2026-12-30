@@ -1,11 +1,11 @@
 "use client";
 
 import { type JSX, useState } from "react";
-import PagedTable, { type PagedTableColumn } from "@/framework/view/PagedTable";
+import PagedTable, { type PagedTableColumn } from "@shared/ui/view/PagedTable";
 import { UserRoleModel, UserStatusModel } from "@/framework/data/api";
 import { formatDate, formatUserRole } from "@/users/userManagementHelpers";
-import { getPaginationIndex, rowsPerPage } from "@/framework/view/pagination";
-import ActionIconButton from "@/framework/view/ActionIconButton";
+import { getPaginationIndex, rowsPerPage } from "@shared/ui/view/pagination";
+import ActionIconButton from "@shared/ui/view/ActionIconButton";
 import InviteUserForm from "@/users/InviteUserForm";
 import ManageUserDialog from "@/users/ManageUserDialog";
 import type { User } from "@/users/types";

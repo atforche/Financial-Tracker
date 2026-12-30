@@ -2,8 +2,8 @@
 
 import { type JSX, startTransition, useActionState, useEffect } from "react";
 import { Stack, Typography } from "@mui/material";
-import ErrorAlert from "@/framework/alerts/ErrorAlert";
-import FormDialog from "@/framework/dialog/FormDialog";
+import ErrorAlert from "@shared/ui/alerts/ErrorAlert";
+import FormDialog from "@shared/ui/dialog/FormDialog";
 import deleteExpectedIncomeSource from "@/accounting-periods/workspace/deleteExpectedIncomeSource";
 import { useRouter } from "next/navigation";
 

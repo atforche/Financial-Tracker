@@ -14,7 +14,7 @@ import type {
 import type { JSX, ReactNode } from "react";
 import { type Transaction, TransactionType } from "@/transactions/types";
 import { Box } from "@mui/material";
-import CurrencyEntryField from "@/framework/forms/CurrencyEntryField";
+import CurrencyEntryField from "@shared/ui/forms/CurrencyEntryField";
 import type { FundBalancesOnDate } from "@/funds/useFundBalancesOnDate";
 import IncomeFundAssignmentPlanner from "@/funds/assignmentPlanner/IncomeFundAssignmentPlanner";
 import SpendingFundAssignmentPlanner from "@/funds/assignmentPlanner/SpendingFundAssignmentPlanner";

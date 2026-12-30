@@ -16,10 +16,10 @@ import {
   accountingPeriodMonthOptions,
   getNextAccountingPeriod,
 } from "@/accounting-periods/helpers";
-import { ComboBoxEntryField } from "@/framework/forms/ComboBoxEntryField";
-import ErrorAlert from "@/framework/alerts/ErrorAlert";
-import FormDialog from "@/framework/dialog/FormDialog";
-import IntegerEntryField from "@/framework/forms/IntegerEntryField";
+import { ComboBoxEntryField } from "@shared/ui/forms/ComboBoxEntryField";
+import ErrorAlert from "@shared/ui/alerts/ErrorAlert";
+import FormDialog from "@shared/ui/dialog/FormDialog";
+import IntegerEntryField from "@shared/ui/forms/IntegerEntryField";
 import createAccountingPeriod from "@/accounting-periods/workspace/createAccountingPeriod";
 import { useRouter } from "next/navigation";
 

@@ -4,12 +4,12 @@ import { Box, Chip, Paper, Stack, Typography } from "@mui/material";
 import {
   formatCurrency,
   getCurrencyDifference,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import type { AccountingPeriodWithBalance } from "@/accounting-periods/types";
 import ChevronRight from "@mui/icons-material/ChevronRight";
 import type { JSX } from "react";
 import Link from "next/link";
-import SignedChange from "@/framework/view/SignedChange";
+import SignedChange from "@shared/ui/view/SignedChange";
 import routes from "@/accounting-periods/routes";
 
 /**

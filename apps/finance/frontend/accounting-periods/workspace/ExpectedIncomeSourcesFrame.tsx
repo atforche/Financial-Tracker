@@ -5,13 +5,13 @@ import {
   compareCurrencyAmounts,
   formatCurrency,
   getCurrencyDifference,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import type { AccountingPeriodWithBalance } from "@/accounting-periods/types";
-import ActionIconButton from "@/framework/view/ActionIconButton";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ActionIconButton from "@shared/ui/view/ActionIconButton";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import type { JSX } from "react";
 import PeriodProgressRow from "@/accounting-periods/PeriodProgressRow";
-import { formatShortDate } from "@/framework/dateHelpers";
+import { formatShortDate } from "@shared/ui/dateHelpers";
 import routes from "@/accounting-periods/routes";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
 

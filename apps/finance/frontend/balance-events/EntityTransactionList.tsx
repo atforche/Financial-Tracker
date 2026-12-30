@@ -16,13 +16,13 @@ import getTransactionRow, {
 import usePageState, {
   isString,
   isStringArray,
-} from "@/framework/routes/usePageState";
-import ActionIconButton from "@/framework/view/ActionIconButton";
+} from "@shared/ui/routes/usePageState";
+import ActionIconButton from "@shared/ui/view/ActionIconButton";
 import { BalanceEventType } from "@/balance-events/types";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import PostTransactionButton from "@/transactions/workspace/PostTransactionButton";
-import RowList from "@/framework/view/RowList";
+import RowList from "@shared/ui/view/RowList";
 import dayjs from "dayjs";
 import { formatBalanceEventCounterparty } from "@/balance-events/helpers";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";

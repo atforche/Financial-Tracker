@@ -4,7 +4,7 @@ import {
 } from "@/accounts/accountTypeFilterHelpers";
 import type { AccountType } from "@/accounts/types";
 import type { AccountWorkspaceSearchParams } from "@/accounts/workspace/types";
-import propertyName from "@/framework/data/propertyName";
+import propertyName from "@shared/ui/data/propertyName";
 
 /**
  * Normalized filters used by account workspace clients.

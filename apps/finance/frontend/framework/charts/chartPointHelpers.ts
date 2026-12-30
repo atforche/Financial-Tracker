@@ -1,8 +1,8 @@
 import { BalanceGranularityModel } from "@/framework/data/api";
-import type { BarMetricChartPoint } from "@/framework/charts/barMetricHelpers";
-import type { ChartColor } from "@/framework/charts/chartTypes";
+import type { BarMetricChartPoint } from "@shared/ui/charts/barMetricHelpers";
+import type { ChartColor } from "@shared/ui/charts/chartTypes";
 import dayjs from "dayjs";
-import { formatLongDate } from "@/framework/dateHelpers";
+import { formatLongDate } from "@shared/ui/dateHelpers";
 
 /**
  * Type representing a metric for an accounting period.

@@ -8,7 +8,7 @@ import type {
   FundWithBalance,
 } from "@/funds/types";
 import { Box } from "@mui/material";
-import CurrencyEntryField from "@/framework/forms/CurrencyEntryField";
+import CurrencyEntryField from "@shared/ui/forms/CurrencyEntryField";
 import type { FrameColor } from "@/transactions/workspace/TransactionSection";
 import FundBalanceEventFrame from "@/transactions/workspace/FundBalanceEventFrame";
 import type { JSX } from "react";

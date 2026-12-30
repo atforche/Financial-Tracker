@@ -3,8 +3,8 @@ import {
   parseDateRange,
   parsePeriodRange,
 } from "@/framework/routes/dateRange";
-import type { SegmentedControlOption } from "@/framework/view/SegmentedControl";
-import propertyName from "@/framework/data/propertyName";
+import type { SegmentedControlOption } from "@shared/ui/view/SegmentedControl";
+import propertyName from "@shared/ui/data/propertyName";
 
 /**
  * Defines the mode of a trend range, which can be based on accounting periods or specific dates.

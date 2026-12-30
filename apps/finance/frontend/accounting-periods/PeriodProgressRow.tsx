@@ -14,13 +14,13 @@ import {
   formatCurrency,
   getCurrencyDifference,
   getCurrencyTotal,
-} from "@/framework/currencyHelpers";
-import usePageState, { isBoolean } from "@/framework/routes/usePageState";
+} from "@shared/ui/currencyHelpers";
+import usePageState, { isBoolean } from "@shared/ui/routes/usePageState";
 import ChevronRight from "@mui/icons-material/ChevronRight";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import Link from "next/link";
 import type { Route } from "next";
-import SegmentedBar from "@/framework/view/SegmentedBar";
+import SegmentedBar from "@shared/ui/view/SegmentedBar";
 
 /**
  * Props for the PeriodProgressRow component.

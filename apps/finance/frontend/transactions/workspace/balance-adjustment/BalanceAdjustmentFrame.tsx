@@ -8,13 +8,13 @@ import type {
 import {
   formatCurrency,
   formatSignedCurrency,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import AccountBalanceEventFrame from "@/transactions/workspace/AccountBalanceEventFrame";
-import ConstrainedContent from "@/framework/view/ConstrainedContent";
-import CurrencyEntryField from "@/framework/forms/CurrencyEntryField";
+import ConstrainedContent from "@shared/ui/view/ConstrainedContent";
+import CurrencyEntryField from "@shared/ui/forms/CurrencyEntryField";
 import type { JSX } from "react";
-import ReadOnlyField from "@/framework/forms/ReadOnlyField";
-import ResponsiveGrid from "@/framework/view/ResponsiveGrid";
+import ReadOnlyField from "@shared/ui/forms/ReadOnlyField";
+import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
 import TransactionSection from "@/transactions/workspace/TransactionSection";
 import { Typography } from "@mui/material";
 import dayjs from "dayjs";

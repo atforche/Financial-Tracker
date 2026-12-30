@@ -1,7 +1,7 @@
 import { OverviewHistoryRangeModel as DateRange } from "@/framework/data/api";
-import type { SegmentedControlOption } from "@/framework/view/SegmentedControl";
+import type { SegmentedControlOption } from "@shared/ui/view/SegmentedControl";
 import dayjs from "dayjs";
-import parseEnumValue from "@/framework/data/parseEnumValue";
+import parseEnumValue from "@shared/ui/data/parseEnumValue";
 
 /**
  * Options for choosing how far back a page looks, in days from today or in monthly accounting periods.

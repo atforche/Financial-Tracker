@@ -1,10 +1,10 @@
 import { Box, Stack, Typography } from "@mui/material";
-import CollectionEditor from "@/framework/view/CollectionEditor";
-import CurrencyEntryField from "@/framework/forms/CurrencyEntryField";
+import CollectionEditor from "@shared/ui/view/CollectionEditor";
+import CurrencyEntryField from "@shared/ui/forms/CurrencyEntryField";
 import type { IncomeItemDraft } from "@/transactions/workspace/account/helpers";
-import InsetFrame from "@/framework/view/InsetFrame";
+import InsetFrame from "@shared/ui/view/InsetFrame";
 import type { JSX } from "react";
-import StringEntryField from "@/framework/forms/StringEntryField";
+import StringEntryField from "@shared/ui/forms/StringEntryField";
 
 /**
  * Props for the IncomeItemSection component.

@@ -15,10 +15,10 @@ import {
   useState,
 } from "react";
 import AccountGoalFields from "@/account-goals/AccountGoalFields";
-import ActionIconButton from "@/framework/view/ActionIconButton";
-import ErrorAlert from "@/framework/alerts/ErrorAlert";
-import FormDialog from "@/framework/dialog/FormDialog";
-import { focusFirstEntryControl } from "@/framework/forms/focusFirstEntryControl";
+import ActionIconButton from "@shared/ui/view/ActionIconButton";
+import ErrorAlert from "@shared/ui/alerts/ErrorAlert";
+import FormDialog from "@shared/ui/dialog/FormDialog";
+import { focusFirstEntryControl } from "@shared/ui/forms/focusFirstEntryControl";
 import isAccountGoalRangeValid from "@/account-goals/isAccountGoalRangeValid";
 import updateAccountGoal from "@/account-goals/workspace/updateAccountGoal";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";

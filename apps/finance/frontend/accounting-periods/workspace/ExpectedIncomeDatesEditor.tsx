@@ -1,6 +1,6 @@
 import { Box, Stack, Typography } from "@mui/material";
-import CollectionEditor from "@/framework/view/CollectionEditor";
-import DateEntryField from "@/framework/forms/DateEntryField";
+import CollectionEditor from "@shared/ui/view/CollectionEditor";
+import DateEntryField from "@shared/ui/forms/DateEntryField";
 import type { JSX } from "react";
 import dayjs from "dayjs";
 

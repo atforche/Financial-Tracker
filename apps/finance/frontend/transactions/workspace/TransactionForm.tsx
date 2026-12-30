@@ -15,10 +15,10 @@ import {
 } from "@/transactions/workspace/helpers";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import BalancesUpdatingContext from "@/framework/view/BalancesUpdatingContext";
-import ConstrainedContent from "@/framework/view/ConstrainedContent";
+import ConstrainedContent from "@shared/ui/view/ConstrainedContent";
 import type { Dayjs } from "dayjs";
-import ErrorAlert from "@/framework/alerts/ErrorAlert";
-import FormActions from "@/framework/forms/FormActions";
+import ErrorAlert from "@shared/ui/alerts/ErrorAlert";
+import FormActions from "@shared/ui/forms/FormActions";
 import { Stack } from "@mui/material";
 import TransactionDetailsFrame from "@/transactions/workspace/TransactionDetailsFrame";
 import TransactionSection from "@/transactions/workspace/TransactionSection";

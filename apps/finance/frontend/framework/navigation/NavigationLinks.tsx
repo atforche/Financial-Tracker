@@ -2,9 +2,9 @@
 
 import { Box, Divider, List } from "@mui/material";
 import { type JSX, useEffect, useMemo, useState } from "react";
-import NavigationLinkGroup from "./NavigationLinkGroup";
-import NavigationLinkItem from "./NavigationLinkItem";
-import matchesPath from "./matchesPath";
+import NavigationLinkGroup from "@shared/ui/navigation/NavigationLinkGroup";
+import NavigationLinkItem from "@shared/ui/navigation/NavigationLinkItem";
+import matchesPath from "@shared/ui/navigation/matchesPath";
 import navigationItems from "./navigationItems";
 import { usePathname } from "next/navigation";
 

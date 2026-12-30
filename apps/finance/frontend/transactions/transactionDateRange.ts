@@ -1,6 +1,6 @@
 import { DateRange, dateRangeOptions } from "@/framework/routes/dateRange";
-import type { SegmentedControlOption } from "@/framework/view/SegmentedControl";
-import parseEnumValue from "@/framework/data/parseEnumValue";
+import type { SegmentedControlOption } from "@shared/ui/view/SegmentedControl";
+import parseEnumValue from "@shared/ui/data/parseEnumValue";
 
 const allDates = "All";
 

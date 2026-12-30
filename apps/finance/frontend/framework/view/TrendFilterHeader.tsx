@@ -15,11 +15,11 @@ import {
   parsePeriodRange,
 } from "@/framework/routes/dateRange";
 import type { AccountingPeriod } from "@/accounting-periods/types";
-import ResetFiltersButton from "@/framework/view/ResetFiltersButton";
-import ReturnLink from "@/framework/view/ReturnLink";
-import SegmentedControl from "@/framework/view/SegmentedControl";
-import WorkspaceHeader from "@/framework/view/WorkspaceHeader";
-import useSearchParamUpdater from "@/framework/routes/useSearchParamUpdater";
+import ResetFiltersButton from "@shared/ui/view/ResetFiltersButton";
+import ReturnLink from "@shared/ui/view/ReturnLink";
+import SegmentedControl from "@shared/ui/view/SegmentedControl";
+import WorkspaceHeader from "@shared/ui/view/WorkspaceHeader";
+import useSearchParamUpdater from "@shared/ui/routes/useSearchParamUpdater";
 import { useSearchParams } from "next/navigation";
 
 /**

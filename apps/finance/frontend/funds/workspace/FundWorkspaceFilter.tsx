@@ -1,14 +1,14 @@
 "use client";
 
-import ActionIconButton from "@/framework/view/ActionIconButton";
+import ActionIconButton from "@shared/ui/view/ActionIconButton";
 import type { FundWorkspaceSearchParams } from "@/funds/workspace/types";
 import type { JSX } from "react";
-import ResetFiltersButton from "@/framework/view/ResetFiltersButton";
-import SearchBar from "@/framework/view/SearchBar";
-import WorkspaceHeader from "@/framework/view/WorkspaceHeader";
-import propertyName from "@/framework/data/propertyName";
+import ResetFiltersButton from "@shared/ui/view/ResetFiltersButton";
+import SearchBar from "@shared/ui/view/SearchBar";
+import WorkspaceHeader from "@shared/ui/view/WorkspaceHeader";
+import propertyName from "@shared/ui/data/propertyName";
 import routes from "@/funds/routes";
-import useSearchParamUpdater from "@/framework/routes/useSearchParamUpdater";
+import useSearchParamUpdater from "@shared/ui/routes/useSearchParamUpdater";
 import { useSearchParams } from "next/navigation";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
 

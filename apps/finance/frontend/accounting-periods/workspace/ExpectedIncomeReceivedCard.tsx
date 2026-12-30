@@ -3,7 +3,7 @@ import type {
   ExpectedIncomeSource,
   ExpectedIncomeSourceIncome,
 } from "@/accounting-periods/types";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import ExpectedIncomeLinkedIncome from "@/accounting-periods/workspace/ExpectedIncomeLinkedIncome";
 import type { JSX } from "react";
 import PeriodProgressRow from "@/accounting-periods/PeriodProgressRow";

@@ -1,9 +1,9 @@
 "use client";
 
 import { Button, Stack, Typography } from "@mui/material";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import type { JSX } from "react";
-import PageLayout from "@/framework/view/PageLayout";
+import PageLayout from "@shared/ui/view/PageLayout";
 
 /**
  * Props for the application error boundary.

@@ -3,8 +3,8 @@ import { formatAccountType, isTrackedAccountType } from "@/accounts/helpers";
 import {
   formatCurrency,
   getCurrencyDifference,
-} from "@/framework/currencyHelpers";
-import type { StatCardDetail } from "@/framework/view/StatCard";
+} from "@shared/ui/currencyHelpers";
+import type { StatCardDetail } from "@shared/ui/view/StatCard";
 
 /**
  * Details of account balances and changes for a specific account type.

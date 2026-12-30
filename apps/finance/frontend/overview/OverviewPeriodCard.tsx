@@ -1,13 +1,13 @@
 import { Button, Stack, Typography } from "@mui/material";
 import ChevronRight from "@mui/icons-material/ChevronRight";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import type { JSX } from "react";
 import Link from "next/link";
 import PeriodProgressRow from "@/accounting-periods/PeriodProgressRow";
-import SignedChange from "@/framework/view/SignedChange";
+import SignedChange from "@shared/ui/view/SignedChange";
 import accountingPeriodRoutes from "@/accounting-periods/routes";
 import type { components } from "@/framework/data/api";
-import { getCurrencyTotal } from "@/framework/currencyHelpers";
+import { getCurrencyTotal } from "@shared/ui/currencyHelpers";
 
 /**
  * Props for the OverviewPeriodCard component.

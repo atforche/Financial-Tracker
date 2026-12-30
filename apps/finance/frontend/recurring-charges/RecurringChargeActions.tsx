@@ -21,8 +21,8 @@ import {
   maximumNextDate,
   minimumNextDate,
 } from "@/recurring-charges/helpers";
-import DateEntryField from "@/framework/forms/DateEntryField";
-import FormDialog from "@/framework/dialog/FormDialog";
+import DateEntryField from "@shared/ui/forms/DateEntryField";
+import FormDialog from "@shared/ui/dialog/FormDialog";
 import Link from "next/link";
 import MoreVert from "@mui/icons-material/MoreVert";
 import type { RecurringCharge } from "@/recurring-charges/types";

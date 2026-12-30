@@ -3,12 +3,12 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import type { AccountingPeriodWorkspaceAction } from "@/accounting-periods/workspace/helpers";
-import ActionIconButton from "@/framework/view/ActionIconButton";
+import ActionIconButton from "@shared/ui/view/ActionIconButton";
 import CreateAccountingPeriodForm from "@/accounting-periods/workspace/CreateAccountingPeriodForm";
 import type { JSX } from "react";
-import { buildUrl } from "@/framework/routes/helpers";
+import { buildUrl } from "@shared/ui/routes/helpers";
 import { getNextAccountingPeriod } from "@/accounting-periods/helpers";
-import useSearchParamUpdater from "@/framework/routes/useSearchParamUpdater";
+import useSearchParamUpdater from "@shared/ui/routes/useSearchParamUpdater";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
 
 /**

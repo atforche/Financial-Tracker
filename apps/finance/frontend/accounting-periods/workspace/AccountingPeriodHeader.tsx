@@ -4,7 +4,7 @@ import AccountingPeriodDetailActions from "@/accounting-periods/workspace/Accoun
 import type { AccountingPeriodSearchParams } from "@/accounting-periods/workspace/AccountingPeriodWorkspaceDetailPage";
 import type { JSX } from "react";
 import PeriodNavigation from "@/framework/view/PeriodNavigation";
-import ReturnLink from "@/framework/view/ReturnLink";
+import ReturnLink from "@shared/ui/view/ReturnLink";
 import type { components } from "@/framework/data/api";
 import routes from "@/accounting-periods/routes";
 

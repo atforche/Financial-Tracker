@@ -4,12 +4,12 @@ import { Divider, Stack, Typography } from "@mui/material";
 import getTransactionRow, {
   type EntityEvent,
 } from "@/balance-events/getTransactionRow";
-import ActionIconButton from "@/framework/view/ActionIconButton";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ActionIconButton from "@shared/ui/view/ActionIconButton";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import type { JSX } from "react";
 import OutstandingChargeList from "@/recurring-charges/OutstandingChargeList";
 import type { RecurringChargeOccurrence } from "@/recurring-charges/types";
-import RowList from "@/framework/view/RowList";
+import RowList from "@shared/ui/view/RowList";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
 
 /**

@@ -3,11 +3,11 @@ import { Fragment, type JSX } from "react";
 import {
   formatCurrency,
   getCurrencyDifference,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import type { ExpectedIncomeSourceIncome } from "@/accounting-periods/types";
 import Link from "next/link";
-import { formatShortDate } from "@/framework/dateHelpers";
-import { isNotNullOrUndefined } from "@/framework/nullHelpers";
+import { formatShortDate } from "@shared/ui/dateHelpers";
+import { isNotNullOrUndefined } from "@shared/ui/nullHelpers";
 import transactionRoutes from "@/transactions/routes";
 
 /**

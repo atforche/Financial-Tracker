@@ -3,13 +3,13 @@ import AccountingPeriodCard from "@/accounting-periods/workspace/AccountingPerio
 import type { AccountingPeriodWorkspaceAction } from "@/accounting-periods/workspace/helpers";
 import AccountingPeriodWorkspaceActions from "@/accounting-periods/workspace/AccountingPeriodWorkspaceActions";
 import AccountingPeriodYearSelector from "@/accounting-periods/workspace/AccountingPeriodYearSelector";
-import CardResponsiveGrid from "@/framework/view/CardResponsiveGrid";
+import CardResponsiveGrid from "@shared/ui/view/CardResponsiveGrid";
 import type { JSX } from "react";
-import PageLayout from "@/framework/view/PageLayout";
-import ReturnLink from "@/framework/view/ReturnLink";
-import WorkspaceEmptyState from "@/framework/view/WorkspaceEmptyState";
+import PageLayout from "@shared/ui/view/PageLayout";
+import ReturnLink from "@shared/ui/view/ReturnLink";
+import WorkspaceEmptyState from "@shared/ui/view/WorkspaceEmptyState";
 import createApiClient from "@/framework/data/createApiClient";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Search parameters supported by the accounting period workspace.

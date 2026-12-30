@@ -12,13 +12,13 @@ import {
 } from "@/transactions/workspace/fund/helpers";
 import { type Transaction, asFundTransaction } from "@/transactions/types";
 import type { AccountingPeriod } from "@/accounting-periods/types";
-import CollectionEditor from "@/framework/view/CollectionEditor";
+import CollectionEditor from "@shared/ui/view/CollectionEditor";
 import type { Dayjs } from "dayjs";
 import FundTransactionDestinationFrame from "@/transactions/workspace/fund/FundTransactionDestinationFrame";
 import FundTransactionSourceFrame from "@/transactions/workspace/fund/FundTransactionSourceFrame";
 import type { FundWithBalance } from "@/funds/types";
 import TransactionForm from "@/transactions/workspace/TransactionForm";
-import { getCurrencyTotal } from "@/framework/currencyHelpers";
+import { getCurrencyTotal } from "@shared/ui/currencyHelpers";
 
 /**
  * Represents the state of the fund transaction form.

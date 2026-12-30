@@ -4,7 +4,7 @@ import { IconButton, Stack, Typography } from "@mui/material";
 import ChevronLeft from "@mui/icons-material/ChevronLeft";
 import ChevronRight from "@mui/icons-material/ChevronRight";
 import type { JSX } from "react";
-import useSearchParamUpdater from "@/framework/routes/useSearchParamUpdater";
+import useSearchParamUpdater from "@shared/ui/routes/useSearchParamUpdater";
 
 /**
  * Props for the AccountingPeriodYearSelector component.

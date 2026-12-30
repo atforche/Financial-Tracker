@@ -13,14 +13,14 @@ import {
   useEffect,
   useState,
 } from "react";
-import ContentSurface from "@/framework/view/ContentSurface";
-import ErrorAlert from "@/framework/alerts/ErrorAlert";
+import ContentSurface from "@shared/ui/view/ContentSurface";
+import ErrorAlert from "@shared/ui/alerts/ErrorAlert";
 import ExpectedIncomePaymentCard from "@/accounting-periods/workspace/ExpectedIncomePaymentCard";
 import ExpectedIncomePeriodCard from "@/accounting-periods/workspace/ExpectedIncomePeriodCard";
 import ExpectedIncomeSourcesEditor from "@/accounting-periods/workspace/ExpectedIncomeSourcesEditor";
-import PageLayout from "@/framework/view/PageLayout";
-import ReturnLink from "@/framework/view/ReturnLink";
-import StringEntryField from "@/framework/forms/StringEntryField";
+import PageLayout from "@shared/ui/view/PageLayout";
+import ReturnLink from "@shared/ui/view/ReturnLink";
+import StringEntryField from "@shared/ui/forms/StringEntryField";
 import routes from "@/accounting-periods/routes";
 import saveExpectedIncomeSource from "@/accounting-periods/workspace/saveExpectedIncomeSource";
 import { useRouter } from "next/navigation";

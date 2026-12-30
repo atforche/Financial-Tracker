@@ -1,9 +1,9 @@
 import type { TransactionSort, TransactionType } from "@/transactions/types";
 import type { AccountType } from "@/accounts/types";
-import ConstrainedContent from "@/framework/view/ConstrainedContent";
+import ConstrainedContent from "@shared/ui/view/ConstrainedContent";
 import type { JSX } from "react";
-import PageLayout from "@/framework/view/PageLayout";
-import ReturnLink from "@/framework/view/ReturnLink";
+import PageLayout from "@shared/ui/view/PageLayout";
+import ReturnLink from "@shared/ui/view/ReturnLink";
 import TransactionWorkspaceFilter from "@/transactions/workspace/TransactionWorkspaceFilter";
 import TransactionWorkspaceListFrame from "@/transactions/workspace/TransactionWorkspaceListFrame";
 import { Typography } from "@mui/material";

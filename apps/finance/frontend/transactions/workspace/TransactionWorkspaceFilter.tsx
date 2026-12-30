@@ -26,27 +26,27 @@ import {
 import {
   normalizeStringSearchParams,
   selectAvailableSearchParamValues,
-} from "@/framework/routes/helpers";
+} from "@shared/ui/routes/helpers";
 import {
   normalizeTransactionTypes,
   shouldPersistTransactionTypes,
   transactionTypeValues,
 } from "@/transactions/transactionTypeFilter";
-import usePageState, { isBoolean } from "@/framework/routes/usePageState";
+import usePageState, { isBoolean } from "@shared/ui/routes/usePageState";
 import AccountTypeFilter from "@/accounts/AccountTypeFilter";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import type { Fund } from "@/funds/types";
 import type { Location } from "@/locations/types";
-import MultiSelectAutocompleteFilter from "@/framework/forms/MultiSelectAutocompleteFilter";
-import PageFilterFrame from "@/framework/view/PageFilterFrame";
-import SegmentedControl from "@/framework/view/SegmentedControl";
+import MultiSelectAutocompleteFilter from "@shared/ui/forms/MultiSelectAutocompleteFilter";
+import PageFilterFrame from "@shared/ui/view/PageFilterFrame";
+import SegmentedControl from "@shared/ui/view/SegmentedControl";
 import TransactionFilterControl from "@/transactions/workspace/TransactionFilterControl";
 import type { TransactionType } from "@/transactions/types";
 import type { TransactionWorkspaceSearchParams } from "@/transactions/workspace/TransactionWorkspace";
 import { getTransactionTypeLabel } from "@/transactions/transactionTypeLabels";
-import propertyName from "@/framework/data/propertyName";
-import useSearchParamUpdater from "@/framework/routes/useSearchParamUpdater";
+import propertyName from "@shared/ui/data/propertyName";
+import useSearchParamUpdater from "@shared/ui/routes/useSearchParamUpdater";
 import { useSearchParams } from "next/navigation";
 
 /**

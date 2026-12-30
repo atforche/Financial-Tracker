@@ -1,9 +1,6 @@
-import {
-  findTooltipPayload,
-  isObject,
-} from "@/framework/charts/tooltipHelpers";
+import { findTooltipPayload, isObject } from "@shared/ui/charts/tooltipHelpers";
 import { BalanceGranularityModel } from "@/framework/data/api";
-import type { ChartRangeMode } from "@/framework/charts/chartTypes";
+import type { ChartRangeMode } from "@shared/ui/charts/chartTypes";
 import type { TooltipContentProps } from "recharts";
 import dayjs from "dayjs";
 import { getDateLabels } from "@/framework/charts/chartPointHelpers";

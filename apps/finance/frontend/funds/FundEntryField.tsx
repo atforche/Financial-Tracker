@@ -1,4 +1,4 @@
-import { ComboBoxEntryField } from "@/framework/forms/ComboBoxEntryField";
+import { ComboBoxEntryField } from "@shared/ui/forms/ComboBoxEntryField";
 import type { Fund } from "@/funds/types";
 import type { JSX } from "react";
 

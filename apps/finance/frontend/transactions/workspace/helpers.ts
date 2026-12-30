@@ -1,11 +1,11 @@
 import dayjs, { type Dayjs } from "dayjs";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import type { TransactionWorkspaceSearchParams } from "@/transactions/workspace/TransactionWorkspace";
-import { buildUrl } from "@/framework/routes/helpers";
+import { buildUrl } from "@shared/ui/routes/helpers";
 import { compareAccountingPeriods } from "@/accounting-periods/helpers";
-import { getCurrencyDifference } from "@/framework/currencyHelpers";
-import { isNotNullOrUndefined } from "@/framework/nullHelpers";
-import propertyName from "@/framework/data/propertyName";
+import { getCurrencyDifference } from "@shared/ui/currencyHelpers";
+import { isNotNullOrUndefined } from "@shared/ui/nullHelpers";
+import propertyName from "@shared/ui/data/propertyName";
 
 /**
  * Gets the default accounting period from a list of accounting periods.

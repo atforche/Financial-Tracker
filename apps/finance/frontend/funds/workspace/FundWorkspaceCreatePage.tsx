@@ -4,7 +4,7 @@ import type { JSX } from "react";
 import createApiClient from "@/framework/data/createApiClient";
 import { redirect } from "next/navigation";
 import routes from "@/funds/routes";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Props for the FundWorkspaceCreatePage component.

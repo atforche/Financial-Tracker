@@ -4,7 +4,7 @@ import EntityAmountRow, {
 } from "@/transactions/workspace/EntityAmountRow";
 import type { JSX, ReactNode } from "react";
 import { Box } from "@mui/material";
-import CurrencyEntryField from "@/framework/forms/CurrencyEntryField";
+import CurrencyEntryField from "@shared/ui/forms/CurrencyEntryField";
 import type { Transaction } from "@/transactions/types";
 import TransactionAccountOrLocationFrame from "@/transactions/workspace/TransactionAccountOrLocationFrame";
 import type { TransactionParty } from "@/transactions/workspace/account/helpers";

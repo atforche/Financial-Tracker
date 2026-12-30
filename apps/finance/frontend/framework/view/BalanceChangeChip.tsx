@@ -4,7 +4,7 @@ import { Box, Chip, type ChipProps } from "@mui/material";
 import { type JSX, useContext } from "react";
 import { ArrowForward } from "@mui/icons-material";
 import BalancesUpdatingContext from "@/framework/view/BalancesUpdatingContext";
-import { formatCurrency } from "@/framework/currencyHelpers";
+import { formatCurrency } from "@shared/ui/currencyHelpers";
 
 /**
  * Props for the BalanceChangeChip component.

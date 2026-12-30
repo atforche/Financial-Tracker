@@ -8,11 +8,11 @@ import {
   useEffect,
   useState,
 } from "react";
-import CreatableComboBoxEntryField from "@/framework/forms/CreatableComboBoxEntryField";
-import ErrorAlert from "@/framework/alerts/ErrorAlert";
-import FormDialog from "@/framework/dialog/FormDialog";
+import CreatableComboBoxEntryField from "@shared/ui/forms/CreatableComboBoxEntryField";
+import ErrorAlert from "@shared/ui/alerts/ErrorAlert";
+import FormDialog from "@shared/ui/dialog/FormDialog";
 import { Stack } from "@mui/material";
-import StringEntryField from "@/framework/forms/StringEntryField";
+import StringEntryField from "@shared/ui/forms/StringEntryField";
 import getFinancialInstitutions from "@/accounts/workspace/getFinancialInstitutions";
 import updateAccount from "@/accounts/workspace/updateAccount";
 import { useRouter } from "next/navigation";

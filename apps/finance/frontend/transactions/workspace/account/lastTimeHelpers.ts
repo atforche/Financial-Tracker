@@ -13,7 +13,7 @@ import {
 import {
   compareCurrencyAmounts,
   formatCurrency,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import type { AccountWithBalance } from "@/accounts/types";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import type { RecurringChargeOccurrence } from "@/recurring-charges/types";

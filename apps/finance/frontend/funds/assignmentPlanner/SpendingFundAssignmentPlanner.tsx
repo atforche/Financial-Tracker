@@ -17,7 +17,7 @@ import type { FundBalancesOnDate } from "@/funds/useFundBalancesOnDate";
 import type { FundGoalWithProgress } from "@/fund-goals/types";
 import type { JSX } from "react";
 import { Stack } from "@mui/material";
-import { compareCurrencyAmounts } from "@/framework/currencyHelpers";
+import { compareCurrencyAmounts } from "@shared/ui/currencyHelpers";
 import getPostedBalanceChange from "@/balance-events/getPostedBalanceChange";
 import { getUnassignedFund } from "@/funds/helpers";
 

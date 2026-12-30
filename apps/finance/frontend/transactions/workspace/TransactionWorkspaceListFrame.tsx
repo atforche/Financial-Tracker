@@ -1,7 +1,7 @@
 "use client";
 
 import { Box, Button, Chip, Typography } from "@mui/material";
-import PagedTable, { type PagedTableColumn } from "@/framework/view/PagedTable";
+import PagedTable, { type PagedTableColumn } from "@shared/ui/view/PagedTable";
 import {
   type Transaction,
   TransactionSort,
@@ -13,15 +13,15 @@ import {
   getTransactionSourceLabel,
 } from "@/transactions/transactionListHelpers";
 import { usePathname, useSearchParams } from "next/navigation";
-import ActionIconButton from "@/framework/view/ActionIconButton";
+import ActionIconButton from "@shared/ui/view/ActionIconButton";
 import type { JSX } from "react";
 import type { Route } from "next";
-import { buildUrl } from "@/framework/routes/helpers";
-import { formatCurrency } from "@/framework/currencyHelpers";
-import { formatShortDate } from "@/framework/dateHelpers";
-import { isNotNullOrUndefined } from "@/framework/nullHelpers";
+import { buildUrl } from "@shared/ui/routes/helpers";
+import { formatCurrency } from "@shared/ui/currencyHelpers";
+import { formatShortDate } from "@shared/ui/dateHelpers";
+import { isNotNullOrUndefined } from "@shared/ui/nullHelpers";
 import routes from "@/transactions/routes";
-import useSearchParamUpdater from "@/framework/routes/useSearchParamUpdater";
+import useSearchParamUpdater from "@shared/ui/routes/useSearchParamUpdater";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
 
 /**

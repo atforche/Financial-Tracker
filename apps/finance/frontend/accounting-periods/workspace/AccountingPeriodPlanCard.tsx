@@ -2,20 +2,20 @@
 
 import BreakdownSection, {
   breakdownValueInset,
-} from "@/framework/view/BreakdownSection";
+} from "@shared/ui/view/BreakdownSection";
 import { Divider, Stack, Typography } from "@mui/material";
 import {
   compareCurrencyAmounts,
   formatCurrency,
   formatSignedCurrency,
   getCurrencyDifference,
-} from "@/framework/currencyHelpers";
-import usePageState, { isBoolean } from "@/framework/routes/usePageState";
+} from "@shared/ui/currencyHelpers";
+import usePageState, { isBoolean } from "@shared/ui/routes/usePageState";
 import type { AccountingPeriodWithBalance } from "@/accounting-periods/types";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import type { JSX } from "react";
 import type { Route } from "next";
-import SignedChange from "@/framework/view/SignedChange";
+import SignedChange from "@shared/ui/view/SignedChange";
 
 /**
  * Props for the PlanRow component.

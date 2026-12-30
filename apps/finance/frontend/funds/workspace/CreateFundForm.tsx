@@ -14,11 +14,11 @@ import {
 } from "react";
 import { Stack, Typography } from "@mui/material";
 import AccountingPeriodEntryField from "@/accounting-periods/AccountingPeriodEntryField";
-import ContentSurface from "@/framework/view/ContentSurface";
-import FormPage from "@/framework/view/FormPage";
+import ContentSurface from "@shared/ui/view/ContentSurface";
+import FormPage from "@shared/ui/view/FormPage";
 import FundGoalSetupSection from "@/funds/workspace/FundGoalSetupSection";
 import type { Route } from "next";
-import StringEntryField from "@/framework/forms/StringEntryField";
+import StringEntryField from "@shared/ui/forms/StringEntryField";
 import { buildCreateFundRequest } from "@/funds/workspace/helpers";
 import createFund from "@/funds/workspace/createFund";
 import useFundSetupState from "@/funds/workspace/useFundSetupState";

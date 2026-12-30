@@ -12,7 +12,7 @@ import type { AccountingPeriod } from "@/accounting-periods/types";
 import FundTrendsFundNameFilter from "@/funds/trends/FundTrendsFundNameFilter";
 import type { JSX } from "react";
 import TrendFilterHeader from "@/framework/view/TrendFilterHeader";
-import useSearchParamUpdater from "@/framework/routes/useSearchParamUpdater";
+import useSearchParamUpdater from "@shared/ui/routes/useSearchParamUpdater";
 import { useSearchParams } from "next/navigation";
 
 /**

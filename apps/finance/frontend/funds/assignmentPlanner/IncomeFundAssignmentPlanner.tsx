@@ -21,8 +21,8 @@ import { type JSX, useState } from "react";
 import BalanceChangeChip from "@/framework/view/BalanceChangeChip";
 import BalanceEventChip from "@/balance-events/BalanceEventChip";
 import FundAssignmentPlanner from "@/funds/assignmentPlanner/FundAssignmentPlanner";
-import Toast from "@/framework/alerts/Toast";
-import { compareCurrencyAmounts } from "@/framework/currencyHelpers";
+import Toast from "@shared/ui/alerts/Toast";
+import { compareCurrencyAmounts } from "@shared/ui/currencyHelpers";
 import getPostedBalanceChange from "@/balance-events/getPostedBalanceChange";
 import { getUnassignedFund } from "@/funds/helpers";
 

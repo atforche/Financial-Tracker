@@ -1,6 +1,6 @@
 import { Checkbox, FormControlLabel, Stack } from "@mui/material";
 import type { JSX, ReactNode } from "react";
-import CurrencyEntryField from "@/framework/forms/CurrencyEntryField";
+import CurrencyEntryField from "@shared/ui/forms/CurrencyEntryField";
 
 /**
  * Props for an optional goal amount.

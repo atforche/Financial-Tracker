@@ -1,12 +1,12 @@
 import type { AccountWithBalance } from "@/accounts/types";
 import type { AccountWorkspaceSearchParams } from "@/accounts/workspace/types";
-import CardResponsiveGrid from "@/framework/view/CardResponsiveGrid";
-import EntityCard from "@/framework/view/EntityCard";
+import CardResponsiveGrid from "@shared/ui/view/CardResponsiveGrid";
+import EntityCard from "@shared/ui/view/EntityCard";
 import InstitutionSection from "@/accounts/workspace/InstitutionSection";
 import type { JSX } from "react";
 import { Stack } from "@mui/material";
-import WorkspaceEmptyState from "@/framework/view/WorkspaceEmptyState";
-import { formatCurrency } from "@/framework/currencyHelpers";
+import WorkspaceEmptyState from "@shared/ui/view/WorkspaceEmptyState";
+import { formatCurrency } from "@shared/ui/currencyHelpers";
 import { getAccountCardColor } from "@/accounts/workspace/helpers";
 import routes from "@/accounts/routes";
 

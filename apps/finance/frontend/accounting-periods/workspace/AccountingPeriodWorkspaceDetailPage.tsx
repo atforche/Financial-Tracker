@@ -5,29 +5,29 @@ import { Box, Stack } from "@mui/material";
 import {
   compareCurrencyAmounts,
   getCurrencyDifference,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import AccountingPeriodHeader from "@/accounting-periods/workspace/AccountingPeriodHeader";
 import AccountingPeriodPlanCard from "@/accounting-periods/workspace/AccountingPeriodPlanCard";
 import AccountingPeriodProgressCard from "@/accounting-periods/workspace/AccountingPeriodProgressCard";
-import AttentionList from "@/framework/view/AttentionList";
+import AttentionList from "@shared/ui/view/AttentionList";
 import BalanceStatCards from "@/accounts/BalanceStatCards";
 import ExpectedIncomeSourcesFrame from "@/accounting-periods/workspace/ExpectedIncomeSourcesFrame";
 import type { JSX } from "react";
 import OutstandingChargeList from "@/recurring-charges/OutstandingChargeList";
-import PageLayout from "@/framework/view/PageLayout";
+import PageLayout from "@shared/ui/view/PageLayout";
 import PeriodEntityStatus from "@/accounting-periods/workspace/periodEntityStatus";
-import SignedChange from "@/framework/view/SignedChange";
-import UrlTabs from "@/framework/view/UrlTabs";
+import SignedChange from "@shared/ui/view/SignedChange";
+import UrlTabs from "@shared/ui/view/UrlTabs";
 import createApiClient from "@/framework/data/createApiClient";
 import { expectedIncomeSourcesId } from "@/accounting-periods/workspace/helpers";
-import fillHeightSx from "@/framework/view/fillHeightSx";
+import fillHeightSx from "@shared/ui/view/fillHeightSx";
 import getDueByPeriod from "@/recurring-charges/getDueByPeriod";
 import getPeriodAttention from "@/accounting-periods/workspace/getPeriodAttention";
 import { isDebtAccountType } from "@/accounts/helpers";
-import parseEnumValue from "@/framework/data/parseEnumValue";
+import parseEnumValue from "@shared/ui/data/parseEnumValue";
 import { redirect } from "next/navigation";
 import routes from "@/accounting-periods/routes";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Search parameters supported by an accounting period's page.

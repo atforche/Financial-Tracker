@@ -17,11 +17,11 @@ import {
   getPageOffset,
   normalizePageValue,
   rowsPerPage,
-} from "@/framework/view/pagination";
+} from "@shared/ui/view/pagination";
 import {
   normalizeStringSearchParams,
   toRepeatedSearchParams,
-} from "@/framework/routes/helpers";
+} from "@shared/ui/routes/helpers";
 import type { AccountWithBalance } from "@/accounts/types";
 import type { FundGoalWithProgress } from "@/fund-goals/types";
 import type { FundWithBalance } from "@/funds/types";
@@ -34,7 +34,7 @@ import getOutstandingCharges from "@/recurring-charges/getOutstandingCharges";
 import { normalizeAccountTypes } from "@/accounts/accountTypeFilterHelpers";
 import { normalizeFullyPosted } from "@/transactions/fullyPostedFilter";
 import { normalizeTransactionTypes } from "@/transactions/transactionTypeFilter";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Represents the accounts, funds, and locations that transaction pages choose from, with accounting periods.

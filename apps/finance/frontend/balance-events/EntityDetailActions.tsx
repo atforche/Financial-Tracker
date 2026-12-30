@@ -7,10 +7,10 @@ import {
   useActionState,
   useState,
 } from "react";
-import ActionIconButton from "@/framework/view/ActionIconButton";
-import ConfirmActionDialog from "@/framework/dialog/ConfirmActionDialog";
+import ActionIconButton from "@shared/ui/view/ActionIconButton";
+import ConfirmActionDialog from "@shared/ui/dialog/ConfirmActionDialog";
 import { Stack } from "@mui/material";
-import type { WorkspaceActionState } from "@/framework/forms/workspaceAction";
+import type { WorkspaceActionState } from "@shared/ui/forms/workspaceAction";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
 
 /**

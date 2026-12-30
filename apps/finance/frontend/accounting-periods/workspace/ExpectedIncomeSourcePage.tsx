@@ -2,10 +2,10 @@ import ExpectedIncomeSourceDetails from "@/accounting-periods/workspace/Expected
 import ExpectedIncomeSourceForm from "@/accounting-periods/workspace/ExpectedIncomeSourceForm";
 import type { JSX } from "react";
 import createApiClient from "@/framework/data/createApiClient";
-import { isInternalUrl } from "@/framework/view/ReturnLink";
+import { isInternalUrl } from "@shared/ui/view/ReturnLink";
 import { redirect } from "next/navigation";
 import routes from "@/accounting-periods/routes";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Whether an expected income source page views a source, or adds or changes one with the form.

@@ -1,7 +1,7 @@
 import {
   ComboBoxEntryField,
   type ComboBoxOption,
-} from "@/framework/forms/ComboBoxEntryField";
+} from "@shared/ui/forms/ComboBoxEntryField";
 import type { Location, LocationDraft } from "@/locations/types";
 import type { Account } from "@/accounts/types";
 import type { JSX } from "react";

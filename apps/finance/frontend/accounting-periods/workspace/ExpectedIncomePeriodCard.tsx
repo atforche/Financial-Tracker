@@ -1,10 +1,10 @@
 import { Chip, Divider, Stack, Typography } from "@mui/material";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import type { ExpectedIncomeSourceRequest } from "@/accounting-periods/types";
 import type { JSX } from "react";
 import { PaymentLine } from "@/accounting-periods/workspace/ExpectedIncomePaymentCard";
-import { formatShortDate } from "@/framework/dateHelpers";
-import { getCurrencyTotal } from "@/framework/currencyHelpers";
+import { formatShortDate } from "@shared/ui/dateHelpers";
+import { getCurrencyTotal } from "@shared/ui/currencyHelpers";
 import { getPaymentAmounts } from "@/accounting-periods/workspace/helpers";
 
 /**

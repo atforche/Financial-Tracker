@@ -20,8 +20,8 @@ import {
   compareCurrencyAmounts,
   formatCompactCurrency,
   formatCurrency,
-} from "@/framework/currencyHelpers";
-import ChartFrame from "@/framework/charts/ChartFrame";
+} from "@shared/ui/currencyHelpers";
+import ChartFrame from "@shared/ui/charts/ChartFrame";
 import type { JSX } from "react";
 import { useTheme } from "@mui/material/styles";
 

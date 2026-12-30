@@ -10,7 +10,7 @@ import {
 import TransactionSection, {
   type FrameColor,
 } from "@/transactions/workspace/TransactionSection";
-import CollectionItemDeleteButton from "@/framework/view/CollectionItemDeleteButton";
+import CollectionItemDeleteButton from "@shared/ui/view/CollectionItemDeleteButton";
 import { Stack } from "@mui/material";
 
 /**

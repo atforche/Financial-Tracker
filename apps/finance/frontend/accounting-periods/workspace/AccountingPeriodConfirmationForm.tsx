@@ -4,8 +4,8 @@ import { type ButtonProps, Stack, Typography } from "@mui/material";
 import { type JSX, startTransition, useActionState, useEffect } from "react";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import type { AccountingPeriodServerAction } from "@/accounting-periods/workspace/accountingPeriodAction";
-import ErrorAlert from "@/framework/alerts/ErrorAlert";
-import FormDialog from "@/framework/dialog/FormDialog";
+import ErrorAlert from "@shared/ui/alerts/ErrorAlert";
+import FormDialog from "@shared/ui/dialog/FormDialog";
 import { useRouter } from "next/navigation";
 
 /**

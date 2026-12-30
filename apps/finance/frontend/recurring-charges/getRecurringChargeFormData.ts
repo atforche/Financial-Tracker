@@ -2,7 +2,7 @@ import type { AccountWithBalance } from "@/accounts/types";
 import type { FundWithBalance } from "@/funds/types";
 import type { Location } from "@/locations/types";
 import createApiClient from "@/framework/data/createApiClient";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * What the recurring charge form chooses from.

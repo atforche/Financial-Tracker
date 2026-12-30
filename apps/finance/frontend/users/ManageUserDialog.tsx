@@ -10,10 +10,10 @@ import {
   enableUser,
 } from "@/users/userManagementActions";
 import { formatUserRole, roles } from "@/users/userManagementHelpers";
-import ConfirmActionDialog from "@/framework/dialog/ConfirmActionDialog";
-import Dialog from "@/framework/dialog/Dialog";
-import ErrorAlert from "@/framework/alerts/ErrorAlert";
-import ReadOnlyField from "@/framework/forms/ReadOnlyField";
+import ConfirmActionDialog from "@shared/ui/dialog/ConfirmActionDialog";
+import Dialog from "@shared/ui/dialog/Dialog";
+import ErrorAlert from "@shared/ui/alerts/ErrorAlert";
+import ReadOnlyField from "@shared/ui/forms/ReadOnlyField";
 import useUserManagementAction from "@/users/useUserManagementAction";
 
 /**

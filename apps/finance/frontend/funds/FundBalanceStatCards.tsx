@@ -1,12 +1,12 @@
 import {
   formatCurrency,
   getCurrencyDifference,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import type { FundBalanceSummary } from "@/funds/types";
 import type { JSX } from "react";
-import ResponsiveGrid from "@/framework/view/ResponsiveGrid";
-import SignedChange from "@/framework/view/SignedChange";
-import StatCard from "@/framework/view/StatCard";
+import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
+import SignedChange from "@shared/ui/view/SignedChange";
+import StatCard from "@shared/ui/view/StatCard";
 
 /**
  * Props for the FundBalanceStatCards component.

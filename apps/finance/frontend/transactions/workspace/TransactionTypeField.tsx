@@ -1,7 +1,7 @@
 "use client";
 
 import { type JSX, createContext, useContext } from "react";
-import ReadOnlyField from "@/framework/forms/ReadOnlyField";
+import ReadOnlyField from "@shared/ui/forms/ReadOnlyField";
 import type { TransactionType } from "@/transactions/types";
 import { getTransactionTypeLabel } from "@/transactions/transactionTypeLabels";
 

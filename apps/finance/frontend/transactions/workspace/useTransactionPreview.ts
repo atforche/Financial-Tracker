@@ -4,7 +4,7 @@ import previewTransaction, {
   type TransactionPreviewPayload,
 } from "@/transactions/workspace/previewTransaction";
 import type { Transaction } from "@/transactions/types";
-import useDebouncedRequest from "@/framework/data/useDebouncedRequest";
+import useDebouncedRequest from "@shared/ui/data/useDebouncedRequest";
 
 /**
  * Previews the transaction the provided payload would produce once saved, including its balances.

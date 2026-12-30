@@ -5,12 +5,12 @@ import {
   formatDestinationNames,
   formatExpectedAmount,
 } from "@/recurring-charges/helpers";
-import ActionIconButton from "@/framework/view/ActionIconButton";
+import ActionIconButton from "@shared/ui/view/ActionIconButton";
 import Add from "@mui/icons-material/Add";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import type { JSX } from "react";
 import type { RecurringChargeOccurrence } from "@/recurring-charges/types";
-import RowList from "@/framework/view/RowList";
+import RowList from "@shared/ui/view/RowList";
 import { changeRecurringChargeDate } from "@/recurring-charges/actions";
 import dayjs from "dayjs";
 import transactionRoutes from "@/transactions/routes";

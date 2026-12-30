@@ -3,7 +3,7 @@
 import type { CreateAccountingPeriodRequest } from "@/accounting-periods/types";
 import createApiClient from "@/framework/data/createApiClient";
 import mapActionError from "@/framework/forms/mapActionError";
-import propertyName from "@/framework/data/propertyName";
+import propertyName from "@shared/ui/data/propertyName";
 import { revalidatePath } from "next/cache";
 
 /**

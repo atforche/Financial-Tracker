@@ -4,7 +4,7 @@ import {
   type AccountWithBalanceRange,
   AccountWithBalanceRangeSort,
 } from "@/accounts/types";
-import PagedTable, { type PagedTableColumn } from "@/framework/view/PagedTable";
+import PagedTable, { type PagedTableColumn } from "@shared/ui/view/PagedTable";
 import {
   accountTrendsParamNames,
   clearAccountTrendsFilters,
@@ -14,14 +14,14 @@ import { formatAccountType, isDebtAccountType } from "@/accounts/helpers";
 import {
   formatCurrency,
   getCurrencyDifference,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@mui/material";
 import type { DetailViewParams } from "@/balance-events/getDetailViewParams";
 import type { JSX } from "react";
-import SignedChange from "@/framework/view/SignedChange";
+import SignedChange from "@shared/ui/view/SignedChange";
 import routes from "@/accounts/routes";
-import useSearchParamUpdater from "@/framework/routes/useSearchParamUpdater";
+import useSearchParamUpdater from "@shared/ui/routes/useSearchParamUpdater";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
 
 /**

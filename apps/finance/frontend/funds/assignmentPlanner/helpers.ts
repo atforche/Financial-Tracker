@@ -6,9 +6,9 @@ import {
   getCurrencyTotal,
   getMaximumCurrencyAmount,
   getMinimumCurrencyAmount,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import type { FundGoalWithProgress } from "@/fund-goals/types";
-import { isNullOrUndefined } from "@/framework/nullHelpers";
+import { isNullOrUndefined } from "@shared/ui/nullHelpers";
 import { isUnassignedFund } from "@/funds/helpers";
 
 /**

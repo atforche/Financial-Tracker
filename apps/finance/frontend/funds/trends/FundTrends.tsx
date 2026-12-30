@@ -8,7 +8,7 @@ import {
   getPageOffset,
   normalizePageValue,
   rowsPerPage,
-} from "@/framework/view/pagination";
+} from "@shared/ui/view/pagination";
 import {
   matchesTrendRange,
   resolveTrendRange,
@@ -23,13 +23,13 @@ import FundTrendsFilter from "@/funds/trends/FundTrendsFilter";
 import FundTrendsListFrame from "@/funds/trends/FundTrendsListFrame";
 import type { FundTrendsSearchParams } from "@/funds/trends/helpers";
 import type { JSX } from "react";
-import PageLayout from "@/framework/view/PageLayout";
+import PageLayout from "@shared/ui/view/PageLayout";
 import createApiClient from "@/framework/data/createApiClient";
 import getTrendSnapshot from "@/framework/charts/getTrendSnapshot";
 import { redirect } from "next/navigation";
 import routes from "@/funds/routes";
-import { toRepeatedSearchParams } from "@/framework/routes/helpers";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import { toRepeatedSearchParams } from "@shared/ui/routes/helpers";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Props for the FundTrends component.

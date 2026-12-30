@@ -1,12 +1,12 @@
 "use client";
 
-import PagedTable, { type PagedTableColumn } from "@/framework/view/PagedTable";
+import PagedTable, { type PagedTableColumn } from "@shared/ui/view/PagedTable";
 import routes, { type LocationDetailSearchParams } from "@/locations/routes";
 import type { JSX } from "react";
 import { LocationRangeSortModel } from "@/framework/data/api";
 import type { LocationRangeSummary } from "@/locations/types";
-import { formatCurrency } from "@/framework/currencyHelpers";
-import { formatShortDate } from "@/framework/dateHelpers";
+import { formatCurrency } from "@shared/ui/currencyHelpers";
+import { formatShortDate } from "@shared/ui/dateHelpers";
 
 const columns: readonly PagedTableColumn<LocationRangeSummary>[] = [
   {

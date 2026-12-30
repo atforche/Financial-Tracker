@@ -17,7 +17,7 @@ import {
   mergeLocation,
   renameLocation,
 } from "@/locations/actions";
-import FormDialog from "@/framework/dialog/FormDialog";
+import FormDialog from "@shared/ui/dialog/FormDialog";
 import type { Location } from "@/locations/types";
 import MoreVert from "@mui/icons-material/MoreVert";
 import { useRouter } from "next/navigation";

@@ -6,7 +6,7 @@ import {
   developmentAuthenticationIdentities,
   signIn,
 } from "@/auth";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import type { JSX } from "react";
 import applicationIcon from "@/app/icon.svg";
 import getCallbackPath from "@/framework/auth/callbackPath";

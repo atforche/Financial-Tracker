@@ -36,7 +36,7 @@ import {
   compareCurrencyAmounts,
   getCurrencyDifference,
   getCurrencyTotal,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import dayjs, { type Dayjs } from "dayjs";
 import {
   findPaidOccurrence,

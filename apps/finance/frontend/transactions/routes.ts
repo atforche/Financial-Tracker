@@ -2,7 +2,7 @@ import {
   appendRepeatedSearchParam,
   buildUrl,
   objectToSearchParams,
-} from "@/framework/routes/helpers";
+} from "@shared/ui/routes/helpers";
 import type { Route } from "next";
 import type { TransactionWorkspaceSearchParams } from "@/transactions/workspace/TransactionWorkspace";
 

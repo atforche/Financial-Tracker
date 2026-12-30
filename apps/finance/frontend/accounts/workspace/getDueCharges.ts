@@ -2,7 +2,7 @@ import createApiClient from "@/framework/data/createApiClient";
 import dayjs from "dayjs";
 import getDueByPeriod from "@/recurring-charges/getDueByPeriod";
 import getPeriodsToEnter from "@/accounts/workspace/getPeriodsToEnter";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Fetches the recurring charges that aren't entered yet in each accounting period that the user is likely still

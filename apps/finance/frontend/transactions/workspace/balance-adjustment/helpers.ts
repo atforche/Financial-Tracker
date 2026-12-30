@@ -10,7 +10,7 @@ import {
 } from "@/framework/data/api";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import type { Dayjs } from "dayjs";
-import { getCurrencyDifference } from "@/framework/currencyHelpers";
+import { getCurrencyDifference } from "@shared/ui/currencyHelpers";
 import { validateDetails } from "@/transactions/workspace/helpers";
 
 /**

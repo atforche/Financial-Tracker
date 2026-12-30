@@ -1,5 +1,5 @@
 import { TransactionType } from "@/transactions/types";
-import enumValues from "@/framework/data/enumValues";
+import enumValues from "@shared/ui/data/enumValues";
 
 /**
  * Set of all valid transaction types, derived from the TransactionType enum.

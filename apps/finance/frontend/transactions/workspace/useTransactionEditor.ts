@@ -18,7 +18,7 @@ import dayjs, { type Dayjs } from "dayjs";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import type { TransactionDetails } from "@/transactions/workspace/TransactionForm";
 import createTransaction from "@/transactions/workspace/createTransaction";
-import { focusFirstEntryControl } from "@/framework/forms/focusFirstEntryControl";
+import { focusFirstEntryControl } from "@shared/ui/forms/focusFirstEntryControl";
 import { redirectWithSelectedTransaction } from "@/transactions/workspace/helpers";
 import updateTransaction from "@/transactions/workspace/updateTransaction";
 import { useRouter } from "next/navigation";

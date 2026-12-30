@@ -2,9 +2,9 @@ import FundWorkspaceCards from "@/funds/workspace/FundWorkspaceCards";
 import FundWorkspaceFilter from "@/funds/workspace/FundWorkspaceFilter";
 import type { FundWorkspaceSearchParams } from "@/funds/workspace/types";
 import type { JSX } from "react";
-import PageLayout from "@/framework/view/PageLayout";
+import PageLayout from "@shared/ui/view/PageLayout";
 import createApiClient from "@/framework/data/createApiClient";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Props for the FundWorkspace component.

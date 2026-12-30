@@ -1,7 +1,7 @@
 import { AccountType } from "@/accounts/types";
-import { ComboBoxEntryField } from "@/framework/forms/ComboBoxEntryField";
+import { ComboBoxEntryField } from "@shared/ui/forms/ComboBoxEntryField";
 import type { JSX } from "react";
-import enumValues from "@/framework/data/enumValues";
+import enumValues from "@shared/ui/data/enumValues";
 import { formatAccountType } from "@/accounts/helpers";
 
 /**

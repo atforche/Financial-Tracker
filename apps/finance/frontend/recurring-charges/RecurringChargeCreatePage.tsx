@@ -4,9 +4,9 @@ import RecurringChargeForm from "@/recurring-charges/RecurringChargeForm";
 import { createSuggestionFromTransaction } from "@/recurring-charges/helpers";
 import getRecurringChargeFormData from "@/recurring-charges/getRecurringChargeFormData";
 import getRecurringChargeSuggestions from "@/recurring-charges/getRecurringChargeSuggestions";
-import { getReturnLinkTarget } from "@/framework/view/ReturnLink";
+import { getReturnLinkTarget } from "@shared/ui/view/ReturnLink";
 import { getTransactionById } from "@/transactions/workspace/getTransactionWorkspaceData";
-import isEntityId from "@/framework/data/isEntityId";
+import isEntityId from "@shared/ui/data/isEntityId";
 
 /**
  * Page for setting up a recurring charge, from a past payment if there is one.

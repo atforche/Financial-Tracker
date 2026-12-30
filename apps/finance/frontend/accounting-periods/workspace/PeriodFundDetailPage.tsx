@@ -10,7 +10,7 @@ import getRecurringChargeSummary from "@/recurring-charges/getRecurringChargeSum
 import { redirect } from "next/navigation";
 import routes from "@/accounting-periods/routes";
 import transactionRoutes from "@/transactions/routes";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Search parameters supported by the page for one fund in one accounting period.

@@ -7,10 +7,12 @@
         "name": "next"
       }
     ],
-    "rootDir": "./",
     "paths": {
       "@/*": [
         "./*"
+      ],
+      "@shared/*": [
+        "../../../packages/*"
       ]
     }
   },

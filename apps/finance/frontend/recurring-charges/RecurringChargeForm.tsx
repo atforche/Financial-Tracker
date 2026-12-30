@@ -27,17 +27,17 @@ import {
   minimumNextDate,
 } from "@/recurring-charges/helpers";
 import AccountEntryField from "@/accounts/AccountEntryField";
-import CollectionEditor from "@/framework/view/CollectionEditor";
-import { ComboBoxEntryField } from "@/framework/forms/ComboBoxEntryField";
-import ConstrainedContent from "@/framework/view/ConstrainedContent";
-import DateEntryField from "@/framework/forms/DateEntryField";
-import ErrorAlert from "@/framework/alerts/ErrorAlert";
-import FormActions from "@/framework/forms/FormActions";
+import CollectionEditor from "@shared/ui/view/CollectionEditor";
+import { ComboBoxEntryField } from "@shared/ui/forms/ComboBoxEntryField";
+import ConstrainedContent from "@shared/ui/view/ConstrainedContent";
+import DateEntryField from "@shared/ui/forms/DateEntryField";
+import ErrorAlert from "@shared/ui/alerts/ErrorAlert";
+import FormActions from "@shared/ui/forms/FormActions";
 import type { FundWithBalance } from "@/funds/types";
-import IntegerEntryField from "@/framework/forms/IntegerEntryField";
-import PageLayout from "@/framework/view/PageLayout";
-import ResponsiveGrid from "@/framework/view/ResponsiveGrid";
-import type { ReturnLinkTarget } from "@/framework/view/ReturnLink";
+import IntegerEntryField from "@shared/ui/forms/IntegerEntryField";
+import PageLayout from "@shared/ui/view/PageLayout";
+import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
+import type { ReturnLinkTarget } from "@shared/ui/view/ReturnLink";
 import TransactionSection from "@/transactions/workspace/TransactionSection";
 import TransactionSourceDestinationLayout from "@/transactions/workspace/TransactionSourceDestinationLayout";
 import TransactionSourceOrDestinationFrame from "@/transactions/workspace/TransactionSourceOrDestinationFrame";

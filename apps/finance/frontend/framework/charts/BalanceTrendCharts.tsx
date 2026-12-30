@@ -2,7 +2,7 @@ import { BalanceGranularityModel } from "@/framework/data/api";
 import BalanceTrendChart from "@/framework/charts/BalanceTrendChart";
 import BalanceTrendsChangeChart from "@/framework/charts/BalanceTrendsChangeChart";
 import type { JSX } from "react";
-import ResponsiveGrid from "@/framework/view/ResponsiveGrid";
+import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
 import { buildBalanceTrendChartPoints } from "@/framework/charts/balanceTrendHelpers";
 
 /**

@@ -18,19 +18,19 @@ import {
   compareCurrencyAmounts,
   formatCurrency,
   getCurrencyDifference,
-} from "@/framework/currencyHelpers";
-import usePageState, { isBooleanRecord } from "@/framework/routes/usePageState";
+} from "@shared/ui/currencyHelpers";
+import usePageState, { isBooleanRecord } from "@shared/ui/routes/usePageState";
 import ChevronRight from "@mui/icons-material/ChevronRight";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import GoalRangeBar from "@/accounting-periods/workspace/GoalRangeBar";
 import Link from "next/link";
 import PeriodEntityStatus from "@/accounting-periods/workspace/periodEntityStatus";
-import ResponsiveGrid from "@/framework/view/ResponsiveGrid";
+import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
 import type { Route } from "next";
-import SearchBar from "@/framework/view/SearchBar";
-import SignedChange from "@/framework/view/SignedChange";
-import parseEnumValue from "@/framework/data/parseEnumValue";
-import useSearchParamUpdater from "@/framework/routes/useSearchParamUpdater";
+import SearchBar from "@shared/ui/view/SearchBar";
+import SignedChange from "@shared/ui/view/SignedChange";
+import parseEnumValue from "@shared/ui/data/parseEnumValue";
+import useSearchParamUpdater from "@shared/ui/routes/useSearchParamUpdater";
 import { useSearchParams } from "next/navigation";
 import { useTheme } from "@mui/material/styles";
 

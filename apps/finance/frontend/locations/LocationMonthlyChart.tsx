@@ -3,8 +3,8 @@
 import {
   formatCompactCurrency,
   formatCurrency,
-} from "@/framework/currencyHelpers";
-import BarMetricChart from "@/framework/charts/BarMetricChart";
+} from "@shared/ui/currencyHelpers";
+import BarMetricChart from "@shared/ui/charts/BarMetricChart";
 import type { JSX } from "react";
 import type { LocationDetailRange } from "@/locations/types";
 import dayjs from "dayjs";

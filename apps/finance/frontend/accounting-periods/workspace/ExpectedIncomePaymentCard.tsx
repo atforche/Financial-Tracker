@@ -1,6 +1,6 @@
 import { Divider, Stack, Typography } from "@mui/material";
-import { formatCurrency, getCurrencyTotal } from "@/framework/currencyHelpers";
-import ContentSurface from "@/framework/view/ContentSurface";
+import { formatCurrency, getCurrencyTotal } from "@shared/ui/currencyHelpers";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import type { ExpectedIncomeSourceRequest } from "@/accounting-periods/types";
 import type { JSX } from "react";
 import { getPaymentAmounts } from "@/accounting-periods/workspace/helpers";

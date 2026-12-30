@@ -9,14 +9,14 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import { linkedRowSx, rowLinkSx } from "@/framework/view/linkedRowSx";
+import { linkedRowSx, rowLinkSx } from "@shared/ui/view/linkedRowSx";
 import ChevronRight from "@mui/icons-material/ChevronRight";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import type { JSX } from "react";
 import Link from "next/link";
 import type { Route } from "next";
-import SignedChange from "@/framework/view/SignedChange";
-import { formatCurrency } from "@/framework/currencyHelpers";
+import SignedChange from "@shared/ui/view/SignedChange";
+import { formatCurrency } from "@shared/ui/currencyHelpers";
 
 /**
  * A single Accounting Period row in a goal history table.

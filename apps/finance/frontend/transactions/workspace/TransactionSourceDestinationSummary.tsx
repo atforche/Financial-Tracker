@@ -2,7 +2,7 @@ import { Stack, Typography } from "@mui/material";
 import {
   formatCurrency,
   getCurrencyDifference,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import type { JSX } from "react";
 
 /**

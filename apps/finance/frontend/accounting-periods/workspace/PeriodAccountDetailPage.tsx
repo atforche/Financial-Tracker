@@ -13,7 +13,7 @@ import { isDebtAccountType } from "@/accounts/helpers";
 import { redirect } from "next/navigation";
 import routes from "@/accounting-periods/routes";
 import transactionRoutes from "@/transactions/routes";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Search parameters supported by the page for one account in one accounting period.

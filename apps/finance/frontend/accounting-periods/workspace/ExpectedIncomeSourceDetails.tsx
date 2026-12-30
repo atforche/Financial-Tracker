@@ -6,13 +6,13 @@ import type {
   ExpectedIncomeSourceIncome,
 } from "@/accounting-periods/types";
 import { type JSX, useState } from "react";
-import ActionIconButton from "@/framework/view/ActionIconButton";
+import ActionIconButton from "@shared/ui/view/ActionIconButton";
 import ExpectedIncomePaymentCard from "@/accounting-periods/workspace/ExpectedIncomePaymentCard";
 import ExpectedIncomePeriodCard from "@/accounting-periods/workspace/ExpectedIncomePeriodCard";
 import ExpectedIncomeReceivedCard from "@/accounting-periods/workspace/ExpectedIncomeReceivedCard";
 import ExpectedIncomeSourceDeleteDialog from "@/accounting-periods/workspace/ExpectedIncomeSourceDeleteDialog";
-import PageLayout from "@/framework/view/PageLayout";
-import ReturnLink from "@/framework/view/ReturnLink";
+import PageLayout from "@shared/ui/view/PageLayout";
+import ReturnLink from "@shared/ui/view/ReturnLink";
 import routes from "@/accounting-periods/routes";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
 

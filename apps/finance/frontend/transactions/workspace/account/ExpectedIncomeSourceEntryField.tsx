@@ -1,7 +1,7 @@
-import { ComboBoxEntryField } from "@/framework/forms/ComboBoxEntryField";
+import { ComboBoxEntryField } from "@shared/ui/forms/ComboBoxEntryField";
 import type { ExpectedIncomeSource } from "@/accounting-periods/types";
 import type { JSX } from "react";
-import ReadOnlyField from "@/framework/forms/ReadOnlyField";
+import ReadOnlyField from "@shared/ui/forms/ReadOnlyField";
 
 /**
  * Props for the ExpectedIncomeSourceEntryField component.

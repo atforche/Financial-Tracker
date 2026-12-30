@@ -2,21 +2,21 @@ import {
   getPageOffset,
   normalizePageValue,
   rowsPerPage,
-} from "@/framework/view/pagination";
+} from "@shared/ui/view/pagination";
 import routes, { type LocationWorkspaceSearchParams } from "@/locations/routes";
 import type { JSX } from "react";
 import { LocationRangeSortModel } from "@/framework/data/api";
 import LocationWorkspaceFilter from "@/locations/LocationWorkspaceFilter";
 import LocationWorkspaceTable from "@/locations/LocationWorkspaceTable";
-import PageLayout from "@/framework/view/PageLayout";
-import ResponsiveGrid from "@/framework/view/ResponsiveGrid";
-import StatCard from "@/framework/view/StatCard";
+import PageLayout from "@shared/ui/view/PageLayout";
+import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
+import StatCard from "@shared/ui/view/StatCard";
 import createApiClient from "@/framework/data/createApiClient";
-import { formatCurrency } from "@/framework/currencyHelpers";
+import { formatCurrency } from "@shared/ui/currencyHelpers";
 import { getDates } from "@/framework/routes/dateRange";
-import parseEnumValue from "@/framework/data/parseEnumValue";
+import parseEnumValue from "@shared/ui/data/parseEnumValue";
 import resolveLocationRange from "@/locations/resolveLocationRange";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Shows where money went over a date or period range: totals across every location, and the locations ranked by

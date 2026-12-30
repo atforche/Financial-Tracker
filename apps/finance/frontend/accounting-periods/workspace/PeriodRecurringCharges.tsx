@@ -7,12 +7,12 @@ import {
   formatInterval,
   formatNextDate,
 } from "@/recurring-charges/helpers";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import type { JSX } from "react";
-import ReadOnlyField from "@/framework/forms/ReadOnlyField";
-import ResponsiveGrid from "@/framework/view/ResponsiveGrid";
-import RowList from "@/framework/view/RowList";
-import { formatCurrency } from "@/framework/currencyHelpers";
+import ReadOnlyField from "@shared/ui/forms/ReadOnlyField";
+import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
+import RowList from "@shared/ui/view/RowList";
+import { formatCurrency } from "@shared/ui/currencyHelpers";
 import routes from "@/recurring-charges/routes";
 
 /**

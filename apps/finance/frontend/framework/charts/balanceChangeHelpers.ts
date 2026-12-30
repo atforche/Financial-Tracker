@@ -1,14 +1,14 @@
 import {
   type BarMetricChartPoint,
   getSignedChartColor,
-} from "@/framework/charts/barMetricHelpers";
+} from "@shared/ui/charts/barMetricHelpers";
 import {
   createAccountingPeriodMetricPoint,
   createDateMetricPoint,
 } from "@/framework/charts/chartPointHelpers";
 import { BalanceGranularityModel } from "@/framework/data/api";
-import type { ChartRangeMode } from "@/framework/charts/chartTypes";
-import { getCurrencyDifference } from "@/framework/currencyHelpers";
+import type { ChartRangeMode } from "@shared/ui/charts/chartTypes";
+import { getCurrencyDifference } from "@shared/ui/currencyHelpers";
 
 /**
  * Type representing a summary of balances for a specific accounting period or date.

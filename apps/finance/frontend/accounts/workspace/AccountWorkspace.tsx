@@ -6,10 +6,10 @@ import AccountWorkspaceCards from "@/accounts/workspace/AccountWorkspaceCards";
 import AccountWorkspaceFilter from "@/accounts/workspace/AccountWorkspaceFilter";
 import type { AccountWorkspaceSearchParams } from "@/accounts/workspace/types";
 import type { JSX } from "react";
-import PageLayout from "@/framework/view/PageLayout";
+import PageLayout from "@shared/ui/view/PageLayout";
 import createApiClient from "@/framework/data/createApiClient";
-import { toRepeatedSearchParams } from "@/framework/routes/helpers";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import { toRepeatedSearchParams } from "@shared/ui/routes/helpers";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Props for the AccountWorkspace component.

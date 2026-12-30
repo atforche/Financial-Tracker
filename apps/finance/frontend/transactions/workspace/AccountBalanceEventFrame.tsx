@@ -29,14 +29,14 @@ import {
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import AccountEntryField from "@/accounts/AccountEntryField";
 import BalanceEventChip from "@/balance-events/BalanceEventChip";
-import DateEntryField from "@/framework/forms/DateEntryField";
-import ErrorAlert from "@/framework/alerts/ErrorAlert";
+import DateEntryField from "@shared/ui/forms/DateEntryField";
+import ErrorAlert from "@shared/ui/alerts/ErrorAlert";
 import UnpostTransactionForm from "@/transactions/workspace/UnpostTransactionForm";
-import { buildUrl } from "@/framework/routes/helpers";
+import { buildUrl } from "@shared/ui/routes/helpers";
 import { createPortal } from "react-dom";
 import getPostedBalanceChange from "@/balance-events/getPostedBalanceChange";
 import { getSelectedTransactionAccountDraft } from "@/transactions/workspace/accountBalanceEventDraft";
-import { isNotNullOrUndefined } from "@/framework/nullHelpers";
+import { isNotNullOrUndefined } from "@shared/ui/nullHelpers";
 import postTransaction from "@/transactions/workspace/postTransaction";
 import { useFrameHeaderSlot } from "@/transactions/workspace/TransactionSourceOrDestinationFrame";
 import { useRowFooterSlot } from "@/transactions/workspace/EntityAmountRow";

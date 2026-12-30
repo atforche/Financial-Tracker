@@ -1,18 +1,18 @@
 import { Button, Chip, Stack, Typography } from "@mui/material";
 import type { JSX, ReactNode } from "react";
-import ReturnLink, { isInternalUrl } from "@/framework/view/ReturnLink";
+import ReturnLink, { isInternalUrl } from "@shared/ui/view/ReturnLink";
 import {
   formatCurrency,
   getCurrencyDifference,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import BalanceTrendChart from "@/framework/charts/BalanceTrendChart";
 import Link from "next/link";
-import PageLayout from "@/framework/view/PageLayout";
+import PageLayout from "@shared/ui/view/PageLayout";
 import PeriodNavigation from "@/framework/view/PeriodNavigation";
-import ResponsiveGrid from "@/framework/view/ResponsiveGrid";
+import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
 import type { Route } from "next";
-import SignedChange from "@/framework/view/SignedChange";
-import StatCard from "@/framework/view/StatCard";
+import SignedChange from "@shared/ui/view/SignedChange";
+import StatCard from "@shared/ui/view/StatCard";
 import { buildDateChartPoints } from "@/framework/charts/balanceTrendHelpers";
 import type { components } from "@/framework/data/api";
 

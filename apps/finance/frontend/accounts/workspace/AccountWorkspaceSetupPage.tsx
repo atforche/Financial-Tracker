@@ -4,7 +4,7 @@ import createApiClient from "@/framework/data/createApiClient";
 import getFinancialInstitutions from "@/accounts/workspace/getFinancialInstitutions";
 import { redirect } from "next/navigation";
 import routes from "@/accounts/routes";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Page for creating an account in an open period, or onboarding one before any periods exist. Each redirects to the

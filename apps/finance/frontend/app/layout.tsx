@@ -6,12 +6,12 @@ import { type JSX, Suspense } from "react";
 import AccessDeniedView from "@/framework/auth/AccessDeniedView";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import ApplicationShell from "@/framework/navigation/ApplicationShell";
-import ApplicationThemeProvider from "@/framework/theme/ApplicationThemeProvider";
-import DateLocalizationProvider from "@/framework/forms/DateLocalizationProvider";
+import ApplicationThemeProvider from "@shared/ui/theme/ApplicationThemeProvider";
+import DateLocalizationProvider from "@shared/ui/forms/DateLocalizationProvider";
 import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
 import type { Metadata } from "next";
-import NavigationTransitionProvider from "@/framework/routes/NavigationTransitionProvider";
-import PageRestoration from "@/framework/routes/PageRestoration";
+import NavigationTransitionProvider from "@shared/ui/routes/NavigationTransitionProvider";
+import PageRestoration from "@shared/ui/routes/PageRestoration";
 import { auth } from "@/auth";
 import getCurrentApplicationUser from "@/framework/auth/currentApplicationUser";
 

@@ -1,4 +1,4 @@
-import { formatShortDate } from "@/framework/dateHelpers";
+import { formatShortDate } from "@shared/ui/dateHelpers";
 
 /**
  * Starting and ending balances of a trends range, and how to describe where it starts.

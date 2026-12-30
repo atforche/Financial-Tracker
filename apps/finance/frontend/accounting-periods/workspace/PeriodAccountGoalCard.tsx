@@ -1,6 +1,6 @@
 import type { AccountGoal, AccountGoalProgress } from "@/account-goals/types";
 import { Stack, Typography } from "@mui/material";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import GoalEndingBalanceSection from "@/accounting-periods/workspace/GoalEndingBalanceSection";
 import type { JSX } from "react";
 import UpdateAccountGoalForm from "@/account-goals/workspace/UpdateAccountGoalForm";

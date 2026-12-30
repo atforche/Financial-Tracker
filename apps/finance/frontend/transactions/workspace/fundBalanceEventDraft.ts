@@ -4,7 +4,7 @@ import type {
   FundBalanceEventDraft,
   FundWithBalance,
 } from "@/funds/types";
-import { isNullOrUndefined } from "@/framework/nullHelpers";
+import { isNullOrUndefined } from "@shared/ui/nullHelpers";
 
 /**
  * Creates a transaction fund draft from a fund.

@@ -18,7 +18,7 @@ import AccountTypeFilter from "@/accounts/AccountTypeFilter";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import type { JSX } from "react";
 import TrendFilterHeader from "@/framework/view/TrendFilterHeader";
-import useSearchParamUpdater from "@/framework/routes/useSearchParamUpdater";
+import useSearchParamUpdater from "@shared/ui/routes/useSearchParamUpdater";
 import { useSearchParams } from "next/navigation";
 
 /**

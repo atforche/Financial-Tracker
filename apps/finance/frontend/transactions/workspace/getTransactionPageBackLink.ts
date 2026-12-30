@@ -1,7 +1,7 @@
 import {
   type ReturnLinkTarget,
   getReturnLinkTarget,
-} from "@/framework/view/ReturnLink";
+} from "@shared/ui/view/ReturnLink";
 
 /**
  * Gets the back link for a transaction page: the page that sent the user here when a return link supports it, or else

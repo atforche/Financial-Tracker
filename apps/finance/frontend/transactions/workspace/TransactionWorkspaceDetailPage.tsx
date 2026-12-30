@@ -3,7 +3,7 @@ import {
   getTransactionWorkspaceDetailReferenceData,
 } from "@/transactions/workspace/getTransactionWorkspaceData";
 import type { JSX } from "react";
-import PageLayout from "@/framework/view/PageLayout";
+import PageLayout from "@shared/ui/view/PageLayout";
 import RecurringChargeSuggestionList from "@/recurring-charges/RecurringChargeSuggestionList";
 import TransactionWorkspacePageHeader from "@/transactions/workspace/TransactionWorkspacePageHeader";
 import type { TransactionWorkspaceSearchParams } from "@/transactions/workspace/TransactionWorkspace";

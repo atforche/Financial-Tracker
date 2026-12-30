@@ -1,7 +1,7 @@
 import type { AccountingPeriodProgress } from "@/accounting-periods/workspace/AccountingPeriodProgressCard";
 import type { AccountingPeriodWithBalance } from "@/accounting-periods/types";
 import type { IncomeAmount } from "@/transactions/types";
-import { getCurrencyTotal } from "@/framework/currencyHelpers";
+import { getCurrencyTotal } from "@shared/ui/currencyHelpers";
 
 /**
  * Adds up the provided accounting periods' income and Fund Goal contribution totals.

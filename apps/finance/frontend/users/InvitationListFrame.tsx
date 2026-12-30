@@ -1,9 +1,9 @@
 "use client";
 
 import { type JSX, useState } from "react";
-import PagedTable, { type PagedTableColumn } from "@/framework/view/PagedTable";
+import PagedTable, { type PagedTableColumn } from "@shared/ui/view/PagedTable";
 import { formatDate, formatUserRole } from "@/users/userManagementHelpers";
-import { getPaginationIndex, rowsPerPage } from "@/framework/view/pagination";
+import { getPaginationIndex, rowsPerPage } from "@shared/ui/view/pagination";
 import ManageInvitationDialog from "@/users/ManageInvitationDialog";
 import type { UserInvitation } from "@/users/types";
 import { useSearchParams } from "next/navigation";

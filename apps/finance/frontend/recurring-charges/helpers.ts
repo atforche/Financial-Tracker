@@ -12,7 +12,7 @@ import {
   asAccountTransaction,
 } from "@/transactions/types";
 import dayjs, { type Dayjs } from "dayjs";
-import { formatCurrency, getCurrencyTotal } from "@/framework/currencyHelpers";
+import { formatCurrency, getCurrencyTotal } from "@shared/ui/currencyHelpers";
 
 /**
  * How much an amount can differ from the expected one, as a share of it, and still look like the same charge.

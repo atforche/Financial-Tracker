@@ -3,7 +3,7 @@ import getPostedBalanceChange, {
 } from "@/balance-events/getPostedBalanceChange";
 import BalanceChangeChip from "@/framework/view/BalanceChangeChip";
 import type { JSX } from "react";
-import { compareCurrencyAmounts } from "@/framework/currencyHelpers";
+import { compareCurrencyAmounts } from "@shared/ui/currencyHelpers";
 
 /**
  * Props for the BalanceEventChip component.

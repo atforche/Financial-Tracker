@@ -23,6 +23,10 @@ class RepoPaths:
         return self.root / "orchestrator"
 
     @property
+    def packages(self) -> Path:
+        return self.root / "packages"
+
+    @property
     def finance(self) -> Path:
         return self.root / "apps" / "finance"
 

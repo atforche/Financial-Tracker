@@ -4,7 +4,7 @@ import type {
   AccountBalanceEventDraft,
   AccountWithBalance,
 } from "@/accounts/types";
-import { isNullOrUndefined } from "@/framework/nullHelpers";
+import { isNullOrUndefined } from "@shared/ui/nullHelpers";
 
 /**
  * Creates a transaction account draft from an account.

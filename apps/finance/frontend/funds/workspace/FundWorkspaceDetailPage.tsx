@@ -19,15 +19,15 @@ import type { FundWorkspaceSearchParams } from "@/funds/workspace/types";
 import type { JSX } from "react";
 import { buildBalanceTrendChartPoints } from "@/framework/charts/balanceTrendHelpers";
 import createApiClient from "@/framework/data/createApiClient";
-import { getCurrencyDifference } from "@/framework/currencyHelpers";
+import { getCurrencyDifference } from "@shared/ui/currencyHelpers";
 import getDateSummary from "@/balance-events/getDateSummary";
 import getDetailViewParams from "@/balance-events/getDetailViewParams";
-import isEntityId from "@/framework/data/isEntityId";
+import isEntityId from "@shared/ui/data/isEntityId";
 import isFundGoalMet from "@/fund-goals/isFundGoalMet";
 import { redirect } from "next/navigation";
 import routes from "@/funds/routes";
 import transactionRoutes from "@/transactions/routes";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Props for the FundWorkspaceDetailPage component.

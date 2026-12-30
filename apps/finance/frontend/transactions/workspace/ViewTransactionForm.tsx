@@ -27,7 +27,7 @@ import TransactionDetailsMenu from "@/transactions/workspace/TransactionDetailsM
 import TransactionForm from "@/transactions/workspace/TransactionForm";
 import { TransactionTypeContext } from "@/transactions/workspace/TransactionTypeField";
 import dayjs from "dayjs";
-import { getCurrencyTotal } from "@/framework/currencyHelpers";
+import { getCurrencyTotal } from "@shared/ui/currencyHelpers";
 import { getPostedTransactionAccounts } from "@/transactions/postingHelpers";
 import { getTransactionAccountDraftFromTransactionAccount } from "@/transactions/workspace/accountBalanceEventDraft";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";

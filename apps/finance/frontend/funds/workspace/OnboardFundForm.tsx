@@ -13,13 +13,13 @@ import {
   compareCurrencyAmounts,
   formatCurrency,
   getCurrencyDifference,
-} from "@/framework/currencyHelpers";
-import ContentSurface from "@/framework/view/ContentSurface";
-import CurrencyEntryField from "@/framework/forms/CurrencyEntryField";
-import FormPage from "@/framework/view/FormPage";
+} from "@shared/ui/currencyHelpers";
+import ContentSurface from "@shared/ui/view/ContentSurface";
+import CurrencyEntryField from "@shared/ui/forms/CurrencyEntryField";
+import FormPage from "@shared/ui/view/FormPage";
 import FundGoalSetupSection from "@/funds/workspace/FundGoalSetupSection";
 import type { Route } from "next";
-import StringEntryField from "@/framework/forms/StringEntryField";
+import StringEntryField from "@shared/ui/forms/StringEntryField";
 import { buildOnboardFundRequest } from "@/funds/workspace/helpers";
 import onboardFund from "@/funds/workspace/onboardFund";
 import useFundSetupState from "@/funds/workspace/useFundSetupState";

@@ -5,7 +5,7 @@ import type { AccountingPeriod } from "@/accounting-periods/types";
 import type { Transaction } from "@/transactions/types";
 import { getUnpostedAccountIds } from "@/transactions/postingHelpers";
 import previewTransactionPostings from "@/transactions/workspace/previewTransactionPostings";
-import useDebouncedRequest from "@/framework/data/useDebouncedRequest";
+import useDebouncedRequest from "@shared/ui/data/useDebouncedRequest";
 
 /**
  * Reports the date an account is about to be posted on, or null when it is not being posted.

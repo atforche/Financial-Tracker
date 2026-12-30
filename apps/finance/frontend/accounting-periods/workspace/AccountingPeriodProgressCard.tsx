@@ -1,9 +1,9 @@
 import { Stack, Typography } from "@mui/material";
 import type { AccountingPeriodWithBalance } from "@/accounting-periods/types";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import type { JSX } from "react";
 import PeriodProgressRow from "@/accounting-periods/PeriodProgressRow";
-import { getCurrencyDifference } from "@/framework/currencyHelpers";
+import { getCurrencyDifference } from "@shared/ui/currencyHelpers";
 
 /**
  * The income and Fund Goal contribution totals the progress card compares, for one accounting period or a range.

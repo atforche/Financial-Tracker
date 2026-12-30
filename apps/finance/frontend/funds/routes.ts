@@ -2,7 +2,7 @@ import {
   appendRepeatedSearchParam,
   buildUrl,
   objectToSearchParams,
-} from "@/framework/routes/helpers";
+} from "@shared/ui/routes/helpers";
 import type { FundTrendsSearchParams } from "@/funds/trends/helpers";
 import type { FundWorkspaceSearchParams } from "@/funds/workspace/types";
 import type { Route } from "next";

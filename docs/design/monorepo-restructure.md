@@ -29,7 +29,7 @@ apps/finance/
   compose.yaml, compose.dev.yaml
   AGENTS.md, CLAUDE.md
 packages/
-  ui/                 @forche-apps/ui
+  ui/                 imported as @shared/ui
   eslint-config/      @forche-apps/eslint-config
   tsconfig/           @forche-apps/tsconfig
 proxy/                Caddyfile
@@ -61,12 +61,12 @@ Google token, or finance-specific concepts.
 | `theme/` | all |
 | `alerts/` | all |
 | `dialog/` | all |
-| `forms/` | all except `GoalAmountOption` |
+| `forms/` | all except `GoalAmountOption`, `describeActionFailure`, `mapActionError`, `mapApiValidationError` |
 | `view/` | all except `PeriodNavigation`, `TrendFilterHeader`, `BalanceChangeChip`, `BalancesUpdatingContext` |
 | `routes/` | all except `dateRange`, `trendRange` |
 | `charts/` | `ChartFrame`, `ChartTooltip`, `chartStyles`, `chartTheme`, `chartTypes`, `tooltipHelpers`, `BarMetricChart`, `barMetricHelpers` |
 | `data/` | `parseEnumValue`, `enumValues`, `isEntityId`, `propertyName`, `unwrapApiResponse`, `useDebouncedRequest` |
-| `navigation/` | `ColorSchemeSelector`, `NavigationLinkGroup`, `NavigationLinkItem`, `NavigationLinks`, `matchesPath`, `navigationLinkTypes` |
+| `navigation/` | `ColorSchemeSelector`, `NavigationLinkGroup`, `NavigationLinkItem`, `matchesPath`, `navigationLinkTypes` |
 | root | `currencyHelpers`, `dateHelpers`, `nullHelpers` |
 
 **Stays in `apps/finance/frontend`:**
@@ -75,7 +75,10 @@ Google token, or finance-specific concepts.
   `PeriodNavigation`, `TrendFilterHeader`, `BalanceChangeChip`, `BalancesUpdatingContext`, `GoalAmountOption`,
   `dateRange`, `trendRange`, `navigationItems`.
 - Moves to shared packages in step 3: `auth/`, `ApplicationShell`, `Navigation`, `CurrentUserMenu`,
-  `createApiClient`, `getGoogleIdToken`, `apiError`, and the generated `api.ts`, which stays with finance for good.
+  `createApiClient`, `getGoogleIdToken`, and `apiError`, along with the three form helpers that use `apiError` to read
+  API errors (`describeActionFailure`, `mapActionError`, `mapApiValidationError`). The generated `api.ts` stays with
+  finance for good.
+- `NavigationLinks` builds the menu from finance's `navigationItems`. It moves when the shell takes its menu as a prop.
 
 The tables are a starting point. A shared file that turns out to depend on anything in the "stays" list either stays
 too or has the dependency removed. The lint rule below makes that check mechanical rather than a judgement made per file.
@@ -88,9 +91,15 @@ imports do not change.
 - **npm workspaces.** A root `package.json` lists `apps/*/frontend` and `packages/*`, with one root
   `package-lock.json`. Dependencies used by shared code (MUI, Emotion, React, dayjs, Recharts) are declared by
   `packages/ui` as peer dependencies, so every app has one copy.
-- **Source packages, no build step.** `@forche-apps/ui` is TypeScript source, compiled by each app through Next.js
-  `transpilePackages`. Changing a shared component needs no publish or rebuild.
-- **Imports.** A codemod rewrites `@/framework/<moved path>` to `@forche-apps/ui/<path>` across the app. Imports of
+- **Source packages, no build step.** `packages/ui` is TypeScript source, compiled by each app with its own code.
+  Changing a shared component needs no publish or rebuild.
+- **The `@shared` path alias.** Apps import shared code as `@shared/ui/<path>`, through a path alias in their
+  `tsconfig.json` (`"@shared/*": ["../../../packages/*"]`), the same way `@/` reaches the app's own code. An npm package
+  name would need a scope, and short ones such as `@shared` already belong to someone on the public registry. An
+  alias never goes through npm, so it can be any name. The shared ESLint config marks `@shared/` imports as internal
+  code. `packages/ui` keeps a `package.json` that records the libraries it needs, for its own lint and typecheck.
+  Apps do not list it as a dependency.
+- **Imports.** A codemod rewrites `@/framework/<moved path>` to `@shared/ui/<path>` across the app. Imports of
   finance-only framework files keep `@/framework/...`.
 - **Boundaries enforced by lint.** An `import/no-restricted-paths` rule in `@forche-apps/eslint-config` stops packages
   from importing any app, and stops apps from importing each other.
@@ -99,8 +108,11 @@ imports do not change.
 - **Tooling dependencies at the root.** npm treats every workspace as part of the production tree, so a dependency
   listed by the ESLint config package would survive `npm prune --omit=dev` and reach the image. ESLint, its plugins,
   and Prettier are development dependencies of the root `package.json` instead, and the config package lists none.
-- **Tests.** Unit tests of moved code move with it, and the package runs them with its own Playwright unit config.
-  Browser tests stay with the app.
+- **Package checks.** The orchestrator's frontend format, lint, and typecheck commands also run on every package with
+  a `tsconfig.json`. The moved code had no unit tests, so the package has no test runner yet. The first package test
+  adds one. Browser tests stay with the app.
+- **Linting packages.** `import/no-unused-modules` is off for packages, because their exports are used by the apps,
+  which the rule cannot see from inside a package. Unused package exports are not caught for now.
 
 ## .NET
 
@@ -174,7 +186,7 @@ Each step leaves the full CI pipeline passing, so the branch can be reviewed in 
    should pass with no code changes.
 2. Add the npm workspace and the root lockfile, the config packages, and Prettier at the root. Move the .NET props and
    `.editorconfig` to the root, and change both Dockerfiles to build from the root.
-3. Create `packages/ui`, move the generic framework files and their tests, run the import codemod, and add the
+3. Create `packages/ui`, move the generic framework files, run the import codemod, and add the
    boundary lint rule.
 4. Write the root, finance, and `packages/ui` `AGENTS.md` files and their `CLAUDE.md` files, sorting today's
    `frontend/AGENTS.md` between them.

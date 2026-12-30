@@ -14,14 +14,14 @@ import {
 } from "@/transactions/postingHelpers";
 import AccountPostingBalance from "@/transactions/workspace/AccountPostingBalance";
 import type { AccountingPeriod } from "@/accounting-periods/types";
-import ActionIconButton from "@/framework/view/ActionIconButton";
-import DateEntryField from "@/framework/forms/DateEntryField";
-import ErrorAlert from "@/framework/alerts/ErrorAlert";
-import FormDialog from "@/framework/dialog/FormDialog";
-import ReadOnlyField from "@/framework/forms/ReadOnlyField";
-import ResponsiveGrid from "@/framework/view/ResponsiveGrid";
+import ActionIconButton from "@shared/ui/view/ActionIconButton";
+import DateEntryField from "@shared/ui/forms/DateEntryField";
+import ErrorAlert from "@shared/ui/alerts/ErrorAlert";
+import FormDialog from "@shared/ui/dialog/FormDialog";
+import ReadOnlyField from "@shared/ui/forms/ReadOnlyField";
+import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
 import { Stack } from "@mui/material";
-import { formatCurrency } from "@/framework/currencyHelpers";
+import { formatCurrency } from "@shared/ui/currencyHelpers";
 import postTransaction from "@/transactions/workspace/postTransaction";
 import { useRouter } from "next/navigation";
 

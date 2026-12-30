@@ -1,5 +1,5 @@
 import type { Fund, FundAmount } from "@/funds/types";
-import { compareCurrencyAmounts } from "@/framework/currencyHelpers";
+import { compareCurrencyAmounts } from "@shared/ui/currencyHelpers";
 
 /**
  * Determines if a given fund name corresponds to the special "Unassigned" fund.

@@ -3,7 +3,7 @@ import type { Location, LocationDraft } from "@/locations/types";
 import type { Account } from "@/accounts/types";
 import AccountOrLocationEntryField from "@/locations/AccountOrLocationEntryField";
 import { Box } from "@mui/material";
-import CurrencyEntryField from "@/framework/forms/CurrencyEntryField";
+import CurrencyEntryField from "@shared/ui/forms/CurrencyEntryField";
 import EntityAmountRow from "@/transactions/workspace/EntityAmountRow";
 import FundEntryField from "@/funds/FundEntryField";
 import type { JSX } from "react";

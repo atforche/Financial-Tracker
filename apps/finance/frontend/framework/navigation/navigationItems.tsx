@@ -9,7 +9,7 @@ import {
   Timeline,
   Workspaces,
 } from "@mui/icons-material";
-import type { NavigationLink } from "./navigationLinkTypes";
+import type { NavigationLink } from "@shared/ui/navigation/navigationLinkTypes";
 import accountRoutes from "@/accounts/routes";
 import accountingPeriodRoutes from "@/accounting-periods/routes";
 import fundRoutes from "@/funds/routes";

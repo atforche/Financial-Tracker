@@ -11,7 +11,7 @@ import {
   getDefaultDate,
 } from "@/transactions/workspace/helpers";
 import type { AccountWithBalance } from "@/accounts/types";
-import ConstrainedContent from "@/framework/view/ConstrainedContent";
+import ConstrainedContent from "@shared/ui/view/ConstrainedContent";
 import CreateAccountTransactionForm from "@/transactions/workspace/account/CreateAccountTransactionForm";
 import CreateBalanceAdjustmentForm from "@/transactions/workspace/balance-adjustment/CreateBalanceAdjustmentForm";
 import CreateFundTransactionForm from "@/transactions/workspace/fund/CreateFundTransactionForm";
@@ -19,9 +19,9 @@ import type { Dayjs } from "dayjs";
 import type { FundGoalWithProgress } from "@/fund-goals/types";
 import type { FundWithBalance } from "@/funds/types";
 import { LocationProvider } from "@/locations/LocationProvider";
-import PageLayout from "@/framework/view/PageLayout";
+import PageLayout from "@shared/ui/view/PageLayout";
 import type { RecurringChargeOccurrence } from "@/recurring-charges/types";
-import SegmentedControl from "@/framework/view/SegmentedControl";
+import SegmentedControl from "@shared/ui/view/SegmentedControl";
 import type { TransactionDetails } from "@/transactions/workspace/TransactionForm";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
 

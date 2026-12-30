@@ -7,7 +7,36 @@ import nextTs from "eslint-config-next/typescript";
 import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
+import path from "node:path";
 import tseslint from "typescript-eslint";
+
+const repositoryRoot = path.resolve(import.meta.dirname, "../..");
+
+/**
+ * Returns the import boundary for a project: shared packages cannot import apps, and apps cannot import each other.
+ * @param {string} projectDirectory Folder of the project being linted, relative to the repository root.
+ * @returns {object[]} Zones for import/no-restricted-paths.
+ */
+const getBoundaryZones = function (projectDirectory) {
+  const [area, name] = projectDirectory.split(path.sep);
+  if (area === "packages") {
+    return [
+      {
+        target: projectDirectory,
+        from: "apps",
+        message: "Shared packages cannot import app code.",
+      },
+    ];
+  }
+  return [
+    {
+      target: path.join("apps", name),
+      from: "apps",
+      except: [`./${name}`],
+      message: "Apps cannot import other apps. Move shared code to a package.",
+    },
+  ];
+};
 
 /**
  * Creates the ESLint configuration shared by every app frontend and package.
@@ -22,6 +51,9 @@ const createEslintConfig = function ({
   ignoreExports = [],
   ignores = [],
 }) {
+  const projectDirectory = path.relative(repositoryRoot, tsconfigRootDir);
+  // A package's exports are used by the apps, which no-unused-modules cannot see from inside the package.
+  const isPackage = projectDirectory.startsWith(`packages${path.sep}`);
   return defineConfig([
     ...nextVitals,
     ...nextTs,
@@ -46,6 +78,9 @@ const createEslintConfig = function ({
         react: {
           version: "detect",
         },
+
+        // Shared packages are imported through the @shared path alias, as the repository's own code.
+        "import/internal-regex": "^@shared/",
 
         "import/resolver": {
           typescript: {},
@@ -86,13 +121,20 @@ const createEslintConfig = function ({
         "import/no-mutable-exports": "error",
         "import/no-named-as-default": "error",
         "import/no-named-as-default-member": "error",
-        "import/no-unused-modules": [
-          "error",
-          {
-            unusedExports: true,
-            ignoreExports: ["app/**", "e2e/**", "*.config.*", ...ignoreExports],
-          },
-        ],
+        "import/no-unused-modules": isPackage
+          ? "off"
+          : [
+              "error",
+              {
+                unusedExports: true,
+                ignoreExports: [
+                  "app/**",
+                  "e2e/**",
+                  "*.config.*",
+                  ...ignoreExports,
+                ],
+              },
+            ],
         "import/no-amd": "error",
         "import/no-commonjs": "error",
         "import/no-import-module-exports": "error",
@@ -112,6 +154,15 @@ const createEslintConfig = function ({
         "import/no-anonymous-default-export": "error",
         "import/no-duplicates": "error",
         "import/no-namespace": "error",
+        // Looks for a pages directory, which only an app has.
+        "@next/next/no-html-link-for-pages": isPackage ? "off" : "error",
+        "import/no-restricted-paths": [
+          "error",
+          {
+            basePath: repositoryRoot,
+            zones: getBoundaryZones(projectDirectory),
+          },
+        ],
 
         // jsdoc rules
         "jsdoc/check-indentation": "error",

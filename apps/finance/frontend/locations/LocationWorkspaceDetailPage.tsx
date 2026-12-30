@@ -4,26 +4,26 @@ import {
   getTransactionFundNames,
 } from "@/transactions/transactionListHelpers";
 import routes, { type LocationDetailSearchParams } from "@/locations/routes";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import type { JSX } from "react";
 import Link from "next/link";
 import LocationDetailFilter from "@/locations/LocationDetailFilter";
 import LocationMonthlyChart from "@/locations/LocationMonthlyChart";
 import LocationPaymentBreakdown from "@/locations/LocationPaymentBreakdown";
-import PageLayout from "@/framework/view/PageLayout";
-import ResponsiveGrid from "@/framework/view/ResponsiveGrid";
-import RowList from "@/framework/view/RowList";
-import StatCard from "@/framework/view/StatCard";
+import PageLayout from "@shared/ui/view/PageLayout";
+import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
+import RowList from "@shared/ui/view/RowList";
+import StatCard from "@shared/ui/view/StatCard";
 import createApiClient from "@/framework/data/createApiClient";
-import { formatCurrency } from "@/framework/currencyHelpers";
+import { formatCurrency } from "@shared/ui/currencyHelpers";
 import { formatNamesAndNote } from "@/balance-events/helpers";
-import { formatShortDate } from "@/framework/dateHelpers";
+import { formatShortDate } from "@shared/ui/dateHelpers";
 import { getDates } from "@/framework/routes/dateRange";
-import isEntityId from "@/framework/data/isEntityId";
+import isEntityId from "@shared/ui/data/isEntityId";
 import { redirect } from "next/navigation";
 import resolveLocationRange from "@/locations/resolveLocationRange";
 import transactionRoutes from "@/transactions/routes";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 const recentTransactionCount = 10;
 

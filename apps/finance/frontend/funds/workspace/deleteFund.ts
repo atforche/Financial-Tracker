@@ -3,7 +3,7 @@
 import type {
   WorkspaceActionPayload,
   WorkspaceActionState,
-} from "@/framework/forms/workspaceAction";
+} from "@shared/ui/forms/workspaceAction";
 import createApiClient from "@/framework/data/createApiClient";
 import mapActionError from "@/framework/forms/mapActionError";
 import { redirect } from "next/navigation";

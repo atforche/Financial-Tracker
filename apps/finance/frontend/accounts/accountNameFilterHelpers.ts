@@ -1,7 +1,7 @@
 import {
   normalizeStringSearchParams,
   selectAvailableSearchParamValues,
-} from "@/framework/routes/helpers";
+} from "@shared/ui/routes/helpers";
 
 /**
  * Normalizes raw account-name values from the URL into a trimmed, unique list.

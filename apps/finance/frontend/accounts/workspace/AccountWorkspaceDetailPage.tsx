@@ -19,16 +19,16 @@ import { buildBalanceTrendChartPoints } from "@/framework/charts/balanceTrendHel
 import { countDueSoon } from "@/recurring-charges/helpers";
 import createApiClient from "@/framework/data/createApiClient";
 import dayjs from "dayjs";
-import { getCurrencyDifference } from "@/framework/currencyHelpers";
+import { getCurrencyDifference } from "@shared/ui/currencyHelpers";
 import getDateSummary from "@/balance-events/getDateSummary";
 import getDetailViewParams from "@/balance-events/getDetailViewParams";
 import getDueCharges from "@/accounts/workspace/getDueCharges";
 import { isDebtAccountType } from "@/accounts/helpers";
-import isEntityId from "@/framework/data/isEntityId";
+import isEntityId from "@shared/ui/data/isEntityId";
 import { redirect } from "next/navigation";
 import routes from "@/accounts/routes";
 import transactionRoutes from "@/transactions/routes";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Props for the AccountWorkspaceDetailPage component.

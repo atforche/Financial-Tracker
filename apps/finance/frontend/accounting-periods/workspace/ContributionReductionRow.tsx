@@ -7,9 +7,9 @@ import {
   formatSignedCurrency,
   getCurrencyDifference,
   getCurrencyTotal,
-} from "@/framework/currencyHelpers";
-import usePageState, { isBoolean } from "@/framework/routes/usePageState";
-import BreakdownSection from "@/framework/view/BreakdownSection";
+} from "@shared/ui/currencyHelpers";
+import usePageState, { isBoolean } from "@shared/ui/routes/usePageState";
+import BreakdownSection from "@shared/ui/view/BreakdownSection";
 import type { JSX } from "react";
 
 /**

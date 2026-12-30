@@ -1,6 +1,6 @@
 import dayjs, { type Dayjs } from "dayjs";
 import type { AccountingPeriod } from "@/accounting-periods/types";
-import type { ComboBoxOption } from "@/framework/forms/ComboBoxEntryField";
+import type { ComboBoxOption } from "@shared/ui/forms/ComboBoxEntryField";
 
 /**
  * An array of all accounting period months (1-12).

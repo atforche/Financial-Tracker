@@ -3,11 +3,11 @@ import type {
   RecurringChargeOccurrence,
 } from "@/recurring-charges/types";
 import { isSameLink, toLink } from "@/recurring-charges/helpers";
-import { ComboBoxEntryField } from "@/framework/forms/ComboBoxEntryField";
+import { ComboBoxEntryField } from "@shared/ui/forms/ComboBoxEntryField";
 import type { JSX } from "react";
-import ReadOnlyField from "@/framework/forms/ReadOnlyField";
-import { formatCurrency } from "@/framework/currencyHelpers";
-import { formatShortDate } from "@/framework/dateHelpers";
+import ReadOnlyField from "@shared/ui/forms/ReadOnlyField";
+import { formatCurrency } from "@shared/ui/currencyHelpers";
+import { formatShortDate } from "@shared/ui/dateHelpers";
 
 /**
  * Props for the RecurringChargeEntryField component.

@@ -1,7 +1,7 @@
 "use client";
 
 import type { JSX } from "react";
-import MultiSelectAutocompleteFilter from "@/framework/forms/MultiSelectAutocompleteFilter";
+import MultiSelectAutocompleteFilter from "@shared/ui/forms/MultiSelectAutocompleteFilter";
 import { normalizeAccountNames } from "@/accounts/accountNameFilterHelpers";
 
 /**

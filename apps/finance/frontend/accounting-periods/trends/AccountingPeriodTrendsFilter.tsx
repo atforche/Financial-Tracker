@@ -6,10 +6,10 @@ import {
   defaultPeriodRange,
 } from "@/framework/routes/dateRange";
 import type { JSX } from "react";
-import ResetFiltersButton from "@/framework/view/ResetFiltersButton";
-import SegmentedControl from "@/framework/view/SegmentedControl";
-import WorkspaceHeader from "@/framework/view/WorkspaceHeader";
-import useSearchParamUpdater from "@/framework/routes/useSearchParamUpdater";
+import ResetFiltersButton from "@shared/ui/view/ResetFiltersButton";
+import SegmentedControl from "@shared/ui/view/SegmentedControl";
+import WorkspaceHeader from "@shared/ui/view/WorkspaceHeader";
+import useSearchParamUpdater from "@shared/ui/routes/useSearchParamUpdater";
 
 /**
  * Props for the AccountingPeriodTrendsFilter component.

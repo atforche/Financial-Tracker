@@ -3,7 +3,7 @@ import dayjs, { type Dayjs } from "dayjs";
 import type { AccountBalanceEvent } from "@/accounts/types";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import { getMaximumDate } from "@/accounting-periods/helpers";
-import { isNotNullOrUndefined } from "@/framework/nullHelpers";
+import { isNotNullOrUndefined } from "@shared/ui/nullHelpers";
 
 /**
  * Type representing an account involved in a transaction posting.

@@ -20,13 +20,13 @@ import {
   chartMargin,
   xAxisTick,
   yAxisTick,
-} from "@/framework/charts/chartStyles";
+} from "@shared/ui/charts/chartStyles";
 import {
   formatCompactCurrency,
   formatCurrency,
-} from "@/framework/currencyHelpers";
-import ChartFrame from "@/framework/charts/ChartFrame";
-import ChartTooltip from "@/framework/charts/ChartTooltip";
+} from "@shared/ui/currencyHelpers";
+import ChartFrame from "@shared/ui/charts/ChartFrame";
+import ChartTooltip from "@shared/ui/charts/ChartTooltip";
 import { useMediaQuery } from "@mui/material";
 
 /**

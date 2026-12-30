@@ -7,7 +7,7 @@ import {
   useActionState,
 } from "react";
 import { Button } from "@mui/material";
-import ConfirmActionDialog from "@/framework/dialog/ConfirmActionDialog";
+import ConfirmActionDialog from "@shared/ui/dialog/ConfirmActionDialog";
 import type { Transaction } from "@/transactions/types";
 import deleteTransaction from "@/transactions/workspace/deleteTransaction";
 

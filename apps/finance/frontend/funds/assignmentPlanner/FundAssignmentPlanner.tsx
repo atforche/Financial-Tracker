@@ -5,14 +5,14 @@ import {
   getExplicitFundAssignments,
 } from "@/funds/assignmentPlanner/helpers";
 import { AutoFixHigh } from "@mui/icons-material";
-import CollectionEditor from "@/framework/view/CollectionEditor";
-import CollectionItemDeleteButton from "@/framework/view/CollectionItemDeleteButton";
-import CurrencyEntryField from "@/framework/forms/CurrencyEntryField";
+import CollectionEditor from "@shared/ui/view/CollectionEditor";
+import CollectionItemDeleteButton from "@shared/ui/view/CollectionItemDeleteButton";
+import CurrencyEntryField from "@shared/ui/forms/CurrencyEntryField";
 import type { Fund } from "@/funds/types";
 import FundEntryField from "@/funds/FundEntryField";
-import InsetFrame from "@/framework/view/InsetFrame";
+import InsetFrame from "@shared/ui/view/InsetFrame";
 import type React from "react";
-import { compareCurrencyAmounts } from "@/framework/currencyHelpers";
+import { compareCurrencyAmounts } from "@shared/ui/currencyHelpers";
 
 /**
  * Props for the FundAssignmentPlanner component.

@@ -6,7 +6,7 @@ import type { AccountTransaction } from "@/transactions/types";
 import type { AccountTransactionDraft } from "@/transactions/workspace/account/helpers";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import getLocationTransactions from "@/transactions/workspace/account/getLocationTransactions";
-import useDebouncedRequest from "@/framework/data/useDebouncedRequest";
+import useDebouncedRequest from "@shared/ui/data/useDebouncedRequest";
 
 /**
  * Gets the last transaction at the draft's location when it is worth offering to repeat.

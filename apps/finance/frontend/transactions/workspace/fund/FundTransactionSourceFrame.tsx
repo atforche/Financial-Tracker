@@ -4,7 +4,7 @@ import type {
   FundBalanceEventDraft,
   FundWithBalance,
 } from "@/funds/types";
-import CurrencyEntryField from "@/framework/forms/CurrencyEntryField";
+import CurrencyEntryField from "@shared/ui/forms/CurrencyEntryField";
 import type { FrameColor } from "@/transactions/workspace/TransactionSection";
 import FundBalanceEventFrame from "@/transactions/workspace/FundBalanceEventFrame";
 import type { JSX } from "react";

@@ -7,11 +7,11 @@ import type { AccountingPeriod } from "@/accounting-periods/types";
 import AccountingPeriodEntryField from "@/accounting-periods/AccountingPeriodEntryField";
 import Add from "@mui/icons-material/Add";
 import { Button } from "@mui/material";
-import ConstrainedContent from "@/framework/view/ConstrainedContent";
-import DateEntryField from "@/framework/forms/DateEntryField";
+import ConstrainedContent from "@shared/ui/view/ConstrainedContent";
+import DateEntryField from "@shared/ui/forms/DateEntryField";
 import type { Dayjs } from "dayjs";
-import ResponsiveGrid from "@/framework/view/ResponsiveGrid";
-import StringEntryField from "@/framework/forms/StringEntryField";
+import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
+import StringEntryField from "@shared/ui/forms/StringEntryField";
 import TransactionTypeField from "@/transactions/workspace/TransactionTypeField";
 
 /**

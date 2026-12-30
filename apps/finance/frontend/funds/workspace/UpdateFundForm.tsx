@@ -8,10 +8,10 @@ import {
   useEffect,
   useState,
 } from "react";
-import ErrorAlert from "@/framework/alerts/ErrorAlert";
-import FormDialog from "@/framework/dialog/FormDialog";
+import ErrorAlert from "@shared/ui/alerts/ErrorAlert";
+import FormDialog from "@shared/ui/dialog/FormDialog";
 import { Stack } from "@mui/material";
-import StringEntryField from "@/framework/forms/StringEntryField";
+import StringEntryField from "@shared/ui/forms/StringEntryField";
 import updateFund from "@/funds/workspace/updateFund";
 import { useRouter } from "next/navigation";
 

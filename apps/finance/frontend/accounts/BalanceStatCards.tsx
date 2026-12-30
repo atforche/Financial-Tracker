@@ -2,11 +2,11 @@ import type { JSX, ReactNode } from "react";
 import {
   formatCurrency,
   getCurrencyDifference,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import type { AccountBalanceSummary } from "@/accounts/types";
-import ResponsiveGrid from "@/framework/view/ResponsiveGrid";
-import SignedChange from "@/framework/view/SignedChange";
-import StatCard from "@/framework/view/StatCard";
+import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
+import SignedChange from "@shared/ui/view/SignedChange";
+import StatCard from "@shared/ui/view/StatCard";
 import { getAccountTypeStatDetails } from "@/accounts/balanceSummaryHelpers";
 
 /**

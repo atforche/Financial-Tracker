@@ -11,7 +11,7 @@ import type { Fund, FundBalanceEventDraft } from "@/funds/types";
 import {
   compareCurrencyAmounts,
   getCurrencyTotal,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import {
   validateDetails,
   validateSummary,
@@ -19,7 +19,7 @@ import {
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import type { Dayjs } from "dayjs";
 import { getTransactionFundDraftFromTransactionFund } from "@/transactions/workspace/fundBalanceEventDraft";
-import { isNotNullOrUndefined } from "@/framework/nullHelpers";
+import { isNotNullOrUndefined } from "@shared/ui/nullHelpers";
 
 /**
  * Interface representing a potentially unfinished fund transaction source.

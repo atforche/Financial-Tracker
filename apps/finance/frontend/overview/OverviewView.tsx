@@ -8,7 +8,7 @@ import {
   describeAttentionGroup,
   getOverviewUrl,
 } from "@/overview/helpers";
-import AttentionList from "@/framework/view/AttentionList";
+import AttentionList from "@shared/ui/view/AttentionList";
 import BalanceStatCards from "@/accounts/BalanceStatCards";
 import BalanceTrendChart from "@/framework/charts/BalanceTrendChart";
 import ChevronRight from "@mui/icons-material/ChevronRight";
@@ -16,15 +16,15 @@ import type { JSX } from "react";
 import Link from "next/link";
 import OverviewHistoryRangeSelector from "@/overview/OverviewHistoryRangeSelector";
 import OverviewPeriodCard from "@/overview/OverviewPeriodCard";
-import PageLayout from "@/framework/view/PageLayout";
-import ResponsiveGrid from "@/framework/view/ResponsiveGrid";
+import PageLayout from "@shared/ui/view/PageLayout";
+import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
 import accountRoutes from "@/accounts/routes";
 import { buildDateChartPoints } from "@/framework/charts/balanceTrendHelpers";
 import createApiClient from "@/framework/data/createApiClient";
 import dayjs from "dayjs";
-import fillHeightSx from "@/framework/view/fillHeightSx";
+import fillHeightSx from "@shared/ui/view/fillHeightSx";
 import fundRoutes from "@/funds/routes";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Props for the OverviewView component.

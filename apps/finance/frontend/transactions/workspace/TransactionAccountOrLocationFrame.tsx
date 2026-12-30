@@ -9,7 +9,7 @@ import AccountBalanceEventFrame from "@/transactions/workspace/AccountBalanceEve
 import AccountOrLocationEntryField from "@/locations/AccountOrLocationEntryField";
 import type { JSX } from "react";
 import { Stack } from "@mui/material";
-import StringEntryField from "@/framework/forms/StringEntryField";
+import StringEntryField from "@shared/ui/forms/StringEntryField";
 import type { Transaction } from "@/transactions/types";
 import { getSelectedTransactionAccountDraft } from "@/transactions/workspace/accountBalanceEventDraft";
 import { useLocations } from "@/locations/LocationProvider";

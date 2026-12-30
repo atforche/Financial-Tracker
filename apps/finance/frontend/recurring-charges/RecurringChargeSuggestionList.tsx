@@ -10,13 +10,13 @@ import {
   formatDestinationNames,
   formatInterval,
 } from "@/recurring-charges/helpers";
-import ActionIconButton from "@/framework/view/ActionIconButton";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ActionIconButton from "@shared/ui/view/ActionIconButton";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import type { JSX } from "react";
 import type { RecurringChargeSuggestion } from "@/recurring-charges/types";
-import RowList from "@/framework/view/RowList";
+import RowList from "@shared/ui/view/RowList";
 import dayjs from "dayjs";
-import { formatCurrency } from "@/framework/currencyHelpers";
+import { formatCurrency } from "@shared/ui/currencyHelpers";
 import routes from "@/recurring-charges/routes";
 import useRecurringChargeAction from "@/recurring-charges/useRecurringChargeAction";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";

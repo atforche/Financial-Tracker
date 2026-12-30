@@ -3,9 +3,9 @@
 import {
   formatCompactCurrency,
   formatSignedCurrency,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import { BalanceGranularityModel } from "@/framework/data/api";
-import BarMetricChart from "@/framework/charts/BarMetricChart";
+import BarMetricChart from "@shared/ui/charts/BarMetricChart";
 import type { JSX } from "react";
 import { buildBalanceChangeChartPoints } from "@/framework/charts/balanceChangeHelpers";
 

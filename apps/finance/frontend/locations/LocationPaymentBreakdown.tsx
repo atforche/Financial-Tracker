@@ -1,8 +1,8 @@
 import { Box, Stack, Typography } from "@mui/material";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import type { JSX } from "react";
 import type { LocationDetailRange } from "@/locations/types";
-import { formatCurrency } from "@/framework/currencyHelpers";
+import { formatCurrency } from "@shared/ui/currencyHelpers";
 
 /**
  * Lists the accounts or funds that paid a location, largest first, with each one's share of the total.

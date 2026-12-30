@@ -3,7 +3,7 @@
 import type { User, UserInvitation } from "@/users/types";
 import InvitationListFrame from "@/users/InvitationListFrame";
 import type { JSX } from "react";
-import PageLayout from "@/framework/view/PageLayout";
+import PageLayout from "@shared/ui/view/PageLayout";
 import { Typography } from "@mui/material";
 import UserListFrame from "@/users/UserListFrame";
 

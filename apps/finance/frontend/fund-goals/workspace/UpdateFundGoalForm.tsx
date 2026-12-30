@@ -12,11 +12,11 @@ import {
   useState,
 } from "react";
 import type { AccountingPeriodWithBalance } from "@/accounting-periods/types";
-import ActionIconButton from "@/framework/view/ActionIconButton";
-import ErrorAlert from "@/framework/alerts/ErrorAlert";
-import FormDialog from "@/framework/dialog/FormDialog";
+import ActionIconButton from "@shared/ui/view/ActionIconButton";
+import ErrorAlert from "@shared/ui/alerts/ErrorAlert";
+import FormDialog from "@shared/ui/dialog/FormDialog";
 import FundGoalSetupSection from "@/funds/workspace/FundGoalSetupSection";
-import { focusFirstEntryControl } from "@/framework/forms/focusFirstEntryControl";
+import { focusFirstEntryControl } from "@shared/ui/forms/focusFirstEntryControl";
 import getAccountingPeriodBalance from "@/accounting-periods/workspace/getAccountingPeriodBalance";
 import updateFundGoal from "@/fund-goals/workspace/updateFundGoal";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";

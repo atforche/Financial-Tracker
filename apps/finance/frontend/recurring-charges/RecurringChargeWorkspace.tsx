@@ -1,5 +1,5 @@
 import { Stack, Typography } from "@mui/material";
-import { formatCurrency, getCurrencyTotal } from "@/framework/currencyHelpers";
+import { formatCurrency, getCurrencyTotal } from "@shared/ui/currencyHelpers";
 import {
   formatDestinationFunds,
   formatDestinationNames,
@@ -7,20 +7,20 @@ import {
   formatInterval,
   formatNextDate,
 } from "@/recurring-charges/helpers";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import CreateRecurringChargeButton from "@/recurring-charges/CreateRecurringChargeButton";
 import type { JSX } from "react";
-import PageLayout from "@/framework/view/PageLayout";
+import PageLayout from "@shared/ui/view/PageLayout";
 import type { RecurringCharge } from "@/recurring-charges/types";
 import RecurringChargeSuggestionList from "@/recurring-charges/RecurringChargeSuggestionList";
-import ResponsiveGrid from "@/framework/view/ResponsiveGrid";
-import RowList from "@/framework/view/RowList";
-import StatCard from "@/framework/view/StatCard";
-import WorkspaceEmptyState from "@/framework/view/WorkspaceEmptyState";
+import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
+import RowList from "@shared/ui/view/RowList";
+import StatCard from "@shared/ui/view/StatCard";
+import WorkspaceEmptyState from "@shared/ui/view/WorkspaceEmptyState";
 import createApiClient from "@/framework/data/createApiClient";
 import getRecurringChargeSuggestions from "@/recurring-charges/getRecurringChargeSuggestions";
 import routes from "@/recurring-charges/routes";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Lists recurring charges, which each open their own page.

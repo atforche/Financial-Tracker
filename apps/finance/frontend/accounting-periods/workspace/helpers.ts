@@ -1,10 +1,10 @@
 import {
   getCurrencyDifference,
   getCurrencyTotal,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import type { ExpectedIncomeSourceRequest } from "@/accounting-periods/types";
 import type { Route } from "next";
-import { isInternalUrl } from "@/framework/view/ReturnLink";
+import { isInternalUrl } from "@shared/ui/view/ReturnLink";
 import { periodTab } from "@/balance-events/resolveEntityHistory";
 
 /**

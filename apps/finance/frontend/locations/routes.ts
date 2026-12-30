@@ -1,4 +1,4 @@
-import { buildUrl, objectToSearchParams } from "@/framework/routes/helpers";
+import { buildUrl, objectToSearchParams } from "@shared/ui/routes/helpers";
 import type { Route } from "next";
 import type { TrendRangeMode } from "@/framework/routes/trendRange";
 

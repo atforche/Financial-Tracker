@@ -2,8 +2,8 @@ import {
   formatCurrency,
   formatSignedCurrency,
   getCurrencyTotal,
-} from "@/framework/currencyHelpers";
-import type { AttentionItem } from "@/framework/view/AttentionList";
+} from "@shared/ui/currencyHelpers";
+import type { AttentionItem } from "@shared/ui/view/AttentionList";
 import PeriodEntityStatus from "@/accounting-periods/workspace/periodEntityStatus";
 import type { Route } from "next";
 import type { components } from "@/framework/data/api";

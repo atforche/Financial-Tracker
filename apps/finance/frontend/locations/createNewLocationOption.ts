@@ -1,4 +1,4 @@
-import type { ComboBoxOption } from "@/framework/forms/ComboBoxEntryField";
+import type { ComboBoxOption } from "@shared/ui/forms/ComboBoxEntryField";
 import type { Location } from "@/locations/types";
 
 /**

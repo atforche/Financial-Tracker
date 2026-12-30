@@ -6,8 +6,8 @@ import {
   defaultDateRange,
 } from "@/framework/routes/dateRange";
 import type { JSX } from "react";
-import SegmentedControl from "@/framework/view/SegmentedControl";
-import useSearchParamUpdater from "@/framework/routes/useSearchParamUpdater";
+import SegmentedControl from "@shared/ui/view/SegmentedControl";
+import useSearchParamUpdater from "@shared/ui/routes/useSearchParamUpdater";
 
 /**
  * Props for the OverviewHistoryRangeSelector component.

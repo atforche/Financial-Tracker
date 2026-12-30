@@ -4,15 +4,15 @@ import AccountingPeriodProgressCard from "@/accounting-periods/workspace/Account
 import AccountingPeriodTrendsFilter from "@/accounting-periods/trends/AccountingPeriodTrendsFilter";
 import BalanceStatCards from "@/accounts/BalanceStatCards";
 import BalanceTrendCharts from "@/framework/charts/BalanceTrendCharts";
-import CardResponsiveGrid from "@/framework/view/CardResponsiveGrid";
+import CardResponsiveGrid from "@shared/ui/view/CardResponsiveGrid";
 import type { JSX } from "react";
-import PageLayout from "@/framework/view/PageLayout";
-import SignedChange from "@/framework/view/SignedChange";
+import PageLayout from "@shared/ui/view/PageLayout";
+import SignedChange from "@shared/ui/view/SignedChange";
 import createApiClient from "@/framework/data/createApiClient";
-import { getCurrencyDifference } from "@/framework/currencyHelpers";
+import { getCurrencyDifference } from "@shared/ui/currencyHelpers";
 import routes from "@/accounting-periods/routes";
 import { sumProgress } from "@/accounting-periods/trends/helpers";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Search parameters for the AccountingPeriodTrends component.

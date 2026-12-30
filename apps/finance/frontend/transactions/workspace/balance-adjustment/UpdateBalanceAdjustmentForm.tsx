@@ -17,7 +17,7 @@ import {
 import dayjs, { type Dayjs } from "dayjs";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import BalanceAdjustmentForm from "@/transactions/workspace/balance-adjustment/BalanceAdjustmentForm";
-import { getCurrencyTotal } from "@/framework/currencyHelpers";
+import { getCurrencyTotal } from "@shared/ui/currencyHelpers";
 import { getTransactionAccountDraftFromTransactionAccount } from "@/transactions/workspace/accountBalanceEventDraft";
 import usePostedBalance from "@/transactions/workspace/balance-adjustment/usePostedBalance";
 import { useUpdateTransactionEditor } from "@/transactions/workspace/useTransactionEditor";

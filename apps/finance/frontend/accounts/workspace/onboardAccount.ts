@@ -3,12 +3,12 @@
 import type {
   WorkspaceActionPayload,
   WorkspaceActionState,
-} from "@/framework/forms/workspaceAction";
+} from "@shared/ui/forms/workspaceAction";
 import type { OnboardAccountRequest } from "@/accounts/types";
 import createApiClient from "@/framework/data/createApiClient";
 import { isApiError } from "@/framework/data/apiError";
 import mapApiValidationError from "@/framework/forms/mapApiValidationError";
-import propertyName from "@/framework/data/propertyName";
+import propertyName from "@shared/ui/data/propertyName";
 import { revalidatePath } from "next/cache";
 
 /**

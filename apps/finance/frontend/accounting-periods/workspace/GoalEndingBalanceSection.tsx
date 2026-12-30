@@ -2,7 +2,7 @@ import { Divider, Stack, Typography } from "@mui/material";
 import {
   compareCurrencyAmounts,
   formatCurrency,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import GoalDetailRow from "@/accounting-periods/workspace/GoalDetailRow";
 import GoalRangeBar from "@/accounting-periods/workspace/GoalRangeBar";
 import type { JSX } from "react";

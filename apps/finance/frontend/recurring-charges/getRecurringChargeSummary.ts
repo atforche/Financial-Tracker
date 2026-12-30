@@ -6,7 +6,7 @@ import {
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import createApiClient from "@/framework/data/createApiClient";
 import getDueByPeriod from "@/recurring-charges/getDueByPeriod";
-import unwrapApiResponse from "@/framework/data/unwrapApiResponse";
+import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
 
 /**
  * Fetches what recurring charges take from an account or fund, and what is still due in an accounting period. Returns

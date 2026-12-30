@@ -1,5 +1,5 @@
 import type { Account } from "@/accounts/types";
-import { ComboBoxEntryField } from "@/framework/forms/ComboBoxEntryField";
+import { ComboBoxEntryField } from "@shared/ui/forms/ComboBoxEntryField";
 import type { JSX } from "react";
 
 /**

@@ -1,4 +1,4 @@
-import CurrencyEntryField from "@/framework/forms/CurrencyEntryField";
+import CurrencyEntryField from "@shared/ui/forms/CurrencyEntryField";
 import GoalAmountOption from "@/framework/forms/GoalAmountOption";
 import type { JSX } from "react";
 import { Stack } from "@mui/material";

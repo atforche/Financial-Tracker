@@ -1,10 +1,10 @@
 "use client";
 
 import { Alert, Chip, Stack, Typography } from "@mui/material";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import type { JSX } from "react";
 import { changeRecurringChargeDate } from "@/recurring-charges/actions";
-import { formatShortDate } from "@/framework/dateHelpers";
+import { formatShortDate } from "@shared/ui/dateHelpers";
 import useRecurringChargeAction from "@/recurring-charges/useRecurringChargeAction";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
 

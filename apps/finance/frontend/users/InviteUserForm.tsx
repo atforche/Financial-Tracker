@@ -3,8 +3,8 @@
 import { type JSX, type SyntheticEvent, useEffect, useState } from "react";
 import { MenuItem, Stack, TextField, Typography } from "@mui/material";
 import { formatUserRole, roles } from "@/users/userManagementHelpers";
-import ErrorAlert from "@/framework/alerts/ErrorAlert";
-import FormDialog from "@/framework/dialog/FormDialog";
+import ErrorAlert from "@shared/ui/alerts/ErrorAlert";
+import FormDialog from "@shared/ui/dialog/FormDialog";
 import type { UserRole } from "@/users/types";
 import { UserRoleModel } from "@/framework/data/api";
 import { createUserInvitation } from "@/users/userManagementActions";

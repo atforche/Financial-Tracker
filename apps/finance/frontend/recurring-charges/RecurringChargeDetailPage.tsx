@@ -6,19 +6,19 @@ import {
   formatInterval,
   getPartyId,
 } from "@/recurring-charges/helpers";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import type { JSX } from "react";
 import OutstandingChargeList from "@/recurring-charges/OutstandingChargeList";
-import PageLayout from "@/framework/view/PageLayout";
-import ReadOnlyField from "@/framework/forms/ReadOnlyField";
+import PageLayout from "@shared/ui/view/PageLayout";
+import ReadOnlyField from "@shared/ui/forms/ReadOnlyField";
 import RecurringChargeActions from "@/recurring-charges/RecurringChargeActions";
-import ResponsiveGrid from "@/framework/view/ResponsiveGrid";
-import ReturnLink from "@/framework/view/ReturnLink";
-import RowList from "@/framework/view/RowList";
+import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
+import ReturnLink from "@shared/ui/view/ReturnLink";
+import RowList from "@shared/ui/view/RowList";
 import SkippedDates from "@/recurring-charges/SkippedDates";
-import StatCard from "@/framework/view/StatCard";
-import { formatCurrency } from "@/framework/currencyHelpers";
-import { formatShortDate } from "@/framework/dateHelpers";
+import StatCard from "@shared/ui/view/StatCard";
+import { formatCurrency } from "@shared/ui/currencyHelpers";
+import { formatShortDate } from "@shared/ui/dateHelpers";
 import getLastOpenDate from "@/recurring-charges/getLastOpenDate";
 import getRecurringCharge from "@/recurring-charges/getRecurringCharge";
 import { redirect } from "next/navigation";

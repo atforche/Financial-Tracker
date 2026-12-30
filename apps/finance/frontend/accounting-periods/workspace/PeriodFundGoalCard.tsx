@@ -4,17 +4,17 @@ import {
   compareCurrencyAmounts,
   formatCurrency,
   getCurrencyDifference,
-} from "@/framework/currencyHelpers";
+} from "@shared/ui/currencyHelpers";
 import type { AccountingPeriod } from "@/accounting-periods/types";
-import ContentSurface from "@/framework/view/ContentSurface";
+import ContentSurface from "@shared/ui/view/ContentSurface";
 import ContributionReductionRow from "@/accounting-periods/workspace/ContributionReductionRow";
 import GoalDetailRow from "@/accounting-periods/workspace/GoalDetailRow";
 import GoalEndingBalanceSection from "@/accounting-periods/workspace/GoalEndingBalanceSection";
 import type { JSX } from "react";
-import ResponsiveGrid from "@/framework/view/ResponsiveGrid";
-import SegmentedBar from "@/framework/view/SegmentedBar";
+import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
+import SegmentedBar from "@shared/ui/view/SegmentedBar";
 import UpdateFundGoalForm from "@/fund-goals/workspace/UpdateFundGoalForm";
-import { breakdownValueInset } from "@/framework/view/BreakdownSection";
+import { breakdownValueInset } from "@shared/ui/view/BreakdownSection";
 
 /**
  * Shows how much of a period's expected contribution has been made and how that amount was reached.

@@ -4,12 +4,12 @@ import {
 } from "@/transactions/workspace/getTransactionWorkspaceData";
 import CreateTransactionForm from "@/transactions/workspace/CreateTransactionForm";
 import type { JSX } from "react";
-import PageLayout from "@/framework/view/PageLayout";
+import PageLayout from "@shared/ui/view/PageLayout";
 import TransactionWorkspacePageHeader from "@/transactions/workspace/TransactionWorkspacePageHeader";
 import type { TransactionWorkspaceSearchParams } from "@/transactions/workspace/TransactionWorkspace";
 import getTransactionPageBackLink from "@/transactions/workspace/getTransactionPageBackLink";
 import routes from "@/transactions/routes";
-import { toRepeatedSearchParams } from "@/framework/routes/helpers";
+import { toRepeatedSearchParams } from "@shared/ui/routes/helpers";
 
 /**
  * Props for the TransactionWorkspaceCreatePage component.

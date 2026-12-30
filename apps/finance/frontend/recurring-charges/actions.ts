@@ -5,7 +5,7 @@ import type {
   RecurringChargeSuggestion,
   UpdateRecurringChargeRequest,
 } from "@/recurring-charges/types";
-import type { WorkspaceActionState } from "@/framework/forms/workspaceAction";
+import type { WorkspaceActionState } from "@shared/ui/forms/workspaceAction";
 import createApiClient from "@/framework/data/createApiClient";
 import describeActionFailure from "@/framework/forms/describeActionFailure";
 import mapActionError from "@/framework/forms/mapActionError";
