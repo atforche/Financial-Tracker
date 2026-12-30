@@ -79,11 +79,13 @@ packages/
   eslint-config/
   tsconfig/
 dotnet/
-  Directory.Build.props, Directory.Packages.props
   Suite.Authentication/   validating hub tokens and app role policies
 orchestrator/         deploys any app, and the edge proxy
 proxy/                one Caddy for every host
 ```
+
+`Directory.Build.props`, `Directory.Packages.props`, and `global.json` sit at the root, where MSBuild and the SDK find
+them for every app.
 
 Every app moves to new versions of the .NET SDK, Node, and shared packages at the same time. That keeps the apps
 consistent, at the cost of upgrading them together.
@@ -120,6 +122,12 @@ Rules:
 - **The hub is built only from shared pieces.** It has no domain of its own beyond people and apps, so anything it
   needs that the shared packages lack shows a gap to fill there.
 - **Shared packages are tested once.** Their unit and browser tests live with them, not repeated in each app.
+
+### Shared agent guidance, and design documents kept current
+
+A root `AGENTS.md` holds the coding standards every app follows, and each app and package adds an `AGENTS.md` for its
+own rules only. Design notes are updated with the changes that alter them, and plans are deleted when their work is
+done. The root `AGENTS.md` states both rules.
 
 ## Hub data model
 
