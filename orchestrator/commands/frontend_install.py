@@ -3,8 +3,8 @@
 from argparse import Namespace
 
 from ..core.context import Context
-from .frontend_support import npm
 
 
 def run(context: Context, _args: Namespace) -> int:
-    return npm(context, ["ci"])
+    # The lockfile belongs to the npm workspace at the repository root.
+    return context.runner.run(["npm", "ci"], cwd=context.root).returncode

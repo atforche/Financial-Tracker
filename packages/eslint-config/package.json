@@ -1,0 +1,11 @@
+{
+  "name": "@forche-apps/eslint-config",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared ESLint configuration. The plugins it loads are development dependencies of the repository root, so they never reach production installs.",
+  "type": "module",
+  "exports": "./index.mjs",
+  "files": [
+    "index.mjs"
+  ]
+}

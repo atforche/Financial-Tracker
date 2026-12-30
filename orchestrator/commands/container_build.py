@@ -32,7 +32,7 @@ def run(context: Context, _args: Namespace) -> int:
     backend_scopes = ("financial-tracker-backend", "financial-tracker-migrator")
     images = (
         (
-            context.paths.backend,
+            context.root,
             "backend",
             context.paths.backend_dockerfile,
             "backend",
@@ -40,7 +40,7 @@ def run(context: Context, _args: Namespace) -> int:
             backend_scopes,
         ),
         (
-            context.paths.frontend,
+            context.root,
             "frontend",
             context.paths.frontend_dockerfile,
             None,
@@ -48,7 +48,7 @@ def run(context: Context, _args: Namespace) -> int:
             ("financial-tracker-frontend",),
         ),
         (
-            context.paths.backend,
+            context.root,
             "migrator",
             context.paths.backend_dockerfile,
             "migrator",

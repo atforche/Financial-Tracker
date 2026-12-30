@@ -96,6 +96,9 @@ imports do not change.
   from importing any app, and stops apps from importing each other.
 - **Config packages.** The current ESLint config and `tsconfig.json` become `@forche-apps/eslint-config` and
   `@forche-apps/tsconfig`, which the app extends. Prettier settings move to the root.
+- **Tooling dependencies at the root.** npm treats every workspace as part of the production tree, so a dependency
+  listed by the ESLint config package would survive `npm prune --omit=dev` and reach the image. ESLint, its plugins,
+  and Prettier are development dependencies of the root `package.json` instead, and the config package lists none.
 - **Tests.** Unit tests of moved code move with it, and the package runs them with its own Playwright unit config.
   Browser tests stay with the app.
 
@@ -114,10 +117,12 @@ imports do not change.
   (`backend build`, `frontend test`, ...) and act on finance, the only app for now; per-app selection comes with the
   second app. Image names and cache scopes (`financial-tracker-*`) stay as they are, so releases, deploys, and
   rollbacks see no difference.
-- **Frontend Dockerfile.** The build context becomes the repository root, because the app now needs `packages/` and
-  the root lockfile. It copies the workspace manifests, runs `npm ci` for the finance workspace, then builds it. Next.js
-  `output: "standalone"` with `outputFileTracingRoot` set to the root keeps the runtime image limited to what the app
-  uses. Image size and the smoke test should match today's.
+- **Dockerfiles.** Both build from the repository root, so the frontend can reach `packages/` and the root lockfile,
+  and the backend the root props. Each has its own allowlist ignore file (`Dockerfile.dockerignore`) beside it. The
+  frontend Dockerfile copies the manifest of every workspace, because `npm ci` needs them all, so a new app or package
+  adds a line there. Next.js finds the workspace root by the lockfile, so the build stage copies it too. The runtime
+  image keeps its current shape, with production `node_modules` and `.next`. Switching to Next.js standalone output
+  would make it much smaller, but is a separate change.
 - **Compose.** `compose.dev.yaml` build contexts change to match.
 - **Verification workflow.** The path filters (`frontend/**`, `backend/**`, the api.ts trigger, Docker inputs) move to
   `apps/finance/**`, with `packages/**` and the root manifests triggering the frontend jobs. Cache dependency paths

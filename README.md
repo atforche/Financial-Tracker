@@ -327,6 +327,7 @@ apps/finance/    The Financial Tracker
   frontend/      Next.js application and Playwright tests
   docs/design/   Design notes for the Financial Tracker
   compose*.yaml  Local and production container definitions
+packages/        Code and configuration shared by every app frontend
 proxy/           Caddy configuration for the public proxy
 docs/design/     Design notes for the app suite
 orchestrator/    Repository management CLI

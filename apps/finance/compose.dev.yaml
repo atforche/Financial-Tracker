@@ -10,7 +10,8 @@ services:
 
   migrator:
     build:
-      context: ./backend
+      context: ../..
+      dockerfile: apps/finance/backend/Dockerfile
       target: migrator
       args:
         DOTNET_SDK_IMAGE: "${DOTNET_SDK_IMAGE:?DOTNET_SDK_IMAGE must be configured}"
@@ -29,7 +30,8 @@ services:
 
   backend:
     build:
-      context: ./backend
+      context: ../..
+      dockerfile: apps/finance/backend/Dockerfile
       target: backend
       args:
         DOTNET_SDK_IMAGE: "${DOTNET_SDK_IMAGE:?DOTNET_SDK_IMAGE must be configured}"
@@ -55,7 +57,8 @@ services:
 
   frontend:
     build:
-      context: ./frontend
+      context: ../..
+      dockerfile: apps/finance/frontend/Dockerfile
       args:
         NODE_IMAGE: "${NODE_IMAGE:?NODE_IMAGE must be configured}"
     env_file:

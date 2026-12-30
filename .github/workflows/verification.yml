@@ -47,32 +47,47 @@ jobs:
             backend:
               - *shared
               - "apps/finance/backend/**"
+              - "Directory.Build.props"
+              - "Directory.Packages.props"
+              - ".editorconfig"
               - "global.json"
               - ".config/dotnet-tools.json"
               - "apps/finance/frontend/framework/data/api.ts"
             frontend:
               - *shared
               - "apps/finance/frontend/**"
+              - "packages/**"
+              - "package.json"
+              - "package-lock.json"
+              - ".prettierrc"
             dependencies:
               - *shared
-              - "apps/finance/frontend/package.json"
-              - "apps/finance/frontend/package-lock.json"
+              - "package.json"
+              - "package-lock.json"
+              - "**/package.json"
               - "apps/finance/backend/**/*.csproj"
-              - "apps/finance/backend/Directory.Packages.props"
+              - "Directory.Packages.props"
             containers:
               - *shared
               - "apps/finance/backend/**"
               - "apps/finance/frontend/**"
+              - "packages/**"
+              - "package.json"
+              - "package-lock.json"
+              - "Directory.Build.props"
+              - "Directory.Packages.props"
             images:
               - *shared
               - "apps/finance/backend/Dockerfile"
-              - "apps/finance/backend/.dockerignore"
+              - "apps/finance/backend/Dockerfile.dockerignore"
               - "apps/finance/backend/**/*.csproj"
-              - "apps/finance/backend/Directory.Packages.props"
+              - "Directory.Packages.props"
               - "apps/finance/frontend/Dockerfile"
-              - "apps/finance/frontend/.dockerignore"
-              - "apps/finance/frontend/package.json"
-              - "apps/finance/frontend/package-lock.json"
+              - "apps/finance/frontend/Dockerfile.dockerignore"
+              - "package.json"
+              - "package-lock.json"
+              - "**/package.json"
+              - "Directory.Build.props"
 
   python-quality:
     name: Python Formatting, Linting, Types, and Tests
@@ -108,12 +123,12 @@ jobs:
           dotnet-cache: "true"
           dotnet-cache-dependency-path: |
             apps/finance/backend/**/*.csproj
-            apps/finance/backend/Directory.Build.props
-            apps/finance/backend/Directory.Packages.props
+            Directory.Build.props
+            Directory.Packages.props
             .config/dotnet-tools.json
           setup-node: "true"
           node-cache: npm
-          node-cache-dependency-path: apps/finance/frontend/package-lock.json
+          node-cache-dependency-path: package-lock.json
 
       - name: Format, Build, and Test Backend
         run: python -m orchestrator ci backend
@@ -135,7 +150,7 @@ jobs:
         with:
           setup-node: "true"
           node-cache: npm
-          node-cache-dependency-path: apps/finance/frontend/package-lock.json
+          node-cache-dependency-path: package-lock.json
 
       - name: Format, Lint, Type-Check, and Test Frontend
         run: python -m orchestrator ci frontend
@@ -156,8 +171,8 @@ jobs:
           dotnet-cache: "true"
           dotnet-cache-dependency-path: |
             apps/finance/backend/**/*.csproj
-            apps/finance/backend/Directory.Build.props
-            apps/finance/backend/Directory.Packages.props
+            Directory.Build.props
+            Directory.Packages.props
             .config/dotnet-tools.json
           setup-node: "true"
 
@@ -178,7 +193,7 @@ jobs:
         with:
           setup-node: "true"
           node-cache: npm
-          node-cache-dependency-path: apps/finance/frontend/package-lock.json
+          node-cache-dependency-path: package-lock.json
           cache-playwright: "true"
           cache-trivy: ${{ needs.changes.outputs.images }}
 
