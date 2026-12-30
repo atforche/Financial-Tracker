@@ -131,6 +131,7 @@ _ = builder.Services.AddControllers().AddJsonOptions(options =>
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
 
+Rest.EnvironmentManager? environmentManager = shouldLaunchAPI ? new(builder.Configuration) : null;
 if (shouldLaunchAPI || isTesting)
 {
     // Register needed DI services
@@ -138,15 +139,17 @@ if (shouldLaunchAPI || isTesting)
     Domain.ServiceManager.Register(builder.Services);
     Rest.ServiceManager.Register(builder.Services);
 
-    if (shouldLaunchAPI)
+    if (environmentManager != null)
     {
+        _ = builder.Services.AddSingleton(environmentManager);
+
         // Configure CORS to allow requests from select origins
         _ = builder.Services.AddCors(options =>
         {
             options.AddDefaultPolicy(
                 policy =>
                 {
-                    _ = policy.WithOrigins(Rest.EnvironmentManager.Instance.FrontendOrigin)
+                    _ = policy.WithOrigins(environmentManager.FrontendOrigin)
                         .AllowAnyHeader()
                         .AllowAnyMethod();
                 });
@@ -157,7 +160,7 @@ if (shouldLaunchAPI || isTesting)
         {
             _ = configuration.ReadFrom.Configuration(context.Configuration)
                 .WriteTo.Console(formatProvider: CultureInfo.InvariantCulture)
-                .WriteTo.File(Rest.EnvironmentManager.Instance.LogDirectory + "/api-log-.log",
+                .WriteTo.File(environmentManager.LogDirectory + "/api-log-.log",
                     rollingInterval: RollingInterval.Day,
                     formatProvider: CultureInfo.InvariantCulture);
         });
@@ -231,9 +234,8 @@ app.MapControllers();
 
 if (shouldLaunchAPI)
 {
-    // Construct the validated environment configuration before accepting requests.
-    _ = Data.EnvironmentManager.Instance;
-    _ = Rest.EnvironmentManager.Instance;
+    // Validate the database settings before accepting requests.
+    _ = app.Services.GetRequiredService<Data.EnvironmentManager>();
 
     app.Run();
 }

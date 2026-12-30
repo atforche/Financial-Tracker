@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Tests.Support;
 
@@ -29,17 +28,9 @@ internal class FinancialTrackerApplicationFactory : WebApplicationFactory<Progra
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         _ = builder.UseEnvironment("Testing");
-        _ = builder.ConfigureServices(services =>
-        {
-            _ = services.RemoveAll<DbContextOptions<DatabaseContext>>();
-            _ = services.RemoveAll<DbContextOptions>();
-            _ = services.RemoveAll<DatabaseContext>();
-            _ = services.AddDbContext<DatabaseContext>(options =>
-            {
-                _ = options.UseSqlite($"Data Source={_databasePath}");
-                _ = options.ConfigureWarnings(warnings => warnings.Throw(RelationalEventId.MultipleCollectionIncludeWarning));
-            });
-        });
+        _ = builder.UseSetting("DATABASE_PATH", _databasePath);
+        _ = builder.ConfigureServices(services => services.ConfigureDbContext<DatabaseContext>(options =>
+            options.ConfigureWarnings(warnings => warnings.Throw(RelationalEventId.MultipleCollectionIncludeWarning))));
     }
 
     /// <summary>

@@ -103,11 +103,6 @@ public class DatabaseContext(DbContextOptions<DatabaseContext> options) : DbCont
     internal DbSet<UserAdministrationAuditEvent> UserAdministrationAuditEvents { get; set; } = default!;
 
     /// <summary>
-    /// Gets the database path for this Database Context
-    /// </summary>
-    protected virtual string DatabasePath => EnvironmentManager.Instance.DatabasePath;
-
-    /// <summary>
     /// Run a health check to ensure the database is in the correct state
     /// </summary>
     public void RunHealthCheck()
@@ -141,15 +136,15 @@ public class DatabaseContext(DbContextOptions<DatabaseContext> options) : DbCont
         transaction.Rollback();
     }
 
-    /// <inheritdoc/>
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    /// <summary>
+    /// Configures a context for a SQLite database file.
+    /// </summary>
+    public static void Configure(DbContextOptionsBuilder options, string databasePath)
     {
-        if (!optionsBuilder.IsConfigured)
-        {
-            _ = optionsBuilder.UseSqlite(
-                $"Data Source={DatabasePath}",
-                options => options.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery));
-        }
+        ArgumentNullException.ThrowIfNull(options);
+        _ = options.UseSqlite(
+            $"Data Source={databasePath}",
+            sqlite => sqlite.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery));
     }
 
     /// <inheritdoc/>
