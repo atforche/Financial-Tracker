@@ -80,4 +80,14 @@ public sealed class AuditEvent
     private AuditEvent()
     {
     }
+
+    /// <summary>
+    /// Recreates an audit event imported from another database, keeping its identifier.
+    /// </summary>
+    internal static AuditEvent Import(Guid id, AuditEvent auditEvent)
+    {
+        ArgumentNullException.ThrowIfNull(auditEvent);
+        auditEvent.Id = id;
+        return auditEvent;
+    }
 }

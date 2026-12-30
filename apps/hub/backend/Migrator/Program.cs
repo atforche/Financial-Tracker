@@ -1,4 +1,5 @@
 using Data;
+using Data.Finance;
 using Data.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,6 +27,16 @@ else
     }
     await databaseContext.Database.MigrateAsync();
     Console.WriteLine("Database migrations completed successfully.");
+}
+
+// Moving the suite onto the hub: the first start copies finance's users across, while the hub has none.
+string? financeDatabasePath = Environment.GetEnvironmentVariable("FINANCE_DATABASE_PATH");
+if (!string.IsNullOrWhiteSpace(financeDatabasePath))
+{
+    int imported = await new FinanceImport(databaseContext).ImportAsync(financeDatabasePath);
+    Console.WriteLine(imported == 0
+        ? "The hub already has users, so finance's users were not imported."
+        : $"Imported {imported} users from the Financial Tracker.");
 }
 
 string? bootstrapAdminEmail = Environment.GetEnvironmentVariable("BOOTSTRAP_ADMIN_EMAIL");

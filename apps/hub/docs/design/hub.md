@@ -220,16 +220,18 @@ Every app's current-user menu gains a link back to the launcher, and **Sign out*
 
 ## Moving finance onto the hub
 
-**Data.** On its first start, the hub's migrator imports finance's users, invitations, and audit events from finance's
-database, read-only, when the hub's own database is empty:
+**Data.** On its first start, the hub's migrator imports finance's users, invitations, and audit events from the
+database at `FINANCE_DATABASE_PATH`, read-only, when the hub has no users yet. It reads finance's tables with SQL, since
+apps never reference each other, and keeps every identifier, so audit events still point at what they describe:
 
-| Finance                 | Hub                                                                    |
-| ----------------------- | ---------------------------------------------------------------------- |
-| User with role Admin    | User with the administrator flag and a `finance` grant as `standard`   |
-| User with role Standard | User with a `finance` grant as `standard`                              |
-| User with role ReadOnly | User with a `finance` grant as `read-only`                             |
-| Pending invitation      | Invitation with the same email, expiry, and a matching `finance` grant |
-| Audit event             | Audit event with the same actor, target, and time                      |
+| Finance                 | Hub                                                                                                                  |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| User with role Admin    | User with the administrator flag and a `finance` grant as `standard`                                                 |
+| User with role Standard | User with a `finance` grant as `standard`                                                                            |
+| User with role ReadOnly | User with a `finance` grant as `read-only`                                                                           |
+| Invitation              | Invitation with the same email, status, expiry, and a matching `finance` grant, and the administrator flag for Admin |
+| Audit event             | Audit event with the same actor, target, and time                                                                    |
+| Role change             | An administrator flag change, a `finance` grant role change, or both                                                 |
 
 Google subjects carry over, so everyone signs in as themselves.
 

@@ -173,9 +173,9 @@ internal class FinancialTrackerApplicationFactory : WebApplicationFactory<Progra
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
-        if (disposing && File.Exists(_databasePath))
+        if (disposing)
         {
-            File.Delete(_databasePath);
+            TestDatabaseFiles.Delete(_databasePath);
         }
     }
 }

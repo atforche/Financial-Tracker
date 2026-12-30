@@ -171,4 +171,33 @@ public sealed class User
         Status = UserStatus.Active;
         UpdatedAt = changedAt;
     }
+
+    /// <summary>
+    /// Recreates a user imported from another database, keeping its identifier and history.
+    /// </summary>
+    internal static User Import(
+        Guid id,
+        string googleSubject,
+        string email,
+        string normalizedEmail,
+        string? displayName,
+        bool isAdministrator,
+        UserStatus status,
+        DateTime createdAt,
+        DateTime activatedAt,
+        DateTime? lastSignInAt,
+        DateTime updatedAt) => new()
+        {
+            Id = id,
+            GoogleSubject = googleSubject,
+            Email = email,
+            NormalizedEmail = normalizedEmail,
+            DisplayName = displayName,
+            IsAdministrator = isAdministrator,
+            Status = status,
+            CreatedAt = createdAt,
+            ActivatedAt = activatedAt,
+            LastSignInAt = lastSignInAt,
+            UpdatedAt = updatedAt,
+        };
 }

@@ -129,4 +129,39 @@ public sealed class Invitation
         RevokedAt = revokedAt;
         RevokedByUserId = revokedByUserId;
     }
+
+    /// <summary>
+    /// Recreates an invitation imported from another database, keeping its identifier and history.
+    /// </summary>
+    internal static Invitation Import(
+        Guid id,
+        string email,
+        string normalizedEmail,
+        bool isAdministrator,
+        IEnumerable<InvitationGrant> grants,
+        InvitationStatus status,
+        DateTime createdAt,
+        DateTime? expiresAt,
+        Guid? invitedByUserId,
+        (DateTime? At, Guid? ByUserId) accepted,
+        (DateTime? At, Guid? ByUserId) revoked)
+    {
+        Invitation invitation = new()
+        {
+            Id = id,
+            Email = email,
+            NormalizedEmail = normalizedEmail,
+            IsAdministrator = isAdministrator,
+            Status = status,
+            CreatedAt = createdAt,
+            ExpiresAt = expiresAt,
+            InvitedByUserId = invitedByUserId,
+            AcceptedAt = accepted.At,
+            AcceptedByUserId = accepted.ByUserId,
+            RevokedAt = revoked.At,
+            RevokedByUserId = revoked.ByUserId,
+        };
+        invitation._grants.AddRange(grants);
+        return invitation;
+    }
 }

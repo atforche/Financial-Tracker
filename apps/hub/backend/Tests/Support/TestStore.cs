@@ -99,6 +99,10 @@ internal sealed class TestStore : IAsyncDisposable
     {
         await Context.DisposeAsync();
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        File.Delete(_databasePath);
+        // SQLite keeps write-ahead log and shared-memory files beside the database.
+        foreach (string path in new[] { _databasePath, _databasePath + "-wal", _databasePath + "-shm" })
+        {
+            File.Delete(path);
+        }
     }
 }

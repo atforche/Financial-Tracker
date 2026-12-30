@@ -139,10 +139,10 @@ that they refuse.
 
 ### 6. Migrator
 
-- Apply migrations, and create the bootstrap invitation for `BOOTSTRAP_ADMIN_EMAIL` when there is no active
-  administrator.
-- Import finance's users, invitations, and audit events when the hub's database is empty and a finance database
-  path is given, mapping roles as `hub.md` describes.
+Done: the migrator applies migrations, imports finance's users when `FINANCE_DATABASE_PATH` is set, and then creates the
+bootstrap invitation if there is still no administrator. The import is tested against a finance database with each
+role, each invitation status, and role changes in both directions, and was checked against a copy of a real finance
+database.
 
 ### 7. Logging and tests
 
