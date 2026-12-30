@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Domain.AccountGoals;
 using Domain.AccountingPeriods;
 using Domain.Funds;
+using Domain.RecurringCharges;
 using Domain.Transactions;
 using Domain.Validation;
 
@@ -17,6 +18,7 @@ public class AccountService(
     IAccountingPeriodRepository accountingPeriodRepository,
     IFundRepository fundRepository,
     ITransactionRepository transactionRepository,
+    IRecurringChargeRepository recurringChargeRepository,
     AccountGoalService accountGoalService)
 {
     /// <summary>
@@ -253,6 +255,10 @@ public class AccountService(
         if (transactionRepository.DoAnyTransactionsExistForAccount(account))
         {
             errors = errors.Append(new ValidationError(ValidationErrorPath.Empty, "Cannot delete an Account that has Transactions."));
+        }
+        if (recurringChargeRepository.DoAnyExistForAccount(account.Id))
+        {
+            errors = errors.Append(new ValidationError(ValidationErrorPath.Empty, "Cannot delete an Account that has Recurring Charges."));
         }
         if (account.OnboardedBalance != null && !account.Type.IsDebt())
         {

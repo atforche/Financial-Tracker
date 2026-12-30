@@ -10,6 +10,7 @@ import type { Route } from "next";
 const returnLabels: readonly (readonly [RegExp, string])[] = [
   [/^\/(?:\?|$)/u, "Back to Overview"],
   [/^\/transactions\/workspace(?:\?|$)/u, "Back to Transactions"],
+  [/^\/transactions\/workspace\/[0-9a-f-]{36}(?:\?|$)/u, "Back to Transaction"],
   [
     /^\/(?:accounting-periods|accounts|funds)\/trends(?:\?|$)/u,
     "Back to Trends",
@@ -28,6 +29,7 @@ const returnLabels: readonly (readonly [RegExp, string])[] = [
   ],
   [/^\/locations(?:\?|$)/u, "Back to Locations"],
   [/^\/locations\/[^/?#]+(?:\?|$)/u, "Back to Location"],
+  [/^\/recurring-charges\/[^/?#]+(?:\?|$)/u, "Back to Recurring Charge"],
   [/^\/accounts\/workspace\/[^/?#]+(?:\?|$)/u, "Back to Account Details"],
   [/^\/funds\/workspace\/[^/?#]+(?:\?|$)/u, "Back to Fund Details"],
 ];

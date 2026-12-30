@@ -13,16 +13,16 @@ import AttentionList from "@/framework/view/AttentionList";
 import BalanceStatCards from "@/accounts/BalanceStatCards";
 import ExpectedIncomeSourcesFrame from "@/accounting-periods/workspace/ExpectedIncomeSourcesFrame";
 import type { JSX } from "react";
+import OutstandingChargeList from "@/recurring-charges/OutstandingChargeList";
 import PageLayout from "@/framework/view/PageLayout";
 import PeriodEntityStatus from "@/accounting-periods/workspace/periodEntityStatus";
 import SignedChange from "@/framework/view/SignedChange";
 import UrlTabs from "@/framework/view/UrlTabs";
-import UsualSpendingList from "@/locations/UsualSpendingList";
 import createApiClient from "@/framework/data/createApiClient";
 import { expectedIncomeSourcesId } from "@/accounting-periods/workspace/helpers";
 import fillHeightSx from "@/framework/view/fillHeightSx";
+import getDueByPeriod from "@/recurring-charges/getDueByPeriod";
 import getPeriodAttention from "@/accounting-periods/workspace/getPeriodAttention";
-import getUsualSpending from "@/locations/getUsualSpending";
 import { isDebtAccountType } from "@/accounts/helpers";
 import parseEnumValue from "@/framework/data/parseEnumValue";
 import { redirect } from "next/navigation";
@@ -79,7 +79,7 @@ const AccountingPeriodWorkspaceDetailPage = async function ({
   );
   const period = detail.accountingPeriod;
   const currentUrl = routes.workspaceDetail(period.id, resolvedSearchParams);
-  const usualSpending = await getUsualSpending(period);
+  const [dueCharges] = await getDueByPeriod([period]);
 
   return (
     <PageLayout>
@@ -122,12 +122,14 @@ const AccountingPeriodWorkspaceDetailPage = async function ({
                     resolvedSearchParams.returnUrl,
                   )}
                 />
-                <UsualSpendingList
-                  accountingPeriod={period}
-                  items={usualSpending}
-                  isCard
-                  returnUrl={currentUrl}
-                />
+                {dueCharges === undefined ? null : (
+                  <OutstandingChargeList
+                    title={dueCharges.title}
+                    occurrences={dueCharges.occurrences}
+                    isCard
+                    returnUrl={currentUrl}
+                  />
+                )}
                 <Box
                   sx={{
                     display: "grid",

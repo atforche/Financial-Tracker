@@ -7,6 +7,7 @@ using Rest.FundGoals;
 using Rest.Funds;
 using Rest.Locations;
 using Rest.Overview;
+using Rest.RecurringCharges;
 using Rest.Transactions;
 
 namespace Rest;
@@ -47,6 +48,8 @@ public static class ServiceManager
         _ = serviceCollection.AddScoped<TransactionRequestConverter>();
         _ = serviceCollection.AddScoped<TransactionConverter>();
         _ = serviceCollection.AddScoped<LocationConverter>();
+        _ = serviceCollection.AddScoped<LocationRequestConverter>();
+        _ = serviceCollection.AddScoped<RecurringChargeConverter>();
         _ = serviceCollection.AddScoped<OverviewConverter>();
     }
 }

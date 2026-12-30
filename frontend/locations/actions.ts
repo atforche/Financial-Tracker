@@ -2,21 +2,8 @@
 
 import type { Location } from "@/locations/types";
 import createApiClient from "@/framework/data/createApiClient";
-import { isApiError } from "@/framework/data/apiError";
-import mapApiValidationError from "@/framework/forms/mapApiValidationError";
+import describeActionFailure from "@/framework/forms/describeActionFailure";
 import { revalidatePath } from "next/cache";
-
-/**
- * Describes why a location request failed, using the API's messages when it sent any. Server actions return this
- * rather than throwing, because production builds hide a thrown error's message.
- */
-const describeFailure = function (error: unknown, fallback: string): string {
-  if (!isApiError(error)) {
-    return fallback;
-  }
-  const { errorTitle, unmappedErrors } = mapApiValidationError(error, {});
-  return unmappedErrors ?? errorTitle ?? fallback;
-};
 
 /**
  * Renames a location, returning why it failed or null on success.
@@ -31,7 +18,7 @@ const renameLocation = async function (
     body: { name: name.trim() },
   });
   if (error !== undefined) {
-    return describeFailure(error, "Unable to rename this location.");
+    return describeActionFailure(error, "Unable to rename this location.");
   }
   revalidatePath("/locations", "layout");
   return null;
@@ -48,7 +35,7 @@ const deleteLocation = async function (
     params: { path: { locationId } },
   });
   if (error !== undefined) {
-    return describeFailure(
+    return describeActionFailure(
       error,
       "This location cannot be deleted while transactions use it.",
     );
@@ -74,7 +61,7 @@ const mergeLocation = async function (
     },
   );
   if (error !== undefined) {
-    return describeFailure(error, "Unable to merge these locations.");
+    return describeActionFailure(error, "Unable to merge these locations.");
   }
   revalidatePath("/locations", "layout");
   return null;

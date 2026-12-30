@@ -19,6 +19,7 @@ internal sealed class AccountTransactionBuilder(TestApiClient apiClient, Incomin
     private IReadOnlyCollection<CreateIncomeLineModel> _incomeLines = [];
     private IReadOnlyCollection<CreateIncomeDeductionModel> _incomeDeductions = [];
     private Guid? _expectedIncomeSourceId;
+    private RecurringChargeLinkModel? _recurringCharge;
     private string? _note = "Account transaction";
 
     /// <summary>
@@ -106,6 +107,15 @@ internal sealed class AccountTransactionBuilder(TestApiClient apiClient, Incomin
     }
 
     /// <summary>
+    /// Links the spending to a date that the recurring charge with the provided ID is due, or to none.
+    /// </summary>
+    public AccountTransactionBuilder Paying(Guid? recurringChargeId, DateOnly? date = null)
+    {
+        _recurringCharge = recurringChargeId is Guid id ? new RecurringChargeLinkModel { RecurringChargeId = id, Date = date ?? Date } : null;
+        return this;
+    }
+
+    /// <summary>
     /// Sets the note.
     /// </summary>
     public AccountTransactionBuilder WithNote(string? note)
@@ -151,6 +161,7 @@ internal sealed class AccountTransactionBuilder(TestApiClient apiClient, Incomin
         IncomeLines = _incomeLines,
         IncomeDeductions = _incomeDeductions,
         ExpectedIncomeSourceId = _expectedIncomeSourceId,
+        RecurringCharge = _recurringCharge,
     };
 
     private static LocationInputModel? ToLocation(string? name) => name is null ? null : new LocationInputModel { NewLocationName = name };

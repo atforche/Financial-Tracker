@@ -25,9 +25,12 @@ import {
 import type { AccountWithBalance } from "@/accounts/types";
 import type { FundGoalWithProgress } from "@/fund-goals/types";
 import type { FundWithBalance } from "@/funds/types";
+import type { RecurringChargeOccurrence } from "@/recurring-charges/types";
 import type { Transaction } from "@/transactions/types";
 import type { TransactionWorkspaceSearchParams } from "@/transactions/workspace/TransactionWorkspace";
 import createApiClient from "@/framework/data/createApiClient";
+import dayjs from "dayjs";
+import getOutstandingCharges from "@/recurring-charges/getOutstandingCharges";
 import { normalizeAccountTypes } from "@/accounts/accountTypeFilterHelpers";
 import { normalizeFullyPosted } from "@/transactions/fullyPostedFilter";
 import { normalizeTransactionTypes } from "@/transactions/transactionTypeFilter";
@@ -53,6 +56,11 @@ interface TransactionWorkspaceReferenceData extends Omit<
   readonly openAccountingPeriods: AccountingPeriod[];
   readonly fundGoals: FundGoalWithProgress[];
   readonly expectedIncomeSources: ExpectedIncomeSourcesByPeriod;
+
+  /**
+   * The dates of recurring charges that aren't entered yet, including those that could be paid a bit early.
+   */
+  readonly outstandingCharges: RecurringChargeOccurrence[];
 }
 
 /**
@@ -145,19 +153,31 @@ const getTransactionWorkspaceReferenceData =
         openAccountingPeriods: [],
         fundGoals: [],
         expectedIncomeSources: {},
+        outstandingCharges: [],
       };
     }
     // Income can only be entered in open periods, so only their Expected Income Sources can be chosen
-    const [expectedIncomeResponse, fundGoals] = await Promise.all([
-      apiClient.GET("/accounting-periods/expected-income-sources", {
-        params: { query: { accountingPeriodIds: openPeriodIds } },
-      }),
-      getFundGoalsWithProgress(apiClient, openPeriodIds),
-    ]);
+    const lastMonth = Math.max(
+      ...accountingPeriods.map(({ year, month }) => year * 12 + month - 1),
+    );
+    const [expectedIncomeResponse, fundGoals, outstandingCharges] =
+      await Promise.all([
+        apiClient.GET("/accounting-periods/expected-income-sources", {
+          params: { query: { accountingPeriodIds: openPeriodIds } },
+        }),
+        getFundGoalsWithProgress(apiClient, openPeriodIds),
+        getOutstandingCharges(
+          dayjs(new Date(Math.floor(lastMonth / 12), lastMonth % 12))
+            .endOf("month")
+            .add(14, "day")
+            .format("YYYY-MM-DD"),
+        ),
+      ]);
     return {
       ...choices,
       openAccountingPeriods: accountingPeriods,
       fundGoals,
+      outstandingCharges,
       expectedIncomeSources: Object.fromEntries(
         unwrapApiResponse(
           expectedIncomeResponse,

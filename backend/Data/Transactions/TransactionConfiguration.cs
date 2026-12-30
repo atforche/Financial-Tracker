@@ -2,6 +2,7 @@ using Domain.AccountingPeriods;
 using Domain.Accounts;
 using Domain.Funds;
 using Domain.Locations;
+using Domain.RecurringCharges;
 using Domain.Transactions;
 using Domain.Transactions.Accounts;
 using Domain.Transactions.BalanceAdjustments;
@@ -82,6 +83,13 @@ internal sealed class TransactionConfiguration :
             .HasConversion(
                 expectedIncomeSourceId => expectedIncomeSourceId == null ? (Guid?)null : expectedIncomeSourceId.Value,
                 value => value == null ? null : new ExpectedIncomeSourceId(value.Value));
+
+        // Deleting a Recurring Charge clears both of these, so this doesn't need a foreign key either
+        builder.Property(transaction => transaction.RecurringChargeId)
+            .HasConversion(
+                recurringChargeId => recurringChargeId == null ? (Guid?)null : recurringChargeId.Value,
+                value => value == null ? null : new RecurringChargeId(value.Value));
+        builder.HasIndex(transaction => new { transaction.RecurringChargeId, transaction.RecurringChargeDate }).IsUnique();
 
         builder.OwnsOne(transaction => transaction.Source, sourceBuilder =>
         {

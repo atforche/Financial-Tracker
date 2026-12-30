@@ -2,9 +2,11 @@
 
 import { IconButton, Tooltip } from "@mui/material";
 import Add from "@mui/icons-material/Add";
+import Close from "@mui/icons-material/Close";
 import DeleteOutline from "@mui/icons-material/DeleteOutline";
 import EditOutlined from "@mui/icons-material/EditOutlined";
 import EventAvailable from "@mui/icons-material/EventAvailable";
+import EventBusy from "@mui/icons-material/EventBusy";
 import type { JSX } from "react";
 import Link from "next/link";
 
@@ -15,7 +17,9 @@ const actions = {
   add: { Icon: Add, color: "primary" },
   edit: { Icon: EditOutlined, color: "primary" },
   delete: { Icon: DeleteOutline, color: "error" },
+  dismiss: { Icon: Close, color: "default" },
   post: { Icon: EventAvailable, color: "primary" },
+  skip: { Icon: EventBusy, color: "default" },
 } as const;
 
 /**
@@ -29,12 +33,20 @@ type ActionIconButtonProps = {
    */
   readonly label: string;
 } & (
-  | { readonly href: string; readonly onClick?: never }
-  | { readonly href?: never; readonly onClick: () => void }
+  | {
+      readonly href: string;
+      readonly onClick?: never;
+      readonly disabled?: never;
+    }
+  | {
+      readonly href?: never;
+      readonly onClick: () => void;
+      readonly disabled?: boolean;
+    }
 );
 
 /**
- * An add, edit, delete, or post action shown as just its icon, for places where the surrounding page already says what it
+ * A common action shown as just its icon, for places where the surrounding page already says what it
  * acts on.
  */
 const ActionIconButton = function ({
@@ -42,14 +54,23 @@ const ActionIconButton = function ({
   label,
   href,
   onClick,
+  disabled = false,
 }: ActionIconButtonProps): JSX.Element {
   const { Icon, color } = actions[action];
+  // The span shows the tooltip when the button is disabled, since the button can't
   return (
     <Tooltip title={label}>
       {href === undefined ? (
-        <IconButton color={color} aria-label={label} onClick={onClick}>
-          <Icon />
-        </IconButton>
+        <span>
+          <IconButton
+            color={color}
+            aria-label={label}
+            disabled={disabled}
+            onClick={onClick}
+          >
+            <Icon />
+          </IconButton>
+        </span>
       ) : (
         <IconButton
           color={color}

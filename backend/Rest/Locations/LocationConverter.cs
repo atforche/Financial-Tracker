@@ -50,24 +50,6 @@ public sealed class LocationConverter
     };
 
     /// <summary>
-    /// Converts usual spending to its API model.
-    /// </summary>
-    public UsualSpendingModel ToModel(UsualSpending spending) => new()
-    {
-        Location = new LocationModel
-        {
-            Id = spending.LastPayment.LocationId.Value,
-            Name = spending.LastPayment.LocationName,
-        },
-        AccountId = spending.LastPayment.AccountId.Value,
-        AccountName = spending.LastPayment.AccountName,
-        LastTransactionId = spending.LastPayment.TransactionId.Value,
-        LastAmount = spending.LastPayment.Amount,
-        IsAmountRepeated = spending.IsAmountRepeated,
-        ExpectedDate = spending.ExpectedDate,
-    };
-
-    /// <summary>
     /// Converts a page of Locations to an API collection.
     /// </summary>
     public CollectionModel<LocationModel> ToModel(QueryPage<Location> page) => new()

@@ -1,4 +1,3 @@
-using Domain.AccountingPeriods;
 using Domain.Funds;
 
 namespace Domain.Locations.Queries;
@@ -37,13 +36,6 @@ public interface ILocationQueryRepository
     /// Gets the Funds that paid for each Transaction's spending at each Location.
     /// </summary>
     Task<IReadOnlyCollection<LocationSpending>> GetSpendingAsync(CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Gets every payment from an Account to a Location in the Accounting Periods.
-    /// </summary>
-    Task<IReadOnlyCollection<LocationPayment>> GetPaymentsAsync(
-        IReadOnlyCollection<AccountingPeriodId> accountingPeriodIds,
-        CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets the first date that each Fund added in an Accounting Period can be used. Onboarded Funds have none.

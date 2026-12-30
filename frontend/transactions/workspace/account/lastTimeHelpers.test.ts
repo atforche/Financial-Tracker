@@ -13,11 +13,11 @@ import {
   describeLastTime,
   findLastTime,
   findLastTimeLocation,
-  isSamePlace,
 } from "@/transactions/workspace/account/lastTimeHelpers";
 import { expect, test } from "@playwright/test";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import { BalanceEventTypeModel } from "@/framework/data/api";
+import createOccurrence from "@/recurring-charges/testOccurrence";
 
 /**
  * A side of a saved account transaction.
@@ -132,6 +132,7 @@ const createSaved = function (
     incomeLines: [],
     incomeDeductions: [],
     expectedIncomeSourceId: null,
+    recurringCharge: null,
     ...changes,
   };
 };
@@ -392,66 +393,39 @@ test.describe("what a new transaction starts with", () => {
   };
 
   test("nothing, or the account that the user was looking at", () => {
-    expect(createInitialDraft(null, null)).toEqual(
+    expect(createInitialDraft([visaAccount], null, null)).toEqual(
       createEmptyAccountTransaction(),
     );
-    expect(createInitialDraft(visaAccount, null)).toEqual({
+    expect(createInitialDraft([visaAccount], "visa", null)).toEqual({
       ...createEmptyAccountTransaction(),
       source: visa,
     });
   });
 
-  test("the details of a repeated transaction with its amount", () => {
-    expect(
-      createInitialDraft(null, {
-        transaction: createSaved(20),
-        keepsAmount: true,
-        expectedDate: null,
-      }),
-    ).toEqual(applyLastTime(createEmptyAccountTransaction(), createSaved(20)));
-  });
-
-  test("the details of a repeated transaction without its amount", () => {
-    const transaction = createSaved(20);
-    const draft = createInitialDraft(null, {
-      transaction,
-      keepsAmount: false,
-      expectedDate: null,
-    });
-    expect(draft).toMatchObject({
-      source: { account: { accountId: "checking", postedDate: null } },
+  test("the details of a recurring charge being entered", () => {
+    const occurrence = createOccurrence({ accountId: "visa", amount: 20 });
+    expect(createInitialDraft([visaAccount], null, occurrence)).toMatchObject({
+      source: { account: { accountId: "visa" } },
       destinations: [
         {
           location: { id: "market" },
-          amount: null,
-          spendingFundAssignments: [{ fundId: "groceries", amount: 0 }],
+          amount: 20,
+          spendingFundAssignments: [{ fundId: "groceries", amount: 20 }],
         },
       ],
-    });
-    expect(isSamePlace(draft, transaction)).toBe(true);
-    expect(isSamePlace(createDraft(visa, nobody), transaction)).toBe(false);
-  });
-
-  test("a split between funds is left out without the amount", () => {
-    const [destination = savedDestination(savedLocation("Market"), 20)] =
-      createSaved(20).destinations;
-    const transaction = createSaved(20, {
-      destinations: [
-        {
-          ...destination,
-          fundAssignments: [
-            ...destination.fundAssignments,
-            ...destination.fundAssignments,
-          ],
-        },
-      ],
+      recurringCharge: { recurringChargeId: "charge", date: "2026-07-10" },
     });
     expect(
-      createInitialDraft(null, {
-        transaction,
-        keepsAmount: false,
-        expectedDate: null,
-      }).destinations[0]?.spendingFundAssignments,
-    ).toEqual([]);
+      createInitialDraft(
+        [visaAccount],
+        null,
+        createOccurrence({ amount: null }),
+      ).destinations,
+    ).toMatchObject([
+      {
+        amount: null,
+        spendingFundAssignments: [{ fundId: "groceries", amount: 0 }],
+      },
+    ]);
   });
 });

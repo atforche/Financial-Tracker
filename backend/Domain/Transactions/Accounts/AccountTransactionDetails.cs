@@ -1,4 +1,5 @@
 using Domain.Accounts;
+using Domain.RecurringCharges;
 
 namespace Domain.Transactions.Accounts;
 
@@ -36,6 +37,16 @@ public record AccountTransactionDetails
     /// ID of the Expected Income Source this income was planned as, or null when it is unplanned or not income
     /// </summary>
     public Guid? ExpectedIncomeSourceId { get; init; }
+
+    /// <summary>
+    /// Recurring Charge that this spending pays, or null when it doesn't pay any
+    /// </summary>
+    public RecurringCharge? RecurringCharge { get; init; }
+
+    /// <summary>
+    /// Date that the Recurring Charge being paid was due
+    /// </summary>
+    public DateOnly? RecurringChargeDate { get; init; }
 
     /// <summary>
     /// The type that follows from these details, or null when they can't be a single transaction

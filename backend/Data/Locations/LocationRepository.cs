@@ -37,7 +37,9 @@ public sealed class LocationRepository(DatabaseContext databaseContext) : ILocat
     public bool IsReferenced(LocationId locationId) =>
         databaseContext.Transactions.OfType<AccountTransaction>().Any(transaction =>
             (transaction.Source.Location != null && transaction.Source.Location.Id == locationId)
-            || transaction.Destinations.Any(destination => destination.Location != null && destination.Location.Id == locationId));
+            || transaction.Destinations.Any(destination => destination.Location != null && destination.Location.Id == locationId))
+        || databaseContext.RecurringCharges.Any(charge =>
+            charge.Destinations.Any(destination => destination.Location != null && destination.Location.Id == locationId));
 
     /// <inheritdoc/>
     public void Consolidate(Location source, Location target)
@@ -49,6 +51,13 @@ public sealed class LocationRepository(DatabaseContext databaseContext) : ILocat
         foreach (Domain.Transactions.Transaction transaction in transactions)
         {
             transaction.ReplaceLocation(source, target);
+        }
+        foreach (Domain.RecurringCharges.RecurringCharge recurringCharge in databaseContext.RecurringCharges
+            .Where(charge => charge.Destinations.Any(destination => destination.Location != null && destination.Location.Id == source.Id))
+            .AsSplitQuery()
+            .ToList())
+        {
+            recurringCharge.ReplaceLocation(source, target);
         }
         databaseContext.Locations.Remove(source);
     }

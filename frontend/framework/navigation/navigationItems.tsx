@@ -2,6 +2,7 @@ import {
   AccountBalance,
   Assessment,
   CalendarMonth,
+  EventRepeat,
   GridView,
   Place,
   ReceiptLong,
@@ -12,6 +13,7 @@ import type { NavigationLink } from "./navigationLinkTypes";
 import accountRoutes from "@/accounts/routes";
 import accountingPeriodRoutes from "@/accounting-periods/routes";
 import fundRoutes from "@/funds/routes";
+import recurringChargeRoutes from "@/recurring-charges/routes";
 import transactionRoutes from "@/transactions/routes";
 
 /**
@@ -67,6 +69,11 @@ const navigationItems = function (): NavigationLink[] {
       name: "Locations",
       href: "/locations",
       icon: <Place />,
+    },
+    {
+      name: "Recurring Charges",
+      href: recurringChargeRoutes.workspace(),
+      icon: <EventRepeat />,
     },
     {
       name: "Transactions",

@@ -16,6 +16,7 @@ import GoalAmountOption from "@/framework/forms/GoalAmountOption";
 interface FundGoalSetupSectionProps {
   readonly accountingPeriod: AccountingPeriodWithBalance | null;
   readonly originalPlannedMonthlyContribution?: number | null;
+  readonly recurringMonthlyAmount?: number | null;
   readonly plannedMonthlyContribution: number | null;
   readonly setPlannedMonthlyContribution:
     ((value: number | null) => void) | null;
@@ -37,6 +38,7 @@ interface FundGoalSetupSectionProps {
 const FundGoalSetupSection = function ({
   accountingPeriod,
   originalPlannedMonthlyContribution = 0,
+  recurringMonthlyAmount = null,
   plannedMonthlyContribution,
   setPlannedMonthlyContribution,
   minimumEndingBalance,
@@ -118,6 +120,14 @@ const FundGoalSetupSection = function ({
         setValue={setPlannedMonthlyContribution}
         errorMessage={plannedMonthlyContributionErrors}
       />
+      {recurringMonthlyAmount === null ? null : (
+        <Stack direction="row">
+          <Chip
+            variant="outlined"
+            label={`Recurring charges: ${formatCurrency(recurringMonthlyAmount)} per month`}
+          />
+        </Stack>
+      )}
       {accountingPeriod !== null && plannedMonthlyContribution !== null ? (
         <Stack direction="row" flexWrap="wrap" useFlexGap spacing={0.75}>
           <Chip

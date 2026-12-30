@@ -4,12 +4,9 @@ import type {
   AccountBalanceEventDraft,
   AccountWithBalance,
 } from "@/accounts/types";
-import {
-  ComboBoxEntryField,
-  type ComboBoxOption,
-} from "@/framework/forms/ComboBoxEntryField";
 import type { Location, LocationDraft } from "@/locations/types";
 import AccountBalanceEventFrame from "@/transactions/workspace/AccountBalanceEventFrame";
+import AccountOrLocationEntryField from "@/locations/AccountOrLocationEntryField";
 import type { JSX } from "react";
 import { Stack } from "@mui/material";
 import StringEntryField from "@/framework/forms/StringEntryField";
@@ -58,7 +55,6 @@ const TransactionAccountOrLocationFrame = function ({
   autoFocus = false,
 }: TransactionAccountOrLocationFrameProps): JSX.Element {
   const contextLocations = useLocations();
-  const availableLocations = locations ?? contextLocations;
   const hasAccount = account !== null;
   const hasLocation = (location?.name ?? "").trim() !== "";
 
@@ -86,121 +82,29 @@ const TransactionAccountOrLocationFrame = function ({
     );
   }
 
-  type DestinationOption =
-    | { readonly kind: "account"; readonly account: Account }
-    | { readonly kind: "location"; readonly location: Location }
-    | { readonly kind: "new-location"; readonly name: string };
-
-  const destinationOptions: ComboBoxOption<DestinationOption>[] = [
-    ...accounts
-      .filter((candidate) => (accountFilter ? accountFilter(candidate) : true))
-      .map((candidate) => ({
-        label: candidate.name,
-        secondaryLabel: "Account",
-        value: { kind: "account", account: candidate } as const,
-      })),
-    ...[...availableLocations]
-      .sort((left, right) => left.name.localeCompare(right.name))
-      .map((candidate) => ({
-        label: candidate.name,
-        secondaryLabel: "Location",
-        value: { kind: "location", location: candidate } as const,
-      })),
-  ];
-
-  const selectedLocation =
-    location === null
-      ? null
-      : (availableLocations.find((candidate) => candidate.id === location.id) ??
-        null);
-  const selectedAccount =
-    account === null
-      ? null
-      : (accounts.find((candidate) => candidate.id === account.accountId) ??
-        null);
-  const selectedDestination: ComboBoxOption<DestinationOption> | null =
-    account === null
-      ? selectedLocation === null
-        ? location === null
-          ? null
-          : {
-              label: location.name,
-              value: { kind: "new-location", name: location.name },
-            }
-        : {
-            label: selectedLocation.name,
-            secondaryLabel: "Location",
-            value: { kind: "location", location: selectedLocation },
-          }
-      : selectedAccount === null
-        ? null
-        : {
-            label: selectedAccount.name,
-            secondaryLabel: "Account",
-            value: {
-              kind: "account",
-              account: selectedAccount,
-            },
-          };
-
-  const setDestination = (option: DestinationOption | null): void => {
-    if (option?.kind === "account") {
-      setAccount?.(
-        getSelectedTransactionAccountDraft(accounts, option.account),
-      );
-      setLocation?.(null);
-    } else if (option?.kind === "location") {
-      setAccount?.(null);
-      setLocation?.({ id: option.location.id, name: option.location.name });
-    } else if (option?.kind === "new-location") {
-      setAccount?.(null);
-      setLocation?.({ id: null, name: option.name });
-    } else {
-      setAccount?.(null);
-      setLocation?.(null);
-    }
-  };
-
-  const destinationEntryField = (
-    <ComboBoxEntryField<DestinationOption>
-      label={entryCaption}
-      options={destinationOptions}
-      value={selectedDestination}
-      autoFocus={autoFocus}
-      setValue={(newValue): void => {
-        setDestination(newValue?.value ?? null);
-      }}
-      createOption={(inputValue) => {
-        const name = inputValue.trim();
-        const exists = availableLocations.some(
-          (candidate) =>
-            candidate.name.localeCompare(name, undefined, {
-              sensitivity: "accent",
-            }) === 0,
-        );
-        return name === "" || exists
-          ? null
-          : {
-              label: `Add new location "${name}"`,
-              value: { kind: "new-location", name },
-            };
-      }}
-      isOptionEqualToValue={(left, right) =>
-        left.value?.kind === right.value?.kind &&
-        (left.value?.kind === "account"
-          ? right.value?.kind === "account" &&
-            left.value.account.id === right.value.account.id
-          : left.value?.kind === "location"
-            ? right.value?.kind === "location" &&
-              left.value.location.id === right.value.location.id
-            : left.label === right.label)
-      }
-    />
-  );
-
-  const accountOrLocationContent = (
+  return (
     <Stack spacing={1}>
-      {destinationEntryField}
+      <AccountOrLocationEntryField
+        label={entryCaption}
+        accounts={accounts.filter(
+          (candidate) => accountFilter?.(candidate) ?? true,
+        )}
+        locations={locations ?? contextLocations}
+        account={
+          accounts.find((candidate) => candidate.id === account?.accountId) ??
+          null
+        }
+        location={location}
+        onChange={(newAccount, newLocation): void => {
+          setAccount?.(
+            newAccount === null
+              ? null
+              : getSelectedTransactionAccountDraft(accounts, newAccount),
+          );
+          setLocation?.(newLocation);
+        }}
+        autoFocus={autoFocus}
+      />
       {hasAccount ? (
         <AccountBalanceEventFrame
           accounts={accounts}
@@ -215,8 +119,6 @@ const TransactionAccountOrLocationFrame = function ({
       ) : null}
     </Stack>
   );
-
-  return accountOrLocationContent;
 };
 
 export default TransactionAccountOrLocationFrame;

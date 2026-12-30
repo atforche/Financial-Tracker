@@ -2,6 +2,7 @@ using Domain.AccountingPeriods;
 using Domain.Accounts;
 using Domain.Funds;
 using Domain.Locations;
+using Domain.RecurringCharges;
 using Domain.Transactions;
 using Domain.Transactions.Accounts;
 using Domain.Transactions.BalanceAdjustments;
@@ -11,6 +12,7 @@ using Models.Locations;
 using Models.Transactions;
 using Models.Transactions.Create;
 using Models.Transactions.Update;
+using Rest.Locations;
 
 namespace Rest.Transactions;
 
@@ -20,8 +22,8 @@ namespace Rest.Transactions;
 public sealed class TransactionRequestConverter(
     IAccountRepository accountRepository,
     IFundRepository fundRepository,
-    ILocationRepository locationRepository,
-    LocationService locationService)
+    IRecurringChargeRepository recurringChargeRepository,
+    LocationRequestConverter locationRequestConverter)
 {
     /// <summary>
     /// Converts a REST create model to a Domain create request.
@@ -220,8 +222,26 @@ public sealed class TransactionRequestConverter(
     /// </summary>
     private bool TryGetOptionalLocation(LocationInputModel? model, string errorKey, Dictionary<string, string[]> errors, out Location? location)
     {
-        location = GetLocation(model, errorKey, errors);
+        location = locationRequestConverter.GetLocation(model, errorKey, errors);
         return model == null || location != null;
+    }
+
+    /// <summary>
+    /// Resolves an optional recurring charge, returning false only when one was provided but not found.
+    /// </summary>
+    private bool TryGetOptionalRecurringCharge(
+        RecurringChargeLinkModel? model,
+        string errorKey,
+        Dictionary<string, string[]> errors,
+        out RecurringCharge? recurringCharge)
+    {
+        recurringCharge = null;
+        if (model == null || recurringChargeRepository.TryGetById(model.RecurringChargeId, out recurringCharge))
+        {
+            return true;
+        }
+        errors.Add(errorKey, [$"Recurring charge with ID {model.RecurringChargeId} was not found."]);
+        return false;
     }
 
     private FundAmount? GetFundAmount(CreateFundAmountModel model, string errorKey, Dictionary<string, string[]> errors)
@@ -250,7 +270,11 @@ public sealed class TransactionRequestConverter(
             $"{errorKeyPrefix}.{nameof(CreateAccountTransactionDetailsModel.Destinations)}",
             errors,
             GetAccountTransactionDestination);
-        return destinations == null ? null : new AccountTransactionDetails
+        if (destinations == null || !TryGetOptionalRecurringCharge(model.RecurringCharge, $"{errorKeyPrefix}.{nameof(CreateAccountTransactionDetailsModel.RecurringCharge)}", errors, out RecurringCharge? recurringCharge))
+        {
+            return null;
+        }
+        return new AccountTransactionDetails
         {
             Source = new AccountTransactionSource(account, location),
             Destinations = destinations,
@@ -264,6 +288,8 @@ public sealed class TransactionRequestConverter(
             IncomeLines = model.IncomeLines.Select(line => new IncomeLine(line.Description, line.Amount)).ToList(),
             IncomeDeductions = model.IncomeDeductions.Select(deduction => new IncomeDeduction(deduction.Description, deduction.Amount)).ToList(),
             ExpectedIncomeSourceId = model.ExpectedIncomeSourceId,
+            RecurringCharge = recurringCharge,
+            RecurringChargeDate = model.RecurringCharge?.Date,
         };
     }
 
@@ -297,46 +323,5 @@ public sealed class TransactionRequestConverter(
     {
         Fund? fund = TryGetFund(model.FundId, $"{errorKeyPrefix}.FundId", errors);
         return fund == null ? null : new FundTransactionDestination(fund, model.Amount);
-    }
-
-    private Location? GetLocation(
-        LocationInputModel? model,
-        string errorKey,
-        Dictionary<string, string[]> errors)
-    {
-        if (model == null)
-        {
-            return null;
-        }
-        bool hasLocationId = model.LocationId != null;
-        bool hasNewLocationName = !string.IsNullOrWhiteSpace(model.NewLocationName);
-        if (hasLocationId == hasNewLocationName)
-        {
-            errors.Add(errorKey, ["Select an existing Location or explicitly add a new Location"]);
-            return null;
-        }
-        if (model.LocationId != null)
-        {
-            if (locationRepository.TryGetById(model.LocationId.Value, out Location? existingLocation))
-            {
-                return existingLocation;
-            }
-            errors.Add($"{errorKey}.LocationId", [$"Location with ID {model.LocationId.Value} was not found."]);
-            return null;
-        }
-        string normalizedName = LocationService.NormalizeName(model.NewLocationName!);
-        if (locationRepository.TryGetByNormalizedName(normalizedName, out Location? matchingLocation))
-        {
-            return matchingLocation;
-        }
-        if (locationService.TryCreate(
-            new CreateLocationRequest { Name = model.NewLocationName! },
-            out Location? newLocation,
-            out IEnumerable<Domain.Validation.ValidationError> validationErrors))
-        {
-            return newLocation;
-        }
-        errors.Add(errorKey, validationErrors.Select(error => error.Message).ToArray());
-        return null;
     }
 }

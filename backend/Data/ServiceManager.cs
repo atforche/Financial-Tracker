@@ -5,6 +5,7 @@ using Data.FundGoals;
 using Data.Funds;
 using Data.Locations;
 using Data.Overview;
+using Data.RecurringCharges;
 using Data.Transactions;
 using Data.Users;
 using Domain.AccountGoals;
@@ -20,6 +21,8 @@ using Domain.Funds.Queries;
 using Domain.Locations;
 using Domain.Locations.Queries;
 using Domain.Overview;
+using Domain.RecurringCharges;
+using Domain.RecurringCharges.Queries;
 using Domain.Transactions;
 using Domain.Transactions.Queries;
 using Domain.Users;
@@ -74,6 +77,9 @@ public static class ServiceManager
 
         _ = serviceCollection.AddScoped<ILocationRepository, LocationRepository>();
         _ = serviceCollection.AddScoped<ILocationQueryRepository, LocationQueryRepository>();
+
+        _ = serviceCollection.AddScoped<IRecurringChargeRepository, RecurringChargeRepository>();
+        _ = serviceCollection.AddScoped<IRecurringChargeQueryRepository, RecurringChargeQueryRepository>();
 
         _ = serviceCollection.AddScoped<IOverviewQueryRepository, OverviewQueryRepository>();
 

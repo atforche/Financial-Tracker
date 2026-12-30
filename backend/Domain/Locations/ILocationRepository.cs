@@ -28,7 +28,7 @@ public interface ILocationRepository
     void Delete(Location location);
 
     /// <summary>
-    /// Returns whether a Location is referenced by any Transaction.
+    /// Returns whether a Location is referenced by any Transaction or Recurring Charge.
     /// </summary>
     bool IsReferenced(LocationId locationId);
 

@@ -4,11 +4,15 @@ import {
 } from "@/transactions/workspace/getTransactionWorkspaceData";
 import type { JSX } from "react";
 import PageLayout from "@/framework/view/PageLayout";
+import RecurringChargeSuggestionList from "@/recurring-charges/RecurringChargeSuggestionList";
 import TransactionWorkspacePageHeader from "@/transactions/workspace/TransactionWorkspacePageHeader";
 import type { TransactionWorkspaceSearchParams } from "@/transactions/workspace/TransactionWorkspace";
 import ViewTransactionForm from "@/transactions/workspace/ViewTransactionForm";
+import { createSuggestionFromTransaction } from "@/recurring-charges/helpers";
 import getFullyPostedTransaction from "@/transactions/workspace/getFullyPostedTransaction";
+import getRecurringChargeSuggestions from "@/recurring-charges/getRecurringChargeSuggestions";
 import getTransactionPageBackLink from "@/transactions/workspace/getTransactionPageBackLink";
+import recurringChargeRoutes from "@/recurring-charges/routes";
 import { redirect } from "next/navigation";
 import routes from "@/transactions/routes";
 
@@ -47,10 +51,20 @@ const TransactionWorkspaceDetailPage = async function ({
     redirect(back.href);
   }
 
-  const [referenceData, fullyPostedTransaction] = await Promise.all([
-    getTransactionWorkspaceDetailReferenceData(transaction.accountingPeriodId),
-    getFullyPostedTransaction(transaction),
-  ]);
+  // Only spending that doesn't pay a recurring charge yet can become one
+  const canRecur = createSuggestionFromTransaction(transaction) !== null;
+  const [referenceData, fullyPostedTransaction, suggestions] =
+    await Promise.all([
+      getTransactionWorkspaceDetailReferenceData(
+        transaction.accountingPeriodId,
+      ),
+      getFullyPostedTransaction(transaction),
+      canRecur ? getRecurringChargeSuggestions() : [],
+    ]);
+  const currentUrl = routes.workspaceDetail(
+    transaction.id,
+    selectedWorkspaceSearchParams,
+  );
 
   return (
     <PageLayout>
@@ -59,16 +73,28 @@ const TransactionWorkspaceDetailPage = async function ({
         backLabel={back.label}
         title="Transaction Details"
       />
+      <RecurringChargeSuggestionList
+        title="This looks recurring"
+        suggestions={suggestions.filter(({ transactionIds }) =>
+          transactionIds.includes(transaction.id),
+        )}
+        returnUrl={currentUrl}
+      />
       <ViewTransactionForm
         transaction={transaction}
         fullyPostedTransaction={fullyPostedTransaction}
         transactionAccountingPeriod={referenceData.accountingPeriod}
         funds={referenceData.funds}
         fundGoals={referenceData.fundGoals}
-        currentUrl={routes.workspaceDetail(
-          transaction.id,
-          selectedWorkspaceSearchParams,
-        )}
+        currentUrl={currentUrl}
+        makeRecurringUrl={
+          canRecur
+            ? recurringChargeRoutes.create({
+                transactionId: transaction.id,
+                returnUrl: currentUrl,
+              })
+            : null
+        }
         editUrl={routes.workspaceEdit(
           transaction.id,
           selectedWorkspaceSearchParams,
