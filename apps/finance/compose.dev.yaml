@@ -1,4 +1,4 @@
-name: financial-tracker-dev
+name: finance-dev
 
 services:
   storage-init:

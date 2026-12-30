@@ -96,8 +96,10 @@ def test_debug_environment_render_includes_native_runtime_paths(tmp_path: Path):
 
     assert result == 0
     values = read_dotenv(output)
-    assert values["DATABASE_PATH"] == str(root / "debug" / "data" / "database.db")
-    assert values["LOG_DIRECTORY"] == str(root / "debug" / "logs")
+    assert values["DATABASE_PATH"] == str(
+        root / "debug" / "finance" / "data" / "database.db"
+    )
+    assert values["LOG_DIRECTORY"] == str(root / "debug" / "finance" / "logs")
     assert values["AUTH_SECRET"]
 
 

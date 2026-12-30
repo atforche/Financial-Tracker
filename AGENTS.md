@@ -82,8 +82,10 @@ without a comment saying why.
 
 ## Working in the repository
 
-- Run every task through the orchestrator: `ft <group> <command>`, installed from `pyproject.toml`, or
-  `python -m orchestrator`. The README lists the commands, and `ft ci <job>` runs what CI runs.
+- Run every task through the orchestrator: `forche`, installed from `pyproject.toml`, or `python -m orchestrator`.
+  Commands for one app sit under its name (`forche finance backend test`), and commands for the whole repository at
+  the top level. The README lists them, and `forche ci <job>` runs what CI runs. A new app is one entry in
+  `orchestrator/core/apps.py`.
 - Use the .NET SDK pinned in `global.json`.
 - Never put the production domain, subdomains, or other deployment values in the repository. They are set at deploy
   time.

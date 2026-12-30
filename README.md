@@ -40,7 +40,7 @@ The application is composed of:
 - **Backend:** ASP.NET Core REST API, domain services, Entity Framework Core,
   and SQLite.
 - **Repository tooling:** A Python 3.14 command-line orchestrator exposed as
-  `ft`.
+  `forche`.
 - **Deployment:** Docker images behind Caddy, with GitHub Actions handling
   verification, release, deployment, and backup workflows.
 
@@ -65,7 +65,7 @@ Use `python` instead of `python3.14` if it already refers to Python 3.14.
 ```sh
 python3.14 -m orchestrator deps install
 source .venv/bin/activate
-ft deps check
+forche deps check
 ```
 
 ### Run the local container stack
@@ -73,7 +73,7 @@ ft deps check
 The container stack is the quickest way to run the complete application locally:
 
 ```sh
-ft debug stack-up
+forche finance debug stack-up
 ```
 
 The command creates the ignored `debug/.env` file, generates a local
@@ -93,13 +93,13 @@ The local login page provides three identities:
 Stop the services while retaining local database volumes:
 
 ```sh
-ft debug stack-down
+forche finance debug stack-down
 ```
 
 Stop the services and remove their Compose volumes:
 
 ```sh
-ft debug stack-destroy
+forche finance debug stack-destroy
 ```
 
 `stack-destroy` removes the local container database and logs. Run it only when
@@ -111,20 +111,20 @@ Use the native workflow when you need to debug the frontend or API process
 directly. Create the local configuration, SQLite database, and schema once:
 
 ```sh
-ft debug create
+forche finance debug create
 ```
 
 To populate native debugging with a downloaded production backup, first stop any
 native debug backend, then use either a local Restic repository:
 
 ```sh
-ft debug restore --repository /path/to/restic-repository
+forche finance debug restore --repository /path/to/restic-repository
 ```
 
 Or download the repository directly from S3 using an AWS CLI profile:
 
 ```sh
-ft debug restore \
+forche finance debug restore \
   --s3-uri s3://bucket/restic-prefix \
   --aws-profile production-backups
 ```
@@ -132,10 +132,10 @@ ft debug restore \
 The command verifies the repository, lets you select a `financial-tracker`
 snapshot from a newest-first list, validates and migrates the database using
 development authentication,
-and atomically replaces `debug/data/database.db`. The Restic password is
+and atomically replaces `debug/finance/data/database.db`. The Restic password is
 prompted for unless `RESTIC_PASSWORD` is already set. The previous database is
 retained beside it as a rollback copy. AWS credentials are not passed into the
-Restic container. This command only changes native `debug/data`, not the named
+Restic container. This command only changes native `debug/finance/data`, not the named
 data volume used by the optional Compose stack.
 
 For S3 profile setup, see the [AWS CLI sign-in documentation](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html)
@@ -162,13 +162,13 @@ local environment contract changes.
 After adding a backend migration, update the existing native database with:
 
 ```sh
-ft debug upgrade
+forche finance debug upgrade
 ```
 
 Remove the native debug configuration, database, and logs with:
 
 ```sh
-ft debug destroy
+forche finance debug destroy
 ```
 
 The native frontend and API use the same local ports as the container stack:
@@ -176,23 +176,23 @@ The native frontend and API use the same local ports as the container stack:
 
 ## Common commands
 
-All repository operations are available through the `ft` command. Run
-`ft --help` or a command-specific `--help` for the complete interface.
+All repository operations are available through the `forche` command. Run
+`forche --help` or a command-specific `--help` for the complete interface.
 
 | Command | Purpose |
 | --- | --- |
-| `ft deps install` | Install Python, frontend, backend, .NET tool, and Trivy dependencies |
-| `ft deps check` | Verify the configured toolchain versions |
-| `ft backend build` | Build the .NET solution |
-| `ft backend test` | Run backend tests |
-| `ft backend create-migration <name>` | Create a database migration |
-| `ft frontend build` | Build the Next.js application |
-| `ft frontend test` | Run frontend logic tests, which need no browser |
-| `ft frontend install-browser` | Install Chromium for frontend end-to-end tests |
-| `ft ci run` | Run the complete repository verification pipeline |
-| `ft security scan-dependencies` | Scan application dependencies |
-| `ft security scan-images` | Scan deployable container images |
-| `ft env validate --profile debug --file debug/.env` | Validate local configuration |
+| `forche deps install` | Install Python, frontend, backend, .NET tool, and Trivy dependencies |
+| `forche deps check` | Verify the configured toolchain versions |
+| `forche finance backend build` | Build the .NET solution |
+| `forche finance backend test` | Run backend tests |
+| `forche finance backend create-migration <name>` | Create a database migration |
+| `forche finance frontend build` | Build the Next.js application |
+| `forche finance frontend test` | Run frontend logic tests, which need no browser |
+| `forche finance frontend install-browser` | Install Chromium for frontend end-to-end tests |
+| `forche ci run` | Run the complete repository verification pipeline |
+| `forche security scan-dependencies` | Scan application dependencies |
+| `forche security scan-images` | Scan deployable container images |
+| `forche env validate --profile debug --file debug/.env` | Validate local configuration |
 
 When an API contract changes, the backend-generated OpenAPI document and the
 frontend models are checked together by the backend verification job.
@@ -245,20 +245,20 @@ release, deployment, and backups:
 Before opening a pull request, run:
 
 ```sh
-ft ci run
+forche ci run
 ```
 
 The most useful targeted checks are:
 
 ```sh
-ft ci python
-ft ci backend
-ft ci frontend
-# Run after ft ci backend when validating the generated API contract.
-ft ci api-contract
-ft ci container-images
-# Run after ft ci container-images to scan the built images.
-ft ci container-scan
+forche ci python
+forche ci backend
+forche ci frontend
+# Run after forche ci backend when validating the generated API contract.
+forche ci api-contract
+forche ci container-images
+# Run after forche ci container-images to scan the built images.
+forche ci container-scan
 ```
 
 ## Production deployment
@@ -289,7 +289,7 @@ The deployment workflow is defined in
 To roll back an instance to its previous healthy release:
 
 ```sh
-ft deploy rollback --path /srv/financial-tracker
+forche deploy rollback --path /srv/financial-tracker
 ```
 
 Rollback restores the previous release together with the database as it was just
@@ -311,9 +311,9 @@ variables documented in [`config/environment.toml`](config/environment.toml).
 For a deployed instance, the operations are:
 
 ```sh
-ft backup initialize --path /srv/financial-tracker
-ft backup backup --path /srv/financial-tracker
-ft backup verify --path /srv/financial-tracker
+forche backup initialize --path /srv/financial-tracker
+forche backup backup --path /srv/financial-tracker
+forche backup verify --path /srv/financial-tracker
 ```
 
 The scheduled GitHub Actions workflow runs regular backups and restore
@@ -337,7 +337,7 @@ config/          Toolchain and environment contracts
 
 ## Contributing
 
-Keep changes focused and run the relevant `ft` checks before submitting a pull
+Keep changes focused and run the relevant `forche` checks before submitting a pull
 request. Backend schema changes should include a migration and verification of
 the generated API contract when applicable.
 

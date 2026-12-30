@@ -6,7 +6,9 @@ import argparse
 import sys
 
 from .commands.common import Handler
+from .core.apps import APPS
 from .core.context import Context
+from .core.paths import RepoPaths
 
 
 def _group(
@@ -20,8 +22,8 @@ def _group(
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="ft",
-        description="Authoritative Financial Tracker repository orchestrator",
+        prog="forche",
+        description="Build, check, and deploy the Forche Apps repository",
     )
     groups = parser.add_subparsers(dest="group", required=True)
 
@@ -40,11 +42,25 @@ def build_parser() -> argparse.ArgumentParser:
         security,
     )
 
+    for app in APPS:
+        app_parser = groups.add_parser(
+            app.name, help=app.description, description=app.description
+        )
+        app_parser.set_defaults(app=app.name)
+        app_groups = app_parser.add_subparsers(dest=f"{app.name}_group", required=True)
+        if app.backend:
+            backend.register(
+                _group(app_groups, "backend", "Build and test the backend")
+            )
+        if app.frontend:
+            frontend.register(
+                _group(app_groups, "frontend", "Build and test the frontend")
+            )
+        if app.debug:
+            debug.register(_group(app_groups, "debug", "Run the app locally"))
+
     python.register(_group(groups, "python", "Maintain the repository Python tooling"))
     deps.register(_group(groups, "deps", "Install and verify repository dependencies"))
-    backend.register(_group(groups, "backend", "Build and maintain the .NET backend"))
-    frontend.register(_group(groups, "frontend", "Build and run the frontend"))
-    debug.register(_group(groups, "debug", "Manage local development environments"))
     container.register(_group(groups, "container", "Build and smoke-test images"))
     security.register(_group(groups, "security", "Scan dependencies and images"))
     release.register(_group(groups, "release", "Validate release artifacts"))
@@ -62,7 +78,8 @@ def main(argv: list[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
     handler: Handler = arguments.handler
     try:
-        result = handler(Context(), arguments)
+        app: str = getattr(arguments, "app", "finance")
+        result = handler(Context(paths=RepoPaths.discover(app)), arguments)
         return int(result or 0)
     except KeyboardInterrupt, BrokenPipeError:
         return 130

@@ -35,7 +35,7 @@ def run(context: Context, _args: Namespace) -> int:
     report_only = scan_mode == "report"
     trivy = find_tool(context, "trivy")
     if trivy is None:
-        raise RuntimeError("Trivy is not installed. Run 'ft deps install'.")
+        raise RuntimeError("Trivy is not installed. Run 'forche deps install'.")
     toolchain = Toolchain.read(context.paths.toolchain)
     for image in (
         toolchain.require_image("backend"),

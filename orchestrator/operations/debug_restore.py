@@ -121,11 +121,11 @@ class DebugRestoreOperations:
 
         if not self.paths.debug_environment.is_file():
             raise ValueError(
-                "Debug configuration is missing. Run 'ft debug create' first."
+                f"Debug configuration is missing. Run 'forche {self.paths.app} debug create' first."
             )
         if not self.paths.debug_data.is_dir():
             raise ValueError(
-                "Debug data directory is missing. Run 'ft debug create' first."
+                f"Debug data directory is missing. Run 'forche {self.paths.app} debug create' first."
             )
 
     def _profile_arguments(self) -> list[str]:

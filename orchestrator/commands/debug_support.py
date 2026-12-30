@@ -65,7 +65,9 @@ def _debug_default(name: str) -> str:
 
 def environment(context: Context) -> dict[str, str]:
     if not context.paths.debug_environment.is_file():
-        raise RuntimeError("Debug configuration is missing. Run 'ft debug create'.")
+        raise RuntimeError(
+            f"Debug configuration is missing. Run 'forche {context.paths.app} debug create'."
+        )
     return read_dotenv(context.paths.debug_environment)
 
 

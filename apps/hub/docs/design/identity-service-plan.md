@@ -62,6 +62,11 @@ credentials, so step 4 decides it.
 
 ### 2. Tooling for a second app
 
+Done: the `forche` command, per-app command groups and the app list (`orchestrator/core/apps.py`), and per-app local
+data (`debug/finance/`, compose project `finance-dev`). Left for step 3, when the hub has code to build: the hub's
+entry in the app list, CI jobs and path filters per app, container builds per app, and debug environment values per
+app, since `debug/.env` holds only finance's database and log paths today.
+
 Today the orchestrator's commands act on finance alone, and it still carries the Financial Tracker's names. This step
 comes before any hub code.
 

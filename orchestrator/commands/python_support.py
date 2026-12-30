@@ -12,7 +12,9 @@ from ..core.context import Context
 
 def quality_python(context: Context) -> str:
     if not context.paths.quality_python.is_file():
-        raise RuntimeError("Python tools are not installed. Run 'ft python install'.")
+        raise RuntimeError(
+            "Python tools are not installed. Run 'forche python install'."
+        )
     return str(context.paths.quality_python)
 
 

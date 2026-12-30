@@ -8,15 +8,20 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class RepoPaths:
-    """Filesystem locations relative to the repository root."""
+    """Filesystem locations relative to the repository root.
+
+    Paths inside an app (its backend, frontend, and local debug data) belong to the
+    app named by ``app``.
+    """
 
     root: Path
+    app: str = "finance"
 
     @classmethod
-    def discover(cls) -> RepoPaths:
+    def discover(cls, app: str = "finance") -> RepoPaths:
         """Discover the repository root from this installed source tree."""
 
-        return cls(Path(__file__).resolve().parents[2])
+        return cls(Path(__file__).resolve().parents[2], app)
 
     @property
     def orchestrator(self) -> Path:
@@ -27,24 +32,28 @@ class RepoPaths:
         return self.root / "packages"
 
     @property
-    def finance(self) -> Path:
-        return self.root / "apps" / "finance"
+    def app_root(self) -> Path:
+        return self.root / "apps" / self.app
 
     @property
     def backend(self) -> Path:
-        return self.finance / "backend"
+        return self.app_root / "backend"
 
     @property
     def frontend(self) -> Path:
-        return self.finance / "frontend"
+        return self.app_root / "frontend"
 
     @property
     def debug(self) -> Path:
         return self.root / "debug"
 
     @property
+    def debug_app(self) -> Path:
+        return self.debug / self.app
+
+    @property
     def debug_data(self) -> Path:
-        return self.debug / "data"
+        return self.debug_app / "data"
 
     @property
     def debug_database(self) -> Path:
@@ -52,11 +61,11 @@ class RepoPaths:
 
     @property
     def debug_logs(self) -> Path:
-        return self.debug / "logs"
+        return self.debug_app / "logs"
 
     @property
     def compose_dev(self) -> Path:
-        return self.finance / "compose.dev.yaml"
+        return self.app_root / "compose.dev.yaml"
 
     @property
     def artifacts(self) -> Path:
