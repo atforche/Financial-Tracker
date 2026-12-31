@@ -88,4 +88,9 @@ def main(argv: list[str] | None = None) -> int:
         return 130
     except Exception as error:  # command boundary: provide one consistent CLI error
         print(f"error: {error}", file=sys.stderr)
+        # A wrapped error, such as a deployment that restored the previous release, names its cause too.
+        cause = error.__cause__
+        while cause is not None:
+            print(f"  caused by: {type(cause).__name__}: {cause}", file=sys.stderr)
+            cause = cause.__cause__
         return 1

@@ -187,7 +187,11 @@ class BackupOperations:
             )
 
     def snapshot_hub(self, configuration: Configuration, destination: Path) -> None:
-        """Adds the hub's database and signing keys to a backup, once the instance has a hub."""
+        """Adds the hub's database to a backup, once the instance has a hub.
+
+        Its signing keys stay out: only the hub's container user can read them, and backups are better without them. A
+        restore onto a new host makes new keys, so everyone signs in once more.
+        """
 
         hub_database = Path(configuration.get_hub_database_file_path())
         if not hub_database.is_file() or hub_database.stat().st_size == 0:
@@ -195,9 +199,6 @@ class BackupOperations:
         destination.mkdir()
         self.create_database_snapshot(hub_database, destination / "database.db")
         self.validate_database(destination / "database.db")
-        keys = hub_database.parent / "keys"
-        if keys.is_dir():
-            shutil.copytree(keys, destination / "keys")
 
     def verify_restored_hub(
         self, configuration: Configuration, snapshot_directory: Path
