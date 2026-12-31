@@ -1,11 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="142" height="121" viewBox="0 0 142 121">
-  <!-- Forche Apps: the suite's hexagon, in the Financial Tracker's blue, around a grid of app tiles. -->
-  <polygon points="37,4 105,4 138,60.5 105,117 37,117 4,60.5" fill="#6191F1" stroke="#6191F1" stroke-width="8" stroke-linejoin="round"/>
-  <g fill="#fff">
-    <rect x="41" y="30.5" width="26" height="26" rx="6"/>
-    <rect x="75" y="30.5" width="26" height="26" rx="6"/>
-    <rect x="41" y="64.5" width="26" height="26" rx="6"/>
-    <rect x="75" y="64.5" width="26" height="26" rx="6" fill-opacity="0.55"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <!-- Forche Apps: a grid of app tiles in the suite's blue, one faded for the apps still to come. -->
+  <g fill="#6191F1">
+    <rect x="10" y="10" width="46" height="46" rx="12"/>
+    <rect x="64" y="10" width="46" height="46" rx="12"/>
+    <rect x="10" y="64" width="46" height="46" rx="12"/>
+    <rect x="64" y="64" width="46" height="46" rx="12" fill-opacity="0.45"/>
   </g>
-  <path d="M112 22 l2.2 5.8 5.8 2.2 -5.8 2.2 -2.2 5.8 -2.2 -5.8 -5.8 -2.2 5.8 -2.2z" fill="#fff"/>
 </svg>
