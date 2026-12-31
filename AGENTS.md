@@ -10,6 +10,8 @@ applies to, and is not repeated lower down.
 - `apps/<app>/`: one app, with its `frontend/`, `backend/`, `docs/design/`, and compose files.
 - `packages/`: code and configuration shared by every app frontend. `ui` holds the theme, layout, and generic
   components, and `auth-client` signs every app in through the hub. `eslint-config` and `tsconfig` hold the shared lint and compiler settings.
+- `dotnet/`: .NET libraries shared by every app backend. `Shared.Authentication` checks the hub's access tokens. Each
+  app that uses one adds it and its tests to the app's solution, so the app's build, tests, and coverage include it.
 - `proxy/`: the Caddy configuration for the public proxy.
 - `orchestrator/`: the repository CLI, used for every build, check, and deployment task.
 - `docs/design/`: suite-wide design notes. App design notes live in that app's `docs/design/`.

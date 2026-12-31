@@ -116,6 +116,10 @@ Access tokens are **signed, not encrypted**, and each app backend checks the sig
 - **How apps check tokens.** `Shared.Authentication` (`dotnet/`) configures the standard ASP.NET Core JWT bearer
   handler for the hub's issuer and the app's audience, using the hub's published public keys, and adds the role
   policies. Checking needs no call to the hub, so apps keep working for signed-in users while the hub restarts.
+  It accepts only tokens of type `at+jwt`, so an identity token can't stand in for an access token. An app gives its
+  id, and sets `HUB_ISSUER`, plus `HUB_METADATA_ADDRESS` for the hub's internal address in the Docker network. It
+  builds its policies from roles (`HubAuthorizationPolicies.AddRolePolicy`), and reads the user with
+  `ICurrentHubUserAccessor`.
 - **Why not encrypted.** OpenIddict encrypts access tokens by default, so the identity service turns that off.
   Encryption would hide a token's contents from whoever holds one. Here that is only the app servers, which are meant
   to read them, and the contents (user id, app, role, name, email) are not secret from them. Encryption would not stop
