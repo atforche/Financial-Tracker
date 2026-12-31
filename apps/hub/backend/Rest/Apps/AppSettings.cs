@@ -16,11 +16,6 @@ public sealed class AppSettings
     public string Description { get; set; } = "";
 
     /// <summary>
-    /// Name of the icon shown in the launcher.
-    /// </summary>
-    public string Icon { get; set; } = "";
-
-    /// <summary>
     /// Roles a grant for the app can name.
     /// </summary>
     public IReadOnlyList<string> Roles { get; set; } = [];

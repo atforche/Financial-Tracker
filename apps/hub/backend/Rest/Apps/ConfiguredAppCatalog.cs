@@ -18,7 +18,7 @@ public sealed class ConfiguredAppCatalog : IAppCatalog
         ArgumentNullException.ThrowIfNull(settings);
         _apps = settings.ToDictionary(
             entry => entry.Key,
-            entry => new App(entry.Key, entry.Value.Name, entry.Value.Description, entry.Value.Icon, entry.Value.Roles, entry.Value.Url),
+            entry => new App(entry.Key, entry.Value.Name, entry.Value.Description, entry.Value.Roles, entry.Value.Url),
             StringComparer.Ordinal);
     }
 

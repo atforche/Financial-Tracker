@@ -21,11 +21,6 @@ public sealed class AppModel
     public required string Description { get; init; }
 
     /// <summary>
-    /// Name of the icon shown in the launcher.
-    /// </summary>
-    public required string Icon { get; init; }
-
-    /// <summary>
     /// Roles a grant for the app can name.
     /// </summary>
     public required IReadOnlyCollection<string> Roles { get; init; }

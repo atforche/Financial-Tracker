@@ -112,7 +112,8 @@ What is shared:
 - **Sign-in (`shared/auth-client`).** One Better Auth setup used by every app frontend, including the hub's.
 - **Logos.** Every app has its own logo, in one family: the same rounded hexagon in the Financial Tracker's blue
   (`#6191F1`), with a white symbol for that app inside. The hub's is a grid of app tiles. A new app gets its logo as part
-  of being added, as its frontend's `app/icon.svg`; it never reuses another app's.
+  of being added, as its frontend's `app/icon.svg`, which the app serves at `/icon.svg` without sign-in; the launcher
+  shows it from there. An app never reuses another app's logo.
 - **Backend (`shared/dotnet/`).** Hub token validation and role policies, problem-details errors, rate limiting, forwarded
   headers, Serilog logging, health checks, and the build and analyzer settings.
 - **Tooling.** ESLint and TypeScript configs, Playwright configuration and helpers, Dockerfiles, compose templates, and
@@ -142,7 +143,7 @@ done. The root `AGENTS.md` states both rules.
 | Entity     | Fields                                                                                                                                             | Notes                                                                                            |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | User       | Id, GoogleSubject, Email, NormalizedEmail, DisplayName, IsAdministrator, Status (Active, Disabled), CreatedAt, ActivatedAt, LastLoginAt, UpdatedAt | Id is what every token's `sub` carries. GoogleSubject stays the key for the Google account.      |
-| App        | Id (e.g. `finance`), DisplayName, Description, Icon, Roles                                                                                         | Defined in committed config, without URLs. The URLs come from deploy config.                     |
+| App        | Id (e.g. `finance`), DisplayName, Description, Roles                                                                                               | Defined in committed config, without URLs. The URLs come from deploy config.                     |
 | AppGrant   | UserId, AppId, Role, GrantedAt, GrantedBy                                                                                                          | One per user per app. Role must be one of the app's roles.                                       |
 | Invitation | Email, NormalizedEmail, IsAdministrator, Grants (AppId, Role), Status, ExpiresAt, InvitedBy, CreatedAt                                             | Accepting it creates the user and their grants.                                                  |
 | AuditEvent | Actor, Action, Target, Details, At                                                                                                                 | Carries over the Financial Tracker's user administration audit events, with grant actions added. |

@@ -778,8 +778,6 @@ export interface components {
             name: string;
             /** @description Short description shown in the launcher. */
             description: string;
-            /** @description Name of the icon shown in the launcher. */
-            icon: string;
             /** @description Roles a grant for the app can name. */
             roles: string[];
             /**

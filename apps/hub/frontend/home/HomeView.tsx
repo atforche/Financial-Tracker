@@ -5,7 +5,7 @@ import PageLayout from "@shared/ui/view/PageLayout";
 import { People } from "@mui/icons-material";
 import { Typography } from "@mui/material";
 import WorkspaceEmptyState from "@shared/ui/view/WorkspaceEmptyState";
-import appIcon from "@/home/appIcon";
+import appLogo from "@/home/appLogo";
 import getCurrentUser from "@/framework/auth/currentUser";
 
 /**
@@ -34,7 +34,7 @@ const HomeView = async function (): Promise<JSX.Element> {
               key={app.id}
               name={app.name}
               description={app.description}
-              icon={appIcon(app.icon)}
+              icon={appLogo(app.url)}
               href={app.url ?? "/"}
             />
           ))}

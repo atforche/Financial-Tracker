@@ -17,7 +17,6 @@ internal static class AppConverter
         Id = app.Id,
         Name = app.Name,
         Description = app.Description,
-        Icon = app.Icon,
         Roles = app.Roles,
         Url = app.Url,
     };

@@ -46,7 +46,6 @@ apps:
   finance:
     name: Financial Tracker
     description: Budgets, accounts, funds, and transactions
-    icon: savings
     roles: [standard, read-only]
 ```
 
@@ -222,7 +221,7 @@ launcher uses it for the home page.
 
 All of these are built from `shared/ui`, and any piece they lack goes there.
 
-- **Home.** A card for each app the user may use, with its name, description, and icon. Administrators also get
+- **Home.** A card for each app the user may use, with its name, description, and logo, which the launcher loads from the app's own address (`/icon.svg`). Administrators also get
   a card for Users. Someone with no apps sees a short explanation, without a list of what exists.
 - **Users** (administrators). One table of users and pending invitations together. A column per app shows each
   user's role there, or nothing. Status shows Active, Disabled, or Invited. Filters cover status and app.
