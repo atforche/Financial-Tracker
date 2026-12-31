@@ -30,9 +30,9 @@ interface ApplicationShellProps {
   readonly user: ShellUser | null;
 
   /**
-   * The app's route that leads to the launcher, where the user's other apps are.
+   * The app's route that leads to the launcher, where the user's other apps are, or null in the launcher itself.
    */
-  readonly launcherHref: string;
+  readonly launcherHref: string | null;
 
   /**
    * Signs the user out, as a server action.

@@ -53,7 +53,7 @@ const RootLayout = async function ({
                 email: currentUser.user.email,
               }
         }
-        launcherHref="/"
+        launcherHref={null}
         onSignOut={signOutAction}
       >
         {children}

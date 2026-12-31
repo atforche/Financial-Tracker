@@ -19,7 +19,7 @@ interface NavigationProps {
   readonly app: AppIdentity;
   readonly links: readonly NavigationLink[];
   readonly user: ShellUser;
-  readonly launcherHref: string;
+  readonly launcherHref: string | null;
   readonly onSignOut: () => Promise<void>;
   readonly variant?: DrawerProps["variant"];
   readonly open?: boolean;

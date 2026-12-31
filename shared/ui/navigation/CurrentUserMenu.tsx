@@ -11,7 +11,7 @@ import type { ShellUser } from "./ShellUser";
  */
 interface CurrentUserMenuProps {
   readonly user: ShellUser;
-  readonly launcherHref: string;
+  readonly launcherHref: string | null;
   readonly onSignOut: () => Promise<void>;
   readonly onNavigate?: (() => void) | undefined;
 }
@@ -41,19 +41,21 @@ const CurrentUserMenu = function ({
         </Box>
       </Stack>
       <ColorSchemeSelector />
+      {launcherHref === null ? null : (
+        <Button
+          fullWidth
+          href={launcherHref}
+          startIcon={<Apps />}
+          sx={{ mt: 2 }}
+          variant="outlined"
+          {...(onNavigate === undefined ? {} : { onClick: onNavigate })}
+        >
+          All apps
+        </Button>
+      )}
       <Button
         fullWidth
-        href={launcherHref}
-        startIcon={<Apps />}
-        sx={{ mt: 2 }}
-        variant="outlined"
-        {...(onNavigate === undefined ? {} : { onClick: onNavigate })}
-      >
-        All apps
-      </Button>
-      <Button
-        fullWidth
-        sx={{ mt: 1 }}
+        sx={{ mt: launcherHref === null ? 2 : 1 }}
         variant="outlined"
         onClick={() => {
           onSignOut().catch(() => undefined);
