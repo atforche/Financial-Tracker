@@ -1,7 +1,6 @@
 using Domain.AccountingPeriods;
 using Domain.AccountingPeriods.Queries;
 using Domain.BalanceEvents;
-using Domain.Funds;
 using Domain.Funds.Queries;
 using Domain.Transactions;
 using Domain.Transactions.Accounts;
@@ -31,12 +30,12 @@ public sealed class AccountBalanceEventQueryService(
         {
             return [];
         }
-        IReadOnlyCollection<AccountId> accountIds = requestedTransactions
+        IReadOnlyCollection<Guid> accountIds = requestedTransactions
             .SelectMany(transaction => transaction.GetAllAffectedAccountIds()).Distinct().ToList();
         IReadOnlyCollection<Transaction> pendingTransactions = await transactionQueryRepository.GetPendingForAccountsAsync(accountIds, cancellationToken: cancellationToken);
         IReadOnlyCollection<Transaction> transactions = requestedTransactions.Concat(pendingTransactions)
             .DistinctBy(transaction => transaction.Id).ToList();
-        IReadOnlyCollection<AccountingPeriodId> periodIds = transactions.Select(transaction => transaction.AccountingPeriodId).Distinct().ToList();
+        IReadOnlyCollection<Guid> periodIds = transactions.Select(transaction => transaction.AccountingPeriodId).Distinct().ToList();
         var periods = (await accountingPeriodRepository.GetByIdsAsync(periodIds, cancellationToken)).ToDictionary(period => period.Id);
         IReadOnlyCollection<AccountBalanceHistory> histories = await repository.GetAccountHistoriesAsync(accountIds, cancellationToken);
         var historiesByAccount = histories.GroupBy(history => history.Account.Id)
@@ -58,13 +57,13 @@ public sealed class AccountBalanceEventQueryService(
         AccountBalanceEventAccountQuery query,
         CancellationToken cancellationToken = default)
     {
-        var accountId = new AccountId(query.AccountId);
+        Guid accountId = query.AccountId;
         Account? account = await accountQueryRepository.GetByIdAsync(accountId, cancellationToken);
         if (account == null)
         {
             return new QueryPage<AccountBalanceEvent>([], 0);
         }
-        IReadOnlyCollection<AccountingPeriodId>? requestedPeriodIds = query.AccountingPeriodIds?.Select(id => new AccountingPeriodId(id)).ToList();
+        IReadOnlyCollection<Guid>? requestedPeriodIds = query.AccountingPeriodIds?.Select(id => id).ToList();
         IReadOnlyCollection<Transaction> recentTransactions = requestedPeriodIds != null
             ? await transactionQueryRepository.GetForAccountAsync(accountId, null, null, requestedPeriodIds, cancellationToken)
             : await transactionQueryRepository.GetForAccountPostingsAsync(accountId, query.Start, query.End, cancellationToken);
@@ -75,7 +74,7 @@ public sealed class AccountBalanceEventQueryService(
                 cancellationToken)
             : [];
         IReadOnlyCollection<Transaction> transactions = recentTransactions.Concat(pendingTransactions).DistinctBy(transaction => transaction.Id).ToList();
-        IReadOnlyCollection<AccountingPeriodId> periodIds = transactions.Select(transaction => transaction.AccountingPeriodId).Distinct().ToList();
+        IReadOnlyCollection<Guid> periodIds = transactions.Select(transaction => transaction.AccountingPeriodId).Distinct().ToList();
         IReadOnlyCollection<AccountingPeriod> periods = await accountingPeriodRepository.GetByIdsAsync(periodIds, cancellationToken);
         IReadOnlyCollection<AccountBalanceHistory> histories = await repository.GetAccountHistoriesAsync([accountId], cancellationToken);
         QueryPage<AccountBalanceEvent> page = GetAccountEvents(
@@ -109,7 +108,7 @@ public sealed class AccountBalanceEventQueryService(
         QueryPage<AccountBalanceEvent> page = GetAccountEvents(
             transactions,
             [],
-            new Dictionary<AccountingPeriodId, AccountingPeriod> { [accountingPeriod.Id] = accountingPeriod },
+            new Dictionary<Guid, AccountingPeriod> { [accountingPeriod.Id] = accountingPeriod },
             account,
             histories.OrderBy(history => history.Date).ThenBy(history => history.Sequence).ToList(),
             0,
@@ -148,7 +147,7 @@ public sealed class AccountBalanceEventQueryService(
     /// <summary>
     /// Gets the Funds a Spending or Refund Transaction is assigned to, in assignment order.
     /// </summary>
-    private static List<FundId> GetAssignedFundIds(Transaction transaction) => (transaction switch
+    private static List<Guid> GetAssignedFundIds(Transaction transaction) => (transaction switch
     {
         AccountTransaction { Type: not TransactionType.Income } accountTransaction => accountTransaction.Destinations.SelectMany(destination => destination.FundAssignments),
         _ => [],
@@ -160,7 +159,7 @@ public sealed class AccountBalanceEventQueryService(
     private static QueryPage<AccountBalanceEvent> GetAccountEvents(
         IReadOnlyCollection<Transaction> recentTransactions,
         IReadOnlyCollection<Transaction> pendingTransactions,
-        Dictionary<AccountingPeriodId, AccountingPeriod> periods,
+        Dictionary<Guid, AccountingPeriod> periods,
         Account account,
         List<AccountBalanceHistory> histories,
         int offset,
@@ -170,8 +169,8 @@ public sealed class AccountBalanceEventQueryService(
         bool filterByPostingDate,
         bool includePending)
     {
-        AccountId accountId = account.Id;
-        var historiesByAccount = new Dictionary<AccountId, List<AccountBalanceHistory>> { [accountId] = histories };
+        Guid accountId = account.Id;
+        var historiesByAccount = new Dictionary<Guid, List<AccountBalanceHistory>> { [accountId] = histories };
         IReadOnlyCollection<Transaction> transactions = recentTransactions.Concat(pendingTransactions)
             .DistinctBy(transaction => transaction.Id).ToList();
         IReadOnlyCollection<AccountBalanceEvent> events = transactions
@@ -194,7 +193,7 @@ public sealed class AccountBalanceEventQueryService(
     private static IEnumerable<AccountBalanceEvent> GetEvents(
         Transaction transaction,
         AccountingPeriod period,
-        IReadOnlyDictionary<AccountId, List<AccountBalanceHistory>> histories) => transaction switch
+        IReadOnlyDictionary<Guid, List<AccountBalanceHistory>> histories) => transaction switch
         {
             AccountTransaction accountTransaction => GetAccountTransactionEvents(period, accountTransaction, histories),
             BalanceAdjustment adjustment => [GetBalanceAdjustmentEvent(period, adjustment, histories)],
@@ -212,7 +211,7 @@ public sealed class AccountBalanceEventQueryService(
     private static IEnumerable<AccountBalanceEvent> GetAccountTransactionEvents(
         AccountingPeriod period,
         AccountTransaction accountTransaction,
-        IReadOnlyDictionary<AccountId, List<AccountBalanceHistory>> histories)
+        IReadOnlyDictionary<Guid, List<AccountBalanceHistory>> histories)
     {
         AccountBalanceEventParty source = ToParty(accountTransaction.Source.Account, accountTransaction.Source.Location?.Name, null);
         var destinations = accountTransaction.Destinations
@@ -250,7 +249,7 @@ public sealed class AccountBalanceEventQueryService(
     private static AccountBalanceEvent GetBalanceAdjustmentEvent(
         AccountingPeriod period,
         BalanceAdjustment adjustment,
-        IReadOnlyDictionary<AccountId, List<AccountBalanceHistory>> histories)
+        IReadOnlyDictionary<Guid, List<AccountBalanceHistory>> histories)
     {
         AccountBalanceEventParty party = ToParty(null, BalanceAdjustmentPartyName, null);
         return Create(
@@ -277,7 +276,7 @@ public sealed class AccountBalanceEventQueryService(
         BalanceEventType type,
         AccountBalanceEventParty source,
         IReadOnlyList<AccountBalanceEventParty> destinations,
-        IReadOnlyDictionary<AccountId, List<AccountBalanceHistory>> allHistories)
+        IReadOnlyDictionary<Guid, List<AccountBalanceHistory>> allHistories)
     {
         List<AccountBalanceHistory> histories = allHistories.GetValueOrDefault(account.Id) ?? [];
         AccountBalanceHistory? current = histories.LastOrDefault(history => history.TransactionId == transaction.Id && history.Date == (postedDate ?? transaction.Date));

@@ -23,16 +23,16 @@ public class FundTransaction : Transaction
     public IReadOnlyCollection<FundTransactionDestination> Destinations => _destinations;
 
     /// <inheritdoc/>
-    public override IEnumerable<AccountId> GetAllAffectedAccountIds() => [];
+    public override IEnumerable<Guid> GetAllAffectedAccountIds() => [];
 
     /// <inheritdoc/>
-    public override IEnumerable<LocationId> GetAllAffectedLocationIds() => [];
+    public override IEnumerable<Guid> GetAllAffectedLocationIds() => [];
 
     /// <inheritdoc/>
-    public override DateOnly? GetPostedDateForAccount(AccountId accountId) => null;
+    public override DateOnly? GetPostedDateForAccount(Guid accountId) => null;
 
     /// <inheritdoc/>
-    internal override void SetPostedDate(AccountId accountId, DateOnly? postedDate) =>
+    internal override void SetPostedDate(Guid accountId, DateOnly? postedDate) =>
         throw new InvalidOperationException("Fund transactions cannot be posted to an account.");
 
     /// <inheritdoc/>
@@ -41,7 +41,7 @@ public class FundTransaction : Transaction
     }
 
     /// <inheritdoc/>
-    public override IEnumerable<FundId> GetAllAffectedFundIds(AccountId? accountId)
+    public override IEnumerable<Guid> GetAllAffectedFundIds(Guid? accountId)
     {
         if (accountId != null)
         {
@@ -51,7 +51,7 @@ public class FundTransaction : Transaction
     }
 
     /// <inheritdoc/>
-    public override decimal GetExpectedContribution(FundId fundId) =>
+    public override decimal GetExpectedContribution(Guid fundId) =>
         AddToFundGoalTotals(new FundGoalTotals(fundId, 0, 0), reverse: false).AmountAssignedToExpectedContribution;
 
     /// <summary>
@@ -107,7 +107,7 @@ public class FundTransaction : Transaction
     }
 
     /// <inheritdoc/>
-    protected override FundBalance PostToFundBalance(FundBalance existingFundBalance, AccountId accountId, bool reverse) => existingFundBalance;
+    protected override FundBalance PostToFundBalance(FundBalance existingFundBalance, Guid accountId, bool reverse) => existingFundBalance;
 
     /// <inheritdoc/>
     protected override FundGoalTotals AddToFundGoalTotals(FundGoalTotals existingTotals, bool reverse)
@@ -138,7 +138,7 @@ public class FundTransaction : Transaction
         || _destinations.Any(destination => destination.Fund.IsUnassignedFund);
 
     /// <inheritdoc/>
-    protected override FundGoalTotals PostToFundGoalTotals(FundGoalTotals existingTotals, AccountId accountId, bool reverse) => existingTotals;
+    protected override FundGoalTotals PostToFundGoalTotals(FundGoalTotals existingTotals, Guid accountId, bool reverse) => existingTotals;
 
     /// <inheritdoc/>
     internal override void ReplaceLocation(Location source, Location target)

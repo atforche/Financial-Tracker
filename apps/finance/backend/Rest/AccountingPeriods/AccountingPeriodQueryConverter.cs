@@ -71,7 +71,7 @@ public sealed class AccountingPeriodQueryConverter(
     /// </summary>
     public AccountingPeriodWithBalanceModel ToModel(AccountingPeriodBalance balance) => new()
     {
-        Id = balance.AccountingPeriod.Id.Value,
+        Id = balance.AccountingPeriod.Id,
         Name = balance.AccountingPeriod.Name,
         Year = balance.AccountingPeriod.Year,
         Month = balance.AccountingPeriod.Month,
@@ -114,7 +114,7 @@ public sealed class AccountingPeriodQueryConverter(
     /// </summary>
     public AccountingPeriodWithExpectedIncomeSourcesModel ToModel(AccountingPeriodExpectedIncome expectedIncome) => new()
     {
-        Id = expectedIncome.AccountingPeriod.Id.Value,
+        Id = expectedIncome.AccountingPeriod.Id,
         Name = expectedIncome.AccountingPeriod.Name,
         Year = expectedIncome.AccountingPeriod.Year,
         Month = expectedIncome.AccountingPeriod.Month,

@@ -1,5 +1,5 @@
 import { type Page, expect, test } from "@playwright/test";
-import { openPage, signIn, signInAs, standardSubject } from "@/e2e/helpers";
+import { openPage, signInAs, standardSubject } from "@/e2e/helpers";
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -71,11 +71,6 @@ for (const path of [
     await expectFitsScreen(page, path);
   });
 }
-
-test("/admin/users fits a phone screen", async ({ page }) => {
-  await signIn(page, "/admin/users");
-  await expectFitsScreen(page, "/admin/users");
-});
 
 test("content that is cut off is found", async ({ page }) => {
   await signInAs(page, standardSubject);

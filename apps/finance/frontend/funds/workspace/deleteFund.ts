@@ -5,7 +5,7 @@ import type {
   WorkspaceActionState,
 } from "@shared/ui/forms/workspaceAction";
 import createApiClient from "@/framework/data/createApiClient";
-import mapActionError from "@/framework/forms/mapActionError";
+import mapActionError from "@shared/ui/forms/mapActionError";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 

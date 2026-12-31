@@ -12,7 +12,7 @@ public sealed class FundBalanceService(
     /// <summary>
     /// Gets the current posted balance for the provided Fund.
     /// </summary>
-    public FundBalance GetCurrentBalance(FundId fundId)
+    public FundBalance GetCurrentBalance(Guid fundId)
     {
         Fund fund = fundRepository.GetById(fundId);
         return fundBalanceHistoryRepository.GetLatestForFund(fundId)?.ToFundBalance()
@@ -52,7 +52,7 @@ public sealed class FundBalanceService(
     private void SynchronizePostedHistories(Transaction transaction)
     {
         DeleteTransaction(transaction);
-        foreach (FundId fundId in transaction.GetAllAffectedFundIds(null).Distinct())
+        foreach (Guid fundId in transaction.GetAllAffectedFundIds(null).Distinct())
         {
             Fund fund = fundRepository.GetById(fundId);
             foreach (DateOnly postedDate in GetPostedDates(transaction, fundId))
@@ -65,7 +65,7 @@ public sealed class FundBalanceService(
     /// <summary>
     /// Gets the dates on which a Transaction has posted effects for a Fund.
     /// </summary>
-    private static List<DateOnly> GetPostedDates(Transaction transaction, FundId fundId)
+    private static List<DateOnly> GetPostedDates(Transaction transaction, Guid fundId)
     {
         var accountIds = transaction.GetAllAffectedAccountIds().ToList();
         return accountIds.Count == 0
@@ -127,7 +127,7 @@ public sealed class FundBalanceService(
     /// <remarks>
     /// This keeps rebuilt balance history entries in transaction-sequence order when an updated transaction is removed and re-added on the same date.
     /// </remarks>
-    private int GetNextSequence(FundId fundId, DateOnly date) =>
+    private int GetNextSequence(Guid fundId, DateOnly date) =>
     fundBalanceHistoryRepository.GetAllHistoriesLaterThan(fundId, date, 0)
             .Where(history => history.Date == date)
             .Select(history => history.Sequence)

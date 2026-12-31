@@ -1,6 +1,3 @@
-using Domain.AccountingPeriods;
-using Domain.Transactions;
-
 namespace Domain.Accounts;
 
 /// <summary>
@@ -12,35 +9,35 @@ public interface IAccountBalanceHistoryRepository
     /// Gets the previous posted history in the same Accounting Period.
     /// </summary>
     AccountBalanceHistory? GetLatestPeriodHistoryEarlierThan(
-        AccountId accountId,
-        AccountingPeriodId accountingPeriodId,
+        Guid accountId,
+        Guid accountingPeriodId,
         DateOnly historyDate,
         int sequence);
 
     /// <summary>
     /// Gets the latest Account Balance History entry for the specified Account ID
     /// </summary>
-    AccountBalanceHistory? GetLatestForAccount(AccountId accountId);
+    AccountBalanceHistory? GetLatestForAccount(Guid accountId);
 
     /// <summary>
     /// Gets all Account Balance History entries for the specified Transaction ID
     /// </summary>
-    IReadOnlyCollection<AccountBalanceHistory> GetAllByTransactionId(TransactionId transactionId);
+    IReadOnlyCollection<AccountBalanceHistory> GetAllByTransactionId(Guid transactionId);
 
     /// <summary>
     /// Gets all Account Balance History entries for the specified Transaction ID and Account ID
     /// </summary>
-    IReadOnlyCollection<AccountBalanceHistory> GetAllByTransactionIdAndAccountId(TransactionId transactionId, AccountId accountId);
+    IReadOnlyCollection<AccountBalanceHistory> GetAllByTransactionIdAndAccountId(Guid transactionId, Guid accountId);
 
     /// <summary>
     /// Gets the latest Account Balance History entry earlier than the specified date and sequence number
     /// </summary>
-    AccountBalanceHistory? GetLatestHistoryEarlierThan(AccountId accountId, DateOnly historyDate, int sequenceNumber);
+    AccountBalanceHistory? GetLatestHistoryEarlierThan(Guid accountId, DateOnly historyDate, int sequenceNumber);
 
     /// <summary>
     /// Gets all Account Balance History entries later than the specified date and sequence number
     /// </summary>
-    IReadOnlyCollection<AccountBalanceHistory> GetAllHistoriesLaterThan(AccountId accountId, DateOnly historyDate, int sequence);
+    IReadOnlyCollection<AccountBalanceHistory> GetAllHistoriesLaterThan(Guid accountId, DateOnly historyDate, int sequence);
 
     /// <summary>
     /// Adds the provided Account Balance History to the repository

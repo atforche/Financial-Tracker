@@ -3,7 +3,7 @@ namespace Domain.Users;
 /// <summary>
 /// Email-based invitation used to provision a first application user.
 /// </summary>
-public sealed class UserInvitation : Entity<UserInvitationId>
+public sealed class UserInvitation : Entity
 {
     /// <summary>
     /// Email shown to administrators and matched during first login.
@@ -38,7 +38,7 @@ public sealed class UserInvitation : Entity<UserInvitationId>
     /// <summary>
     /// Administrator who created the invitation, or <see langword="null"/> for bootstrap.
     /// </summary>
-    public UserId? InvitedByUserId { get; private set; }
+    public Guid? InvitedByUserId { get; private set; }
 
     /// <summary>
     /// UTC time at which the invitation was accepted.
@@ -48,7 +48,7 @@ public sealed class UserInvitation : Entity<UserInvitationId>
     /// <summary>
     /// User created by accepting the invitation.
     /// </summary>
-    public UserId? AcceptedByUserId { get; private set; }
+    public Guid? AcceptedByUserId { get; private set; }
 
     /// <summary>
     /// UTC time at which the invitation was revoked.
@@ -58,7 +58,7 @@ public sealed class UserInvitation : Entity<UserInvitationId>
     /// <summary>
     /// Administrator who revoked the invitation.
     /// </summary>
-    public UserId? RevokedByUserId { get; private set; }
+    public Guid? RevokedByUserId { get; private set; }
 
     /// <summary>
     /// Constructs a new instance of this class.
@@ -68,9 +68,9 @@ public sealed class UserInvitation : Entity<UserInvitationId>
         string normalizedEmail,
         UserRole role,
         DateTime? expiresAt,
-        UserId? invitedByUserId,
+        Guid? invitedByUserId,
         DateTime createdAt)
-        : base(new UserInvitationId(Guid.NewGuid()))
+        : base(Guid.NewGuid())
     {
         Email = email;
         NormalizedEmail = normalizedEmail;
@@ -100,7 +100,7 @@ public sealed class UserInvitation : Entity<UserInvitationId>
     /// <summary>
     /// Marks the invitation as accepted and records the accepting user and time.
     /// </summary>
-    internal void Accept(UserId userId, DateTime acceptedAt)
+    internal void Accept(Guid userId, DateTime acceptedAt)
     {
         Status = UserInvitationStatus.Accepted;
         AcceptedAt = acceptedAt;
@@ -110,25 +110,10 @@ public sealed class UserInvitation : Entity<UserInvitationId>
     /// <summary>
     /// Marks the invitation as revoked and records the revoking administrator and time.
     /// </summary>
-    internal void Revoke(UserId revokedByUserId, DateTime revokedAt)
+    internal void Revoke(Guid revokedByUserId, DateTime revokedAt)
     {
         Status = UserInvitationStatus.Revoked;
         RevokedAt = revokedAt;
         RevokedByUserId = revokedByUserId;
-    }
-}
-
-/// <summary>
-/// Value object identifying a user invitation.
-/// </summary>
-public record UserInvitationId : EntityId
-{
-    /// <summary>
-    /// Constructs an invitation identifier.
-    /// </summary>
-    /// <param name="value">Identifier value.</param>
-    public UserInvitationId(Guid value)
-        : base(value)
-    {
     }
 }

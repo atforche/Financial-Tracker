@@ -7,10 +7,9 @@ import shutil
 import sqlite3
 import tempfile
 import time
-from json import load as load_json
 from pathlib import Path
-from urllib.error import URLError
-from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
+from urllib.request import urlopen
 from uuid import uuid4
 
 from ..config.toolchain import Toolchain
@@ -30,8 +29,6 @@ RESTIC_ENVIRONMENT_VARIABLES = (
     "AWS_DEFAULT_REGION",
 )
 BACKUP_TAG = "financial-tracker"
-RESTORE_SMOKE_SUBJECT = "backup-restore-smoke-test"
-RESTORE_SMOKE_EMAIL = "backup-restore-smoke-test@example.test"
 
 
 class BackupOperations:
@@ -162,56 +159,25 @@ class BackupOperations:
                     "--env",
                     "FRONTEND_ORIGIN=http://localhost",
                     "--env",
-                    "AUTH_MODE=development",
-                    "--env",
-                    f"DEVELOPMENT_AUTH_SUBJECT={RESTORE_SMOKE_SUBJECT}",
-                    configuration.backend_image,
+                    # Only checked when a request carries a token, which this check does not send.
+                    "HUB_ISSUER=http://localhost/",
+                    configuration.images.backend,
                 ],
             )
             port = self.get_published_port(container)
             base_url = f"http://127.0.0.1:{port}"
             self.wait_for_url(f"{base_url}/health/ready")
-            headers = {
-                "Authorization": f"Bearer development:{RESTORE_SMOKE_SUBJECT}",
-                "Content-Type": "application/json",
-            }
-            with urlopen(
-                Request(f"{base_url}/users/me", headers=headers), timeout=30
-            ) as response:
-                application_user = load_json(response)
-            if application_user["email"] != RESTORE_SMOKE_EMAIL:
-                raise RuntimeError(
-                    "Restored backend did not resolve the seeded application user"
-                )
-            with urlopen(
-                Request(f"{base_url}/accounts/with-balances", headers=headers),
-                timeout=30,
-            ) as response:
-                accounts = load_json(response)
-            if isinstance(accounts, dict) and "items" in accounts:
-                account_items = accounts["items"]
+            # Finance's users are in the hub now, so a request without a hub token must be refused. Reading and
+            # changing restored data through the API needs a hub to sign the token, which comes with deployment.
+            try:
+                with urlopen(f"{base_url}/locations", timeout=30):
+                    pass
+            except HTTPError as error:
+                if error.code != 401:
+                    raise
             else:
                 raise RuntimeError(
-                    "Restored backend returned an unexpected accounts response"
-                )
-            if not account_items:
-                raise RuntimeError(
-                    "Restored backend returned no accounts from the restored database"
-                )
-            account = account_items[0]
-            request = Request(
-                f"{base_url}/accounts/{account['id']}",
-                data=(
-                    f'{{"name":"{account["name"]}","financialInstitution":"smoke-{identifier}"}}'
-                ).encode(),
-                headers=headers,
-                method="POST",
-            )
-            with urlopen(request, timeout=30) as response:
-                updated_account = load_json(response)
-            if updated_account["financialInstitution"] != f"smoke-{identifier}":
-                raise RuntimeError(
-                    "Restored backend did not persist the account update"
+                    "Restored backend answered a request that carried no token"
                 )
         finally:
             self.runner.run(
@@ -219,6 +185,40 @@ class BackupOperations:
                 check=False,
                 capture_output=True,
             )
+
+    def snapshot_hub(self, configuration: Configuration, destination: Path) -> None:
+        """Adds the hub's database and signing keys to a backup, once the instance has a hub."""
+
+        hub_database = Path(configuration.get_hub_database_file_path())
+        if not hub_database.is_file() or hub_database.stat().st_size == 0:
+            return
+        destination.mkdir()
+        self.create_database_snapshot(hub_database, destination / "database.db")
+        self.validate_database(destination / "database.db")
+        keys = hub_database.parent / "keys"
+        if keys.is_dir():
+            shutil.copytree(keys, destination / "keys")
+
+    def verify_restored_hub(
+        self, configuration: Configuration, snapshot_directory: Path
+    ) -> None:
+        """Checks the restored hub database, and that the current hub migrator can upgrade it."""
+
+        restored = snapshot_directory / "hub" / "database.db"
+        if not restored.is_file():
+            if configuration.images.hub_migrator:
+                raise RuntimeError("Restic did not restore the hub's database")
+            return
+        self.validate_database(restored)
+        migration_directory = snapshot_directory / "hub-migration"
+        migration_directory.mkdir(mode=0o777)
+        os.chmod(migration_directory, 0o777)
+        shutil.copy2(restored, migration_directory / "database.db")
+        os.chmod(migration_directory / "database.db", 0o666)
+        run_migrator(
+            configuration.images.hub_migrator, migration_directory, runner=self.runner
+        )
+        self.validate_database(migration_directory / "database.db")
 
     def initialize(self) -> None:
         self.run_restic(["init"])
@@ -234,10 +234,11 @@ class BackupOperations:
                 Path(configuration.get_database_file_path()), snapshot_path
             )
             self.validate_database(snapshot_path)
+            self.snapshot_hub(configuration, snapshot_directory / "hub")
             self.run_restic(
                 [
                     "backup",
-                    "/snapshot/database.db",
+                    "/snapshot",
                     "--host",
                     configuration.name,
                     "--tag",
@@ -295,14 +296,10 @@ class BackupOperations:
             shutil.copy2(restored_database, migration_database)
             os.chmod(migration_database, 0o666)
             run_migrator(
-                configuration.migrator_image,
+                configuration.images.migrator,
                 migration_directory,
-                {
-                    "AUTH_MODE": "development",
-                    "DEVELOPMENT_AUTH_SUBJECT": RESTORE_SMOKE_SUBJECT,
-                    "DEVELOPMENT_AUTH_EMAIL": RESTORE_SMOKE_EMAIL,
-                },
                 runner=self.runner,
             )
             self.validate_database(migration_database)
+            self.verify_restored_hub(configuration, restore_directory / "snapshot")
             self.verify_restored_backend(configuration, migration_directory)

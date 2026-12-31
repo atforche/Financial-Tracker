@@ -339,7 +339,7 @@ public sealed class AccountingPeriodController(UnitOfWork unitOfWork,
         [NotNullWhen(true)] out ExpectedIncomeSource? expectedIncomeSource)
     {
         expectedIncomeSource = accountingPeriodRepository.TryGetById(accountingPeriodId, out accountingPeriod)
-            ? accountingPeriod.ExpectedIncomeSources.SingleOrDefault(item => item.Id.Value == expectedIncomeSourceId)
+            ? accountingPeriod.ExpectedIncomeSources.SingleOrDefault(item => item.Id == expectedIncomeSourceId)
             : null;
         return expectedIncomeSource != null && accountingPeriod != null;
     }

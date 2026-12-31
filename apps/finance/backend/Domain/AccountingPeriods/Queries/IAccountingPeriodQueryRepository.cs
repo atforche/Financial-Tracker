@@ -21,7 +21,7 @@ public interface IAccountingPeriodQueryRepository
     /// Retrieves an Accounting Period by ID, or null when it does not exist.
     /// </summary>
     Task<AccountingPeriod?> GetByIdAsync(
-        AccountingPeriodId accountingPeriodId,
+        Guid accountingPeriodId,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -40,7 +40,7 @@ public interface IAccountingPeriodQueryRepository
     /// Retrieves Accounting Periods with the provided IDs.
     /// </summary>
     Task<IReadOnlyCollection<AccountingPeriod>> GetByIdsAsync(
-        IReadOnlyCollection<AccountingPeriodId> ids,
+        IReadOnlyCollection<Guid> ids,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -70,7 +70,7 @@ public interface IAccountingPeriodQueryRepository
     /// Retrieves the provided Accounting Periods with their Expected Income Sources loaded.
     /// </summary>
     Task<IReadOnlyCollection<AccountingPeriod>> GetWithExpectedIncomeSourcesByIdsAsync(
-        IReadOnlyCollection<AccountingPeriodId> ids,
+        IReadOnlyCollection<Guid> ids,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -78,7 +78,7 @@ public interface IAccountingPeriodQueryRepository
     /// order, or null when the source does not exist in that Accounting Period.
     /// </summary>
     Task<ExpectedIncomeSourceDetail?> GetExpectedIncomeSourceDetailAsync(
-        AccountingPeriodId accountingPeriodId,
+        Guid accountingPeriodId,
         Guid expectedIncomeSourceId,
         CancellationToken cancellationToken = default);
 

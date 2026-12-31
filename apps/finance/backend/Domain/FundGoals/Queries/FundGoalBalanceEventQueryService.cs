@@ -32,13 +32,13 @@ public sealed class FundGoalBalanceEventQueryService(
         {
             return [];
         }
-        IReadOnlyCollection<FundId> requestedFundIds = requestedTransactions.SelectMany(transaction => transaction.GetAllAffectedFundIds(null))
+        IReadOnlyCollection<Guid> requestedFundIds = requestedTransactions.SelectMany(transaction => transaction.GetAllAffectedFundIds(null))
             .Distinct().ToList();
         IReadOnlyCollection<Transaction> pendingTransactions = await transactionQueryRepository.GetPendingForFundsAsync(requestedFundIds, cancellationToken);
         IReadOnlyCollection<Transaction> transactions = requestedTransactions.Concat(pendingTransactions).DistinctBy(transaction => transaction.Id).ToList();
-        IReadOnlyCollection<FundId> fundIds = transactions.SelectMany(transaction => transaction.GetAllAffectedFundIds(null))
+        IReadOnlyCollection<Guid> fundIds = transactions.SelectMany(transaction => transaction.GetAllAffectedFundIds(null))
             .Distinct().ToList();
-        IReadOnlyCollection<AccountingPeriodId> periodIds = transactions.Select(transaction => transaction.AccountingPeriodId).Distinct().ToList();
+        IReadOnlyCollection<Guid> periodIds = transactions.Select(transaction => transaction.AccountingPeriodId).Distinct().ToList();
         var periods = (await accountingPeriodRepository.GetByIdsAsync(periodIds, cancellationToken)).ToDictionary(period => period.Id);
         var funds = (await repository.GetFundsAsync(fundIds, cancellationToken)).ToDictionary(fund => fund.Id);
         IReadOnlyCollection<FundGoalTotalsHistory> histories = await repository.GetFundGoalHistoriesAsync(fundIds, null, cancellationToken);
@@ -74,16 +74,16 @@ public sealed class FundGoalBalanceEventQueryService(
         }
 
         IReadOnlyCollection<AccountingPeriod> periods = resolution.AccountingPeriods;
-        IReadOnlyCollection<AccountingPeriodId> periodIds = periods.Select(period => period.Id).ToList();
-        var fundIds = query.Filter.FundIds.Select(id => new FundId(id)).ToList();
+        IReadOnlyCollection<Guid> periodIds = periods.Select(period => period.Id).ToList();
+        var fundIds = query.Filter.FundIds.Select(id => id).ToList();
         IReadOnlyCollection<Transaction> transactions = fundIds.Count == 0
             ? await transactionQueryRepository.GetAsync(periodIds, cancellationToken)
             : await transactionQueryRepository.GetForFundsAsync(periodIds, fundIds, cancellationToken);
         var funds = (await repository.GetFundsAsync(GetFundIds(transactions), cancellationToken)).ToDictionary(fund => fund.Id);
         var periodsById = periods.ToDictionary(period => period.Id);
         IReadOnlyCollection<FundGoalBalanceEvent> events = transactions
-            .SelectMany(transaction => GetEvents(transaction, periodsById[transaction.AccountingPeriodId], funds, new Dictionary<(FundId, AccountingPeriodId), List<FundGoalTotalsHistory>>()))
-            .Where(balanceEvent => query.Filter.FundIds.Count == 0 || query.Filter.FundIds.Contains(balanceEvent.Fund.Id.Value)).ToList();
+            .SelectMany(transaction => GetEvents(transaction, periodsById[transaction.AccountingPeriodId], funds, new Dictionary<(Guid, Guid), List<FundGoalTotalsHistory>>()))
+            .Where(balanceEvent => query.Filter.FundIds.Count == 0 || query.Filter.FundIds.Contains(balanceEvent.Fund.Id)).ToList();
         return new AccountingPeriodRangeQueryResult<IReadOnlyCollection<FundGoalBalanceEvent>>(events, AccountingPeriodRangeQueryFailure.None);
     }
 
@@ -93,7 +93,7 @@ public sealed class FundGoalBalanceEventQueryService(
     /// </summary>
     public async Task<IReadOnlyCollection<FundGoalBalanceEvent>> GetForFundAsync(
         AccountingPeriod accountingPeriod,
-        FundId fundId,
+        Guid fundId,
         FundGoal? fundGoal,
         AccountingPeriodBalanceHistory balanceHistory,
         CancellationToken cancellationToken = default)
@@ -101,7 +101,7 @@ public sealed class FundGoalBalanceEventQueryService(
         IReadOnlyCollection<Transaction> transactions = await transactionQueryRepository.GetForFundsAsync([accountingPeriod.Id], [fundId], cancellationToken);
         var funds = (await repository.GetFundsAsync(GetFundIds(transactions), cancellationToken)).ToDictionary(fund => fund.Id);
         IReadOnlyCollection<FundGoalTotalsHistory> histories = await repository.GetFundGoalHistoriesAsync([fundId], [accountingPeriod.Id], cancellationToken);
-        Dictionary<(FundId FundId, AccountingPeriodId PeriodId), List<FundGoalTotalsHistory>> historiesByFundAndPeriod = histories
+        Dictionary<(Guid FundId, Guid PeriodId), List<FundGoalTotalsHistory>> historiesByFundAndPeriod = histories
             .GroupBy(history => (history.FundId, history.AccountingPeriodId))
             .ToDictionary(group => group.Key, group => group.ToList());
         IReadOnlyCollection<FundGoalBalanceEvent> events = transactions
@@ -118,7 +118,7 @@ public sealed class FundGoalBalanceEventQueryService(
     /// <summary>
     /// Gets the Funds affected by the provided Transactions.
     /// </summary>
-    private static List<FundId> GetFundIds(IReadOnlyCollection<Transaction> transactions) =>
+    private static List<Guid> GetFundIds(IReadOnlyCollection<Transaction> transactions) =>
         transactions.SelectMany(transaction => transaction.GetAllAffectedFundIds(null)).Distinct().ToList();
 
     /// <summary>
@@ -131,11 +131,11 @@ public sealed class FundGoalBalanceEventQueryService(
         IReadOnlyCollection<Transaction> periodTransactions,
         (FundGoal? Goal, AccountingPeriodBalanceHistory History)? loaded = null)
     {
-        var remainingByFundAndPeriod = new Dictionary<(FundId FundId, AccountingPeriodId PeriodId), decimal>();
+        var remainingByFundAndPeriod = new Dictionary<(Guid FundId, Guid PeriodId), decimal>();
 
         decimal GetExpectedAmount(FundGoalBalanceEvent balanceEvent)
         {
-            (FundId, AccountingPeriodId) key = (balanceEvent.Fund.Id, balanceEvent.AccountingPeriod.Id);
+            (Guid, Guid) key = (balanceEvent.Fund.Id, balanceEvent.AccountingPeriod.Id);
             if (remainingByFundAndPeriod.TryGetValue(key, out decimal expectedAmount))
             {
                 return expectedAmount;
@@ -197,8 +197,8 @@ public sealed class FundGoalBalanceEventQueryService(
     private static IEnumerable<FundGoalBalanceEvent> GetEvents(
         Transaction transaction,
         AccountingPeriod period,
-        Dictionary<FundId, Fund> funds,
-        IReadOnlyDictionary<(FundId FundId, AccountingPeriodId PeriodId), List<FundGoalTotalsHistory>> histories) => transaction switch
+        Dictionary<Guid, Fund> funds,
+        IReadOnlyDictionary<(Guid FundId, Guid PeriodId), List<FundGoalTotalsHistory>> histories) => transaction switch
         {
             AccountTransaction accountTransaction => accountTransaction.Destinations.SelectMany(destination => destination.FundAssignments
                 .Select(amount => Create(
@@ -251,7 +251,7 @@ public sealed class FundGoalBalanceEventQueryService(
         BalanceEventType type,
         FundGoalBalanceEventParty source,
         IReadOnlyList<FundGoalBalanceEventParty> destinations,
-        IReadOnlyDictionary<(FundId FundId, AccountingPeriodId PeriodId), List<FundGoalTotalsHistory>> allHistories)
+        IReadOnlyDictionary<(Guid FundId, Guid PeriodId), List<FundGoalTotalsHistory>> allHistories)
     {
         List<FundGoalTotalsHistory> histories = allHistories.GetValueOrDefault((fund.Id, transaction.AccountingPeriodId)) ?? [];
         FundGoalTotalsHistory? current = histories.SingleOrDefault(history => history.TransactionId == transaction.Id);
@@ -293,7 +293,7 @@ public sealed class FundGoalBalanceEventQueryService(
     /// <summary>
     /// Creates Fund Goal totals from a history entry.
     /// </summary>
-    private static FundGoalTotals ToTotals(FundId fundId, FundGoalTotalsHistory? history) => new(
+    private static FundGoalTotals ToTotals(Guid fundId, FundGoalTotalsHistory? history) => new(
         fundId,
         history?.AmountAssigned ?? 0,
         history?.AmountSpent ?? 0,

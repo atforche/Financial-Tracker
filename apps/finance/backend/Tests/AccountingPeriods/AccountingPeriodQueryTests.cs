@@ -334,8 +334,6 @@ public sealed class AccountingPeriodQueryTests
     [Theory]
     [InlineData("/accounting-periods/00000000-0000-0000-0000-000000000000")]
     [InlineData("/accounting-periods/00000000-0000-0000-0000-000000000000/detail")]
-    [InlineData("/accounts/with-balances?filter.ids=00000000-0000-0000-0000-000000000000")]
-    [InlineData("/funds/with-balances?filter.ids=00000000-0000-0000-0000-000000000000")]
     public async Task EmptyEntityIdsAreNotFound(string route)
     {
         await using FinancialTrackerTestContext test = await FinancialTrackerTestContext.CreateAsync();
@@ -343,6 +341,20 @@ public sealed class AccountingPeriodQueryTests
         using HttpResponseMessage response = await test.Api.GetResponseAsync(route);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    /// <summary>
+    /// A list filtered by an ID that names nothing, the all-zero ID included, is empty.
+    /// </summary>
+    [Fact]
+    public async Task FiltersByUnknownIdsMatchNothing()
+    {
+        await using FinancialTrackerTestContext test = await FinancialTrackerTestContext.CreateAsync();
+
+        Assert.Empty((await test.Api.GetAsync<CollectionModel<AccountWithBalanceModel>>(
+            $"/accounts/with-balances?filter.ids={Guid.Empty}")).Items);
+        Assert.Empty((await test.Api.GetAsync<CollectionModel<FundWithBalanceModel>>(
+            $"/funds/with-balances?filter.ids={Guid.NewGuid()}")).Items);
     }
 
     /// <summary>

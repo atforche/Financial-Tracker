@@ -105,9 +105,6 @@ internal sealed class MigrationTestDatabase : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await Context.DisposeAsync();
-        if (File.Exists(path))
-        {
-            File.Delete(path);
-        }
+        TestDatabaseFiles.Delete(path);
     }
 }

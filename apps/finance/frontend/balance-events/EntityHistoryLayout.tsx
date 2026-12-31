@@ -12,7 +12,7 @@ import {
 import type { BalanceEventTotals } from "@/balance-events/types";
 import PageLayout from "@shared/ui/view/PageLayout";
 import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
-import ReturnLink from "@shared/ui/view/ReturnLink";
+import ReturnLink from "@/framework/routes/returnLinks";
 import type { Route } from "next";
 import SignedChange from "@shared/ui/view/SignedChange";
 import StatCard from "@shared/ui/view/StatCard";

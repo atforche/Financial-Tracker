@@ -12,7 +12,7 @@ import ExpectedIncomePeriodCard from "@/accounting-periods/workspace/ExpectedInc
 import ExpectedIncomeReceivedCard from "@/accounting-periods/workspace/ExpectedIncomeReceivedCard";
 import ExpectedIncomeSourceDeleteDialog from "@/accounting-periods/workspace/ExpectedIncomeSourceDeleteDialog";
 import PageLayout from "@shared/ui/view/PageLayout";
-import ReturnLink from "@shared/ui/view/ReturnLink";
+import ReturnLink from "@/framework/routes/returnLinks";
 import routes from "@/accounting-periods/routes";
 import { useWriteAccess } from "@/framework/auth/ApplicationUserProvider";
 

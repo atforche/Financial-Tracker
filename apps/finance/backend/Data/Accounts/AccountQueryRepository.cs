@@ -12,7 +12,7 @@ namespace Data.Accounts;
 public sealed class AccountQueryRepository(DatabaseContext databaseContext) : IAccountQueryRepository
 {
     /// <inheritdoc/>
-    public Task<Account?> GetByIdAsync(AccountId accountId, CancellationToken cancellationToken = default) =>
+    public Task<Account?> GetByIdAsync(Guid accountId, CancellationToken cancellationToken = default) =>
         databaseContext.Accounts.AsNoTracking().SingleOrDefaultAsync(account => account.Id == accountId, cancellationToken);
 
     /// <inheritdoc/>
@@ -129,7 +129,7 @@ public sealed class AccountQueryRepository(DatabaseContext databaseContext) : IA
 
     /// <inheritdoc/>
     public async Task<IReadOnlyCollection<AccountDateBalanceFact>> GetDateBalanceFactsAsync(
-        IReadOnlyCollection<AccountId> accountIds,
+        IReadOnlyCollection<Guid> accountIds,
         DateOnly? startDate,
         DateOnly? endDate,
         CancellationToken cancellationToken = default) =>
@@ -159,7 +159,7 @@ public sealed class AccountQueryRepository(DatabaseContext databaseContext) : IA
         }
         if (filter.Ids.Count > 0)
         {
-            var ids = filter.Ids.Select(id => new AccountId(id)).ToList();
+            var ids = filter.Ids.Select(id => id).ToList();
             query = query.Where(account => ids.Contains(account.Id));
         }
         if (filter.Types.Count > 0)

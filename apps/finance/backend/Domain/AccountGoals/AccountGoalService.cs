@@ -114,7 +114,7 @@ public sealed class AccountGoalService(
             return;
         }
 
-        AccountingPeriod? accountingPeriod = accountingPeriodRepository.GetById(account.OpeningAccountingPeriodId!);
+        AccountingPeriod? accountingPeriod = accountingPeriodRepository.GetById(account.OpeningAccountingPeriodId!.Value);
         while (accountingPeriod != null)
         {
             _ = CreateOrThrow(new CreateAccountGoalRequest
@@ -178,7 +178,7 @@ public sealed class AccountGoalService(
     /// <summary>
     /// Calculates progress for Account Goals in the same Accounting Period using one balance-history lookup.
     /// </summary>
-    public IReadOnlyDictionary<AccountGoalId, AccountGoalProgress> GetProgresses(
+    public IReadOnlyDictionary<Guid, AccountGoalProgress> GetProgresses(
         IReadOnlyCollection<AccountGoal> accountGoals,
         AccountingPeriod accountingPeriod) =>
         GetProgresses(accountGoals, accountingPeriodBalanceHistoryRepository.GetForAccountingPeriod(accountingPeriod.Id));
@@ -186,13 +186,13 @@ public sealed class AccountGoalService(
     /// <summary>
     /// Calculates progress for Account Goals in the Accounting Period of the provided balance history.
     /// </summary>
-    public static IReadOnlyDictionary<AccountGoalId, AccountGoalProgress> GetProgresses(
+    public static IReadOnlyDictionary<Guid, AccountGoalProgress> GetProgresses(
         IReadOnlyCollection<AccountGoal> accountGoals,
         AccountingPeriodBalanceHistory balanceHistory)
     {
         AccountingPeriod accountingPeriod = balanceHistory.AccountingPeriod;
         var accountBalances = balanceHistory.AccountBalances.ToDictionary(balance => balance.Account.Id);
-        var results = new Dictionary<AccountGoalId, AccountGoalProgress>();
+        var results = new Dictionary<Guid, AccountGoalProgress>();
         foreach (AccountGoal accountGoal in accountGoals)
         {
             if (accountGoal.AccountingPeriod?.Id != accountingPeriod.Id
@@ -249,7 +249,7 @@ public sealed class AccountGoalService(
                     new ValidationErrorPath(nameof(CreateAccountGoalRequest.AccountingPeriod)),
                     "The provided Accounting Period is closed."));
             }
-            if (request.Account.OpeningAccountingPeriodId is AccountingPeriodId openingPeriodId)
+            if (request.Account.OpeningAccountingPeriodId is Guid openingPeriodId)
             {
                 AccountingPeriod? openingPeriod = accountingPeriodRepository.GetAll()
                     .SingleOrDefault(period => period.Id == openingPeriodId);

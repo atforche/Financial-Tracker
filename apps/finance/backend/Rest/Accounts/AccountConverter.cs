@@ -47,7 +47,7 @@ public sealed class AccountConverter
     /// </summary>
     public AccountModel ToModel(Account account) => new()
     {
-        Id = account.Id.Value,
+        Id = account.Id,
         Name = account.Name,
         FinancialInstitution = account.FinancialInstitution,
         Type = AccountTypeConverter.ToModel(account.Type),
@@ -76,7 +76,7 @@ public sealed class AccountConverter
     /// </summary>
     public AccountWithBalanceModel ToModel(AccountBalance balance) => new()
     {
-        Id = balance.Account.Id.Value,
+        Id = balance.Account.Id,
         Name = balance.Account.Name,
         FinancialInstitution = balance.Account.FinancialInstitution,
         Type = AccountTypeConverter.ToModel(balance.Account.Type),
@@ -161,7 +161,7 @@ public sealed class AccountConverter
     {
         Items = page.Items.Select(balance => new AccountWithBalanceRangeModel
         {
-            Id = balance.Account.Id.Value,
+            Id = balance.Account.Id,
             Name = balance.Account.Name,
             FinancialInstitution = balance.Account.FinancialInstitution,
             Type = AccountTypeConverter.ToModel(balance.Account.Type),

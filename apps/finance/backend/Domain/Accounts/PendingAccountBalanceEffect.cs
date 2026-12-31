@@ -1,11 +1,9 @@
-using Domain.Transactions;
-
 namespace Domain.Accounts;
 
 /// <summary>
 /// Persisted unposted Transaction effect for an Account Balance.
 /// </summary>
-public class PendingAccountBalanceEffect : Entity<PendingAccountBalanceEffectId>
+public class PendingAccountBalanceEffect : Entity
 {
     /// <summary>
     /// Account affected by this pending effect.
@@ -15,7 +13,7 @@ public class PendingAccountBalanceEffect : Entity<PendingAccountBalanceEffectId>
     /// <summary>
     /// Transaction that created this pending effect.
     /// </summary>
-    public TransactionId TransactionId { get; init; }
+    public Guid TransactionId { get; init; }
 
     /// <summary>
     /// Pending debit amount for the Account.
@@ -32,10 +30,10 @@ public class PendingAccountBalanceEffect : Entity<PendingAccountBalanceEffectId>
     /// </summary>
     internal PendingAccountBalanceEffect(
         Account account,
-        TransactionId transactionId,
+        Guid transactionId,
         decimal pendingDebitAmount,
         decimal pendingCreditAmount)
-        : base(new PendingAccountBalanceEffectId(Guid.NewGuid()))
+        : base(Guid.NewGuid())
     {
         Account = account;
         TransactionId = transactionId;
@@ -49,20 +47,5 @@ public class PendingAccountBalanceEffect : Entity<PendingAccountBalanceEffectId>
     private PendingAccountBalanceEffect()
     {
         Account = null!;
-        TransactionId = null!;
-    }
-}
-
-/// <summary>
-/// Value object class representing the ID of a <see cref="PendingAccountBalanceEffect"/>.
-/// </summary>
-public record PendingAccountBalanceEffectId : EntityId
-{
-    /// <summary>
-    /// Constructs a new instance of this class.
-    /// </summary>
-    internal PendingAccountBalanceEffectId(Guid value)
-        : base(value)
-    {
     }
 }

@@ -1,0 +1,40 @@
+{
+  "name": "@forche-apps/hub",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "lint": "eslint",
+    "test:e2e": "playwright test",
+    "test:unit": "playwright test --config unit.config.ts"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@fontsource/roboto": "^5.2.8",
+    "@mui/icons-material": "^7.3.5",
+    "@mui/material": "^7.3.5",
+    "@mui/material-nextjs": "^7.3.9",
+    "@mui/x-date-pickers": "^8.27.2",
+    "better-auth": "^1.7.32",
+    "dayjs": "^1.11.20",
+    "next": "^16.4.5",
+    "openapi-fetch": "^0.15.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "recharts": "^3.10.1",
+    "use-debounce": "^10.1.0"
+  },
+  "devDependencies": {
+    "@forche-apps/eslint-config": "*",
+    "@forche-apps/tsconfig": "*",
+    "@playwright/test": "^1.62.1",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "babel-plugin-react-compiler": "1.0.0",
+    "openapi-typescript": "7.10.1",
+    "typescript": "^5"
+  }
+}

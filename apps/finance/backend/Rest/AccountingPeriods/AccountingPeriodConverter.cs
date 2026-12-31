@@ -16,7 +16,7 @@ public sealed class AccountingPeriodConverter
     /// </summary>
     public static AccountingPeriodModel ToModel(AccountingPeriod accountingPeriod) => new()
     {
-        Id = accountingPeriod.Id.Value,
+        Id = accountingPeriod.Id,
         Name = accountingPeriod.Name,
         Year = accountingPeriod.Year,
         Month = accountingPeriod.Month,
@@ -28,7 +28,7 @@ public sealed class AccountingPeriodConverter
     /// </summary>
     public ExpectedIncomeSourceModel ToModel(ExpectedIncomeSource source, ReceivedIncome received) => new()
     {
-        Id = source.Id.Value,
+        Id = source.Id,
         Name = source.Name,
         IncomeLines = source.IncomeLines.Select(line => new IncomeLineModel
         {

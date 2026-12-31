@@ -1,4 +1,3 @@
-using Domain.AccountingPeriods;
 using Domain.Accounts;
 using Domain.Accounts.Queries;
 using Microsoft.EntityFrameworkCore;
@@ -12,7 +11,7 @@ public sealed class AccountBalanceEventQueryRepository(DatabaseContext databaseC
 {
     /// <inheritdoc/>
     public async Task<IReadOnlyCollection<AccountBalanceHistory>> GetPeriodHistoriesAsync(
-        AccountId accountId, AccountingPeriodId accountingPeriodId, CancellationToken cancellationToken = default) =>
+        Guid accountId, Guid accountingPeriodId, CancellationToken cancellationToken = default) =>
         await databaseContext.AccountBalanceHistories.AsNoTracking()
             .Where(history => history.Account.Id == accountId && history.AccountingPeriodId == accountingPeriodId)
             .OrderBy(history => history.Date).ThenBy(history => history.Sequence)
@@ -20,7 +19,7 @@ public sealed class AccountBalanceEventQueryRepository(DatabaseContext databaseC
 
     /// <inheritdoc/>
     public async Task<IReadOnlyCollection<AccountBalanceHistory>> GetAccountHistoriesAsync(
-        IReadOnlyCollection<AccountId> ids,
+        IReadOnlyCollection<Guid> ids,
         CancellationToken cancellationToken = default) =>
         await databaseContext.AccountBalanceHistories.AsNoTracking()
             .Where(history => ids.Contains(history.Account.Id))

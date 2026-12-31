@@ -1,12 +1,11 @@
 using Domain.Accounts;
-using Domain.Funds;
 
 namespace Domain.AccountingPeriods;
 
 /// <summary>
 /// Entity class representing the balances of an Accounting Period.
 /// </summary>
-public class AccountingPeriodBalanceHistory : Entity<AccountingPeriodBalanceHistoryId>
+public class AccountingPeriodBalanceHistory : Entity
 {
     private List<AccountingPeriodAccountBalanceHistory> _accountBalances = [];
     private List<AccountingPeriodFundBalanceHistory> _fundBalances = [];
@@ -62,7 +61,7 @@ public class AccountingPeriodBalanceHistory : Entity<AccountingPeriodBalanceHist
         IEnumerable<AccountingPeriodAccountBalanceHistory> accountBalances,
         IEnumerable<AccountingPeriodFundBalanceHistory> fundBalances,
         IEnumerable<AccountingPeriodFundGoalTotals> fundGoalTotals)
-        : base(new AccountingPeriodBalanceHistoryId(Guid.NewGuid()))
+        : base(Guid.NewGuid())
     {
         AccountingPeriod = accountingPeriod;
         _accountBalances = accountBalances.ToList();
@@ -92,7 +91,7 @@ public class AccountingPeriodBalanceHistory : Entity<AccountingPeriodBalanceHist
     /// <summary>
     /// Removes the Account Balance for the provided Account from this Accounting Period Balance History.
     /// </summary>
-    internal void RemoveAccountBalance(AccountId accountId)
+    internal void RemoveAccountBalance(Guid accountId)
     {
         _ = _accountBalances.RemoveAll(accountBalance => accountBalance.Account.Id == accountId);
         UpdateBalances();
@@ -106,7 +105,7 @@ public class AccountingPeriodBalanceHistory : Entity<AccountingPeriodBalanceHist
     /// <summary>
     /// Removes the Fund Balance for the provided Fund from this Accounting Period Balance History.
     /// </summary>
-    internal void RemoveFundBalance(FundId fundId) =>
+    internal void RemoveFundBalance(Guid fundId) =>
         _ = _fundBalances.RemoveAll(fundBalance => fundBalance.Fund.Id == fundId);
 
     /// <summary>
@@ -117,7 +116,7 @@ public class AccountingPeriodBalanceHistory : Entity<AccountingPeriodBalanceHist
     /// <summary>
     /// Removes Fund Goal totals for the provided Fund from this Accounting Period Balance History.
     /// </summary>
-    internal void RemoveFundGoalTotals(FundId fundId) =>
+    internal void RemoveFundGoalTotals(Guid fundId) =>
         _ = _fundGoalTotals.RemoveAll(totals => totals.Fund.Id == fundId);
 
     /// <summary>
@@ -126,19 +125,5 @@ public class AccountingPeriodBalanceHistory : Entity<AccountingPeriodBalanceHist
     private AccountingPeriodBalanceHistory()
     {
         AccountingPeriod = null!;
-    }
-}
-
-/// <summary>
-/// Value object class representing the ID of an <see cref="AccountingPeriodBalanceHistory"/>
-/// </summary>
-public record AccountingPeriodBalanceHistoryId : EntityId
-{
-    /// <summary>
-    /// Constructs a new instance of this class
-    /// </summary>
-    internal AccountingPeriodBalanceHistoryId(Guid value)
-        : base(value)
-    {
     }
 }

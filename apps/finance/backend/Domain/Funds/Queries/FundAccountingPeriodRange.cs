@@ -34,7 +34,7 @@ public sealed record FundBalanceSummary(
     /// <summary>
     /// Summarizes posted Fund balances, separating the unassigned Fund from assigned Funds.
     /// </summary>
-    public static FundBalanceSummary Create(IEnumerable<(FundId Id, decimal Balance)> balances)
+    public static FundBalanceSummary Create(IEnumerable<(Guid Id, decimal Balance)> balances)
     {
         var values = balances.ToList();
         return new FundBalanceSummary(

@@ -12,6 +12,11 @@ from ..core.paths import RepoPaths
 from .common import ensure_directory
 from .env_render import run as render
 
+#: Node settings for every local frontend. Locally every app is on localhost, so a browser signed in to several apps
+#: sends all their sign-in cookies to each, which together pass Node's default 16 KB header limit. Deployed apps are on
+#: their own subdomains and get only their own cookies.
+LOCAL_FRONTEND_NODE_OPTIONS = {"NODE_OPTIONS": "--max-http-header-size=65536"}
+
 
 def prepare(context: Context) -> None:
     ensure_directory(context.paths.debug)
@@ -56,7 +61,7 @@ def default_debug_frontend_port() -> int:
 
 
 def _debug_default(name: str) -> str:
-    schema = EnvironmentSchema.read(RepoPaths.discover().environment_schema)
+    schema = EnvironmentSchema.read(*RepoPaths.discover().environment_schemas)
     value = schema.variables[name].default_for("debug")
     if not value:
         raise ValueError(f"The debug default for {name} is not configured")
@@ -65,7 +70,9 @@ def _debug_default(name: str) -> str:
 
 def environment(context: Context) -> dict[str, str]:
     if not context.paths.debug_environment.is_file():
-        raise RuntimeError("Debug configuration is missing. Run 'ft debug create'.")
+        raise RuntimeError(
+            f"Debug configuration is missing. Run 'forche {context.paths.app} debug create'."
+        )
     return read_dotenv(context.paths.debug_environment)
 
 

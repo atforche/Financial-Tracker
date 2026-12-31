@@ -13,6 +13,12 @@ def run(context: Context, _args: Namespace) -> int:
         ["npm", "audit", "--audit-level=high", "--omit=dev"],
         cwd=context.root,
     )
+    for app_context in context.backend_apps():
+        _scan_nuget(app_context)
+    return 0
+
+
+def _scan_nuget(context: Context) -> None:
     result = context.runner.run(
         [
             "dotnet",
@@ -41,7 +47,6 @@ def run(context: Context, _args: Namespace) -> int:
         raise RuntimeError(
             "NuGet reported vulnerable packages: " + ", ".join(sorted(vulnerabilities))
         )
-    return 0
 
 
 def _get_vulnerabilities(value: object) -> set[str]:

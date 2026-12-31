@@ -21,7 +21,7 @@ public class AccountBalanceService(
     /// <summary>
     /// Updates the Account Balances for a newly posted Transaction
     /// </summary>
-    internal void PostTransaction(Transaction transaction, AccountId accountId)
+    internal void PostTransaction(Transaction transaction, Guid accountId)
     {
         DateOnly? postedDate = transaction.GetPostedDateForAccount(accountId);
         if (postedDate == null)
@@ -35,9 +35,9 @@ public class AccountBalanceService(
     /// <summary>
     /// Updates the Account Balances for a Transaction being unposted from the provided Account, or from all Accounts
     /// </summary>
-    internal void UnpostTransaction(Transaction transaction, AccountId? accountId)
+    internal void UnpostTransaction(Transaction transaction, Guid? accountId)
     {
-        foreach (AccountId affectedAccountId in transaction.GetAllAffectedAccountIds().Where(id => accountId == null || id == accountId))
+        foreach (Guid affectedAccountId in transaction.GetAllAffectedAccountIds().Where(id => accountId == null || id == accountId))
         {
             RemoveBalanceHistories(transaction, affectedAccountId);
         }
@@ -58,7 +58,7 @@ public class AccountBalanceService(
     /// <summary>
     /// Adds a new Account Balance History entry
     /// </summary>
-    private void AddNewBalanceHistory(Transaction transaction, AccountId accountId, DateOnly date)
+    private void AddNewBalanceHistory(Transaction transaction, Guid accountId, DateOnly date)
     {
         int sequence = GetNextSequence(accountId, date);
         Account account = accountRepository.GetById(accountId);
@@ -109,7 +109,7 @@ public class AccountBalanceService(
     /// <summary>
     /// Removes all Account Balance History entries for a Transaction and Account.
     /// </summary>
-    private void RemoveBalanceHistories(Transaction transaction, AccountId accountId)
+    private void RemoveBalanceHistories(Transaction transaction, Guid accountId)
     {
         foreach (AccountBalanceHistory balanceHistory in accountBalanceHistoryRepository
             .GetAllByTransactionIdAndAccountId(transaction.Id, accountId)
@@ -126,7 +126,7 @@ public class AccountBalanceService(
     /// <remarks>
     /// This keeps rebuilt balance history entries in transaction-sequence order when an updated transaction is removed and re-added on the same date.
     /// </remarks>
-    private int GetNextSequence(AccountId accountId, DateOnly date) =>
+    private int GetNextSequence(Guid accountId, DateOnly date) =>
     accountBalanceHistoryRepository.GetAllHistoriesLaterThan(accountId, date, 0)
             .Where(history => history.Date == date)
             .Select(history => history.Sequence)

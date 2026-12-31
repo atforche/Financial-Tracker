@@ -27,7 +27,7 @@ public sealed class AccountGoalPeriodLifecycleTests
         AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
 
         IReadOnlyCollection<AccountGoal> periodGoals = test.AccountGoalQueries.GetForPeriod(july.Id);
-        AccountGoal copiedGoal = Assert.Single(periodGoals, goal => goal.Account.Id.Value == standard.Id);
+        AccountGoal copiedGoal = Assert.Single(periodGoals, goal => goal.Account.Id == standard.Id);
         Assert.NotEqual(Assert.Single(onboardingGoals).Id, copiedGoal.Id);
         Assert.Contains(test.AccountGoalQueries.GetForAccount(standard.Id), goal => goal.AccountingPeriod == null);
     }
@@ -51,8 +51,8 @@ public sealed class AccountGoalPeriodLifecycleTests
         AccountingPeriodHandle august = await test.Periods.Create(2026, 8).CreateAsync();
 
         IReadOnlyCollection<AccountGoal> goals = test.AccountGoalQueries.GetForAccount(created.Id);
-        Assert.Equal(1, goals.Count(goal => goal.AccountingPeriod?.Id.Value == july.Id));
-        Assert.Equal(1, goals.Count(goal => goal.AccountingPeriod?.Id.Value == august.Id));
+        Assert.Equal(1, goals.Count(goal => goal.AccountingPeriod?.Id == july.Id));
+        Assert.Equal(1, goals.Count(goal => goal.AccountingPeriod?.Id == august.Id));
     }
 
     /// <summary>
@@ -188,7 +188,7 @@ public sealed class AccountGoalPeriodLifecycleTests
         Assert.Empty(test.AccountGoalQueries.GetForAccount(account.Id));
 
         await test.Api.DeleteAsync($"/accounting-periods/{august.Id}");
-        Assert.DoesNotContain(test.AccountGoalQueries.GetForAccount(onboarded.Id), goal => goal.AccountingPeriod?.Id.Value == august.Id);
+        Assert.DoesNotContain(test.AccountGoalQueries.GetForAccount(onboarded.Id), goal => goal.AccountingPeriod?.Id == august.Id);
         Assert.NotEmpty(test.AccountGoalQueries.GetForPeriod(july.Id));
     }
 }

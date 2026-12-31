@@ -3,11 +3,15 @@
 from argparse import Namespace
 
 from ..core.context import Context
-from .debug_support import default_debug_frontend_port, environment
+from .debug_support import (
+    LOCAL_FRONTEND_NODE_OPTIONS,
+    default_debug_frontend_port,
+    environment,
+)
 
 
 def run(context: Context, args: Namespace) -> int:
-    values = environment(context)
+    values = {**environment(context), **LOCAL_FRONTEND_NODE_OPTIONS}
     print("Run Debug Frontend", flush=True)
     command = [
         "npm",

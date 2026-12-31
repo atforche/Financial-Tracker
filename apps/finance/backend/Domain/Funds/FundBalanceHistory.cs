@@ -1,12 +1,9 @@
-using Domain.AccountingPeriods;
-using Domain.Transactions;
-
 namespace Domain.Funds;
 
 /// <summary>
 /// Entity class representing the balance of a Fund at some point in time.
 /// </summary>
-public class FundBalanceHistory : Entity<FundBalanceHistoryId>
+public class FundBalanceHistory : Entity
 {
     /// <summary>
     /// Fund for this Fund Balance History
@@ -16,12 +13,12 @@ public class FundBalanceHistory : Entity<FundBalanceHistoryId>
     /// <summary>
     /// Transaction ID for this Fund Balance History
     /// </summary>
-    public TransactionId TransactionId { get; init; }
+    public Guid TransactionId { get; init; }
 
     /// <summary>
     /// Accounting Period that owns this posted movement.
     /// </summary>
-    public AccountingPeriodId AccountingPeriodId { get; init; }
+    public Guid AccountingPeriodId { get; init; }
 
     /// <summary>
     /// Cumulative posted change within this Accounting Period, excluding its opening balance.
@@ -69,13 +66,13 @@ public class FundBalanceHistory : Entity<FundBalanceHistoryId>
     /// Constructs a new instance of this class
     /// </summary>
     internal FundBalanceHistory(Fund fund,
-        TransactionId transactionId,
-        AccountingPeriodId accountingPeriodId,
+        Guid transactionId,
+        Guid accountingPeriodId,
         DateOnly date,
         int sequence,
         FundBalance fundBalance,
         decimal accountingPeriodBalanceChange)
-        : base(new FundBalanceHistoryId(Guid.NewGuid()))
+        : base(Guid.NewGuid())
     {
         Fund = fund;
         TransactionId = transactionId;
@@ -92,21 +89,5 @@ public class FundBalanceHistory : Entity<FundBalanceHistoryId>
     private FundBalanceHistory()
     {
         Fund = null!;
-        TransactionId = null!;
-        AccountingPeriodId = null!;
-    }
-}
-
-/// <summary>
-/// Value object class representing the ID of an <see cref="FundBalanceHistory"/>
-/// </summary>
-public record FundBalanceHistoryId : EntityId
-{
-    /// <summary>
-    /// Constructs a new instance of this class. 
-    /// </summary>
-    internal FundBalanceHistoryId(Guid value)
-        : base(value)
-    {
     }
 }

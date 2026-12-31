@@ -1,22 +1,17 @@
 namespace Models.Users;
 
 /// <summary>
-/// Role assigned to an application user in the REST API.
+/// A user's role in the Financial Tracker.
 /// </summary>
 public enum UserRoleModel
 {
     /// <summary>
-    /// Can read and modify financial data and manage users.
-    /// </summary>
-    Admin,
-
-    /// <summary>
-    /// Can read and modify financial data but cannot manage users.
+    /// May read and change the user's finances.
     /// </summary>
     Standard,
 
     /// <summary>
-    /// Can read financial data but cannot modify data or manage users.
+    /// May only read the user's finances.
     /// </summary>
     ReadOnly,
 }

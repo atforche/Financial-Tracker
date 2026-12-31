@@ -10,16 +10,16 @@ test("the browser creates a safe authenticated session and onboards an account",
   });
   await expect(onboardAccountLink).toBeVisible();
 
-  const session: unknown = await page.evaluate(async () => {
-    const response = await fetch("/api/auth/session");
+  // The browser can read its session, but none of the hub's tokens.
+  const session: string = await page.evaluate(async () => {
+    const response = await fetch("/api/auth/get-session");
     if (!response.ok) {
       throw new Error("The authenticated browser could not read its session.");
     }
-    const browserSession: unknown = await response.json();
-    return browserSession;
+    return response.text();
   });
-  expect(session).not.toBeNull();
-  expect(session).not.toHaveProperty("idToken");
+  expect(JSON.parse(session)).not.toBeNull();
+  expect(session).not.toMatch(/accessToken|refreshToken|idToken/u);
 
   await onboardAccountLink.click();
   await expect(page).toHaveURL(/\/accounts\/workspace\/onboard$/u);

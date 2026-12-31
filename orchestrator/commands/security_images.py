@@ -35,12 +35,15 @@ def run(context: Context, _args: Namespace) -> int:
     report_only = scan_mode == "report"
     trivy = find_tool(context, "trivy")
     if trivy is None:
-        raise RuntimeError("Trivy is not installed. Run 'ft deps install'.")
+        raise RuntimeError("Trivy is not installed. Run 'forche deps install'.")
     toolchain = Toolchain.read(context.paths.toolchain)
     for image in (
         toolchain.require_image("backend"),
         toolchain.require_image("frontend"),
         toolchain.require_image("migrator"),
+        toolchain.require_image("hub"),
+        toolchain.require_image("hub_migrator"),
+        toolchain.require_image("launcher"),
     ):
         command = [
             trivy,
@@ -51,6 +54,8 @@ def run(context: Context, _args: Namespace) -> int:
             "HIGH,CRITICAL",
             "--scanners",
             "vuln",
+            "--ignorefile",
+            str(context.root / "config" / "trivyignore"),
             image,
         ]
         if report_only:

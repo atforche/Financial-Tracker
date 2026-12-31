@@ -1,7 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using Domain.Accounts;
-using Domain.Funds;
-using Domain.Transactions;
 
 namespace Domain.RecurringCharges;
 
@@ -18,17 +15,17 @@ public interface IRecurringChargeRepository
     /// <summary>
     /// Checks if any Recurring Charges are usually paid from the specified Account
     /// </summary>
-    bool DoAnyExistForAccount(AccountId accountId);
+    bool DoAnyExistForAccount(Guid accountId);
 
     /// <summary>
     /// Checks if any Recurring Charges are usually paid for by the specified Fund
     /// </summary>
-    bool DoAnyExistForFund(FundId fundId);
+    bool DoAnyExistForFund(Guid fundId);
 
     /// <summary>
     /// Gets the due dates of the specified Recurring Charge that Transactions are linked to, other than the specified one
     /// </summary>
-    IReadOnlyCollection<DateOnly> GetPaidDates(RecurringChargeId recurringChargeId, TransactionId? exceptTransactionId = null);
+    IReadOnlyCollection<DateOnly> GetPaidDates(Guid recurringChargeId, Guid? exceptTransactionId = null);
 
     /// <summary>
     /// Adds the provided Recurring Charge to the repository

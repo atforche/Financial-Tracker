@@ -1,6 +1,3 @@
-using Domain.AccountingPeriods;
-using Domain.Transactions;
-
 namespace Domain.Funds;
 
 /// <summary>
@@ -11,27 +8,27 @@ public interface IFundBalanceHistoryRepository
     /// <summary>
     /// Gets the previous posted history in the same Accounting Period.
     /// </summary>
-    FundBalanceHistory? GetLatestPeriodHistoryEarlierThan(FundId fundId, AccountingPeriodId accountingPeriodId, DateOnly historyDate, int sequence);
+    FundBalanceHistory? GetLatestPeriodHistoryEarlierThan(Guid fundId, Guid accountingPeriodId, DateOnly historyDate, int sequence);
 
     /// <summary>
     /// Gets the latest Fund Balance History entry for the specified Fund ID
     /// </summary>
-    FundBalanceHistory? GetLatestForFund(FundId fundId);
+    FundBalanceHistory? GetLatestForFund(Guid fundId);
 
     /// <summary>
     /// Gets all Fund Balance History entries for the specified Transaction ID
     /// </summary>
-    IReadOnlyCollection<FundBalanceHistory> GetAllByTransactionId(TransactionId transactionId);
+    IReadOnlyCollection<FundBalanceHistory> GetAllByTransactionId(Guid transactionId);
 
     /// <summary>
     /// Gets the latest Fund Balance History entry earlier than the specified date and sequence number
     /// </summary>
-    FundBalanceHistory? GetLatestHistoryEarlierThan(FundId fundId, DateOnly historyDate, int sequenceNumber);
+    FundBalanceHistory? GetLatestHistoryEarlierThan(Guid fundId, DateOnly historyDate, int sequenceNumber);
 
     /// <summary>
     /// Gets all Fund Balance History entries later than the specified date and sequence number
     /// </summary>
-    IReadOnlyCollection<FundBalanceHistory> GetAllHistoriesLaterThan(FundId fundId, DateOnly historyDate, int sequence);
+    IReadOnlyCollection<FundBalanceHistory> GetAllHistoriesLaterThan(Guid fundId, DateOnly historyDate, int sequence);
 
     /// <summary>
     /// Adds the provided Fund Balance History to the repository

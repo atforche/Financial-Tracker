@@ -1,6 +1,5 @@
 using Domain.AccountingPeriods;
 using Domain.BalanceEvents;
-using Domain.Transactions;
 
 namespace Domain.Accounts.Queries;
 
@@ -10,7 +9,7 @@ namespace Domain.Accounts.Queries;
 /// </summary>
 public sealed record AccountBalanceEvent(
     AccountingPeriod AccountingPeriod,
-    TransactionId TransactionId,
+    Guid TransactionId,
     string? Note,
     DateOnly TransactionDate,
     int TransactionSequence,

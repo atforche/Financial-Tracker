@@ -6,7 +6,7 @@ namespace Domain.AccountingPeriods;
 /// <summary>
 /// Entity representing Fund Goal totals within an Accounting Period.
 /// </summary>
-public sealed class AccountingPeriodFundGoalTotals : Entity<AccountingPeriodFundGoalTotalsId>
+public sealed class AccountingPeriodFundGoalTotals : Entity
 {
     /// <summary>
     /// Fund associated with this totals.
@@ -57,7 +57,7 @@ public sealed class AccountingPeriodFundGoalTotals : Entity<AccountingPeriodFund
         Fund fund,
         AccountingPeriod accountingPeriod,
         FundGoalTotals totals)
-        : base(new AccountingPeriodFundGoalTotalsId(Guid.NewGuid()))
+        : base(Guid.NewGuid())
     {
         Fund = fund;
         AccountingPeriod = accountingPeriod;
@@ -72,15 +72,4 @@ public sealed class AccountingPeriodFundGoalTotals : Entity<AccountingPeriodFund
         Fund = null!;
         AccountingPeriod = null!;
     }
-}
-
-/// <summary>
-/// Value object representing the ID of an <see cref="AccountingPeriodFundGoalTotals"/>.
-/// </summary>
-public sealed record AccountingPeriodFundGoalTotalsId : EntityId
-{
-    /// <summary>
-    /// Constructs a new instance of this class.
-    /// </summary>
-    internal AccountingPeriodFundGoalTotalsId(Guid value) : base(value) { }
 }

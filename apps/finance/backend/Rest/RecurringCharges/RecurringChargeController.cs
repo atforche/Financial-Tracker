@@ -63,7 +63,7 @@ public sealed class RecurringChargeController(
         CancellationToken cancellationToken)
     {
         RecurringChargeDetails? details = (await recurringChargeQueryService.GetAllAsync(cancellationToken))
-            .SingleOrDefault(candidate => candidate.RecurringCharge.Id.Value == recurringChargeId);
+            .SingleOrDefault(candidate => candidate.RecurringCharge.Id == recurringChargeId);
         return details == null ? NotFound() : Ok(recurringChargeConverter.ToDetailModel(details, through));
     }
 

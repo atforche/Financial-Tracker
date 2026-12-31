@@ -1,23 +1,29 @@
 import { type Page, expect } from "@playwright/test";
 import createClient, { type Client } from "openapi-fetch";
+import { createHash, randomBytes } from "node:crypto";
 import type { paths } from "@/framework/data/api";
 
-const sessionCookieName = "authjs.session-token";
+/**
+ * The hub that the app under test signs in through, and the app's client secret there.
+ */
+const hubUrl = process.env["E2E_HUB_URL"] ?? "http://localhost:8082/";
+const hubClientSecret =
+  process.env["E2E_HUB_CLIENT_SECRET"] ?? "local-development-secret";
 
 /**
- * The seeded administrator, which the login page's development button signs in as.
+ * The hub's development administrator, which also has the standard role in the Financial Tracker.
  */
 const administratorSubject =
   process.env["E2E_ADMINISTRATOR_SUBJECT"] ?? "local-developer";
 
 /**
- * The seeded user without administrator access. Requests are limited per user, so tests that don't need an administrator
- * use this one.
+ * The hub's development user without administrator access. Requests are limited per user, so tests that don't need
+ * an administrator use this one.
  */
 const standardSubject = process.env["E2E_STANDARD_SUBJECT"] ?? "local-standard";
 
 /**
- * The seeded users that the transaction tests take turns with, because one would make more requests than its limit.
+ * The users that the transaction tests take turns with, because one would make more requests than its limit.
  */
 const transactionSubjects = process.env["E2E_TRANSACTION_SUBJECTS"]?.split(
   ",",
@@ -44,51 +50,28 @@ const waitUntilInteractive = async function (page: Page): Promise<void> {
 };
 
 /**
- * Opens a page that requires signing in, and signs in as the administrator through the login page.
+ * Signs in through the hub's development sign-in page as one of its development users, starting from a page of the
+ * app, and waits to be back on that page.
+ */
+const signInAs = async function (
+  page: Page,
+  subject: string,
+  path = "/",
+): Promise<void> {
+  await page.goto(path);
+  await expect(page).toHaveURL((url) =>
+    url.pathname.endsWith("/development/sign-in"),
+  );
+  await page.locator(`button[name="subject"][value="${subject}"]`).click();
+  await expect(page).toHaveURL((url) => url.pathname === path.split("?")[0]);
+};
+
+/**
+ * Opens a page that requires signing in, and signs in as the administrator through the hub.
  */
 const signIn = async function (page: Page, path: string): Promise<void> {
-  await page.goto(path);
-  await expect(page).toHaveURL(/\/login\?callbackUrl=/u);
-  await page.getByRole("button", { name: "Continue as Administrator" }).click();
-  await expect(page).toHaveURL((url) => url.pathname === path);
+  await signInAs(page, administratorSubject, path);
   await waitUntilInteractive(page);
-};
-
-/**
- * Gives the browser a session that holds the provider token, without going through the login page.
- */
-const setSessionToken = async function (
-  page: Page,
-  idToken: string,
-): Promise<void> {
-  const secret = process.env["E2E_AUTH_SECRET"];
-  if (typeof secret !== "string" || secret === "") {
-    throw new Error(
-      "E2E_AUTH_SECRET must be the AUTH_SECRET of the application under test.",
-    );
-  }
-  await page.goto("/login");
-  const { encode } = await import("next-auth/jwt");
-  await page.context().addCookies([
-    {
-      httpOnly: true,
-      name: sessionCookieName,
-      sameSite: "Lax",
-      url: new URL(page.url()).origin,
-      value: await encode({
-        secret,
-        salt: sessionCookieName,
-        token: { idToken, name: "Test user" },
-      }),
-    },
-  ]);
-};
-
-/**
- * Signs in as one of the seeded users, most of which the login page doesn't offer.
- */
-const signInAs = async function (page: Page, subject: string): Promise<void> {
-  await setSessionToken(page, `development:${subject}`);
 };
 
 /**
@@ -106,13 +89,108 @@ const openPage = async function (page: Page, path: string): Promise<void> {
 };
 
 /**
- * Creates an API client that acts as one of the seeded users.
+ * Returns the cookies a response sets, as a request's `Cookie` header would carry them.
+ */
+const readCookies = function (
+  response: Response,
+  cookies: Map<string, string>,
+): string {
+  for (const cookie of response.headers.getSetCookie()) {
+    const [pair = ""] = cookie.split(";");
+    const separator = pair.indexOf("=");
+    cookies.set(pair.slice(0, separator), pair.slice(separator + 1));
+  }
+  return [...cookies].map(([name, value]) => `${name}=${value}`).join("; ");
+};
+
+/**
+ * Gets a hub access token for the Financial Tracker as a development user, the way the app does: by the code flow,
+ * signing in on the hub's development page.
+ */
+const getAccessToken = async function (subject: string): Promise<string> {
+  const callback = new URL(
+    "api/auth/callback/hub",
+    process.env["E2E_BASE_URL"] ?? "http://localhost:3001/",
+  ).toString();
+  const verifier = randomBytes(48).toString("base64url");
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
+  const authorize = new URL("connect/authorize", hubUrl);
+  authorize.search = new URLSearchParams({
+    // eslint-disable-next-line camelcase -- OpenID Connect's parameter names.
+    client_id: "finance",
+    // eslint-disable-next-line camelcase -- OpenID Connect's parameter names.
+    code_challenge: challenge,
+    // eslint-disable-next-line camelcase -- OpenID Connect's parameter names.
+    code_challenge_method: "S256",
+    // eslint-disable-next-line camelcase -- OpenID Connect's parameter names.
+    redirect_uri: callback,
+    // eslint-disable-next-line camelcase -- OpenID Connect's parameter names.
+    response_type: "code",
+    scope: "openid finance",
+  }).toString();
+  const cookies = new Map<string, string>();
+  const toSignIn = await fetch(authorize, { redirect: "manual" });
+  const signInPage = new URL(toSignIn.headers.get("location") ?? "", hubUrl);
+  const returnUrl = signInPage.searchParams.get("ReturnUrl") ?? "";
+  const signedIn = await fetch(new URL("development/sign-in", hubUrl), {
+    method: "POST",
+    redirect: "manual",
+    body: new URLSearchParams({ subject, returnUrl }),
+  });
+  const toApp = await fetch(
+    new URL(signedIn.headers.get("location") ?? "", hubUrl),
+    { redirect: "manual", headers: { cookie: readCookies(signedIn, cookies) } },
+  );
+  const code = new URL(toApp.headers.get("location") ?? "").searchParams.get(
+    "code",
+  );
+  if (code === null) {
+    throw new Error(`The hub did not sign in ${subject}.`);
+  }
+  const token = await fetch(new URL("connect/token", hubUrl), {
+    method: "POST",
+    body: new URLSearchParams({
+      // eslint-disable-next-line camelcase -- OpenID Connect's parameter names.
+      client_id: "finance",
+      // eslint-disable-next-line camelcase -- OpenID Connect's parameter names.
+      client_secret: hubClientSecret,
+      code,
+      // eslint-disable-next-line camelcase -- OpenID Connect's parameter names.
+      code_verifier: verifier,
+      // eslint-disable-next-line camelcase -- OpenID Connect's parameter names.
+      grant_type: "authorization_code",
+      // eslint-disable-next-line camelcase -- OpenID Connect's parameter names.
+      redirect_uri: callback,
+    }),
+  });
+  const body: unknown = await token.json();
+  const accessToken: unknown =
+    typeof body === "object" && body !== null
+      ? Reflect.get(body, "access_token")
+      : null;
+  if (typeof accessToken !== "string") {
+    throw new Error(`The hub issued no access token for ${subject}.`);
+  }
+  return accessToken;
+};
+
+/**
+ * Creates an API client that acts as one of the hub's development users. Its token is fetched on first use, and
+ * lasts longer than a test run.
  */
 const createTestApiClient = function (subject: string): Client<paths> {
-  return createClient<paths>({
+  let accessToken: Promise<string> | null = null;
+  const client = createClient<paths>({
     baseUrl: process.env["E2E_API_URL"] ?? "http://127.0.0.1:8081",
-    headers: { Authorization: `Bearer development:${subject}` },
   });
+  client.use({
+    async onRequest({ request }) {
+      accessToken ??= getAccessToken(subject);
+      request.headers.set("Authorization", `Bearer ${await accessToken}`);
+      return request;
+    },
+  });
+  return client;
 };
 
 /**
@@ -139,8 +217,6 @@ export {
   administratorSubject,
   createTestApiClient,
   openPage,
-  sessionCookieName,
-  setSessionToken,
   signIn,
   signInAs,
   standardSubject,

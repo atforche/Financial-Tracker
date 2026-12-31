@@ -1,7 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
-using Domain.AccountingPeriods;
 using Domain.Accounts;
-using Domain.Funds;
 using Domain.Transactions.Accounts;
 
 namespace Domain.Transactions;
@@ -24,17 +22,17 @@ public interface ITransactionRepository
     /// <summary>
     /// Checks if any Transactions exist for the specified Accounting Period
     /// </summary>
-    bool DoAnyTransactionsExistForAccountingPeriod(AccountingPeriodId accountingPeriodId);
+    bool DoAnyTransactionsExistForAccountingPeriod(Guid accountingPeriodId);
 
     /// <summary>
     /// Checks if any Transactions exist for the specified Fund
     /// </summary>
-    bool DoAnyTransactionsExistForFund(FundId fundId);
+    bool DoAnyTransactionsExistForFund(Guid fundId);
 
     /// <summary>
     /// Gets the Transaction with the specified ID.
     /// </summary>
-    Transaction GetById(TransactionId id);
+    Transaction GetById(Guid id);
 
     /// <summary>
     /// Attempts to get the Transaction with the specified ID.
@@ -44,7 +42,7 @@ public interface ITransactionRepository
     /// <summary>
     /// Gets the planned Income Transactions in the specified Accounting Period with a Destination that has not posted.
     /// </summary>
-    IReadOnlyCollection<AccountTransaction> GetUnpostedPlannedIncome(AccountingPeriodId accountingPeriodId);
+    IReadOnlyCollection<AccountTransaction> GetUnpostedPlannedIncome(Guid accountingPeriodId);
 
     /// <summary>
     /// Adds the provided Transaction to the repository

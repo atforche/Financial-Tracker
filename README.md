@@ -19,9 +19,8 @@ progress over time.
 - Organize money into funds and fund goals.
 - Set up recurring charges, see which ones are due but not entered yet, and compare them with fund goals.
 - Review balances, progress, assignments, and trends by accounting period.
-- Manage users, invitations, administrator access, and read-only access.
+- Sign in through the suite's hub, which manages users, invitations, and each user's role in each app.
 - Use deterministic local identities during development.
-- Authenticate production users through invited Google accounts.
 
 ## Architecture
 
@@ -40,7 +39,7 @@ The application is composed of:
 - **Backend:** ASP.NET Core REST API, domain services, Entity Framework Core,
   and SQLite.
 - **Repository tooling:** A Python 3.14 command-line orchestrator exposed as
-  `ft`.
+  `forche`.
 - **Deployment:** Docker images behind Caddy, with GitHub Actions handling
   verification, release, deployment, and backup workflows.
 
@@ -65,7 +64,7 @@ Use `python` instead of `python3.14` if it already refers to Python 3.14.
 ```sh
 python3.14 -m orchestrator deps install
 source .venv/bin/activate
-ft deps check
+forche deps check
 ```
 
 ### Run the local container stack
@@ -73,37 +72,61 @@ ft deps check
 The container stack is the quickest way to run the complete application locally:
 
 ```sh
-ft debug stack-up
+forche finance debug stack-up
 ```
 
 The command creates the ignored `debug/.env` file, generates a local
-authentication secret, builds the images, applies database migrations, and waits
-for the services to become healthy.
+authentication secret, builds the images, including the hub's identity service
+and the apps page, applies database migrations, and waits for the services to
+become healthy.
 
 Open the application at [http://localhost:3001](http://localhost:3001). The API
 and its development Swagger UI are available at
-[http://localhost:8081/swagger](http://localhost:8081/swagger).
+[http://localhost:8081/swagger](http://localhost:8081/swagger), and the apps
+page, with user administration and settings, at
+[http://localhost:3002](http://localhost:3002).
 
-The local login page provides three identities:
+The Financial Tracker signs users in through the hub, at
+[http://localhost:8082](http://localhost:8082), whose development sign-in page
+offers three identities in place of Google:
 
-- Administrator
+- Administrator, with the `standard` role in finance
 - Standard user
 - Read-only user
 
 Stop the services while retaining local database volumes:
 
 ```sh
-ft debug stack-down
+forche finance debug stack-down
 ```
 
 Stop the services and remove their Compose volumes:
 
 ```sh
-ft debug stack-destroy
+forche finance debug stack-destroy
 ```
 
 `stack-destroy` removes the local container database and logs. Run it only when
 you are ready to recreate the local data.
+
+## Running the hub locally
+
+The hub's identity service runs natively beside the Financial Tracker, on port
+8082, with the development sign-in page instead of Google. The native debug
+frontend signs in through it, so start it before the frontend. Create its
+database once; when finance's native debug database exists, its users are
+imported:
+
+```sh
+forche hub debug create
+forche hub debug backend
+forche hub debug frontend
+```
+
+The last runs the launcher and its admin pages on port 3002, signing in through
+the local identity service.
+
+`forche hub debug destroy` removes `debug/hub`, leaving finance's data alone.
 
 ## Native VS Code debugging
 
@@ -111,20 +134,20 @@ Use the native workflow when you need to debug the frontend or API process
 directly. Create the local configuration, SQLite database, and schema once:
 
 ```sh
-ft debug create
+forche finance debug create
 ```
 
 To populate native debugging with a downloaded production backup, first stop any
 native debug backend, then use either a local Restic repository:
 
 ```sh
-ft debug restore --repository /path/to/restic-repository
+forche finance debug restore --repository /path/to/restic-repository
 ```
 
 Or download the repository directly from S3 using an AWS CLI profile:
 
 ```sh
-ft debug restore \
+forche finance debug restore \
   --s3-uri s3://bucket/restic-prefix \
   --aws-profile production-backups
 ```
@@ -132,10 +155,10 @@ ft debug restore \
 The command verifies the repository, lets you select a `financial-tracker`
 snapshot from a newest-first list, validates and migrates the database using
 development authentication,
-and atomically replaces `debug/data/database.db`. The Restic password is
+and atomically replaces `debug/finance/data/database.db`. The Restic password is
 prompted for unless `RESTIC_PASSWORD` is already set. The previous database is
 retained beside it as a rollback copy. AWS credentials are not passed into the
-Restic container. This command only changes native `debug/data`, not the named
+Restic container. This command only changes native `debug/finance/data`, not the named
 data volume used by the optional Compose stack.
 
 For S3 profile setup, see the [AWS CLI sign-in documentation](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html)
@@ -162,13 +185,13 @@ local environment contract changes.
 After adding a backend migration, update the existing native database with:
 
 ```sh
-ft debug upgrade
+forche finance debug upgrade
 ```
 
 Remove the native debug configuration, database, and logs with:
 
 ```sh
-ft debug destroy
+forche finance debug destroy
 ```
 
 The native frontend and API use the same local ports as the container stack:
@@ -176,45 +199,45 @@ The native frontend and API use the same local ports as the container stack:
 
 ## Common commands
 
-All repository operations are available through the `ft` command. Run
-`ft --help` or a command-specific `--help` for the complete interface.
+All repository operations are available through the `forche` command. Run
+`forche --help` or a command-specific `--help` for the complete interface.
 
-| Command | Purpose |
-| --- | --- |
-| `ft deps install` | Install Python, frontend, backend, .NET tool, and Trivy dependencies |
-| `ft deps check` | Verify the configured toolchain versions |
-| `ft backend build` | Build the .NET solution |
-| `ft backend test` | Run backend tests |
-| `ft backend create-migration <name>` | Create a database migration |
-| `ft frontend build` | Build the Next.js application |
-| `ft frontend test` | Run frontend logic tests, which need no browser |
-| `ft frontend install-browser` | Install Chromium for frontend end-to-end tests |
-| `ft ci run` | Run the complete repository verification pipeline |
-| `ft security scan-dependencies` | Scan application dependencies |
-| `ft security scan-images` | Scan deployable container images |
-| `ft env validate --profile debug --file debug/.env` | Validate local configuration |
+| Command                                                 | Purpose                                                              |
+| ------------------------------------------------------- | -------------------------------------------------------------------- |
+| `forche deps install`                                   | Install Python, frontend, backend, .NET tool, and Trivy dependencies |
+| `forche deps check`                                     | Verify the configured toolchain versions                             |
+| `forche finance backend build`                          | Build the .NET solution                                              |
+| `forche finance backend test`                           | Run backend tests                                                    |
+| `forche finance backend create-migration <name>`        | Create a database migration                                          |
+| `forche finance frontend build`                         | Build the Next.js application                                        |
+| `forche finance frontend test`                          | Run frontend logic tests, which need no browser                      |
+| `forche finance frontend install-browser`               | Install Chromium for frontend end-to-end tests                       |
+| `forche ci run`                                         | Run the complete repository verification pipeline                    |
+| `forche security scan-dependencies`                     | Scan application dependencies                                        |
+| `forche security scan-images`                           | Scan deployable container images                                     |
+| `forche env validate --profile debug --file debug/.env` | Validate local configuration                                         |
 
 When an API contract changes, the backend-generated OpenAPI document and the
 frontend models are checked together by the backend verification job.
 
 ## Configuration and authentication
 
-The environment contract and generated profile defaults are defined in
-[`config/environment.toml`](config/environment.toml). The checked-in examples
-are generated from that schema:
+The environment contract is in two parts. Settings for CI, releases,
+deployment, and backups, and the deployed suite's production profile, are in
+[`config/environment.toml`](config/environment.toml), and the Financial
+Tracker's own settings, with its local profile, are in
+[`apps/finance/config/environment.toml`](apps/finance/config/environment.toml).
+The checked-in examples are generated from them:
 
-- [`config/profiles/debug.env.example`](config/profiles/debug.env.example) for
-  local development.
-- [`.env.example`](.env.example) for production deployment values.
+- [`apps/finance/config/profiles/debug.env.example`](apps/finance/config/profiles/debug.env.example)
+  for local development.
+- [`config/profiles/production.env.example`](config/profiles/production.env.example)
+  for a deployed instance's values.
 
-Local development uses `AUTH_MODE=development`. This mode is accepted only by
-an API running with `ASPNETCORE_ENVIRONMENT=Development`, and it does not
-require Google credentials. The debug environment generates its own Auth.js
-session secret.
-
-Production uses `AUTH_MODE=google`. Users must be invited through the
-database-backed user-management flow and sign in with the invited Google
-account. Production requires `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and
+The Financial Tracker signs users in through the hub. Its frontend needs
+`HUB_ISSUER`, `HUB_CLIENT_SECRET`, and `AUTH_SECRET`, which encrypts its session
+cookies; its backend checks the hub's access tokens against `HUB_ISSUER`. The
+debug environment has local values for all of them, and generates its own
 `AUTH_SECRET`.
 
 Never commit OAuth credentials, authentication secrets, backup credentials, or
@@ -245,33 +268,47 @@ release, deployment, and backups:
 Before opening a pull request, run:
 
 ```sh
-ft ci run
+forche ci run
 ```
 
 The most useful targeted checks are:
 
 ```sh
-ft ci python
-ft ci backend
-ft ci frontend
-# Run after ft ci backend when validating the generated API contract.
-ft ci api-contract
-ft ci container-images
-# Run after ft ci container-images to scan the built images.
-ft ci container-scan
+forche ci python
+forche ci backend
+forche ci frontend
+# Run after forche ci backend when validating the generated API contract.
+forche ci api-contract
+forche ci container-images
+# Run after forche ci container-images to scan the built images.
+forche ci container-scan
 ```
 
 ## Production deployment
 
-Production runs from immutable container images on a self-hosted Linux GitHub
-Actions runner with the `production` label. The target host must have Docker
-installed.
+Production runs the whole suite as one Compose project,
+[`config/compose.yaml`](config/compose.yaml), from immutable container images on
+a self-hosted Linux GitHub Actions runner with the `production` label. The
+target host must have Docker installed.
+
+`PUBLIC_ORIGIN` is the suite's root domain, where the apps page is. The hub's
+sign-in service is at `auth.` and the Financial Tracker at `finance.` on that
+domain, and links to the Financial Tracker's pages at the root redirect there.
+DNS needs a record for each host, or one wildcard record, pointing at the
+server, and Caddy obtains a certificate for each. Google's OAuth client must
+list `https://auth.<domain>/signin-google` as a redirect URI, since the hub is
+now the only part of the suite that signs in with Google.
 
 Configure the GitHub `production` environment with:
 
 - **Variables:** `INSTANCE_PATH`, `INSTANCE_NAME`, `ENVIRONMENT` (normally
   `Production`), `PUBLIC_ORIGIN`, `GOOGLE_CLIENT_ID`, and `INITIAL_ADMIN_EMAIL`.
-- **Secrets:** `GOOGLE_CLIENT_SECRET` and `AUTH_SECRET`.
+- **Secrets:** `GOOGLE_CLIENT_SECRET` and `AUTH_SECRET` (the Financial
+  Tracker's session secret).
+
+The deployment generates the secrets the suite's own containers share (the
+apps page's session secret and each app's client secret at the hub) once, and
+keeps them in the instance's `.env` file.
 
 The release workflow publishes images and a release manifest when `main` changes.
 To deploy, dispatch **Deploy Production** from `main` with the full commit SHA and
@@ -279,9 +316,12 @@ the ID of a successful release workflow run. A new instance is created when
 `INSTANCE_PATH` does not exist; an existing valid instance is updated
 transactionally and retains its previous release.
 
-On the first deployment, `INITIAL_ADMIN_EMAIL` receives the bootstrap
-administrator invitation. Additional users are invited by an administrator from
-the application.
+Each deployment migrates finance's database and then the hub's. While the hub
+has no users, its migrator imports the Financial Tracker's users, invitations,
+and audit events, read-only, so everyone keeps their access and signs in once
+more. When there is no active administrator, `INITIAL_ADMIN_EMAIL` receives the
+bootstrap administrator invitation. Further users are invited by an
+administrator from the apps page.
 
 The deployment workflow is defined in
 [`deploy-production.yml`](.github/workflows/deploy-production.yml).
@@ -289,11 +329,11 @@ The deployment workflow is defined in
 To roll back an instance to its previous healthy release:
 
 ```sh
-ft deploy rollback --path /srv/financial-tracker
+forche deploy rollback --path /srv/financial-tracker
 ```
 
-Rollback restores the previous release together with the database as it was just
-before the latest deployment, which also undoes that deployment's migrations.
+Rollback restores the previous release together with every database as it was
+just before the latest deployment, which also undoes that deployment's migrations.
 **Anything entered since that deployment is removed from the application.** The
 replaced release and database are kept as the new recovery point, so running
 rollback again returns to them until the next deployment replaces that recovery
@@ -311,13 +351,16 @@ variables documented in [`config/environment.toml`](config/environment.toml).
 For a deployed instance, the operations are:
 
 ```sh
-ft backup initialize --path /srv/financial-tracker
-ft backup backup --path /srv/financial-tracker
-ft backup verify --path /srv/financial-tracker
+forche backup initialize --path /srv/financial-tracker
+forche backup backup --path /srv/financial-tracker
+forche backup verify --path /srv/financial-tracker
 ```
 
-The scheduled GitHub Actions workflow runs regular backups and restore
-verification. Keep the backup repository off the application host.
+Each backup holds finance's database and the hub's database and signing keys.
+Verification restores the latest backup, checks both databases, and upgrades
+each with its release's migrator. The scheduled GitHub Actions workflow runs
+regular backups and restore verification. Keep the backup repository off the
+application host.
 
 ## Repository layout
 
@@ -327,17 +370,17 @@ apps/finance/    The Financial Tracker
   frontend/      Next.js application and Playwright tests
   docs/design/   Design notes for the Financial Tracker
   compose*.yaml  Local and production container definitions
-packages/        Code and configuration shared by every app frontend
-proxy/           Caddy configuration for the public proxy
+shared/          Code and configuration shared by every app
+  dotnet/        .NET libraries shared by every app backend
 docs/design/     Design notes for the app suite
 orchestrator/    Repository management CLI
-config/          Toolchain and environment contracts
+config/          Toolchain, environment contracts, and the proxy's Caddyfile
 .github/         CI, release, deployment, and backup workflows
 ```
 
 ## Contributing
 
-Keep changes focused and run the relevant `ft` checks before submitting a pull
+Keep changes focused and run the relevant `forche` checks before submitting a pull
 request. Backend schema changes should include a migration and verification of
 the generated API contract when applicable.
 

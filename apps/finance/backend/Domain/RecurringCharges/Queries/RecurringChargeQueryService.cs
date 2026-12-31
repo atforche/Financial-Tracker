@@ -11,7 +11,7 @@ public sealed class RecurringChargeQueryService(IRecurringChargeQueryRepository 
     /// </summary>
     public async Task<IReadOnlyCollection<RecurringChargeDetails>> GetAllAsync(CancellationToken cancellationToken)
     {
-        ILookup<RecurringChargeId, RecurringChargePayment> payments = (await recurringChargeQueryRepository.GetPaymentsAsync(cancellationToken))
+        ILookup<Guid, RecurringChargePayment> payments = (await recurringChargeQueryRepository.GetPaymentsAsync(cancellationToken))
             .ToLookup(payment => payment.RecurringChargeId);
         return (await recurringChargeQueryRepository.GetAllAsync(cancellationToken))
             .Select(charge => new RecurringChargeDetails(charge, payments[charge.Id]))

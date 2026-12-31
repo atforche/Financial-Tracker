@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 
 from ..config.toolchain import Toolchain
 from ..core.context import Context
+from ..core.paths import RepoPaths
 
 
 def run(context: Context, _args: Namespace) -> int:
@@ -30,6 +31,8 @@ def run(context: Context, _args: Namespace) -> int:
     # The backend and migrator targets share one build stage, so each reads the
     # other's cache scope to reuse that stage.
     backend_scopes = ("financial-tracker-backend", "financial-tracker-migrator")
+    hub_dockerfile = RepoPaths(root=context.root, app="hub").backend_dockerfile
+    hub_scopes = ("financial-tracker-hub", "financial-tracker-hub_migrator")
     images = (
         (
             context.root,
@@ -54,6 +57,30 @@ def run(context: Context, _args: Namespace) -> int:
             "migrator",
             dotnet_build_args,
             backend_scopes,
+        ),
+        (
+            context.root,
+            "hub",
+            hub_dockerfile,
+            "backend",
+            dotnet_build_args,
+            hub_scopes,
+        ),
+        (
+            context.root,
+            "hub_migrator",
+            hub_dockerfile,
+            "migrator",
+            dotnet_build_args,
+            hub_scopes,
+        ),
+        (
+            context.root,
+            "launcher",
+            RepoPaths(root=context.root, app="hub").frontend_dockerfile,
+            None,
+            node_build_args,
+            ("financial-tracker-launcher",),
         ),
     )
     for build_context, image_name, dockerfile, target, build_args, scopes in images:

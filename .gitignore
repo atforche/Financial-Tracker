@@ -5,10 +5,7 @@ dist
 *obj*
 Work
 __pycache__
-.coverage
-.mypy_cache
-.pytest_cache
-.ruff_cache
+.cache
 .venv
 .tools
 htmlcov
@@ -18,5 +15,5 @@ next-env.d.ts
 tsconfig.tsbuildinfo
 .env
 apps/finance/frontend/playwright-report
-apps/finance/frontend/test-results
+test-results/
 *.egg-info/

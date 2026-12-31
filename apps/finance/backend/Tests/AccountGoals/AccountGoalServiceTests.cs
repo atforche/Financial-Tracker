@@ -115,21 +115,21 @@ public sealed class AccountGoalServiceTests
     {
         private readonly List<AccountGoal> _accountGoals = [];
 
-        public AccountGoal GetById(AccountGoalId id) => _accountGoals.Single(accountGoal => accountGoal.Id == id);
+        public AccountGoal GetById(Guid id) => _accountGoals.Single(accountGoal => accountGoal.Id == id);
 
         public bool TryGetById(Guid id, [NotNullWhen(true)] out AccountGoal? accountGoal)
         {
-            accountGoal = _accountGoals.SingleOrDefault(candidate => candidate.Id.Value == id);
+            accountGoal = _accountGoals.SingleOrDefault(candidate => candidate.Id == id);
             return accountGoal != null;
         }
 
-        public IReadOnlyCollection<AccountGoal> GetAllByAccount(AccountId accountId) =>
+        public IReadOnlyCollection<AccountGoal> GetAllByAccount(Guid accountId) =>
             _accountGoals.Where(accountGoal => accountGoal.Account.Id == accountId).ToList();
 
-        public IReadOnlyCollection<AccountGoal> GetAllByAccountingPeriod(AccountingPeriodId? accountingPeriodId) =>
+        public IReadOnlyCollection<AccountGoal> GetAllByAccountingPeriod(Guid? accountingPeriodId) =>
             _accountGoals.Where(accountGoal => accountGoal.AccountingPeriod?.Id == accountingPeriodId).ToList();
 
-        public AccountGoal? GetByAccountAndAccountingPeriod(AccountId accountId, AccountingPeriodId? accountingPeriodId) =>
+        public AccountGoal? GetByAccountAndAccountingPeriod(Guid accountId, Guid? accountingPeriodId) =>
             _accountGoals.SingleOrDefault(accountGoal => accountGoal.Account.Id == accountId
                 && accountGoal.AccountingPeriod?.Id == accountingPeriodId);
 
@@ -152,11 +152,11 @@ public sealed class AccountGoalServiceTests
 
         public IReadOnlyCollection<AccountingPeriod> GetAllOpenPeriods() => periods.Where(period => period.IsOpen).ToList();
 
-        public AccountingPeriod GetById(AccountingPeriodId id) => periods.Single(period => period.Id == id);
+        public AccountingPeriod GetById(Guid id) => periods.Single(period => period.Id == id);
 
         public bool TryGetById(Guid id, [NotNullWhen(true)] out AccountingPeriod? accountingPeriod)
         {
-            accountingPeriod = periods.SingleOrDefault(period => period.Id.Value == id);
+            accountingPeriod = periods.SingleOrDefault(period => period.Id == id);
             return accountingPeriod != null;
         }
 
@@ -165,7 +165,7 @@ public sealed class AccountGoalServiceTests
 
         public AccountingPeriod? GetLatestAccountingPeriod() => periods.OrderBy(period => period.PeriodStartDate).LastOrDefault();
 
-        public AccountingPeriod? GetNextAccountingPeriod(AccountingPeriodId id) =>
+        public AccountingPeriod? GetNextAccountingPeriod(Guid id) =>
             periods.SingleOrDefault(period => period.PeriodStartDate == GetById(id).PeriodStartDate.AddMonths(1));
 
         public void Add(AccountingPeriod accountingPeriod) => throw new NotSupportedException();
@@ -177,9 +177,9 @@ public sealed class AccountGoalServiceTests
     {
         public IReadOnlyCollection<Account> GetAll() => [];
 
-        public IReadOnlyCollection<Account> GetAllAccountsAddedInPeriod(AccountingPeriodId accountingPeriodId) => [];
+        public IReadOnlyCollection<Account> GetAllAccountsAddedInPeriod(Guid accountingPeriodId) => [];
 
-        public Account GetById(AccountId id) => throw new NotSupportedException();
+        public Account GetById(Guid id) => throw new NotSupportedException();
 
         public bool TryGetById(Guid id, [NotNullWhen(true)] out Account? account)
         {
@@ -200,10 +200,10 @@ public sealed class AccountGoalServiceTests
 
     private sealed class InMemoryBalanceHistoryRepository(IReadOnlyCollection<AccountingPeriodBalanceHistory> histories) : IAccountingPeriodBalanceHistoryRepository
     {
-        public AccountingPeriodBalanceHistory GetForAccountingPeriod(AccountingPeriodId accountingPeriodId) =>
+        public AccountingPeriodBalanceHistory GetForAccountingPeriod(Guid accountingPeriodId) =>
             histories.Single(history => history.AccountingPeriod.Id == accountingPeriodId);
 
-        public IReadOnlyCollection<AccountingPeriodBalanceHistory> GetForAccountingPeriods(IReadOnlyCollection<AccountingPeriodId> accountingPeriodIds) =>
+        public IReadOnlyCollection<AccountingPeriodBalanceHistory> GetForAccountingPeriods(IReadOnlyCollection<Guid> accountingPeriodIds) =>
             histories.Where(history => accountingPeriodIds.Contains(history.AccountingPeriod.Id)).ToList();
 
         public void Add(AccountingPeriodBalanceHistory accountingPeriodBalanceHistory) => throw new NotSupportedException();

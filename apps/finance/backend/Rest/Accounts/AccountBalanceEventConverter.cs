@@ -32,7 +32,7 @@ public sealed class AccountBalanceEventConverter
     public AccountBalanceEventModel ToModel(AccountBalanceEvent balanceEvent) => new()
     {
         AccountingPeriod = AccountingPeriodConverter.ToModel(balanceEvent.AccountingPeriod),
-        TransactionId = balanceEvent.TransactionId.Value,
+        TransactionId = balanceEvent.TransactionId,
         Note = balanceEvent.Note,
         TransactionDate = balanceEvent.TransactionDate,
         TransactionSequence = balanceEvent.TransactionSequence,
@@ -43,7 +43,7 @@ public sealed class AccountBalanceEventConverter
         Amount = balanceEvent.Amount,
         Account = new AccountModel
         {
-            Id = balanceEvent.Account.Id.Value,
+            Id = balanceEvent.Account.Id,
             Name = balanceEvent.Account.Name,
             FinancialInstitution = balanceEvent.Account.FinancialInstitution,
             Type = AccountTypeConverter.ToModel(balanceEvent.Account.Type),

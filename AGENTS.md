@@ -7,26 +7,36 @@ applies to, and is not repeated lower down.
 
 ## Layout
 
-- `apps/<app>/`: one app, with its `frontend/`, `backend/`, `docs/design/`, and compose files.
-- `packages/`: code and configuration shared by every app frontend. `ui` holds the theme, layout, and generic
-  components. `eslint-config` and `tsconfig` hold the shared lint and compiler settings.
-- `proxy/`: the Caddy configuration for the public proxy.
+- `apps/<app>/`: one app, with its `frontend/`, `backend/`, `docs/design/`, compose files, and `config/`: its part of
+  the environment contract and the example profiles generated from it.
+- `shared/`: code and configuration shared by every app. For the frontends, `ui` holds the theme, layout, and
+  generic components, `auth-client` signs every app in through the hub, and `eslint-config` and `tsconfig` hold the
+  shared lint and compiler settings.
+- `shared/dotnet/`: .NET libraries shared by every app backend. `Shared.Authentication` checks the hub's access tokens. Each
+  app that uses one adds it and its tests to the app's solution, so the app's build, tests, and coverage include it.
 - `orchestrator/`: the repository CLI, used for every build, check, and deployment task.
+- `config/`: the toolchain, the suite-wide part of the environment contract, the image scan's accepted findings
+  (`trivyignore`), and the public proxy's Caddy configuration (`proxy/`).
 - `docs/design/`: suite-wide design notes. App design notes live in that app's `docs/design/`.
 - `Directory.Build.props`, `Directory.Packages.props`, `global.json`, `.editorconfig`: .NET settings for every app.
+- Only files a tool looks for at the root stay there. Tool caches go in the ignored `.cache/`, and
+  `.vscode/settings.json` hides generated folders and tool-only files from the explorer.
 
 ## One design language, shared code by default
 
 The suite should look and behave like one product: the same layout, controls, colours, wording, and feedback in every
 app.
 
-- New components and helpers go in `packages/ui` unless only one app could ever use them. Code written for one app
+- New components and helpers go in `shared/ui` unless only one app could ever use them. Code written for one app
   that a second app needs moves to the shared package; it is not copied.
+- Build pages from the shared components wherever one fits: cards, page headers, action buttons, search, tables, and
+  dialogs. Reach for Material UI directly only for something no shared component covers, and before writing a page,
+  look at how an existing app's page of the same kind is put together.
 - Apps do not restyle or override shared components, and no app creates its own theme. An app that needs something
   different changes the shared component for every app.
 - Code about one app's domain stays in that app, even when it is a component.
 - View state that should survive navigation lives in the URL when it is worth sharing or reloading (filters, tabs,
-  date ranges), and in `usePageState` (`packages/ui/routes/usePageState.ts`) otherwise. Expandable or collapsible UI,
+  date ranges), and in `usePageState` (`shared/ui/routes/usePageState.ts`) otherwise. Expandable or collapsible UI,
   show-all toggles, and in-page search boxes use `usePageState` instead of `useState`, so returning to a page by a
   back link, Cancel, or a redirect after saving restores it as the user left it. Give each value a key that is unique
   within its page. Dialogs, menus, and form fields keep plain `useState`.
@@ -36,11 +46,16 @@ app.
 - Apps import shared code as `@shared/ui/<path>`, through the `@shared` path alias in their `tsconfig.json`. Never
   `npm install` a package under `@shared`. The name belongs to someone else on the public registry, and the alias
   never goes through npm.
-- Shared packages never import app code, and apps never import each other. ESLint enforces both
+- Code in `shared/` never imports app code, and apps never import each other. ESLint enforces both
   (`import/no-restricted-paths`).
 - Inside a package, files import each other by relative path.
 - Lint toolchain dependencies (ESLint, its plugins, Prettier) are development dependencies of the root `package.json`.
-  A dependency listed by a workspace counts as a production dependency, and would reach the production image.
+  A dependency a workspace lists counts as a production dependency of it, which keeps lint tools out of what its
+  image build installs. The image itself ships only the files the server uses (Next.js standalone output).
+- A runtime dependency that a shared package and the apps all import, such as `better-auth`, is also a dependency of
+  the root `package.json`, so npm installs one copy at the root, where every workspace resolves it. The root's
+  `overrides` for `better-auth` pin optional peers it never loads (SvelteKit and React Native), whose newest releases
+  would otherwise clash with the suite's TypeScript and React and keep npm from placing it there.
 - The frontend Dockerfile copies the `package.json` of every workspace, because `npm ci` needs them all. A new app or
   package adds a line there.
 
@@ -65,6 +80,19 @@ without a comment saying why.
 - Every public member has an XML doc comment.
 - File-scoped namespaces, and explicit types except where the type is apparent.
 - Packages are versioned centrally in `Directory.Packages.props`.
+- One type per file.
+- Every backend is laid out as the Financial Tracker's is: `Domain`, `Data`, `Models`, `Rest`, `Migrator`, and
+  `Tests`. Each project registers its own services in a `ServiceManager`, and reads its environment variables in an
+  `EnvironmentManager`.
+- The API is controllers (`[ApiController]`, attribute routes, `[Authorize(Policy = ...)]`, and
+  `[ProducesResponseType]` for each response), not minimal API endpoints. Requests and responses are `Models` classes
+  with `init` properties and their own enums, converted to and from the domain by an internal static converter in the
+  controller's folder. Lists are returned as `CollectionModel<T>`.
+- Refused changes are problem responses: 403, 404, 409 for conflicts, and 422 with errors by field. Changes are saved
+  through `UnitOfWork`, in a serializable transaction when a rule spans rows.
+- The signed-in user comes from a current-user accessor, and access is checked by authorization requirements and
+  their handlers.
+- Identifiers are plain `Guid`s.
 
 ### Python
 
@@ -82,8 +110,10 @@ without a comment saying why.
 
 ## Working in the repository
 
-- Run every task through the orchestrator: `ft <group> <command>`, installed from `pyproject.toml`, or
-  `python -m orchestrator`. The README lists the commands, and `ft ci <job>` runs what CI runs.
+- Run every task through the orchestrator: `forche`, installed from `pyproject.toml`, or `python -m orchestrator`.
+  Commands for one app sit under its name (`forche finance backend test`), and commands for the whole repository at
+  the top level. The README lists them, and `forche ci <job>` runs what CI runs. A new app is one entry in
+  `orchestrator/core/apps.py`.
 - Use the .NET SDK pinned in `global.json`.
 - Never put the production domain, subdomains, or other deployment values in the repository. They are set at deploy
   time.

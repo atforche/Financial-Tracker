@@ -15,8 +15,8 @@ public static class AccountingPeriodRangeResolver
         out AccountingPeriod? start,
         out AccountingPeriod? end)
     {
-        start = endpoints.SingleOrDefault(period => period.Id.Value == startId);
-        end = endpoints.SingleOrDefault(period => period.Id.Value == endId);
+        start = endpoints.SingleOrDefault(period => period.Id == startId);
+        end = endpoints.SingleOrDefault(period => period.Id == endId);
         AccountingPeriodRangeQueryFailure failure = AccountingPeriodRangeQueryFailure.None;
         if (start == null)
         {

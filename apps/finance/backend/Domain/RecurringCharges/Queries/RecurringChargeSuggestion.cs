@@ -1,34 +1,29 @@
-using Domain.Accounts;
-using Domain.Funds;
-using Domain.Locations;
-using Domain.Transactions;
-
 namespace Domain.RecurringCharges.Queries;
 
 /// <summary>
 /// One of the accounts or locations that an <see cref="UnlinkedPayment"/> sent money to, and the Fund that paid for most of it
 /// </summary>
 public sealed record UnlinkedPaymentDestination(
-    AccountId? AccountId,
-    LocationId? LocationId,
+    Guid? AccountId,
+    Guid? LocationId,
     string Name,
-    FundId FundId,
+    Guid FundId,
     string FundName,
     decimal Amount)
 {
     /// <summary>
     /// ID of the account or location
     /// </summary>
-    public Guid PartyId => AccountId?.Value ?? LocationId!.Value;
+    public Guid PartyId => AccountId ?? LocationId!.Value;
 }
 
 /// <summary>
 /// Spending that doesn't belong to a <see cref="RecurringCharge"/>
 /// </summary>
 public sealed record UnlinkedPayment(
-    AccountId AccountId,
+    Guid AccountId,
     string AccountName,
-    TransactionId TransactionId,
+    Guid TransactionId,
     DateOnly Date,
     IReadOnlyList<UnlinkedPaymentDestination> Destinations)
 {

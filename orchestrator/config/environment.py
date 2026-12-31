@@ -8,6 +8,7 @@ import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlsplit
 
 
@@ -36,9 +37,21 @@ class EnvironmentSchema:
     https_origins: dict[str, frozenset[str]]
 
     @classmethod
-    def read(cls, path: Path) -> EnvironmentSchema:
-        with path.open("rb") as file:
-            document = tomllib.load(file)
+    def read(cls, *paths: Path) -> EnvironmentSchema:
+        """Reads and combines schema files: the suite's, then an app's. A name may be defined only once."""
+
+        document: dict[str, dict[str, Any]] = {
+            "profiles": {},
+            "variables": {},
+        }
+        for path in paths:
+            with path.open("rb") as file:
+                part = tomllib.load(file)
+            for section in ("profiles", "variables"):
+                for name, values in part.get(section, {}).items():
+                    if name in document[section]:
+                        raise ValueError(f"{path} defines {section} {name!r} again")
+                    document[section][name] = values
 
         variables = {
             name: VariableSpec(

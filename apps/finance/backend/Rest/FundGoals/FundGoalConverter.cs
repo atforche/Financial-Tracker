@@ -30,10 +30,10 @@ public sealed class FundGoalConverter
     /// </summary>
     public FundGoalModel ToModel(FundGoal fundGoal) => new()
     {
-        Id = fundGoal.Id.Value,
+        Id = fundGoal.Id,
         Fund = new FundModel
         {
-            Id = fundGoal.Fund.Id.Value,
+            Id = fundGoal.Fund.Id,
             Name = fundGoal.Fund.Name,
             Description = fundGoal.Fund.Description,
         },

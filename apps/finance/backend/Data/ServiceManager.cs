@@ -41,7 +41,9 @@ public static class ServiceManager
     /// <param name="serviceCollection">Service Collection</param>
     public static void Register(IServiceCollection serviceCollection)
     {
-        _ = serviceCollection.AddDbContext<DatabaseContext>();
+        _ = serviceCollection.AddSingleton<EnvironmentManager>();
+        _ = serviceCollection.AddDbContext<DatabaseContext>((services, options) =>
+            DatabaseContext.Configure(options, services.GetRequiredService<EnvironmentManager>().DatabasePath));
         _ = serviceCollection.AddScoped<UnitOfWork>();
 
         _ = serviceCollection.AddScoped<IAccountingPeriodRepository, AccountingPeriodRepository>();

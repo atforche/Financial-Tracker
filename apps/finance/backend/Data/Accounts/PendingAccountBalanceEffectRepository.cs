@@ -1,5 +1,4 @@
 using Domain.Accounts;
-using Domain.Transactions;
 
 namespace Data.Accounts;
 
@@ -9,7 +8,7 @@ namespace Data.Accounts;
 public sealed class PendingAccountBalanceEffectRepository(DatabaseContext databaseContext) : IAccountPendingBalanceEffectRepository
 {
     /// <inheritdoc/>
-    public IReadOnlyCollection<PendingAccountBalanceEffect> GetAllByAccountIds(IReadOnlyCollection<AccountId> accountIds) =>
+    public IReadOnlyCollection<PendingAccountBalanceEffect> GetAllByAccountIds(IReadOnlyCollection<Guid> accountIds) =>
         accountIds.Count == 0
             ? []
             : databaseContext.PendingAccountBalanceEffects
@@ -17,7 +16,7 @@ public sealed class PendingAccountBalanceEffectRepository(DatabaseContext databa
                 .ToList();
 
     /// <inheritdoc/>
-    public IReadOnlyCollection<PendingAccountBalanceEffect> GetAllByTransactionId(TransactionId transactionId) =>
+    public IReadOnlyCollection<PendingAccountBalanceEffect> GetAllByTransactionId(Guid transactionId) =>
         databaseContext.PendingAccountBalanceEffects
             .Where(effect => effect.TransactionId == transactionId)
             .ToList();

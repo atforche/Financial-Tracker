@@ -17,8 +17,8 @@ public sealed class UserRepository(DatabaseContext databaseContext) : IUserRepos
     /// <inheritdoc/>
     public bool TryGetById(Guid id, [NotNullWhen(true)] out User? user)
     {
-        user = databaseContext.Users.SingleOrDefault(candidate => candidate.Id == new UserId(id))
-            ?? databaseContext.Users.Local.SingleOrDefault(candidate => candidate.Id == new UserId(id));
+        user = databaseContext.Users.SingleOrDefault(candidate => candidate.Id == id)
+            ?? databaseContext.Users.Local.SingleOrDefault(candidate => candidate.Id == id);
         return user != null;
     }
 

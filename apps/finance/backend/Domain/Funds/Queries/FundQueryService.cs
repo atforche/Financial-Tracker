@@ -15,7 +15,7 @@ public sealed class FundQueryService(
     /// Retrieves the Fund with the specified ID, or null when it does not exist.
     /// </summary>
     public Task<Fund?> GetByIdAsync(Guid fundId, CancellationToken cancellationToken = default) =>
-        fundQueryRepository.GetByIdAsync(new FundId(fundId), cancellationToken);
+        fundQueryRepository.GetByIdAsync(fundId, cancellationToken);
 
     /// <summary>
     /// Retrieves the Funds matching the provided query.
@@ -77,8 +77,8 @@ public sealed class FundQueryService(
             .Skip(query.Offset)
             .Take(query.Limit ?? int.MaxValue)
             .ToList();
-        IReadOnlyCollection<Guid> periodIds = orderedHistories.Select(history => history.AccountingPeriod.Id.Value).ToList();
-        IReadOnlyCollection<FundId> fundIds = funds.Select(fund => fund.Id).ToList();
+        IReadOnlyCollection<Guid> periodIds = orderedHistories.Select(history => history.AccountingPeriod.Id).ToList();
+        IReadOnlyCollection<Guid> fundIds = funds.Select(fund => fund.Id).ToList();
         IReadOnlyCollection<FundPeriodBalanceSummary> summaries = orderedHistories.Select(history => new FundPeriodBalanceSummary(
             history.AccountingPeriod,
             Summarize(history.Balances.Where(balance => matchingIds.Contains(balance.Fund.Id)), true),
@@ -116,7 +116,7 @@ public sealed class FundQueryService(
             query.Start,
             query.End,
             cancellationToken);
-        IReadOnlyCollection<FundId> fundIds = balances.Select(balance => balance.Fund.Id).ToList();
+        IReadOnlyCollection<Guid> fundIds = balances.Select(balance => balance.Fund.Id).ToList();
         BalanceGranularity granularity = BalanceGranularity.Day;
         List<FundDateBalanceSummary> summaries = [];
         if (query.Start is DateOnly start && query.End is DateOnly end)

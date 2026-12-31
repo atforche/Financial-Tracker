@@ -383,9 +383,6 @@ internal sealed class UserManagementTestStore : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await Context.DisposeAsync();
-        if (File.Exists(_databasePath))
-        {
-            File.Delete(_databasePath);
-        }
+        TestDatabaseFiles.Delete(_databasePath);
     }
 }
