@@ -28,8 +28,8 @@ class RepoPaths:
         return self.root / "orchestrator"
 
     @property
-    def packages(self) -> Path:
-        return self.root / "packages"
+    def shared(self) -> Path:
+        return self.root / "shared"
 
     @property
     def app_root(self) -> Path:

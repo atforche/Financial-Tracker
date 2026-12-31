@@ -19,7 +19,7 @@ const repositoryRoot = path.resolve(import.meta.dirname, "../..");
  */
 const getBoundaryZones = function (projectDirectory) {
   const [area, name] = projectDirectory.split(path.sep);
-  if (area === "packages") {
+  if (area === "shared") {
     return [
       {
         target: projectDirectory,
@@ -33,7 +33,7 @@ const getBoundaryZones = function (projectDirectory) {
       target: path.join("apps", name),
       from: "apps",
       except: [`./${name}`],
-      message: "Apps cannot import other apps. Move shared code to a package.",
+      message: "Apps cannot import other apps. Move shared code to shared/",
     },
   ];
 };
@@ -53,7 +53,7 @@ const createEslintConfig = function ({
 }) {
   const projectDirectory = path.relative(repositoryRoot, tsconfigRootDir);
   // A package's exports are used by the apps, which no-unused-modules cannot see from inside the package.
-  const isPackage = projectDirectory.startsWith(`packages${path.sep}`);
+  const isPackage = projectDirectory.startsWith(`shared${path.sep}`);
   return defineConfig([
     ...nextVitals,
     ...nextTs,

@@ -8,7 +8,7 @@ applies to, and is not repeated lower down.
 ## Layout
 
 - `apps/<app>/`: one app, with its `frontend/`, `backend/`, `docs/design/`, and compose files.
-- `packages/`: code and configuration shared by every app frontend. `ui` holds the theme, layout, and generic
+- `shared/`: code and configuration shared by every app frontend. `ui` holds the theme, layout, and generic
   components, and `auth-client` signs every app in through the hub. `eslint-config` and `tsconfig` hold the shared lint and compiler settings.
 - `dotnet/`: .NET libraries shared by every app backend. `Shared.Authentication` checks the hub's access tokens. Each
   app that uses one adds it and its tests to the app's solution, so the app's build, tests, and coverage include it.
@@ -22,13 +22,13 @@ applies to, and is not repeated lower down.
 The suite should look and behave like one product: the same layout, controls, colours, wording, and feedback in every
 app.
 
-- New components and helpers go in `packages/ui` unless only one app could ever use them. Code written for one app
+- New components and helpers go in `shared/ui` unless only one app could ever use them. Code written for one app
   that a second app needs moves to the shared package; it is not copied.
 - Apps do not restyle or override shared components, and no app creates its own theme. An app that needs something
   different changes the shared component for every app.
 - Code about one app's domain stays in that app, even when it is a component.
 - View state that should survive navigation lives in the URL when it is worth sharing or reloading (filters, tabs,
-  date ranges), and in `usePageState` (`packages/ui/routes/usePageState.ts`) otherwise. Expandable or collapsible UI,
+  date ranges), and in `usePageState` (`shared/ui/routes/usePageState.ts`) otherwise. Expandable or collapsible UI,
   show-all toggles, and in-page search boxes use `usePageState` instead of `useState`, so returning to a page by a
   back link, Cancel, or a redirect after saving restores it as the user left it. Give each value a key that is unique
   within its page. Dialogs, menus, and form fields keep plain `useState`.
@@ -38,7 +38,7 @@ app.
 - Apps import shared code as `@shared/ui/<path>`, through the `@shared` path alias in their `tsconfig.json`. Never
   `npm install` a package under `@shared`. The name belongs to someone else on the public registry, and the alias
   never goes through npm.
-- Shared packages never import app code, and apps never import each other. ESLint enforces both
+- Code in `shared/` never imports app code, and apps never import each other. ESLint enforces both
   (`import/no-restricted-paths`).
 - Inside a package, files import each other by relative path.
 - Lint toolchain dependencies (ESLint, its plugins, Prettier) are development dependencies of the root `package.json`.

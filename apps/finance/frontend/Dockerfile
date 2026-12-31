@@ -9,10 +9,10 @@ WORKDIR /repo
 # npm ci needs the manifest of every workspace in the lockfile, so each new app or package is added here.
 COPY package.json package-lock.json ./
 COPY apps/finance/frontend/package.json apps/finance/frontend/
-COPY packages/eslint-config/package.json packages/eslint-config/
-COPY packages/tsconfig/package.json packages/tsconfig/
-COPY packages/ui/package.json packages/ui/
-COPY packages/auth-client/package.json packages/auth-client/
+COPY shared/eslint-config/package.json shared/eslint-config/
+COPY shared/tsconfig/package.json shared/tsconfig/
+COPY shared/ui/package.json shared/ui/
+COPY shared/auth-client/package.json shared/auth-client/
 RUN --mount=type=cache,target=/root/.npm npm ci --workspace @forche-apps/finance
 
 FROM ${NODE_IMAGE} AS build
@@ -21,7 +21,7 @@ WORKDIR /repo
 # Next.js finds the workspace root, where the dependencies are, by its lockfile.
 COPY --from=dependencies /repo/package.json /repo/package-lock.json ./
 COPY --from=dependencies /repo/node_modules ./node_modules
-COPY packages/ ./packages/
+COPY shared/ ./shared/
 COPY apps/finance/frontend/ ./apps/finance/frontend/
 WORKDIR /repo/apps/finance/frontend
 RUN --mount=type=cache,target=/repo/apps/finance/frontend/.next/cache npm run build

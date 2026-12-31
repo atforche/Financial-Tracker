@@ -74,9 +74,9 @@ deployed on its own.
 apps/
   hub/                frontend/ + backend/
   finance/            frontend/ + backend/   (the Financial Tracker)
-packages/
-  ui/                 MUI theme and the shared framework components, imported as @shared/ui
-  auth-client/        Auth.js setup for signing in through the hub
+shared/               frontend code shared by every app, imported as @shared/<name>
+  ui/                 MUI theme and the shared framework components
+  auth-client/        Better Auth setup for signing in through the hub
   eslint-config/
   tsconfig/
 dotnet/
@@ -89,7 +89,8 @@ proxy/                one Caddy for every host
 them for every app.
 
 Apps import shared code through an `@shared` path alias in their `tsconfig.json`, not as npm packages, so the name
-needs no npm scope. The root `AGENTS.md` describes the package boundaries and how the workspace is built.
+needs no npm scope. The folder is named `shared/` after that alias: nothing in it is published or installed as a
+package. The root `AGENTS.md` describes the package boundaries and how the workspace is built.
 
 Every app moves to new versions of the .NET SDK, Node, and shared packages at the same time. That keeps the apps
 consistent, at the cost of upgrading them together.
@@ -102,13 +103,13 @@ it is the main reason for the monorepo.
 
 What is shared:
 
-- **Look and layout (`packages/ui`).** The theme, including colour schemes and the color-scheme selector, the
+- **Look and layout (`shared/ui`).** The theme, including colour schemes and the color-scheme selector, the
   application shell with its navigation and current-user menu, page layouts and surfaces, dialogs, alerts and toasts,
   form fields, tables, cards, empty states, and chart framing and styles. The current-user menu links back to the
   launcher in every app.
 - **Frontend behaviour.** The typed API client and its error handling, form error mapping, page state in the URL, date
   and currency helpers, and the access-denied and session-expired pages.
-- **Sign-in (`packages/auth-client`).** One Auth.js setup used by every app frontend, including the hub's.
+- **Sign-in (`shared/auth-client`).** One Auth.js setup used by every app frontend, including the hub's.
 - **Backend (`dotnet/`).** Hub token validation and role policies, problem-details errors, rate limiting, forwarded
   headers, Serilog logging, health checks, and the build and analyzer settings.
 - **Tooling.** ESLint and TypeScript configs, Playwright configuration and helpers, Dockerfiles, compose templates, and
@@ -196,7 +197,7 @@ Changed:
 
 - The backend validates hub tokens through `Shared.Authentication`. `ActiveUser` and `WriteCapableUser` become
   role checks.
-- The frontend signs in through `packages/auth-client`.
+- The frontend signs in through `shared/auth-client`.
 - The current-user menu gains a link back to the launcher.
 
 The finance data never refers to a user, so the app needs no user table of its own.
@@ -243,21 +244,21 @@ Moving to the 4 GB plan is the fallback, and nothing in the design depends on it
 
 ## Plan
 
-1. **Restructure. Done.** The Financial Tracker is under `apps/finance`, generic frontend code is in `packages/ui`, the
+1. **Restructure. Done.** The Financial Tracker is under `apps/finance`, generic frontend code is in `shared/ui`, the
    lint and TypeScript configs are shared packages, and the .NET props are at the root. CI, deployment, and backups
    work as before. The repository is renamed `forche-apps` once the change merges.
 2. **Hub backend. Done.** OpenIddict, Google sign-in, the data model, the admin API, development sign-in, and the
    import of finance's users, as [hub.md](../../apps/hub/docs/design/hub.md) describes.
-3. **Finance on the hub.** Add `Shared.Authentication` and `packages/auth-client`, and remove the Users domain from the
-   Financial Tracker. Move to `packages/ui` the framework code that step 1 left in finance because it depends on the
+3. **Finance on the hub.** Add `Shared.Authentication` and `shared/auth-client`, and remove the Users domain from the
+   Financial Tracker. Move to `shared/ui` the framework code that step 1 left in finance because it depends on the
    finance API or the Google token: the application shell (`ApplicationShell`, `Navigation`, `CurrentUserMenu`, and
    `NavigationLinks`, which takes its menu as a prop), the API client (`createApiClient`), and the error helpers
-   (`apiError`, `describeActionFailure`, `mapActionError`, `mapApiValidationError`). `packages/auth-client` is built on
+   (`apiError`, `describeActionFailure`, `mapActionError`, `mapApiValidationError`). `shared/auth-client` is built on
    Better Auth, which finance's sign-in also moves to (see "Sign-in library" below).
    **Done** locally: finance's backend checks hub tokens, its frontend signs in through the hub, its user pages are
-   gone, its local stack and smoke test run against a local hub, and the framework code is in `packages/ui`. Signing in
+   gone, its local stack and smoke test run against a local hub, and the framework code is in `shared/ui`. Signing in
    again after the backend refuses a token (the callback path check and the session-expired route) went to
-   `packages/auth-client` instead, since that package sets the header it reads. Finance's production settings still name
+   `shared/auth-client` instead, since that package sets the header it reads. Finance's production settings still name
    Google until step 5, which replaces them with the hub's, and the backup restore check, which can only see that the
    restored API refuses a request without a token, reads data again once a hub is deployed to issue one.
 4. **Hub frontend.** Build the launcher and the redesigned admin pages.
@@ -290,7 +291,7 @@ Every app frontend signs in through the hub with Better Auth (decided 2026-12-31
 - Switch the frontend images to Next.js standalone output. The finance frontend image is 1.09 GB because it ships all
   production `node_modules`.
 - Check that Dependabot's NuGet job finds `Directory.Packages.props` at the root.
-- Add a unit test runner to `packages/ui` with its first test.
+- Add a unit test runner to `shared/ui` with its first test.
 - Find a way to check for unused exports in packages. `import/no-unused-modules` is off there, because a package's
   exports are used by the apps.
 

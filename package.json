@@ -3,7 +3,7 @@
   "private": true,
   "workspaces": [
     "apps/*/frontend",
-    "packages/*"
+    "shared/*"
   ],
   "dependencies": {
     "better-auth": "^1.7.32"

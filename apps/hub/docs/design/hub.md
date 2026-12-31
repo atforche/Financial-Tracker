@@ -155,7 +155,7 @@ taken, and limits what a stolen one is worth:
 
 ### The shared sign-in package
 
-`packages/auth-client` holds the Better Auth setup that every frontend uses (the choice is in the suite note's "Sign-in library"):
+`shared/auth-client` holds the Better Auth setup that every frontend uses (the choice is in the suite note's "Sign-in library"):
 
 - the hub as a generic OpenID Connect provider, through Better Auth's Generic OAuth plugin
 - a proxy that sends a request without a session to the hub, and returns to the requested page after sign-in
@@ -220,7 +220,7 @@ launcher uses it for the home page.
 
 ## Launcher and admin pages
 
-All of these are built from `packages/ui`, and any piece they lack goes there.
+All of these are built from `shared/ui`, and any piece they lack goes there.
 
 - **Home.** A card for each app the user may use, with its name, description, and icon. Administrators also get
   a card for Users. Someone with no apps sees a short explanation, without a list of what exists.
@@ -255,8 +255,8 @@ apps never reference each other, and keeps every identifier, so audit events sti
 Google subjects carry over, so everyone signs in as themselves.
 
 **Code.** Finance drops its user, invitation, and identity endpoints and its user pages. Its backend validates hub
-tokens through `Shared.Authentication`, and its frontend signs in through `packages/auth-client`. The framework code
-that step 1 left in finance moves to `packages/ui`, as `app-suite.md` lists.
+tokens through `Shared.Authentication`, and its frontend signs in through `shared/auth-client`. The framework code
+that step 1 left in finance moves to `shared/ui`, as `app-suite.md` lists.
 
 **Keeping a way back.** Finance's user tables stay in its database, unused, for one release after the switch. If the
 hub has to be rolled back, the previous finance release still works with them. A later release removes them with a

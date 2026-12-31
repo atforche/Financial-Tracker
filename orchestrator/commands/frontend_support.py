@@ -14,5 +14,5 @@ def npm(context: Context, arguments: list[str], cwd: Path | None = None) -> int:
 def shared_packages(context: Context) -> list[Path]:
     """Shared TypeScript packages, which are linted and type-checked on their own."""
     return sorted(
-        path.parent for path in context.paths.packages.glob("*/tsconfig.json")
+        path.parent for path in context.paths.shared.glob("*/tsconfig.json")
     )

@@ -5,8 +5,8 @@ from argparse import Namespace
 from ..core.context import Context
 from .frontend_support import npm
 
-# Shared packages and workspace files at the repository root.
-SHARED_FILES = ("packages", "package.json")
+# Shared code and workspace files at the repository root.
+SHARED_FILES = ("shared", "package.json")
 
 
 def check(context: Context, _args: Namespace) -> int:
