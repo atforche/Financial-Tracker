@@ -12,6 +12,7 @@ COPY apps/finance/frontend/package.json apps/finance/frontend/
 COPY packages/eslint-config/package.json packages/eslint-config/
 COPY packages/tsconfig/package.json packages/tsconfig/
 COPY packages/ui/package.json packages/ui/
+COPY packages/auth-client/package.json packages/auth-client/
 RUN --mount=type=cache,target=/root/.npm npm ci --workspace @forche-apps/finance
 
 FROM ${NODE_IMAGE} AS build

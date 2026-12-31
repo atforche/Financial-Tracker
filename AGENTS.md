@@ -9,7 +9,7 @@ applies to, and is not repeated lower down.
 
 - `apps/<app>/`: one app, with its `frontend/`, `backend/`, `docs/design/`, and compose files.
 - `packages/`: code and configuration shared by every app frontend. `ui` holds the theme, layout, and generic
-  components. `eslint-config` and `tsconfig` hold the shared lint and compiler settings.
+  components, and `auth-client` signs every app in through the hub. `eslint-config` and `tsconfig` hold the shared lint and compiler settings.
 - `proxy/`: the Caddy configuration for the public proxy.
 - `orchestrator/`: the repository CLI, used for every build, check, and deployment task.
 - `docs/design/`: suite-wide design notes. App design notes live in that app's `docs/design/`.

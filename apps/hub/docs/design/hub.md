@@ -153,11 +153,17 @@ taken, and limits what a stolen one is worth:
 
 `packages/auth-client` holds the Better Auth setup that every frontend uses (the choice is in the suite note's "Sign-in library"):
 
-- the hub as a generic OpenID Connect provider
-- refreshing the access token before it expires
-- the access-denied and session-expired handling that finance has today
+- the hub as a generic OpenID Connect provider, through Better Auth's Generic OAuth plugin
+- a proxy that sends a request without a session to the hub, and returns to the requested page after sign-in
+- refreshing the access token in that proxy, two minutes before it expires. Pages and server components can't set
+  cookies, so a refresh there would lose the rotated refresh token, and the hub would take the old one's reuse as
+  theft. Better Auth refreshes only within five seconds of expiry, which is why the proxy refreshes first. A refused
+  refresh clears the session and starts sign-in again.
+- signing out of the app and then of the hub, built from the identity token in the session cookie. Better Auth's own
+  provider sign-out needs a session database.
+- the access-denied handling: a refused sign-in returns to the app's access-denied page with the hub's error code
 
-An app supplies only its id, its scope, and its secret. Finance's `auth.ts` keeps nothing of its Google-specific
+An app supplies its id, which is also its scope, its URLs, and its secrets. Finance's `auth.ts` keeps nothing of its Google-specific
 refresh and consent code.
 
 ### Local development
