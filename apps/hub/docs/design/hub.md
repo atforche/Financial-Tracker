@@ -105,8 +105,9 @@ Every client, including the launcher, uses the authorization code flow with PKCE
 - **Administrator rights** go only into tokens for the launcher (`aud` hub, `role` administrator or member), because
   the admin API is the only thing that uses them.
 
-**Signing keys** for tokens are kept in the identity service's data volume, created on first start and included in
-backups. Losing them only signs everyone out.
+**Signing keys** for tokens are kept in the identity service's data volume, created on first start, and readable only
+by its container user. Deploys and rollbacks leave them in place, and backups leave them out, since losing them only
+signs everyone out.
 
 ### Validating tokens in the apps
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import shutil
 import tempfile
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -23,6 +24,39 @@ DATABASE_FILE_NAME = "database.db"
 
 
 HUB_DIRECTORY_NAME = "hub"
+#: The hub's signing keys, which only its container user can read. Deployments and rollbacks never change them, so
+#: recovery points leave them out, and a rollback keeps the instance's own.
+KEYS_PATH = Path(HUB_DIRECTORY_NAME) / "keys"
+
+
+def _ignore_keys(root: Path) -> Callable[[str, list[str]], set[str]]:
+    """A copytree filter that skips the hub's keys directory below ``root``."""
+
+    def ignore(directory: str, names: list[str]) -> set[str]:
+        return {"keys"} if Path(directory) == root / HUB_DIRECTORY_NAME else set()
+
+    return ignore
+
+
+def _clear_data_except_keys(data_directory: Path) -> None:
+    """Removes a data directory's contents, keeping the hub's keys."""
+
+    keys = data_directory / KEYS_PATH
+
+    def clear(directory: Path) -> None:
+        for entry in directory.iterdir():
+            if entry == keys:
+                continue
+            if entry == keys.parent:
+                clear(entry)
+            elif entry.is_dir() and not entry.is_symlink():
+                shutil.rmtree(entry)
+            else:
+                entry.unlink()
+
+    clear(data_directory)
+
+
 #: Where the hub's migrator finds finance's database, to import its users on the hub's first start.
 FINANCE_IMPORT_PATH = "/finance/database.db"
 
@@ -329,7 +363,9 @@ class TransactionalDeployment:
             database_directory = self.instance_path / DATABASE_DIRECTORY_NAME
             if database_directory.exists():
                 shutil.copytree(
-                    database_directory, destination / DATABASE_DIRECTORY_NAME
+                    database_directory,
+                    destination / DATABASE_DIRECTORY_NAME,
+                    ignore=_ignore_keys(database_directory),
                 )
         except Exception:
             shutil.rmtree(destination)
@@ -359,9 +395,14 @@ class TransactionalDeployment:
         recovery_database_directory = source / DATABASE_DIRECTORY_NAME
         instance_database_directory = self.instance_path / DATABASE_DIRECTORY_NAME
         if instance_database_directory.exists():
-            shutil.rmtree(instance_database_directory)
+            _clear_data_except_keys(instance_database_directory)
         if recovery_database_directory.exists():
-            shutil.copytree(recovery_database_directory, instance_database_directory)
+            shutil.copytree(
+                recovery_database_directory,
+                instance_database_directory,
+                ignore=_ignore_keys(recovery_database_directory),
+                dirs_exist_ok=True,
+            )
 
     def promote_recovery_point(self) -> None:
         if self.recovery_path.exists():

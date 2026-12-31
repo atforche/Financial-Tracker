@@ -356,7 +356,9 @@ forche backup backup --path /srv/financial-tracker
 forche backup verify --path /srv/financial-tracker
 ```
 
-Each backup holds finance's database and the hub's database and signing keys.
+Each backup holds finance's database and the hub's database. The hub's signing
+keys stay out: restoring onto a new server makes new keys, so everyone signs in
+once more.
 Verification restores the latest backup, checks both databases, and upgrades
 each with its release's migrator. The scheduled GitHub Actions workflow runs
 regular backups and restore verification. Keep the backup repository off the

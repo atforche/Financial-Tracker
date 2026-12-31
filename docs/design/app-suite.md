@@ -295,7 +295,7 @@ Moving to the 4 GB plan is the fallback, and nothing in the design depends on it
    "One deployed instance" below), and Caddy routes the root domain to the launcher, `auth.` to the identity service,
    and `finance.` to the Financial Tracker, redirecting finance's old links at the root. The release publishes all six
    images in one manifest. A deployment migrates finance's database and then the hub's, whose migrator imports
-   finance's users, and replaces neither until both succeed. Backups hold both databases and the hub's keys. Left for
+   finance's users, and replaces neither until both succeed. Backups hold both databases, but not the hub's signing keys, which only its container user can read; deploys and rollbacks leave the keys in place. Left for
    the switch-over: the DNS record, the hub's redirect URI in Google's OAuth client, and the first deployment. The
    backup restore check still only sees that the restored API refuses a request without a token; reading data needs a
    token, and so a user's sign-in.
