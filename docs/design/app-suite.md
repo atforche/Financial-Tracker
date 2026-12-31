@@ -109,7 +109,10 @@ What is shared:
   launcher in every app.
 - **Frontend behaviour.** The typed API client and its error handling, form error mapping, page state in the URL, date
   and currency helpers, and the access-denied and session-expired pages.
-- **Sign-in (`shared/auth-client`).** One Auth.js setup used by every app frontend, including the hub's.
+- **Sign-in (`shared/auth-client`).** One Better Auth setup used by every app frontend, including the hub's.
+- **Logos.** Every app has its own logo, in one family: the same rounded hexagon in the Financial Tracker's blue
+  (`#6191F1`), with a white symbol for that app inside. The hub's is a grid of app tiles. A new app gets its logo as part
+  of being added, as its frontend's `app/icon.svg`; it never reuses another app's.
 - **Backend (`shared/dotnet/`).** Hub token validation and role policies, problem-details errors, rate limiting, forwarded
   headers, Serilog logging, health checks, and the build and analyzer settings.
 - **Tooling.** ESLint and TypeScript configs, Playwright configuration and helpers, Dockerfiles, compose templates, and
