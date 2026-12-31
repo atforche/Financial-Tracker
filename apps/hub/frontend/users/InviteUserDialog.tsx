@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Checkbox, FormControlLabel, Stack } from "@mui/material";
+import { Checkbox, FormControlLabel, Stack } from "@mui/material";
 import {
   ComboBoxEntryField,
   type ComboBoxOption,
@@ -28,7 +28,7 @@ const roleOptions = function (app: App): ComboBoxOption<string>[] {
 
 /**
  * Invites someone by email, choosing whether they administer the suite, their role in each app, and an optional
- * expiry. The hub sends no email, so the dialog says to tell them.
+ * expiry.
  */
 const InviteUserDialog = function ({
   apps,
@@ -91,10 +91,6 @@ const InviteUserDialog = function ({
         canSubmit={email.trim() !== ""}
       >
         <Stack spacing={2}>
-          <Alert severity="info">
-            The hub sends no email. Once invited, tell them to sign in with this
-            Google account.
-          </Alert>
           <ErrorAlert
             errorMessage={result?.errorTitle ?? null}
             unmappedErrors={result?.unmappedErrors ?? null}

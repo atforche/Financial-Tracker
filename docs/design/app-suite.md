@@ -306,7 +306,9 @@ Every app frontend signs in through the hub with Better Auth (decided 2026-12-31
 
 ## Other decisions
 
-- **Name.** The suite is called **Forche Apps** in the launcher and page titles.
+- **Name.** The suite is called **Forche Apps** in the launcher and page titles. "Hub", "launcher", and "identity
+  service" are names for the code only: nothing a user sees says them. Users see Forche Apps, its apps page, and the
+  apps themselves.
 - **Backups.** The current workflow runs a restic backup of one instance nightly and verifies it weekly. It becomes one
   nightly workflow that backs up every app's data, hub included, by looping over the deployed apps in one run, and
   the weekly check verifies each of them. One app's failure does not skip the others, but fails the run. Adding an app

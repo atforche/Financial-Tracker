@@ -111,7 +111,7 @@ const UserView = async function ({
               value={role === undefined ? "No access" : roleLabel(role)}
               caption={
                 role === undefined
-                  ? "Not shown in the launcher"
+                  ? "Not shown on their apps page"
                   : "Role in this app"
               }
             />
@@ -124,7 +124,7 @@ const UserView = async function ({
               ? "Never"
               : formatShortDate(new Date(user.lastSignInAt))
           }
-          caption="Through the identity service"
+          caption="In any app"
         />
       </ResponsiveGrid>
       <ActivityTable
