@@ -22,6 +22,7 @@ from .hub import (
     DEVELOPMENT_CLIENT_SECRET,
     development_access_token,
     development_settings,
+    launcher_settings,
 )
 from .migrator import run_migrator
 
@@ -82,9 +83,11 @@ class ContainerSmokeTest:
         self.migrator_image = toolchain.require_image("migrator")
         self.hub_image = toolchain.require_image("hub")
         self.hub_migrator_image = toolchain.require_image("hub_migrator")
+        self.launcher_image = toolchain.require_image("launcher")
 
     def run(self) -> None:
-        """Run the hub, finance's backend, and its frontend in one network, as the local stack does, and test them.
+        """Run the hub, its launcher, finance's backend, and its frontend in one network, as the local stack does, and
+        test them.
 
         The backend and frontend share the hub container's network, so ``localhost`` means the same in each of them
         and in the browser, and the hub's issuer can be one ``localhost`` URL everywhere.
@@ -94,11 +97,13 @@ class ContainerSmokeTest:
         hub = f"forche-hub-smoke-{identifier}"
         backend = f"financial-tracker-backend-smoke-{identifier}"
         frontend = f"financial-tracker-frontend-smoke-{identifier}"
-        hub_port, backend_port, frontend_port = (
-            self.get_available_loopback_port() for _ in range(3)
+        launcher = f"forche-launcher-smoke-{identifier}"
+        hub_port, backend_port, frontend_port, launcher_port = (
+            self.get_available_loopback_port() for _ in range(4)
         )
         hub_url = f"http://localhost:{hub_port}/"
         app_url = f"http://localhost:{frontend_port}/"
+        launcher_url = f"http://localhost:{launcher_port}/"
 
         with tempfile.TemporaryDirectory(
             prefix="financial-tracker-smoke-"
@@ -132,6 +137,8 @@ class ContainerSmokeTest:
                         f"127.0.0.1:{backend_port}:8080",
                         "--publish",
                         f"127.0.0.1:{frontend_port}:3000",
+                        "--publish",
+                        f"127.0.0.1:{launcher_port}:{launcher_port}",
                         *HARDENING,
                         "--volume",
                         f"{hub_data}:/data",
@@ -144,6 +151,7 @@ class ContainerSmokeTest:
                                 database_path="/data/database.db",
                                 keys_directory="/data/keys",
                                 log_directory="/logs",
+                                launcher_url=launcher_url,
                             )
                         ),
                         self.hub_image,
@@ -207,21 +215,45 @@ class ContainerSmokeTest:
                                 "HUB_ISSUER": hub_url,
                                 "HUB_CLIENT_SECRET": DEVELOPMENT_CLIENT_SECRET,
                                 "AUTH_SECRET": f"{identifier}{identifier}",
-                                "LAUNCHER_URL": "http://localhost:3002/",
+                                "LAUNCHER_URL": launcher_url,
                             }
                         ),
                         self.frontend_image,
                     ]
                 )
                 self.wait_for_container_health(frontend)
+                self.run_docker(
+                    [
+                        "run",
+                        "--detach",
+                        "--name",
+                        launcher,
+                        "--network",
+                        f"container:{hub}",
+                        *HARDENING,
+                        *environment_arguments(
+                            {
+                                "PORT": str(launcher_port),
+                                **launcher_settings(
+                                    hub_url=hub_url,
+                                    launcher_url=launcher_url,
+                                    auth_secret=f"{identifier}{identifier}",
+                                ),
+                            }
+                        ),
+                        self.launcher_image,
+                    ]
+                )
+                self.wait_for_container_health(launcher)
                 self.run_playwright_e2e(frontend_port, backend_port, hub_url)
+                self.run_launcher_e2e(launcher_url)
             except Exception:
-                for container in (hub, backend, frontend):
+                for container in (hub, backend, frontend, launcher):
                     self.print_container_logs(container)
                 raise
             finally:
-                # The backend and frontend use the hub's network, so they go first.
-                for container in (frontend, backend, hub):
+                # The others use the hub's network, so they go first.
+                for container in (launcher, frontend, backend, hub):
                     self.runner.run(
                         ["docker", "container", "rm", "--force", container],
                         check=False,
@@ -278,6 +310,15 @@ class ContainerSmokeTest:
         self.runner.run(
             ["npm", "run", "test:e2e", "--", "--config", "e2e/playwright.config.ts"],
             cwd=self.paths.frontend,
+            env=environment,
+        )
+
+    def run_launcher_e2e(self, launcher_url: str) -> None:
+        environment = os.environ.copy()
+        environment["E2E_BASE_URL"] = launcher_url.rstrip("/")
+        self.runner.run(
+            ["npm", "run", "test:e2e", "--", "--config", "e2e/playwright.config.ts"],
+            cwd=RepoPaths(self.paths.root, "hub").frontend,
             env=environment,
         )
 

@@ -101,7 +101,7 @@ class RepoPaths:
 
     @property
     def openapi_contract(self) -> Path:
-        return self.backend_artifacts / "obj" / "Rest" / "Financial-Tracker-API.json"
+        return self.backend_artifacts / "obj" / "Rest" / "API.json"
 
     @property
     def frontend_api_models(self) -> Path:

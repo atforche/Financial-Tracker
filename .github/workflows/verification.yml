@@ -54,10 +54,10 @@ jobs:
               - ".editorconfig"
               - "global.json"
               - ".config/dotnet-tools.json"
-              - "apps/finance/frontend/framework/data/api.ts"
+              - "apps/*/frontend/framework/data/api.ts"
             frontend:
               - *shared
-              - "apps/finance/frontend/**"
+              - "apps/*/frontend/**"
               - "shared/**"
               - "package.json"
               - "package-lock.json"
@@ -70,8 +70,9 @@ jobs:
               - "Directory.Packages.props"
             containers:
               - *shared
-              - "apps/finance/backend/**"
-              - "apps/finance/frontend/**"
+              - "apps/*/backend/**"
+              - "apps/*/frontend/**"
+              - "shared/dotnet/**"
               - "shared/**"
               - "package.json"
               - "package-lock.json"
@@ -79,12 +80,12 @@ jobs:
               - "Directory.Packages.props"
             images:
               - *shared
-              - "apps/finance/backend/Dockerfile"
-              - "apps/finance/backend/Dockerfile.dockerignore"
-              - "apps/finance/backend/**/*.csproj"
+              - "apps/*/backend/Dockerfile"
+              - "apps/*/backend/Dockerfile.dockerignore"
+              - "apps/*/backend/**/*.csproj"
               - "Directory.Packages.props"
-              - "apps/finance/frontend/Dockerfile"
-              - "apps/finance/frontend/Dockerfile.dockerignore"
+              - "apps/*/frontend/Dockerfile"
+              - "apps/*/frontend/Dockerfile.dockerignore"
               - "package.json"
               - "package-lock.json"
               - "**/package.json"
@@ -219,8 +220,8 @@ jobs:
         with:
           name: playwright-artifacts
           path: |
-            apps/finance/frontend/playwright-report
-            apps/finance/frontend/test-results
+            apps/*/frontend/playwright-report
+            apps/*/frontend/test-results
           if-no-files-found: ignore
           retention-days: 7
 

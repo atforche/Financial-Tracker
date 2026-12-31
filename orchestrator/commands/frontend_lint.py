@@ -18,7 +18,16 @@ ESLINT = [
 ]
 
 
-def run(context: Context, _args: Namespace) -> int:
+def run_shared(context: Context, _args: Namespace) -> int:
     for package in shared_packages(context):
         npm(context, ESLINT, package)
+    return 0
+
+
+def run_app(context: Context, _args: Namespace) -> int:
     return npm(context, ESLINT)
+
+
+def run(context: Context, args: Namespace) -> int:
+    run_shared(context, args)
+    return run_app(context, args)

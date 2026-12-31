@@ -263,44 +263,63 @@ const PagedTable = function <T>({
                 );
               })}
             </Box>
-            {data.map((item, index) => (
-              <ButtonBase
-                key={getKey(item)}
-                // Safari gives a subgrid row its own column widths once a ripple is added to it, so highlight it instead
-                disableRipple
-                {...(getHref === undefined
-                  ? {
-                      onClick: (): void => {
-                        onRowClick?.(item);
-                      },
-                    }
-                  : { component: Link, href: getHref(item) })}
-                sx={{
-                  ...rowSx,
-                  width: "100%",
-                  py: 1,
-                  borderTop: index === 0 ? "none" : "1px solid",
-                  borderColor: "divider",
-                  textAlign: "left",
-                  "&:hover": { bgcolor: "action.hover" },
-                  "&:active": { bgcolor: "action.selected" },
-                  "&.Mui-focusVisible": { bgcolor: "action.focus" },
-                }}
-              >
-                {columns.map((column) => (
-                  <Typography
-                    key={column.name}
-                    variant="body2"
-                    component="div"
-                    noWrap
-                    sx={getCellSx(column)}
-                  >
-                    {column.getValue(item)}
-                  </Typography>
-                ))}
-                <ChevronRight fontSize="small" color="action" />
-              </ButtonBase>
-            ))}
+            {data.map((item, index) => {
+              const cellsOf = (
+                <>
+                  {columns.map((column) => (
+                    <Typography
+                      key={column.name}
+                      variant="body2"
+                      component="div"
+                      noWrap
+                      sx={getCellSx(column)}
+                    >
+                      {column.getValue(item)}
+                    </Typography>
+                  ))}
+                </>
+              );
+              const sx = {
+                ...rowSx,
+                width: "100%",
+                py: 1,
+                borderTop: index === 0 ? "none" : "1px solid",
+                borderColor: "divider",
+                textAlign: "left",
+              } as const;
+              // A row that leads nowhere is plain text, without a hover or a chevron; an empty cell keeps the grid.
+              if (getHref === undefined && onRowClick === undefined) {
+                return (
+                  <Box key={getKey(item)} sx={sx}>
+                    {cellsOf}
+                    <Box />
+                  </Box>
+                );
+              }
+              return (
+                <ButtonBase
+                  key={getKey(item)}
+                  // Safari gives a subgrid row its own column widths once a ripple is added to it, so highlight it instead
+                  disableRipple
+                  {...(getHref === undefined
+                    ? {
+                        onClick: (): void => {
+                          onRowClick?.(item);
+                        },
+                      }
+                    : { component: Link, href: getHref(item) })}
+                  sx={{
+                    ...sx,
+                    "&:hover": { bgcolor: "action.hover" },
+                    "&:active": { bgcolor: "action.selected" },
+                    "&.Mui-focusVisible": { bgcolor: "action.focus" },
+                  }}
+                >
+                  {cellsOf}
+                  <ChevronRight fontSize="small" color="action" />
+                </ButtonBase>
+              );
+            })}
           </Box>
         )}
         {totalCount > rowsPerPage ? (

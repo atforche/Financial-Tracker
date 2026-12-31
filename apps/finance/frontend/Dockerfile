@@ -9,6 +9,7 @@ WORKDIR /repo
 # npm ci needs the manifest of every workspace in the lockfile, so each new app or package is added here.
 COPY package.json package-lock.json ./
 COPY apps/finance/frontend/package.json apps/finance/frontend/
+COPY apps/hub/frontend/package.json apps/hub/frontend/
 COPY shared/eslint-config/package.json shared/eslint-config/
 COPY shared/tsconfig/package.json shared/tsconfig/
 COPY shared/ui/package.json shared/ui/
@@ -46,5 +47,5 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 USER node
 HEALTHCHECK --interval=10s --timeout=3s --start-period=15s --retries=3 \
-    CMD ["node", "-e", "fetch('http://127.0.0.1:3000/access-denied').then(response => { if (!response.ok) process.exit(1) }).catch(() => process.exit(1))"]
+    CMD ["node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT + '/access-denied').then(response => { if (!response.ok) process.exit(1) }).catch(() => process.exit(1))"]
 ENTRYPOINT ["node", "apps/finance/frontend/server.js"]

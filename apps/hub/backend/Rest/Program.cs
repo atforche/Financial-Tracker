@@ -7,6 +7,23 @@ using Serilog;
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 bool shouldLaunchAPI = Rest.EnvironmentManager.ShouldLaunchAPI();
 bool isTesting = builder.Environment.IsEnvironment("Testing");
+// The build's OpenAPI tool loads the app through this assembly; tests load it through their own.
+bool isWritingOpenApiDocument = string.Equals(
+    System.Reflection.Assembly.GetEntryAssembly()?.GetName().Name,
+    "GetDocument.Insider",
+    StringComparison.Ordinal);
+if (isWritingOpenApiDocument)
+{
+    // The build loads the app only to write its OpenAPI document, without the deployment's settings. It never starts
+    // the app, so these placeholders are never used to sign anyone in or open a database.
+    _ = builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+    {
+        ["AUTH_MODE"] = "google",
+        ["HUB_ISSUER"] = "http://localhost/",
+        ["KEYS_DIRECTORY"] = Path.GetTempPath(),
+        ["DATABASE_PATH"] = Path.Combine(Path.GetTempPath(), "hub-openapi.db"),
+    });
+}
 Rest.EnvironmentManager environmentManager = new(builder.Configuration);
 if (environmentManager.UsesDevelopmentAuthentication && !builder.Environment.IsDevelopment() && !isTesting)
 {
@@ -25,6 +42,10 @@ _ = builder.Services.AddHealthChecks()
 // Configure the JSON serializer to serialize enums as their string values
 _ = builder.Services.AddControllers().AddJsonOptions(options =>
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+// The OpenAPI document describes enums by these options, not the controllers', so they need the same converter.
+_ = builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+_ = builder.Services.AddOpenApi();
 
 // Register needed DI services
 Data.ServiceManager.Register(builder.Services);
@@ -68,5 +89,9 @@ _ = app.MapHealthChecks("/health/ready", new HealthCheckOptions
     Predicate = registration => registration.Tags.Contains("ready")
 }).AllowAnonymous();
 app.MapControllers();
+if (app.Environment.IsDevelopment())
+{
+    _ = app.MapOpenApi().AllowAnonymous();
+}
 
 await app.RunAsync();

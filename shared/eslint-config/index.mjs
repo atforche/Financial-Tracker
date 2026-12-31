@@ -101,7 +101,10 @@ const createEslintConfig = function ({
         "id-length": "off",
         "max-lines-per-function": "off",
         "max-statements": "off",
-        "new-cap": ["error", { capIsNewExceptions: ["DELETE", "GET", "POST"] }],
+        "new-cap": [
+          "error",
+          { capIsNewExceptions: ["DELETE", "GET", "POST", "PUT"] },
+        ],
         "no-magic-numbers": "off", // handled by typescript-eslint
         "no-ternary": "off",
         "one-var": ["error", "never"],

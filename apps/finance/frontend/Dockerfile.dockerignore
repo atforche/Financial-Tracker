@@ -4,6 +4,7 @@
 !package-lock.json
 !shared
 !apps/finance/frontend
+!apps/hub/frontend/package.json
 
 **/node_modules
 **/.next

@@ -19,6 +19,7 @@ internal static class AppConverter
         Description = app.Description,
         Icon = app.Icon,
         Roles = app.Roles,
+        Url = app.Url,
     };
 
     /// <summary>

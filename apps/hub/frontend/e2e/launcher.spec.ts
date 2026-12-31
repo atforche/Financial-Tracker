@@ -1,0 +1,62 @@
+import { expect, test } from "@playwright/test";
+import { signInAs, subjects } from "@/e2e/helpers";
+
+test("a member sees their apps, and no administration", async ({ page }) => {
+  await signInAs(page, subjects.member);
+  await expect(
+    page.getByRole("heading", { name: "Apps" }).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Financial Tracker", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("Users", { exact: true })).toHaveCount(0);
+
+  await page.goto("/users");
+  await expect(page.getByText("Administrators Only")).toBeVisible();
+});
+
+test("an administrator invites someone, sees them as invited, and revokes the invitation", async ({
+  page,
+}) => {
+  const email = `invitee-${Date.now().toString()}@example.test`;
+  await signInAs(page, subjects.administrator, "/users");
+
+  await page.getByRole("button", { name: "Invite User" }).click();
+  await page.getByRole("textbox", { name: "Email" }).fill(email);
+  await page.getByRole("combobox", { name: "Financial Tracker" }).click();
+  await page.getByRole("option", { name: "Read-only" }).click();
+  await page.getByRole("button", { name: "Invite", exact: true }).click();
+
+  const row = page.getByRole("button", { name: new RegExp(email, "u") });
+  await expect(row).toContainText("Invited");
+  await expect(row).toContainText("Read-only");
+
+  await row.click();
+  await page.getByRole("button", { name: "Revoke" }).click();
+  await expect(row).toHaveCount(0);
+});
+
+test("an administrator changes a user's role, which the activity log records", async ({
+  page,
+}) => {
+  await signInAs(page, subjects.administrator, "/users");
+  await page.getByRole("button", { name: /Read-only user/u }).click();
+  await expect(
+    page.getByRole("heading", { name: "Read-only user" }),
+  ).toBeVisible();
+
+  const role = page.getByRole("combobox", { name: "Financial Tracker" });
+  await role.click();
+  await page.getByRole("option", { name: "Standard" }).click();
+  await expect(role).toHaveValue("Standard");
+  await page.reload();
+  await expect(role).toHaveValue("Standard");
+
+  await role.click();
+  await page.getByRole("option", { name: "Read-only" }).click();
+  await expect(role).toHaveValue("Read-only");
+
+  await page.goto("/activity");
+  await expect(page.getByText("Role changed").first()).toBeVisible();
+  await expect(page.getByText("Read-only → Standard").first()).toBeVisible();
+});

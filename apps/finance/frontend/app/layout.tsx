@@ -3,7 +3,7 @@ import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
 import { type JSX, Suspense } from "react";
-import AccessDeniedView from "@/framework/auth/AccessDeniedView";
+import AccessDeniedView from "@shared/ui/view/AccessDeniedView";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import ApplicationShell from "@shared/ui/navigation/ApplicationShell";
 import ApplicationThemeProvider from "@shared/ui/theme/ApplicationThemeProvider";
@@ -52,7 +52,7 @@ const RootLayout = async function ({
     </ApplicationShell>
   );
   const content = currentApplicationUser.accessDenied ? (
-    <AccessDeniedView />
+    <AccessDeniedView appName="Financial Tracker" onSignOut={signOutAction} />
   ) : user === null ? (
     shell
   ) : (

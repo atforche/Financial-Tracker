@@ -4,6597 +4,6584 @@
  */
 
 export interface paths {
-  "/users/me": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Gets the signed-in user and their role in the Financial Tracker. */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["CurrentUserModel"];
-            "application/json": components["schemas"]["CurrentUserModel"];
-            "text/json": components["schemas"]["CurrentUserModel"];
-          };
-        };
-        /** @description Forbidden */
-        403: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ProblemDetails"];
-            "application/json": components["schemas"]["ProblemDetails"];
-            "text/json": components["schemas"]["ProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/transactions": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves Transactions matching the specified criteria. */
-    get: {
-      parameters: {
-        query?: {
-          "Filter.AccountingPeriodIds"?: string[];
-          "Filter.AccountIds"?: string[];
-          "Filter.FundIds"?: string[];
-          "Filter.LocationIds"?: string[];
-          "Filter.Types"?: components["schemas"]["TransactionTypeModel"][];
-          "Filter.FullyPosted"?: boolean;
-          /** @description Sort to apply to the results */
-          Sort?: components["schemas"]["TransactionSortModel"];
-          Limit?: number;
-          Offset?: number;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["CollectionModelOfTransactionModel"];
-            "application/json": components["schemas"]["CollectionModelOfTransactionModel"];
-            "text/json": components["schemas"]["CollectionModelOfTransactionModel"];
-          };
-        };
-      };
-    };
-    put?: never;
-    /** Creates a new Transaction with the provided properties */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["CreateTransactionModel"];
-          "text/json": components["schemas"]["CreateTransactionModel"];
-          "application/*+json": components["schemas"]["CreateTransactionModel"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["CreateTransactionResultModel"];
-            "application/json": components["schemas"]["CreateTransactionResultModel"];
-            "text/json": components["schemas"]["CreateTransactionResultModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/transactions/{transactionId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves a Transaction by ID. */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          transactionId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["TransactionModel"];
-            "application/json": components["schemas"]["TransactionModel"];
-            "text/json": components["schemas"]["TransactionModel"];
-          };
-        };
-        /** @description Not Found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ProblemDetails"];
-            "application/json": components["schemas"]["ProblemDetails"];
-            "text/json": components["schemas"]["ProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    /** Updates the provided Transaction with the provided properties */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          transactionId: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["UpdateTransactionModel"];
-          "text/json": components["schemas"]["UpdateTransactionModel"];
-          "application/*+json": components["schemas"]["UpdateTransactionModel"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["TransactionModel"];
-            "application/json": components["schemas"]["TransactionModel"];
-            "text/json": components["schemas"]["TransactionModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    /** Deletes the Transaction with the provided ID */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          transactionId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/transactions/date-range": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves Transactions in a date range. */
-    get: {
-      parameters: {
-        query?: {
-          "Range.Start"?: string;
-          "Range.End"?: string;
-          "Filter.AccountingPeriodIds"?: string[];
-          "Filter.AccountIds"?: string[];
-          "Filter.FundIds"?: string[];
-          "Filter.LocationIds"?: string[];
-          "Filter.Types"?: components["schemas"]["TransactionTypeModel"][];
-          "Filter.FullyPosted"?: boolean;
-          /** @description Sort to apply to the results */
-          Sort?: components["schemas"]["TransactionSortModel"];
-          Limit?: number;
-          Offset?: number;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["TransactionsInDateRangeModel"];
-            "application/json": components["schemas"]["TransactionsInDateRangeModel"];
-            "text/json": components["schemas"]["TransactionsInDateRangeModel"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/transactions/accounting-period-range": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves Transactions in an Accounting Period range. */
-    get: {
-      parameters: {
-        query?: {
-          "Range.Start"?: string;
-          "Range.End"?: string;
-          "Filter.AccountingPeriodIds"?: string[];
-          "Filter.AccountIds"?: string[];
-          "Filter.FundIds"?: string[];
-          "Filter.LocationIds"?: string[];
-          "Filter.Types"?: components["schemas"]["TransactionTypeModel"][];
-          "Filter.FullyPosted"?: boolean;
-          /** @description Sort to apply to the results */
-          Sort?: components["schemas"]["TransactionSortModel"];
-          Limit?: number;
-          Offset?: number;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["TransactionsInAccountingPeriodRangeModel"];
-            "application/json": components["schemas"]["TransactionsInAccountingPeriodRangeModel"];
-            "text/json": components["schemas"]["TransactionsInAccountingPeriodRangeModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/transactions/preview": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Previews the Transaction that would be created with the provided properties, without saving it.
-     *     Its balance events are reported as if every Account were posted on the Transaction's date.
-     */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["CreateTransactionModel"];
-          "text/json": components["schemas"]["CreateTransactionModel"];
-          "application/*+json": components["schemas"]["CreateTransactionModel"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["TransactionModel"];
-            "application/json": components["schemas"]["TransactionModel"];
-            "text/json": components["schemas"]["TransactionModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/transactions/{transactionId}/preview": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Previews the provided Transaction as it would be after the update, without saving it. Its balance
-     *     events are reported as if every Account were posted on the Transaction's date.
-     */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          transactionId: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["UpdateTransactionModel"];
-          "text/json": components["schemas"]["UpdateTransactionModel"];
-          "application/*+json": components["schemas"]["UpdateTransactionModel"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["TransactionModel"];
-            "application/json": components["schemas"]["TransactionModel"];
-            "text/json": components["schemas"]["TransactionModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/transactions/{transactionId}/post": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Posts the provided Transaction */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          transactionId: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["PostTransactionModel"];
-          "text/json": components["schemas"]["PostTransactionModel"];
-          "application/*+json": components["schemas"]["PostTransactionModel"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["TransactionModel"];
-            "application/json": components["schemas"]["TransactionModel"];
-            "text/json": components["schemas"]["TransactionModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/transactions/{transactionId}/post/preview": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Previews the provided Transaction as it would be immediately after posting it to each of the provided
-     *     Accounts, including its balance events, without saving the postings
-     */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          transactionId: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["PostTransactionModel"][];
-          "text/json": components["schemas"]["PostTransactionModel"][];
-          "application/*+json": components["schemas"]["PostTransactionModel"][];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["TransactionModel"];
-            "application/json": components["schemas"]["TransactionModel"];
-            "text/json": components["schemas"]["TransactionModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/transactions/{transactionId}/unpost": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Unposts the provided Transaction from the provided Account, or from all Accounts when none is provided */
-    post: {
-      parameters: {
-        query?: {
-          accountId?: string;
-        };
-        header?: never;
-        path: {
-          transactionId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["TransactionModel"];
-            "application/json": components["schemas"]["TransactionModel"];
-            "text/json": components["schemas"]["TransactionModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/recurring-charges": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Gets every Recurring Charge, by when it is expected next, with those that ended last. */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["RecurringChargeModel"][];
-            "application/json": components["schemas"]["RecurringChargeModel"][];
-            "text/json": components["schemas"]["RecurringChargeModel"][];
-          };
-        };
-      };
-    };
-    put?: never;
-    /** Creates a Recurring Charge. */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["CreateRecurringChargeModel"];
-          "text/json": components["schemas"]["CreateRecurringChargeModel"];
-          "application/*+json": components["schemas"]["CreateRecurringChargeModel"];
-        };
-      };
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/recurring-charges/outstanding": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Gets the dates that Recurring Charges are still expected on up to the provided one, earliest first. */
-    get: {
-      parameters: {
-        query?: {
-          through?: string;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["RecurringChargeOccurrenceModel"][];
-            "application/json": components["schemas"]["RecurringChargeOccurrenceModel"][];
-            "text/json": components["schemas"]["RecurringChargeOccurrenceModel"][];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/recurring-charges/suggestions": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Gets the charges that recent spending looks like but that aren't set up yet, by name. */
-    get: {
-      parameters: {
-        query?: {
-          today?: string;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["RecurringChargeSuggestionModel"][];
-            "application/json": components["schemas"]["RecurringChargeSuggestionModel"][];
-            "text/json": components["schemas"]["RecurringChargeSuggestionModel"][];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/recurring-charges/{recurringChargeId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Gets a Recurring Charge with its history and the dates it is still expected on up to the provided one. */
-    get: {
-      parameters: {
-        query?: {
-          through?: string;
-        };
-        header?: never;
-        path: {
-          recurringChargeId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["RecurringChargeDetailModel"];
-            "application/json": components["schemas"]["RecurringChargeDetailModel"];
-            "text/json": components["schemas"]["RecurringChargeDetailModel"];
-          };
-        };
-        /** @description Not Found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ProblemDetails"];
-            "application/json": components["schemas"]["ProblemDetails"];
-            "text/json": components["schemas"]["ProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    /** Updates a Recurring Charge. */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          recurringChargeId: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["UpdateRecurringChargeModel"];
-          "text/json": components["schemas"]["UpdateRecurringChargeModel"];
-          "application/*+json": components["schemas"]["UpdateRecurringChargeModel"];
-        };
-      };
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    /** Deletes a Recurring Charge, leaving the Transactions that paid it. */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          recurringChargeId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/recurring-charges/{recurringChargeId}/skip": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Records that a Recurring Charge didn't happen on one of its dates. */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          recurringChargeId: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["RecurringChargeDateModel"];
-          "text/json": components["schemas"]["RecurringChargeDateModel"];
-          "application/*+json": components["schemas"]["RecurringChargeDateModel"];
-        };
-      };
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/recurring-charges/{recurringChargeId}/unskip": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Makes a Recurring Charge expected again on a date that was skipped. */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          recurringChargeId: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["RecurringChargeDateModel"];
-          "text/json": components["schemas"]["RecurringChargeDateModel"];
-          "application/*+json": components["schemas"]["RecurringChargeDateModel"];
-        };
-      };
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/recurring-charges/{recurringChargeId}/end": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Ends a Recurring Charge, so it isn't expected anymore. */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          recurringChargeId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/recurring-charges/{recurringChargeId}/resume": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Starts a Recurring Charge that ended again, from the provided date. */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          recurringChargeId: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["RecurringChargeDateModel"];
-          "text/json": components["schemas"]["RecurringChargeDateModel"];
-          "application/*+json": components["schemas"]["RecurringChargeDateModel"];
-        };
-      };
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/recurring-charges/suggestions/dismiss": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Stops suggesting that money goes to accounts or locations regularly. */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["DismissRecurringChargeSuggestionModel"];
-          "text/json": components["schemas"]["DismissRecurringChargeSuggestionModel"];
-          "application/*+json": components["schemas"]["DismissRecurringChargeSuggestionModel"];
-        };
-      };
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/overview": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves the balances, most recent open Accounting Period, and items needing attention as of a date. */
-    get: {
-      parameters: {
-        query?: {
-          /** @description Date the overview is shown as of, normally the viewer's current date. */
-          AsOf?: string;
-          /** @description Length of the balance history ending on the as-of date. */
-          History?: components["schemas"]["OverviewHistoryRangeModel"];
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["OverviewModel"];
-            "application/json": components["schemas"]["OverviewModel"];
-            "text/json": components["schemas"]["OverviewModel"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/locations": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Gets Locations matching the provided query. */
-    get: {
-      parameters: {
-        query?: {
-          "Filter.NameSearch"?: string;
-          "Filter.Ids"?: string[];
-          Limit?: number;
-          Offset?: number;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["CollectionModelOfLocationModel"];
-            "application/json": components["schemas"]["CollectionModelOfLocationModel"];
-            "text/json": components["schemas"]["CollectionModelOfLocationModel"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/locations/fund-suggestions": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Gets which Fund the next spending at each Location most likely uses, for Locations with any spending. */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["LocationFundSuggestionModel"][];
-            "application/json": components["schemas"]["LocationFundSuggestionModel"][];
-            "text/json": components["schemas"]["LocationFundSuggestionModel"][];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/locations/date-range": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves the Locations' activity over a date range, most spent first by default. */
-    get: {
-      parameters: {
-        query?: {
-          "Range.Start"?: string;
-          "Range.End"?: string;
-          /** @description Whether to also include transactions dated after the range. */
-          IncludeLater?: boolean;
-          /** @description Text that Location names must contain. */
-          NameSearch?: string;
-          /** @description Order of the Locations. Defaults to most spent first. */
-          Sort?: components["schemas"]["LocationRangeSortModel"];
-          Limit?: number;
-          Offset?: number;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["LocationsInRangeModel"];
-            "application/json": components["schemas"]["LocationsInRangeModel"];
-            "text/json": components["schemas"]["LocationsInRangeModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/locations/accounting-period-range": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves the Locations' activity over an Accounting Period range, most spent first by default. */
-    get: {
-      parameters: {
-        query?: {
-          "Range.Start"?: string;
-          "Range.End"?: string;
-          /** @description Text that Location names must contain. */
-          NameSearch?: string;
-          /** @description Order of the Locations. Defaults to most spent first. */
-          Sort?: components["schemas"]["LocationRangeSortModel"];
-          Limit?: number;
-          Offset?: number;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["LocationsInRangeModel"];
-            "application/json": components["schemas"]["LocationsInRangeModel"];
-            "text/json": components["schemas"]["LocationsInRangeModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/locations/{locationId}/date-range": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves one Location's activity over a date range, by month, and how it was paid for. */
-    get: {
-      parameters: {
-        query?: {
-          "Range.Start"?: string;
-          "Range.End"?: string;
-          /** @description Whether to also include transactions dated after the range. */
-          IncludeLater?: boolean;
-        };
-        header?: never;
-        path: {
-          locationId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["LocationDetailRangeModel"];
-            "application/json": components["schemas"]["LocationDetailRangeModel"];
-            "text/json": components["schemas"]["LocationDetailRangeModel"];
-          };
-        };
-        /** @description Not Found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ProblemDetails"];
-            "application/json": components["schemas"]["ProblemDetails"];
-            "text/json": components["schemas"]["ProblemDetails"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/locations/{locationId}/accounting-period-range": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves one Location's activity over an Accounting Period range, by period, and how it was paid for. */
-    get: {
-      parameters: {
-        query?: {
-          "Range.Start"?: string;
-          "Range.End"?: string;
-        };
-        header?: never;
-        path: {
-          locationId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["LocationDetailRangeModel"];
-            "application/json": components["schemas"]["LocationDetailRangeModel"];
-            "text/json": components["schemas"]["LocationDetailRangeModel"];
-          };
-        };
-        /** @description Not Found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ProblemDetails"];
-            "application/json": components["schemas"]["ProblemDetails"];
-            "text/json": components["schemas"]["ProblemDetails"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/locations/{locationId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Renames a Location. */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          locationId: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["UpdateLocationModel"];
-          "text/json": components["schemas"]["UpdateLocationModel"];
-          "application/*+json": components["schemas"]["UpdateLocationModel"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["LocationModel"];
-            "application/json": components["schemas"]["LocationModel"];
-            "text/json": components["schemas"]["LocationModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    /** Deletes an unused Location. */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          locationId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/locations/{sourceLocationId}/consolidate": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Consolidates a duplicate Location into a surviving Location. */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          sourceLocationId: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["ConsolidateLocationModel"];
-          "text/json": components["schemas"]["ConsolidateLocationModel"];
-          "application/*+json": components["schemas"]["ConsolidateLocationModel"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["LocationModel"];
-            "application/json": components["schemas"]["LocationModel"];
-            "text/json": components["schemas"]["LocationModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/funds/balance-events/date-range/with-totals": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves Fund Balance Events in a date range together with their posted totals. */
-    get: {
-      parameters: {
-        query?: {
-          "Range.Start"?: string;
-          "Range.End"?: string;
-          /** @description Whether to include current pending events in addition to matching posted events. */
-          IncludePending?: boolean;
-          "Filter.NameSearch"?: string;
-          "Filter.Names"?: string[];
-          "Filter.Ids"?: string[];
-          Limit?: number;
-          Offset?: number;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["BalanceEventsWithTotalsModelOfFundBalanceEventModel"];
-            "application/json": components["schemas"]["BalanceEventsWithTotalsModelOfFundBalanceEventModel"];
-            "text/json": components["schemas"]["BalanceEventsWithTotalsModelOfFundBalanceEventModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/funds/with-balances": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves Funds with current balances. */
-    get: {
-      parameters: {
-        query?: {
-          "Filter.NameSearch"?: string;
-          "Filter.Names"?: string[];
-          "Filter.Ids"?: string[];
-          Limit?: number;
-          Offset?: number;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["CollectionModelOfFundWithBalanceModel"];
-            "application/json": components["schemas"]["CollectionModelOfFundWithBalanceModel"];
-            "text/json": components["schemas"]["CollectionModelOfFundWithBalanceModel"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/funds/date-range": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves Fund balances over a date range. */
-    get: {
-      parameters: {
-        query?: {
-          "Range.Start"?: string;
-          "Range.End"?: string;
-          "Filter.NameSearch"?: string;
-          "Filter.Names"?: string[];
-          "Filter.Ids"?: string[];
-          /** @description Optional sort to apply to the results. */
-          Sort?: components["schemas"]["FundWithBalanceRangeSortModel"];
-          Limit?: number;
-          Offset?: number;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["FundsInDateRangeModel"];
-            "application/json": components["schemas"]["FundsInDateRangeModel"];
-            "text/json": components["schemas"]["FundsInDateRangeModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/funds/accounting-period-range": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves Fund balances over an Accounting Period range. */
-    get: {
-      parameters: {
-        query?: {
-          "Range.Start"?: string;
-          "Range.End"?: string;
-          "Filter.NameSearch"?: string;
-          "Filter.Names"?: string[];
-          "Filter.Ids"?: string[];
-          /** @description Optional sort to apply to the results. */
-          Sort?: components["schemas"]["FundWithBalanceRangeSortModel"];
-          Limit?: number;
-          Offset?: number;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["FundsInAccountingPeriodRangeModel"];
-            "application/json": components["schemas"]["FundsInAccountingPeriodRangeModel"];
-            "text/json": components["schemas"]["FundsInAccountingPeriodRangeModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/funds": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Creates a new Fund with the provided properties */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["CreateFundModel"];
-          "text/json": components["schemas"]["CreateFundModel"];
-          "application/*+json": components["schemas"]["CreateFundModel"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["FundModel"];
-            "application/json": components["schemas"]["FundModel"];
-            "text/json": components["schemas"]["FundModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/funds/onboard": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Onboards a new Fund with the provided properties */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["OnboardFundModel"];
-          "text/json": components["schemas"]["OnboardFundModel"];
-          "application/*+json": components["schemas"]["OnboardFundModel"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["FundModel"];
-            "application/json": components["schemas"]["FundModel"];
-            "text/json": components["schemas"]["FundModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/funds/{fundId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Updates the provided Fund with the provided properties */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          fundId: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["UpdateFundModel"];
-          "text/json": components["schemas"]["UpdateFundModel"];
-          "application/*+json": components["schemas"]["UpdateFundModel"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["FundModel"];
-            "application/json": components["schemas"]["FundModel"];
-            "text/json": components["schemas"]["FundModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    /** Deletes the Fund with the provided ID */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          fundId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/fund-goals/balance-events/accounting-period-range/totals": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves posted credit and debit totals for all matching Fund Goal events. */
-    get: {
-      parameters: {
-        query?: {
-          "Range.Start"?: string;
-          "Range.End"?: string;
-          "Filter.NameSearch"?: string;
-          "Filter.FundIds"?: string[];
-          "Filter.AccountingPeriodIds"?: string[];
-          "Filter.IncludeOnboarded"?: boolean;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["BalanceEventTotalsModel"];
-            "application/json": components["schemas"]["BalanceEventTotalsModel"];
-            "text/json": components["schemas"]["BalanceEventTotalsModel"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/fund-goals": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves Fund Goals matching the provided query. */
-    get: {
-      parameters: {
-        query?: {
-          "Filter.NameSearch"?: string;
-          "Filter.FundIds"?: string[];
-          "Filter.AccountingPeriodIds"?: string[];
-          "Filter.IncludeOnboarded"?: boolean;
-          Limit?: number;
-          Offset?: number;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["CollectionModelOfFundGoalModel"];
-            "application/json": components["schemas"]["CollectionModelOfFundGoalModel"];
-            "text/json": components["schemas"]["CollectionModelOfFundGoalModel"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/fund-goals/progress": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves the Fund Goals in the given Accounting Periods with their progress. */
-    get: {
-      parameters: {
-        query?: {
-          accountingPeriodIds?: string[];
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["FundGoalProgressResultModel"][];
-            "application/json": components["schemas"]["FundGoalProgressResultModel"][];
-            "text/json": components["schemas"]["FundGoalProgressResultModel"][];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/fund-goals/fund/{fundId}/history": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves a Fund's goals and their progress across an Accounting Period range, oldest first. */
-    get: {
-      parameters: {
-        query?: {
-          "Range.Start"?: string;
-          "Range.End"?: string;
-        };
-        header?: never;
-        path: {
-          fundId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["FundGoalPeriodProgressModel"][];
-            "application/json": components["schemas"]["FundGoalPeriodProgressModel"][];
-            "text/json": components["schemas"]["FundGoalPeriodProgressModel"][];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/fund-goals/{fundGoalId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Updates Fund Goal configuration for its associated open Accounting Period or onboarding state. */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          fundGoalId: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["UpdateFundGoalModel"];
-          "text/json": components["schemas"]["UpdateFundGoalModel"];
-          "application/*+json": components["schemas"]["UpdateFundGoalModel"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounts/{accountId}/balance-events/totals": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves posted credit and debit totals for all matching Account events. */
-    get: {
-      parameters: {
-        query?: {
-          "Range.Start"?: string;
-          "Range.End"?: string;
-          /** @description Restricts events to transactions assigned to these Accounting Periods. */
-          AccountingPeriodIds?: string[];
-          /** @description Whether to include current pending events in addition to matching posted events. */
-          IncludePending?: boolean;
-          Limit?: number;
-          Offset?: number;
-        };
-        header?: never;
-        path: {
-          accountId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["BalanceEventTotalsModel"];
-            "application/json": components["schemas"]["BalanceEventTotalsModel"];
-            "text/json": components["schemas"]["BalanceEventTotalsModel"];
-          };
-        };
-        /** @description Not Found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ProblemDetails"];
-            "application/json": components["schemas"]["ProblemDetails"];
-            "text/json": components["schemas"]["ProblemDetails"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounts/{accountId}/balance-events/with-totals": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves balance events for the specified Account together with their posted totals. */
-    get: {
-      parameters: {
-        query?: {
-          "Range.Start"?: string;
-          "Range.End"?: string;
-          /** @description Restricts events to transactions assigned to these Accounting Periods. */
-          AccountingPeriodIds?: string[];
-          /** @description Whether to include current pending events in addition to matching posted events. */
-          IncludePending?: boolean;
-          Limit?: number;
-          Offset?: number;
-        };
-        header?: never;
-        path: {
-          accountId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["BalanceEventsWithTotalsModelOfAccountBalanceEventModel"];
-            "application/json": components["schemas"]["BalanceEventsWithTotalsModelOfAccountBalanceEventModel"];
-            "text/json": components["schemas"]["BalanceEventsWithTotalsModelOfAccountBalanceEventModel"];
-          };
-        };
-        /** @description Not Found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ProblemDetails"];
-            "application/json": components["schemas"]["ProblemDetails"];
-            "text/json": components["schemas"]["ProblemDetails"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounts/financial-institutions": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves all financial institutions currently assigned to Accounts. */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["CollectionModelOfstring"];
-            "application/json": components["schemas"]["CollectionModelOfstring"];
-            "text/json": components["schemas"]["CollectionModelOfstring"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounts/with-balances": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves Accounts with current balances. */
-    get: {
-      parameters: {
-        query?: {
-          "Filter.NameSearch"?: string;
-          "Filter.Names"?: string[];
-          "Filter.Types"?: components["schemas"]["AccountTypeModel"][];
-          "Filter.Ids"?: string[];
-          Limit?: number;
-          Offset?: number;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["CollectionModelOfAccountWithBalanceModel"];
-            "application/json": components["schemas"]["CollectionModelOfAccountWithBalanceModel"];
-            "text/json": components["schemas"]["CollectionModelOfAccountWithBalanceModel"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounts/date-range": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves Account balances over a date range. */
-    get: {
-      parameters: {
-        query?: {
-          "Range.Start"?: string;
-          "Range.End"?: string;
-          "Filter.NameSearch"?: string;
-          "Filter.Names"?: string[];
-          "Filter.Types"?: components["schemas"]["AccountTypeModel"][];
-          "Filter.Ids"?: string[];
-          /** @description Optional sort to apply to the results. */
-          Sort?: components["schemas"]["AccountWithBalanceRangeSortModel"];
-          Limit?: number;
-          Offset?: number;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["AccountsInDateRangeModel"];
-            "application/json": components["schemas"]["AccountsInDateRangeModel"];
-            "text/json": components["schemas"]["AccountsInDateRangeModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounts/accounting-period-range": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves Account balances over an Accounting Period range. */
-    get: {
-      parameters: {
-        query?: {
-          "Range.Start"?: string;
-          "Range.End"?: string;
-          "Filter.NameSearch"?: string;
-          "Filter.Names"?: string[];
-          "Filter.Types"?: components["schemas"]["AccountTypeModel"][];
-          "Filter.Ids"?: string[];
-          /** @description Optional sort to apply to the results. */
-          Sort?: components["schemas"]["AccountWithBalanceRangeSortModel"];
-          Limit?: number;
-          Offset?: number;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["AccountsInAccountingPeriodRangeModel"];
-            "application/json": components["schemas"]["AccountsInAccountingPeriodRangeModel"];
-            "text/json": components["schemas"]["AccountsInAccountingPeriodRangeModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounts": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Creates a new Account with the provided properties */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["CreateAccountModel"];
-          "text/json": components["schemas"]["CreateAccountModel"];
-          "application/*+json": components["schemas"]["CreateAccountModel"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["AccountModel"];
-            "application/json": components["schemas"]["AccountModel"];
-            "text/json": components["schemas"]["AccountModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounts/onboard": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Onboards a new Account with the provided properties */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["OnboardAccountModel"];
-          "text/json": components["schemas"]["OnboardAccountModel"];
-          "application/*+json": components["schemas"]["OnboardAccountModel"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["AccountModel"];
-            "application/json": components["schemas"]["AccountModel"];
-            "text/json": components["schemas"]["AccountModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounts/{accountId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Updates the provided Account with the provided properties */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          accountId: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["UpdateAccountModel"];
-          "text/json": components["schemas"]["UpdateAccountModel"];
-          "application/*+json": components["schemas"]["UpdateAccountModel"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["AccountModel"];
-            "application/json": components["schemas"]["AccountModel"];
-            "text/json": components["schemas"]["AccountModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    /** Deletes the Account with the provided ID */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          accountId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounting-periods": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves the Accounting Periods that match the specified criteria */
-    get: {
-      parameters: {
-        query?: {
-          "Filter.Years"?: number[];
-          "Filter.Months"?: number[];
-          "Filter.IsOpen"?: boolean;
-          Limit?: number;
-          Offset?: number;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["CollectionModelOfAccountingPeriodModel"];
-            "application/json": components["schemas"]["CollectionModelOfAccountingPeriodModel"];
-            "text/json": components["schemas"]["CollectionModelOfAccountingPeriodModel"];
-          };
-        };
-      };
-    };
-    put?: never;
-    /** Creates a new Accounting Period with the provided properties */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      /** @description Request to create an Accounting Period */
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["CreateAccountingPeriodModel"];
-          "text/json": components["schemas"]["CreateAccountingPeriodModel"];
-          "application/*+json": components["schemas"]["CreateAccountingPeriodModel"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["AccountingPeriodModel"];
-            "application/json": components["schemas"]["AccountingPeriodModel"];
-            "text/json": components["schemas"]["AccountingPeriodModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounting-periods/{accountingPeriodId}/accounts/{accountId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves everything shown for one Account in an Accounting Period */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          accountingPeriodId: string;
-          accountId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["PeriodAccountDetailModel"];
-            "application/json": components["schemas"]["PeriodAccountDetailModel"];
-            "text/json": components["schemas"]["PeriodAccountDetailModel"];
-          };
-        };
-        /** @description Not Found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ProblemDetails"];
-            "application/json": components["schemas"]["ProblemDetails"];
-            "text/json": components["schemas"]["ProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounting-periods/{accountingPeriodId}/funds/{fundId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves everything shown for one Fund in an Accounting Period */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          accountingPeriodId: string;
-          fundId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["PeriodFundDetailModel"];
-            "application/json": components["schemas"]["PeriodFundDetailModel"];
-            "text/json": components["schemas"]["PeriodFundDetailModel"];
-          };
-        };
-        /** @description Not Found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ProblemDetails"];
-            "application/json": components["schemas"]["ProblemDetails"];
-            "text/json": components["schemas"]["ProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounting-periods/bounds": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves the earliest and latest Accounting Periods */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["AccountingPeriodBoundsModel"];
-            "application/json": components["schemas"]["AccountingPeriodBoundsModel"];
-            "text/json": components["schemas"]["AccountingPeriodBoundsModel"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounting-periods/with-balances": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves snapshot data for the current Accounting Period. */
-    get: {
-      parameters: {
-        query?: {
-          "Filter.Years"?: number[];
-          "Filter.Months"?: number[];
-          "Filter.IsOpen"?: boolean;
-          Limit?: number;
-          Offset?: number;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["CollectionModelOfAccountingPeriodWithBalanceModel"];
-            "application/json": components["schemas"]["CollectionModelOfAccountingPeriodWithBalanceModel"];
-            "text/json": components["schemas"]["CollectionModelOfAccountingPeriodWithBalanceModel"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounting-periods/{accountingPeriodId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves the Accounting Period with the provided ID. */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          accountingPeriodId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["AccountingPeriodWithBalanceModel"];
-            "application/json": components["schemas"]["AccountingPeriodWithBalanceModel"];
-            "text/json": components["schemas"]["AccountingPeriodWithBalanceModel"];
-          };
-        };
-        /** @description Not Found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ProblemDetails"];
-            "application/json": components["schemas"]["ProblemDetails"];
-            "text/json": components["schemas"]["ProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    /** Deletes the Accounting Period with the provided ID */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description ID of the Accounting Period to delete */
-          accountingPeriodId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Not Found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ProblemDetails"];
-            "application/json": components["schemas"]["ProblemDetails"];
-            "text/json": components["schemas"]["ProblemDetails"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounting-periods/{accountingPeriodId}/detail": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves an Accounting Period with its totals, neighbors, and opening and closing balances. */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          accountingPeriodId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["AccountingPeriodDetailModel"];
-            "application/json": components["schemas"]["AccountingPeriodDetailModel"];
-            "text/json": components["schemas"]["AccountingPeriodDetailModel"];
-          };
-        };
-        /** @description Not Found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ProblemDetails"];
-            "application/json": components["schemas"]["ProblemDetails"];
-            "text/json": components["schemas"]["ProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounting-periods/expected-income-sources": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Retrieves the provided Accounting Periods in date order with their Expected Income Sources. Accounting Periods
-     *     that do not exist are left out.
-     */
-    get: {
-      parameters: {
-        query?: {
-          accountingPeriodIds?: string[];
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["AccountingPeriodWithExpectedIncomeSourcesModel"][];
-            "application/json": components["schemas"]["AccountingPeriodWithExpectedIncomeSourcesModel"][];
-            "text/json": components["schemas"]["AccountingPeriodWithExpectedIncomeSourcesModel"][];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounting-periods/{accountingPeriodId}/expected-income-sources/{expectedIncomeSourceId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves an Expected Income Source with its Accounting Period and the Income Transactions linked to it. */
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          accountingPeriodId: string;
-          expectedIncomeSourceId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ExpectedIncomeSourceDetailModel"];
-            "application/json": components["schemas"]["ExpectedIncomeSourceDetailModel"];
-            "text/json": components["schemas"]["ExpectedIncomeSourceDetailModel"];
-          };
-        };
-        /** @description Not Found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ProblemDetails"];
-            "application/json": components["schemas"]["ProblemDetails"];
-            "text/json": components["schemas"]["ProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    /** Updates one expected income source in an open Accounting Period. */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          accountingPeriodId: string;
-          expectedIncomeSourceId: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["ExpectedIncomeSourceRequestModel"];
-          "text/json": components["schemas"]["ExpectedIncomeSourceRequestModel"];
-          "application/*+json": components["schemas"]["ExpectedIncomeSourceRequestModel"];
-        };
-      };
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Not Found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ProblemDetails"];
-            "application/json": components["schemas"]["ProblemDetails"];
-            "text/json": components["schemas"]["ProblemDetails"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    /** Deletes one expected income source from an open Accounting Period. */
-    delete: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          accountingPeriodId: string;
-          expectedIncomeSourceId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Not Found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ProblemDetails"];
-            "application/json": components["schemas"]["ProblemDetails"];
-            "text/json": components["schemas"]["ProblemDetails"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounting-periods/range": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves Accounting Periods and totals for a contiguous range. */
-    get: {
-      parameters: {
-        query?: {
-          "Range.Start"?: string;
-          "Range.End"?: string;
-        };
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["AccountingPeriodsInRangeModel"];
-            "application/json": components["schemas"]["AccountingPeriodsInRangeModel"];
-            "text/json": components["schemas"]["AccountingPeriodsInRangeModel"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounting-periods/{accountingPeriodId}/expected-income-sources": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Adds an expected income source to an open Accounting Period. */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          accountingPeriodId: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["ExpectedIncomeSourceRequestModel"];
-          "text/json": components["schemas"]["ExpectedIncomeSourceRequestModel"];
-          "application/*+json": components["schemas"]["ExpectedIncomeSourceRequestModel"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ExpectedIncomeSourceModel"];
-            "application/json": components["schemas"]["ExpectedIncomeSourceModel"];
-            "text/json": components["schemas"]["ExpectedIncomeSourceModel"];
-          };
-        };
-        /** @description Not Found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ProblemDetails"];
-            "application/json": components["schemas"]["ProblemDetails"];
-            "text/json": components["schemas"]["ProblemDetails"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounting-periods/{accountingPeriodId}/close": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Closes the Accounting Period with the provided ID */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          accountingPeriodId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Not Found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ProblemDetails"];
-            "application/json": components["schemas"]["ProblemDetails"];
-            "text/json": components["schemas"]["ProblemDetails"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/accounting-periods/{accountingPeriodId}/reopen": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Reopens the Accounting Period with the provided ID */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          accountingPeriodId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description No Content */
-        204: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-        /** @description Not Found */
-        404: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ProblemDetails"];
-            "application/json": components["schemas"]["ProblemDetails"];
-            "text/json": components["schemas"]["ProblemDetails"];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/account-goals/account/{accountId}/history": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Retrieves a Account's goals and their progress across an Accounting Period range, oldest first. */
-    get: {
-      parameters: {
-        query?: {
-          "Range.Start"?: string;
-          "Range.End"?: string;
-        };
-        header?: never;
-        path: {
-          accountId: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["AccountGoalPeriodProgressModel"][];
-            "application/json": components["schemas"]["AccountGoalPeriodProgressModel"][];
-            "text/json": components["schemas"]["AccountGoalPeriodProgressModel"][];
-          };
-        };
-        /** @description Unprocessable Entity */
-        422: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            "text/plain": components["schemas"]["ValidationProblemDetails"];
-            "application/json": components["schemas"]["ValidationProblemDetails"];
-            "text/json": components["schemas"]["ValidationProblemDetails"];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/account-goals/{accountGoalId}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Updates Account Goal configuration for its associated open Accounting Period or onboarding state. */
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          accountGoalId: string;
-        };
-        cookie?: never;
-      };
-      requestBody: {
-        content: {
-          "application/json": components["schemas"]["UpdateAccountGoalModel"];
-          "text/json": components["schemas"]["UpdateAccountGoalModel"];
-          "application/*+json": components["schemas"]["UpdateAccountGoalModel"];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content?: never;
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
+    "/users/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets the signed-in user and their role in the Financial Tracker. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CurrentUserModel"];
+                        "application/json": components["schemas"]["CurrentUserModel"];
+                        "text/json": components["schemas"]["CurrentUserModel"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves Transactions matching the specified criteria. */
+        get: {
+            parameters: {
+                query?: {
+                    "Filter.AccountingPeriodIds"?: string[];
+                    "Filter.AccountIds"?: string[];
+                    "Filter.FundIds"?: string[];
+                    "Filter.LocationIds"?: string[];
+                    "Filter.Types"?: components["schemas"]["TransactionTypeModel"][];
+                    "Filter.FullyPosted"?: boolean;
+                    /** @description Sort to apply to the results */
+                    Sort?: components["schemas"]["TransactionSortModel"];
+                    Limit?: number;
+                    Offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CollectionModelOfTransactionModel"];
+                        "application/json": components["schemas"]["CollectionModelOfTransactionModel"];
+                        "text/json": components["schemas"]["CollectionModelOfTransactionModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Creates a new Transaction with the provided properties */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateTransactionModel"];
+                    "text/json": components["schemas"]["CreateTransactionModel"];
+                    "application/*+json": components["schemas"]["CreateTransactionModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CreateTransactionResultModel"];
+                        "application/json": components["schemas"]["CreateTransactionResultModel"];
+                        "text/json": components["schemas"]["CreateTransactionResultModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transactions/{transactionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves a Transaction by ID. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    transactionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TransactionModel"];
+                        "application/json": components["schemas"]["TransactionModel"];
+                        "text/json": components["schemas"]["TransactionModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Updates the provided Transaction with the provided properties */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    transactionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateTransactionModel"];
+                    "text/json": components["schemas"]["UpdateTransactionModel"];
+                    "application/*+json": components["schemas"]["UpdateTransactionModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TransactionModel"];
+                        "application/json": components["schemas"]["TransactionModel"];
+                        "text/json": components["schemas"]["TransactionModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        /** Deletes the Transaction with the provided ID */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    transactionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transactions/date-range": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves Transactions in a date range. */
+        get: {
+            parameters: {
+                query?: {
+                    "Range.Start"?: string;
+                    "Range.End"?: string;
+                    "Filter.AccountingPeriodIds"?: string[];
+                    "Filter.AccountIds"?: string[];
+                    "Filter.FundIds"?: string[];
+                    "Filter.LocationIds"?: string[];
+                    "Filter.Types"?: components["schemas"]["TransactionTypeModel"][];
+                    "Filter.FullyPosted"?: boolean;
+                    /** @description Sort to apply to the results */
+                    Sort?: components["schemas"]["TransactionSortModel"];
+                    Limit?: number;
+                    Offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TransactionsInDateRangeModel"];
+                        "application/json": components["schemas"]["TransactionsInDateRangeModel"];
+                        "text/json": components["schemas"]["TransactionsInDateRangeModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transactions/accounting-period-range": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves Transactions in an Accounting Period range. */
+        get: {
+            parameters: {
+                query?: {
+                    "Range.Start"?: string;
+                    "Range.End"?: string;
+                    "Filter.AccountingPeriodIds"?: string[];
+                    "Filter.AccountIds"?: string[];
+                    "Filter.FundIds"?: string[];
+                    "Filter.LocationIds"?: string[];
+                    "Filter.Types"?: components["schemas"]["TransactionTypeModel"][];
+                    "Filter.FullyPosted"?: boolean;
+                    /** @description Sort to apply to the results */
+                    Sort?: components["schemas"]["TransactionSortModel"];
+                    Limit?: number;
+                    Offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TransactionsInAccountingPeriodRangeModel"];
+                        "application/json": components["schemas"]["TransactionsInAccountingPeriodRangeModel"];
+                        "text/json": components["schemas"]["TransactionsInAccountingPeriodRangeModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transactions/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Previews the Transaction that would be created with the provided properties, without saving it.
+         *     Its balance events are reported as if every Account were posted on the Transaction's date.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateTransactionModel"];
+                    "text/json": components["schemas"]["CreateTransactionModel"];
+                    "application/*+json": components["schemas"]["CreateTransactionModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TransactionModel"];
+                        "application/json": components["schemas"]["TransactionModel"];
+                        "text/json": components["schemas"]["TransactionModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transactions/{transactionId}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Previews the provided Transaction as it would be after the update, without saving it. Its balance
+         *     events are reported as if every Account were posted on the Transaction's date.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    transactionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateTransactionModel"];
+                    "text/json": components["schemas"]["UpdateTransactionModel"];
+                    "application/*+json": components["schemas"]["UpdateTransactionModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TransactionModel"];
+                        "application/json": components["schemas"]["TransactionModel"];
+                        "text/json": components["schemas"]["TransactionModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transactions/{transactionId}/post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Posts the provided Transaction */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    transactionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PostTransactionModel"];
+                    "text/json": components["schemas"]["PostTransactionModel"];
+                    "application/*+json": components["schemas"]["PostTransactionModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TransactionModel"];
+                        "application/json": components["schemas"]["TransactionModel"];
+                        "text/json": components["schemas"]["TransactionModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transactions/{transactionId}/post/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Previews the provided Transaction as it would be immediately after posting it to each of the provided
+         *     Accounts, including its balance events, without saving the postings
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    transactionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PostTransactionModel"][];
+                    "text/json": components["schemas"]["PostTransactionModel"][];
+                    "application/*+json": components["schemas"]["PostTransactionModel"][];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TransactionModel"];
+                        "application/json": components["schemas"]["TransactionModel"];
+                        "text/json": components["schemas"]["TransactionModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/transactions/{transactionId}/unpost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unposts the provided Transaction from the provided Account, or from all Accounts when none is provided */
+        post: {
+            parameters: {
+                query?: {
+                    accountId?: string;
+                };
+                header?: never;
+                path: {
+                    transactionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TransactionModel"];
+                        "application/json": components["schemas"]["TransactionModel"];
+                        "text/json": components["schemas"]["TransactionModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets every Recurring Charge, by when it is expected next, with those that ended last. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["RecurringChargeModel"][];
+                        "application/json": components["schemas"]["RecurringChargeModel"][];
+                        "text/json": components["schemas"]["RecurringChargeModel"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Creates a Recurring Charge. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateRecurringChargeModel"];
+                    "text/json": components["schemas"]["CreateRecurringChargeModel"];
+                    "application/*+json": components["schemas"]["CreateRecurringChargeModel"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-charges/outstanding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets the dates that Recurring Charges are still expected on up to the provided one, earliest first. */
+        get: {
+            parameters: {
+                query?: {
+                    through?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["RecurringChargeOccurrenceModel"][];
+                        "application/json": components["schemas"]["RecurringChargeOccurrenceModel"][];
+                        "text/json": components["schemas"]["RecurringChargeOccurrenceModel"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-charges/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets the charges that recent spending looks like but that aren't set up yet, by name. */
+        get: {
+            parameters: {
+                query?: {
+                    today?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["RecurringChargeSuggestionModel"][];
+                        "application/json": components["schemas"]["RecurringChargeSuggestionModel"][];
+                        "text/json": components["schemas"]["RecurringChargeSuggestionModel"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-charges/{recurringChargeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets a Recurring Charge with its history and the dates it is still expected on up to the provided one. */
+        get: {
+            parameters: {
+                query?: {
+                    through?: string;
+                };
+                header?: never;
+                path: {
+                    recurringChargeId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["RecurringChargeDetailModel"];
+                        "application/json": components["schemas"]["RecurringChargeDetailModel"];
+                        "text/json": components["schemas"]["RecurringChargeDetailModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Updates a Recurring Charge. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    recurringChargeId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateRecurringChargeModel"];
+                    "text/json": components["schemas"]["UpdateRecurringChargeModel"];
+                    "application/*+json": components["schemas"]["UpdateRecurringChargeModel"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        /** Deletes a Recurring Charge, leaving the Transactions that paid it. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    recurringChargeId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-charges/{recurringChargeId}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Records that a Recurring Charge didn't happen on one of its dates. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    recurringChargeId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RecurringChargeDateModel"];
+                    "text/json": components["schemas"]["RecurringChargeDateModel"];
+                    "application/*+json": components["schemas"]["RecurringChargeDateModel"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-charges/{recurringChargeId}/unskip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Makes a Recurring Charge expected again on a date that was skipped. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    recurringChargeId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RecurringChargeDateModel"];
+                    "text/json": components["schemas"]["RecurringChargeDateModel"];
+                    "application/*+json": components["schemas"]["RecurringChargeDateModel"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-charges/{recurringChargeId}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ends a Recurring Charge, so it isn't expected anymore. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    recurringChargeId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-charges/{recurringChargeId}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Starts a Recurring Charge that ended again, from the provided date. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    recurringChargeId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RecurringChargeDateModel"];
+                    "text/json": components["schemas"]["RecurringChargeDateModel"];
+                    "application/*+json": components["schemas"]["RecurringChargeDateModel"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/recurring-charges/suggestions/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stops suggesting that money goes to accounts or locations regularly. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DismissRecurringChargeSuggestionModel"];
+                    "text/json": components["schemas"]["DismissRecurringChargeSuggestionModel"];
+                    "application/*+json": components["schemas"]["DismissRecurringChargeSuggestionModel"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves the balances, most recent open Accounting Period, and items needing attention as of a date. */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Date the overview is shown as of, normally the viewer's current date. */
+                    AsOf?: string;
+                    /** @description Length of the balance history ending on the as-of date. */
+                    History?: components["schemas"]["OverviewHistoryRangeModel"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["OverviewModel"];
+                        "application/json": components["schemas"]["OverviewModel"];
+                        "text/json": components["schemas"]["OverviewModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets Locations matching the provided query. */
+        get: {
+            parameters: {
+                query?: {
+                    "Filter.NameSearch"?: string;
+                    "Filter.Ids"?: string[];
+                    Limit?: number;
+                    Offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CollectionModelOfLocationModel"];
+                        "application/json": components["schemas"]["CollectionModelOfLocationModel"];
+                        "text/json": components["schemas"]["CollectionModelOfLocationModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/locations/fund-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gets which Fund the next spending at each Location most likely uses, for Locations with any spending. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LocationFundSuggestionModel"][];
+                        "application/json": components["schemas"]["LocationFundSuggestionModel"][];
+                        "text/json": components["schemas"]["LocationFundSuggestionModel"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/locations/date-range": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves the Locations' activity over a date range, most spent first by default. */
+        get: {
+            parameters: {
+                query?: {
+                    "Range.Start"?: string;
+                    "Range.End"?: string;
+                    /** @description Whether to also include transactions dated after the range. */
+                    IncludeLater?: boolean;
+                    /** @description Text that Location names must contain. */
+                    NameSearch?: string;
+                    /** @description Order of the Locations. Defaults to most spent first. */
+                    Sort?: components["schemas"]["LocationRangeSortModel"];
+                    Limit?: number;
+                    Offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LocationsInRangeModel"];
+                        "application/json": components["schemas"]["LocationsInRangeModel"];
+                        "text/json": components["schemas"]["LocationsInRangeModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/locations/accounting-period-range": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves the Locations' activity over an Accounting Period range, most spent first by default. */
+        get: {
+            parameters: {
+                query?: {
+                    "Range.Start"?: string;
+                    "Range.End"?: string;
+                    /** @description Text that Location names must contain. */
+                    NameSearch?: string;
+                    /** @description Order of the Locations. Defaults to most spent first. */
+                    Sort?: components["schemas"]["LocationRangeSortModel"];
+                    Limit?: number;
+                    Offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LocationsInRangeModel"];
+                        "application/json": components["schemas"]["LocationsInRangeModel"];
+                        "text/json": components["schemas"]["LocationsInRangeModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/locations/{locationId}/date-range": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves one Location's activity over a date range, by month, and how it was paid for. */
+        get: {
+            parameters: {
+                query?: {
+                    "Range.Start"?: string;
+                    "Range.End"?: string;
+                    /** @description Whether to also include transactions dated after the range. */
+                    IncludeLater?: boolean;
+                };
+                header?: never;
+                path: {
+                    locationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LocationDetailRangeModel"];
+                        "application/json": components["schemas"]["LocationDetailRangeModel"];
+                        "text/json": components["schemas"]["LocationDetailRangeModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/locations/{locationId}/accounting-period-range": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves one Location's activity over an Accounting Period range, by period, and how it was paid for. */
+        get: {
+            parameters: {
+                query?: {
+                    "Range.Start"?: string;
+                    "Range.End"?: string;
+                };
+                header?: never;
+                path: {
+                    locationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LocationDetailRangeModel"];
+                        "application/json": components["schemas"]["LocationDetailRangeModel"];
+                        "text/json": components["schemas"]["LocationDetailRangeModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/locations/{locationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Renames a Location. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    locationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateLocationModel"];
+                    "text/json": components["schemas"]["UpdateLocationModel"];
+                    "application/*+json": components["schemas"]["UpdateLocationModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LocationModel"];
+                        "application/json": components["schemas"]["LocationModel"];
+                        "text/json": components["schemas"]["LocationModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        /** Deletes an unused Location. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    locationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/locations/{sourceLocationId}/consolidate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Consolidates a duplicate Location into a surviving Location. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    sourceLocationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ConsolidateLocationModel"];
+                    "text/json": components["schemas"]["ConsolidateLocationModel"];
+                    "application/*+json": components["schemas"]["ConsolidateLocationModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LocationModel"];
+                        "application/json": components["schemas"]["LocationModel"];
+                        "text/json": components["schemas"]["LocationModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/funds/balance-events/date-range/with-totals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves Fund Balance Events in a date range together with their posted totals. */
+        get: {
+            parameters: {
+                query?: {
+                    "Range.Start"?: string;
+                    "Range.End"?: string;
+                    /** @description Whether to include current pending events in addition to matching posted events. */
+                    IncludePending?: boolean;
+                    "Filter.NameSearch"?: string;
+                    "Filter.Names"?: string[];
+                    "Filter.Ids"?: string[];
+                    Limit?: number;
+                    Offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["BalanceEventsWithTotalsModelOfFundBalanceEventModel"];
+                        "application/json": components["schemas"]["BalanceEventsWithTotalsModelOfFundBalanceEventModel"];
+                        "text/json": components["schemas"]["BalanceEventsWithTotalsModelOfFundBalanceEventModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/funds/with-balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves Funds with current balances. */
+        get: {
+            parameters: {
+                query?: {
+                    "Filter.NameSearch"?: string;
+                    "Filter.Names"?: string[];
+                    "Filter.Ids"?: string[];
+                    Limit?: number;
+                    Offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CollectionModelOfFundWithBalanceModel"];
+                        "application/json": components["schemas"]["CollectionModelOfFundWithBalanceModel"];
+                        "text/json": components["schemas"]["CollectionModelOfFundWithBalanceModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/funds/date-range": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves Fund balances over a date range. */
+        get: {
+            parameters: {
+                query?: {
+                    "Range.Start"?: string;
+                    "Range.End"?: string;
+                    "Filter.NameSearch"?: string;
+                    "Filter.Names"?: string[];
+                    "Filter.Ids"?: string[];
+                    /** @description Optional sort to apply to the results. */
+                    Sort?: components["schemas"]["FundWithBalanceRangeSortModel"];
+                    Limit?: number;
+                    Offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FundsInDateRangeModel"];
+                        "application/json": components["schemas"]["FundsInDateRangeModel"];
+                        "text/json": components["schemas"]["FundsInDateRangeModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/funds/accounting-period-range": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves Fund balances over an Accounting Period range. */
+        get: {
+            parameters: {
+                query?: {
+                    "Range.Start"?: string;
+                    "Range.End"?: string;
+                    "Filter.NameSearch"?: string;
+                    "Filter.Names"?: string[];
+                    "Filter.Ids"?: string[];
+                    /** @description Optional sort to apply to the results. */
+                    Sort?: components["schemas"]["FundWithBalanceRangeSortModel"];
+                    Limit?: number;
+                    Offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FundsInAccountingPeriodRangeModel"];
+                        "application/json": components["schemas"]["FundsInAccountingPeriodRangeModel"];
+                        "text/json": components["schemas"]["FundsInAccountingPeriodRangeModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/funds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Creates a new Fund with the provided properties */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateFundModel"];
+                    "text/json": components["schemas"]["CreateFundModel"];
+                    "application/*+json": components["schemas"]["CreateFundModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FundModel"];
+                        "application/json": components["schemas"]["FundModel"];
+                        "text/json": components["schemas"]["FundModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/funds/onboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Onboards a new Fund with the provided properties */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OnboardFundModel"];
+                    "text/json": components["schemas"]["OnboardFundModel"];
+                    "application/*+json": components["schemas"]["OnboardFundModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FundModel"];
+                        "application/json": components["schemas"]["FundModel"];
+                        "text/json": components["schemas"]["FundModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/funds/{fundId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Updates the provided Fund with the provided properties */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    fundId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateFundModel"];
+                    "text/json": components["schemas"]["UpdateFundModel"];
+                    "application/*+json": components["schemas"]["UpdateFundModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FundModel"];
+                        "application/json": components["schemas"]["FundModel"];
+                        "text/json": components["schemas"]["FundModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        /** Deletes the Fund with the provided ID */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    fundId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fund-goals/balance-events/accounting-period-range/totals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves posted credit and debit totals for all matching Fund Goal events. */
+        get: {
+            parameters: {
+                query?: {
+                    "Range.Start"?: string;
+                    "Range.End"?: string;
+                    "Filter.NameSearch"?: string;
+                    "Filter.FundIds"?: string[];
+                    "Filter.AccountingPeriodIds"?: string[];
+                    "Filter.IncludeOnboarded"?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["BalanceEventTotalsModel"];
+                        "application/json": components["schemas"]["BalanceEventTotalsModel"];
+                        "text/json": components["schemas"]["BalanceEventTotalsModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fund-goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves Fund Goals matching the provided query. */
+        get: {
+            parameters: {
+                query?: {
+                    "Filter.NameSearch"?: string;
+                    "Filter.FundIds"?: string[];
+                    "Filter.AccountingPeriodIds"?: string[];
+                    "Filter.IncludeOnboarded"?: boolean;
+                    Limit?: number;
+                    Offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CollectionModelOfFundGoalModel"];
+                        "application/json": components["schemas"]["CollectionModelOfFundGoalModel"];
+                        "text/json": components["schemas"]["CollectionModelOfFundGoalModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fund-goals/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves the Fund Goals in the given Accounting Periods with their progress. */
+        get: {
+            parameters: {
+                query?: {
+                    accountingPeriodIds?: string[];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FundGoalProgressResultModel"][];
+                        "application/json": components["schemas"]["FundGoalProgressResultModel"][];
+                        "text/json": components["schemas"]["FundGoalProgressResultModel"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fund-goals/fund/{fundId}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves a Fund's goals and their progress across an Accounting Period range, oldest first. */
+        get: {
+            parameters: {
+                query?: {
+                    "Range.Start"?: string;
+                    "Range.End"?: string;
+                };
+                header?: never;
+                path: {
+                    fundId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FundGoalPeriodProgressModel"][];
+                        "application/json": components["schemas"]["FundGoalPeriodProgressModel"][];
+                        "text/json": components["schemas"]["FundGoalPeriodProgressModel"][];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fund-goals/{fundGoalId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Updates Fund Goal configuration for its associated open Accounting Period or onboarding state. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    fundGoalId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateFundGoalModel"];
+                    "text/json": components["schemas"]["UpdateFundGoalModel"];
+                    "application/*+json": components["schemas"]["UpdateFundGoalModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{accountId}/balance-events/totals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves posted credit and debit totals for all matching Account events. */
+        get: {
+            parameters: {
+                query?: {
+                    "Range.Start"?: string;
+                    "Range.End"?: string;
+                    /** @description Restricts events to transactions assigned to these Accounting Periods. */
+                    AccountingPeriodIds?: string[];
+                    /** @description Whether to include current pending events in addition to matching posted events. */
+                    IncludePending?: boolean;
+                    Limit?: number;
+                    Offset?: number;
+                };
+                header?: never;
+                path: {
+                    accountId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["BalanceEventTotalsModel"];
+                        "application/json": components["schemas"]["BalanceEventTotalsModel"];
+                        "text/json": components["schemas"]["BalanceEventTotalsModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{accountId}/balance-events/with-totals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves balance events for the specified Account together with their posted totals. */
+        get: {
+            parameters: {
+                query?: {
+                    "Range.Start"?: string;
+                    "Range.End"?: string;
+                    /** @description Restricts events to transactions assigned to these Accounting Periods. */
+                    AccountingPeriodIds?: string[];
+                    /** @description Whether to include current pending events in addition to matching posted events. */
+                    IncludePending?: boolean;
+                    Limit?: number;
+                    Offset?: number;
+                };
+                header?: never;
+                path: {
+                    accountId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["BalanceEventsWithTotalsModelOfAccountBalanceEventModel"];
+                        "application/json": components["schemas"]["BalanceEventsWithTotalsModelOfAccountBalanceEventModel"];
+                        "text/json": components["schemas"]["BalanceEventsWithTotalsModelOfAccountBalanceEventModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/financial-institutions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves all financial institutions currently assigned to Accounts. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CollectionModelOfstring"];
+                        "application/json": components["schemas"]["CollectionModelOfstring"];
+                        "text/json": components["schemas"]["CollectionModelOfstring"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/with-balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves Accounts with current balances. */
+        get: {
+            parameters: {
+                query?: {
+                    "Filter.NameSearch"?: string;
+                    "Filter.Names"?: string[];
+                    "Filter.Types"?: components["schemas"]["AccountTypeModel"][];
+                    "Filter.Ids"?: string[];
+                    Limit?: number;
+                    Offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CollectionModelOfAccountWithBalanceModel"];
+                        "application/json": components["schemas"]["CollectionModelOfAccountWithBalanceModel"];
+                        "text/json": components["schemas"]["CollectionModelOfAccountWithBalanceModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/date-range": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves Account balances over a date range. */
+        get: {
+            parameters: {
+                query?: {
+                    "Range.Start"?: string;
+                    "Range.End"?: string;
+                    "Filter.NameSearch"?: string;
+                    "Filter.Names"?: string[];
+                    "Filter.Types"?: components["schemas"]["AccountTypeModel"][];
+                    "Filter.Ids"?: string[];
+                    /** @description Optional sort to apply to the results. */
+                    Sort?: components["schemas"]["AccountWithBalanceRangeSortModel"];
+                    Limit?: number;
+                    Offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AccountsInDateRangeModel"];
+                        "application/json": components["schemas"]["AccountsInDateRangeModel"];
+                        "text/json": components["schemas"]["AccountsInDateRangeModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/accounting-period-range": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves Account balances over an Accounting Period range. */
+        get: {
+            parameters: {
+                query?: {
+                    "Range.Start"?: string;
+                    "Range.End"?: string;
+                    "Filter.NameSearch"?: string;
+                    "Filter.Names"?: string[];
+                    "Filter.Types"?: components["schemas"]["AccountTypeModel"][];
+                    "Filter.Ids"?: string[];
+                    /** @description Optional sort to apply to the results. */
+                    Sort?: components["schemas"]["AccountWithBalanceRangeSortModel"];
+                    Limit?: number;
+                    Offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AccountsInAccountingPeriodRangeModel"];
+                        "application/json": components["schemas"]["AccountsInAccountingPeriodRangeModel"];
+                        "text/json": components["schemas"]["AccountsInAccountingPeriodRangeModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Creates a new Account with the provided properties */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateAccountModel"];
+                    "text/json": components["schemas"]["CreateAccountModel"];
+                    "application/*+json": components["schemas"]["CreateAccountModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AccountModel"];
+                        "application/json": components["schemas"]["AccountModel"];
+                        "text/json": components["schemas"]["AccountModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/onboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Onboards a new Account with the provided properties */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OnboardAccountModel"];
+                    "text/json": components["schemas"]["OnboardAccountModel"];
+                    "application/*+json": components["schemas"]["OnboardAccountModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AccountModel"];
+                        "application/json": components["schemas"]["AccountModel"];
+                        "text/json": components["schemas"]["AccountModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounts/{accountId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Updates the provided Account with the provided properties */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    accountId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateAccountModel"];
+                    "text/json": components["schemas"]["UpdateAccountModel"];
+                    "application/*+json": components["schemas"]["UpdateAccountModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AccountModel"];
+                        "application/json": components["schemas"]["AccountModel"];
+                        "text/json": components["schemas"]["AccountModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        /** Deletes the Account with the provided ID */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    accountId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounting-periods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves the Accounting Periods that match the specified criteria */
+        get: {
+            parameters: {
+                query?: {
+                    "Filter.Years"?: number[];
+                    "Filter.Months"?: number[];
+                    "Filter.IsOpen"?: boolean;
+                    Limit?: number;
+                    Offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CollectionModelOfAccountingPeriodModel"];
+                        "application/json": components["schemas"]["CollectionModelOfAccountingPeriodModel"];
+                        "text/json": components["schemas"]["CollectionModelOfAccountingPeriodModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Creates a new Accounting Period with the provided properties */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description Request to create an Accounting Period */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateAccountingPeriodModel"];
+                    "text/json": components["schemas"]["CreateAccountingPeriodModel"];
+                    "application/*+json": components["schemas"]["CreateAccountingPeriodModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AccountingPeriodModel"];
+                        "application/json": components["schemas"]["AccountingPeriodModel"];
+                        "text/json": components["schemas"]["AccountingPeriodModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounting-periods/{accountingPeriodId}/accounts/{accountId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves everything shown for one Account in an Accounting Period */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    accountingPeriodId: string;
+                    accountId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PeriodAccountDetailModel"];
+                        "application/json": components["schemas"]["PeriodAccountDetailModel"];
+                        "text/json": components["schemas"]["PeriodAccountDetailModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounting-periods/{accountingPeriodId}/funds/{fundId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves everything shown for one Fund in an Accounting Period */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    accountingPeriodId: string;
+                    fundId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PeriodFundDetailModel"];
+                        "application/json": components["schemas"]["PeriodFundDetailModel"];
+                        "text/json": components["schemas"]["PeriodFundDetailModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounting-periods/bounds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves the earliest and latest Accounting Periods */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AccountingPeriodBoundsModel"];
+                        "application/json": components["schemas"]["AccountingPeriodBoundsModel"];
+                        "text/json": components["schemas"]["AccountingPeriodBoundsModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounting-periods/with-balances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves snapshot data for the current Accounting Period. */
+        get: {
+            parameters: {
+                query?: {
+                    "Filter.Years"?: number[];
+                    "Filter.Months"?: number[];
+                    "Filter.IsOpen"?: boolean;
+                    Limit?: number;
+                    Offset?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CollectionModelOfAccountingPeriodWithBalanceModel"];
+                        "application/json": components["schemas"]["CollectionModelOfAccountingPeriodWithBalanceModel"];
+                        "text/json": components["schemas"]["CollectionModelOfAccountingPeriodWithBalanceModel"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounting-periods/{accountingPeriodId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves the Accounting Period with the provided ID. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    accountingPeriodId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AccountingPeriodWithBalanceModel"];
+                        "application/json": components["schemas"]["AccountingPeriodWithBalanceModel"];
+                        "text/json": components["schemas"]["AccountingPeriodWithBalanceModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Deletes the Accounting Period with the provided ID */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description ID of the Accounting Period to delete */
+                    accountingPeriodId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounting-periods/{accountingPeriodId}/detail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves an Accounting Period with its totals, neighbors, and opening and closing balances. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    accountingPeriodId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AccountingPeriodDetailModel"];
+                        "application/json": components["schemas"]["AccountingPeriodDetailModel"];
+                        "text/json": components["schemas"]["AccountingPeriodDetailModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounting-periods/expected-income-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieves the provided Accounting Periods in date order with their Expected Income Sources. Accounting Periods
+         *     that do not exist are left out.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    accountingPeriodIds?: string[];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AccountingPeriodWithExpectedIncomeSourcesModel"][];
+                        "application/json": components["schemas"]["AccountingPeriodWithExpectedIncomeSourcesModel"][];
+                        "text/json": components["schemas"]["AccountingPeriodWithExpectedIncomeSourcesModel"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounting-periods/{accountingPeriodId}/expected-income-sources/{expectedIncomeSourceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves an Expected Income Source with its Accounting Period and the Income Transactions linked to it. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    accountingPeriodId: string;
+                    expectedIncomeSourceId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ExpectedIncomeSourceDetailModel"];
+                        "application/json": components["schemas"]["ExpectedIncomeSourceDetailModel"];
+                        "text/json": components["schemas"]["ExpectedIncomeSourceDetailModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Updates one expected income source in an open Accounting Period. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    accountingPeriodId: string;
+                    expectedIncomeSourceId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ExpectedIncomeSourceRequestModel"];
+                    "text/json": components["schemas"]["ExpectedIncomeSourceRequestModel"];
+                    "application/*+json": components["schemas"]["ExpectedIncomeSourceRequestModel"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        /** Deletes one expected income source from an open Accounting Period. */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    accountingPeriodId: string;
+                    expectedIncomeSourceId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounting-periods/range": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves Accounting Periods and totals for a contiguous range. */
+        get: {
+            parameters: {
+                query?: {
+                    "Range.Start"?: string;
+                    "Range.End"?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AccountingPeriodsInRangeModel"];
+                        "application/json": components["schemas"]["AccountingPeriodsInRangeModel"];
+                        "text/json": components["schemas"]["AccountingPeriodsInRangeModel"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounting-periods/{accountingPeriodId}/expected-income-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Adds an expected income source to an open Accounting Period. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    accountingPeriodId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ExpectedIncomeSourceRequestModel"];
+                    "text/json": components["schemas"]["ExpectedIncomeSourceRequestModel"];
+                    "application/*+json": components["schemas"]["ExpectedIncomeSourceRequestModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ExpectedIncomeSourceModel"];
+                        "application/json": components["schemas"]["ExpectedIncomeSourceModel"];
+                        "text/json": components["schemas"]["ExpectedIncomeSourceModel"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounting-periods/{accountingPeriodId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Closes the Accounting Period with the provided ID */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    accountingPeriodId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accounting-periods/{accountingPeriodId}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopens the Accounting Period with the provided ID */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    accountingPeriodId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account-goals/account/{accountId}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves a Account's goals and their progress across an Accounting Period range, oldest first. */
+        get: {
+            parameters: {
+                query?: {
+                    "Range.Start"?: string;
+                    "Range.End"?: string;
+                };
+                header?: never;
+                path: {
+                    accountId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AccountGoalPeriodProgressModel"][];
+                        "application/json": components["schemas"]["AccountGoalPeriodProgressModel"][];
+                        "text/json": components["schemas"]["AccountGoalPeriodProgressModel"][];
+                    };
+                };
+                /** @description Unprocessable Entity */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ValidationProblemDetails"];
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                        "text/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account-goals/{accountGoalId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Updates Account Goal configuration for its associated open Accounting Period or onboarding state. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    accountGoalId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateAccountGoalModel"];
+                    "text/json": components["schemas"]["UpdateAccountGoalModel"];
+                    "application/*+json": components["schemas"]["UpdateAccountGoalModel"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: {
-    /** @description Model representing a balance event for an account. */
-    AccountBalanceEventModel: {
-      /** @description Account for the balance event. */
-      account: components["schemas"]["AccountModel"];
-      /** @description Source of the transaction associated with the balance event. */
-      source: components["schemas"]["AccountBalanceEventPartyModel"];
-      /** @description Destinations of the transaction associated with the balance event. */
-      destinations: components["schemas"]["AccountBalanceEventPartyModel"][];
-      /** @description Names of the Funds a spending or refund transaction is assigned to, empty for other transactions. */
-      fundNames: string[];
-      previousBalance: null | components["schemas"]["AccountBalanceModel"];
-      newBalance: null | components["schemas"]["AccountBalanceModel"];
-      /** @description Accounting Period for the balance event. */
-      accountingPeriod: components["schemas"]["AccountingPeriodModel"];
-      /**
-       * Format: uuid
-       * @description Transaction for the balance event.
-       */
-      transactionId: string;
-      /** @description Optional note on the transaction associated with the balance event, or null when it has none. */
-      note?: null | string;
-      /**
-       * Format: date
-       * @description Date on which the Transaction was created.
-       */
-      transactionDate: string;
-      /**
-       * Format: int32
-       * @description Sequence of the Transaction on its transaction date.
-       */
-      transactionSequence: number;
-      /**
-       * Format: date
-       * @description Event date for the balance event, or null if it's still pending.
-       */
-      eventDate?: null | string;
-      /**
-       * Format: int32
-       * @description Sequence within the event date, or null when the event is pending.
-       */
-      eventDateSequence?: null | number;
-      /** @description Type of balance event. */
-      type: components["schemas"]["BalanceEventTypeModel"];
-      /** @description True if the balance event has been posted, false otherwise. */
-      isPosted: boolean;
-      /**
-       * Format: double
-       * @description Amount associated with the balance event.
-       */
-      amount: number;
-    };
-    /** @description Model representing a named source or destination for an Account balance event. */
-    AccountBalanceEventPartyModel: {
-      /** @description Display name for the source or destination. */
-      displayName: string;
-      /**
-       * Format: double
-       * @description Amount associated with the source or destination when applicable.
-       */
-      amount?: null | number;
-    };
-    /** @description Model representing an Account Balance */
-    AccountBalanceModel: {
-      /**
-       * Format: double
-       * @description Posted Balance for the Account Balance
-       */
-      postedBalance: number;
-    };
-    /** @description Model representing a summary of account balances for a specific date. */
-    AccountBalanceSummaryByDateModel: {
-      /**
-       * Format: date
-       * @description Date for this summary.
-       */
-      date: string;
-      /**
-       * Format: double
-       * @description Sum of the posted balances for all Accounts.
-       */
-      totalBalance: number;
-      /**
-       * Format: double
-       * @description Sum of the posted balances for tracked Accounts.
-       */
-      totalTrackedBalance: number;
-      /**
-       * Format: double
-       * @description Sum of the posted balances for untracked Accounts.
-       */
-      totalUntrackedBalance: number;
-      /** @description Breakdown of total posted balances by Account Type. */
-      balanceByAccountType: components["schemas"]["AccountTypeBalanceModel"][];
-    };
-    /** @description Model representing a summary of account balances for a specific Accounting Period. */
-    AccountBalanceSummaryByPeriodModel: {
-      /** @description Accounting Period for this summary. */
-      accountingPeriod: components["schemas"]["AccountingPeriodModel"];
-      /** @description Opening balance summary for this period. */
-      openingBalance: components["schemas"]["AccountBalanceSummaryModel"];
-      /** @description Closing balance summary for this period. */
-      closingBalance: components["schemas"]["AccountBalanceSummaryModel"];
-    };
-    /** @description Model representing summary balances for Accounts. */
-    AccountBalanceSummaryModel: {
-      /**
-       * Format: double
-       * @description Sum of the posted balances for all Accounts.
-       */
-      totalBalance: number;
-      /**
-       * Format: double
-       * @description Sum of the posted balances for tracked Accounts.
-       */
-      totalTrackedBalance: number;
-      /**
-       * Format: double
-       * @description Sum of the posted balances for untracked Accounts.
-       */
-      totalUntrackedBalance: number;
-      /** @description Breakdown of total posted balances by Account Type. */
-      balanceByAccountType: components["schemas"]["AccountTypeBalanceModel"][];
-    };
-    /** @description Model describing ending-balance progress for an Account Goal. */
-    AccountGoalEndingBalanceProgressModel: {
-      /**
-       * Format: double
-       * @description Gets the current Account balance.
-       */
-      currentBalance: number;
-      /**
-       * Format: double
-       * @description Gets the configured minimum ending balance.
-       */
-      minimumBalance: number;
-      /**
-       * Format: double
-       * @description Gets the configured maximum ending balance.
-       */
-      maximumBalance?: null | number;
-      /**
-       * Format: double
-       * @description Gets the amount below the configured minimum.
-       */
-      amountBelowMinimum: number;
-      /**
-       * Format: double
-       * @description Gets the amount above the configured maximum.
-       */
-      amountAboveMaximum: number;
-      /** @description Gets the ending-balance status. */
-      status: components["schemas"]["AccountGoalEndingBalanceStatusModel"];
-    };
-    /**
-     * @description Status of an Account balance relative to configured ending-balance bounds.
-     * @enum {unknown}
-     */
-    AccountGoalEndingBalanceStatusModel: AccountGoalEndingBalanceStatusModel;
-    /** @description Model representing an Account Goal for an Accounting Period. */
-    AccountGoalModel: {
-      /**
-       * Format: uuid
-       * @description Gets the Account Goal ID.
-       */
-      id: string;
-      /** @description Gets the Account associated with the Account Goal. */
-      account: components["schemas"]["AccountModel"];
-      accountingPeriod?: null | components["schemas"]["AccountingPeriodModel"];
-      /**
-       * Format: double
-       * @description Gets the minimum desired ending balance.
-       */
-      minimumEndingBalance: number;
-      /**
-       * Format: double
-       * @description Gets the maximum desired ending balance.
-       */
-      maximumEndingBalance?: null | number;
-    };
-    /** @description Model pairing a Account Goal with its progress in the goal's Accounting Period. */
-    AccountGoalPeriodProgressModel: {
-      /** @description Gets the Account Goal. */
-      goal: components["schemas"]["AccountGoalModel"];
-      /** @description Gets the calculated progress for the Account Goal. */
-      progress: components["schemas"]["AccountGoalProgressModel"];
-    };
-    /** @description Model comparing an Account's financial state with its Account Goal. */
-    AccountGoalProgressModel: {
-      /** @description Gets whether the Account Goal is achieved. */
-      isSatisfied: boolean;
-      /** @description Gets ending-balance progress, with a default minimum of zero. */
-      endingBalance: components["schemas"]["AccountGoalEndingBalanceProgressModel"];
-    };
-    /** @description Model representing an Account's balances and goal progress in an Accounting Period. */
-    AccountingPeriodAccountModel: {
-      /** @description The Account. */
-      account: components["schemas"]["AccountModel"];
-      /**
-       * Format: double
-       * @description The Account's balance at the start of the Accounting Period.
-       */
-      openingBalance: number;
-      /**
-       * Format: double
-       * @description The Account's balance at the end of the Accounting Period.
-       */
-      closingBalance: number;
-      goalProgress?: null | components["schemas"]["AccountGoalProgressModel"];
-    };
-    /** @description Totals of posted balance events in one Accounting Period. */
-    AccountingPeriodBalanceEventTotalsModel: {
-      /**
-       * Format: uuid
-       * @description Accounting Period the events' Transactions belong to.
-       */
-      accountingPeriodId: string;
-      /**
-       * Format: double
-       * @description Sum of posted credits.
-       */
-      totalInflow: number;
-      /**
-       * Format: double
-       * @description Sum of posted debits.
-       */
-      totalOutflow: number;
-    };
-    /** @description Model representing the earliest and latest Accounting Periods */
-    AccountingPeriodBoundsModel: {
-      first: null | components["schemas"]["AccountingPeriodModel"];
-      latest: null | components["schemas"]["AccountingPeriodModel"];
-    };
-    /** @description Model representing everything shown for a single Accounting Period. */
-    AccountingPeriodDetailModel: {
-      /** @description The Accounting Period with its balance and totals. */
-      accountingPeriod: components["schemas"]["AccountingPeriodWithBalanceModel"];
-      previousPeriod: null | components["schemas"]["AccountingPeriodModel"];
-      nextPeriod: null | components["schemas"]["AccountingPeriodModel"];
-      /**
-       * Format: double
-       * @description Posted spending, net of refunds, during the Accounting Period.
-       */
-      totalSpending: number;
-      /** @description Account balances at the start of the Accounting Period. */
-      accountOpeningBalance: components["schemas"]["AccountBalanceSummaryModel"];
-      /** @description Account balances at the end of the Accounting Period. */
-      accountClosingBalance: components["schemas"]["AccountBalanceSummaryModel"];
-      /** @description Fund balances at the start of the Accounting Period. */
-      fundOpeningBalance: components["schemas"]["FundBalanceSummaryModel"];
-      /** @description Fund balances at the end of the Accounting Period. */
-      fundClosingBalance: components["schemas"]["FundBalanceSummaryModel"];
-      /** @description The Accounts in the Accounting Period with their balances and goal progress. */
-      accounts: components["schemas"]["AccountingPeriodAccountModel"][];
-      /** @description The Funds in the Accounting Period with their balances and goal progress. */
-      funds: components["schemas"]["AccountingPeriodFundModel"][];
-    };
-    /** @description Model representing a Fund's balances and goal progress in an Accounting Period. */
-    AccountingPeriodFundModel: {
-      /** @description The Fund. */
-      fund: components["schemas"]["FundModel"];
-      /**
-       * Format: double
-       * @description The Fund's balance at the start of the Accounting Period.
-       */
-      openingBalance: number;
-      /**
-       * Format: double
-       * @description The Fund's balance at the end of the Accounting Period.
-       */
-      closingBalance: number;
-      goalProgress?: null | components["schemas"]["FundGoalProgressModel"];
-    };
-    /** @description Model representing an Accounting Period */
-    AccountingPeriodModel: {
-      /**
-       * Format: uuid
-       * @description ID for the Accounting Period
-       */
-      id: string;
-      /**
-       * Format: int32
-       * @description Year for the Accounting Period
-       */
-      year: number;
-      /**
-       * Format: int32
-       * @description Month for the Accounting Period
-       */
-      month: number;
-      /** @description Name of the Accounting Period */
-      name: string;
-      /** @description True if the Accounting Period is open, false otherwise */
-      isOpen: boolean;
-    };
-    /** @description Model representing the Accounting Periods in a requested range. */
-    AccountingPeriodsInRangeModel: {
-      /** @description Accounting Periods in the requested range, in date order. */
-      accountingPeriods: components["schemas"]["AccountingPeriodWithBalanceModel"][];
-      /**
-       * Format: double
-       * @description Total spending for the requested range.
-       */
-      totalSpending: number;
-    };
-    /** @description Model representing an Accounting Period along with its balance */
-    AccountingPeriodWithBalanceModel: {
-      /**
-       * Format: double
-       * @description Opening balance for the Accounting Period
-       */
-      openingBalance: number;
-      /**
-       * Format: double
-       * @description Closing balance for the Accounting Period
-       */
-      closingBalance: number;
-      /** @description Sources of expected income for the Accounting Period. */
-      expectedIncomeSources: components["schemas"]["ExpectedIncomeSourceModel"][];
-      /** @description Income expected for the Accounting Period. */
-      expectedIncome: components["schemas"]["IncomeAmountModel"];
-      /** @description Posted income for the Accounting Period. */
-      actualIncome: components["schemas"]["IncomeAmountModel"];
-      /** @description Income received during the Accounting Period that was not planned as any Expected Income Source. */
-      unplannedIncome: components["schemas"]["IncomeAmountModel"];
-      /**
-       * Format: double
-       * @description Sum of the planned monthly contributions for all Fund Goals in the Accounting Period.
-       */
-      plannedGoalContributions: number;
-      /**
-       * Format: double
-       * @description Amount required to satisfy all Fund Goals for the Accounting Period.
-       */
-      expectedGoalContributions: number;
-      /**
-       * Format: double
-       * @description Amount assigned toward expected monthly contributions for all Fund Goals in the Accounting Period.
-       */
-      actualGoalContributions: number;
-      /**
-       * Format: double
-       * @description Amount of unplanned income assigned to Fund Goals in the Accounting Period, which does not count toward their
-       *     contributions.
-       */
-      actualUnplannedGoalContributions: number;
-      /**
-       * Format: uuid
-       * @description ID for the Accounting Period
-       */
-      id: string;
-      /**
-       * Format: int32
-       * @description Year for the Accounting Period
-       */
-      year: number;
-      /**
-       * Format: int32
-       * @description Month for the Accounting Period
-       */
-      month: number;
-      /** @description Name of the Accounting Period */
-      name: string;
-      /** @description True if the Accounting Period is open, false otherwise */
-      isOpen: boolean;
-    };
-    /** @description Model representing an Accounting Period with its Expected Income Sources. */
-    AccountingPeriodWithExpectedIncomeSourcesModel: {
-      /** @description Sources of expected income for the Accounting Period, with the income received from each so far. */
-      expectedIncomeSources: components["schemas"]["ExpectedIncomeSourceModel"][];
-      /**
-       * Format: uuid
-       * @description ID for the Accounting Period
-       */
-      id: string;
-      /**
-       * Format: int32
-       * @description Year for the Accounting Period
-       */
-      year: number;
-      /**
-       * Format: int32
-       * @description Month for the Accounting Period
-       */
-      month: number;
-      /** @description Name of the Accounting Period */
-      name: string;
-      /** @description True if the Accounting Period is open, false otherwise */
-      isOpen: boolean;
-    };
-    /** @description Model representing an Account */
-    AccountModel: {
-      /**
-       * Format: uuid
-       * @description ID for the Account
-       */
-      id: string;
-      /** @description Name for the Account */
-      name: string;
-      /** @description Financial institution for the Account, when specified. */
-      financialInstitution: null | string;
-      /** @description Type for the Account */
-      type: components["schemas"]["AccountTypeModel"];
-    };
-    /** @description Model representing the collection of Accounts within a specified accounting period range. */
-    AccountsInAccountingPeriodRangeModel: {
-      /** @description Matching Accounts with their balances for the requested accounting period range. */
-      accounts: components["schemas"]["CollectionModelOfAccountWithBalanceRangeModel"];
-      /** @description List of all account names in the range before account-name filtering. */
-      availableAccountNames: string[];
-      /** @description Summary balances for each accounting period in the requested range. */
-      accountingPeriods: components["schemas"]["AccountBalanceSummaryByPeriodModel"][];
-    };
-    /** @description Model representing the collection of Accounts within a specified date range. */
-    AccountsInDateRangeModel: {
-      /** @description Matching Accounts with their balances for the requested date range. */
-      accounts: components["schemas"]["CollectionModelOfAccountWithBalanceRangeModel"];
-      /** @description List of all account names in the range before account-name filtering. */
-      availableAccountNames: string[];
-      openingBalance:
-        null | components["schemas"]["AccountBalanceSummaryModel"];
-      /** @description Spacing between the dates in the balance series. */
-      granularity: components["schemas"]["BalanceGranularityModel"];
-      /** @description Summary balances for each date in the requested range. */
-      dates: components["schemas"]["AccountBalanceSummaryByDateModel"][];
-    };
-    /** @description Model representing one of the accounts or locations that an account transaction sends money to */
-    AccountTransactionDestinationModel: {
-      account?: null | components["schemas"]["AccountBalanceEventModel"];
-      location?: null | components["schemas"]["LocationWithAmountModel"];
-      /**
-       * Format: double
-       * @description Amount for this destination
-       */
-      amount: number;
-      /**
-       * Format: date
-       * @description Date the transaction was posted to this destination's account
-       */
-      postedDate: null | string;
-      /** @description Funds that this destination's money is spent from, returned to, or added to */
-      fundAssignments: components["schemas"]["FundBalanceEventModel"][];
-      /** @description Fund goal changes for this destination's fund assignments */
-      fundGoals: components["schemas"]["FundGoalBalanceEventModel"][];
-    };
-    /** @description Model representing the account or location that an account transaction takes money from */
-    AccountTransactionSourceModel: {
-      account?: null | components["schemas"]["AccountBalanceEventModel"];
-      location?: null | components["schemas"]["LocationWithAmountModel"];
-    };
-    /** @description Model representing the total posted balance for an Account Type. */
-    AccountTypeBalanceModel: {
-      /** @description Account Type for this balance total. */
-      accountType: components["schemas"]["AccountTypeModel"];
-      /**
-       * Format: double
-       * @description Total posted balance for the Account Type.
-       */
-      totalBalance: number;
-    };
-    /**
-     * @description Enum representing the different Account types
-     * @enum {unknown}
-     */
-    AccountTypeModel: AccountTypeModel;
-    /** @description Model representing an Account along with its current balance. */
-    AccountWithBalanceModel: {
-      /** @description Current Balance for the Account along with its details. */
-      currentBalance: components["schemas"]["AccountBalanceModel"];
-      /**
-       * Format: double
-       * @description Net change from unposted Transactions, which is not included in the current balance.
-       */
-      pendingAmount: number;
-      /**
-       * Format: uuid
-       * @description ID for the Account
-       */
-      id: string;
-      /** @description Name for the Account */
-      name: string;
-      /** @description Financial institution for the Account, when specified. */
-      financialInstitution: null | string;
-      /** @description Type for the Account */
-      type: components["schemas"]["AccountTypeModel"];
-    };
-    /** @description Model representing an Account with a balance range. */
-    AccountWithBalanceRangeModel: {
-      /**
-       * Format: double
-       * @description Balance at the beginning of the requested range.
-       */
-      startingBalance: number;
-      /**
-       * Format: double
-       * @description Balance at the end of the requested range.
-       */
-      endingBalance: number;
-      /**
-       * Format: uuid
-       * @description ID for the Account
-       */
-      id: string;
-      /** @description Name for the Account */
-      name: string;
-      /** @description Financial institution for the Account, when specified. */
-      financialInstitution: null | string;
-      /** @description Type for the Account */
-      type: components["schemas"]["AccountTypeModel"];
-    };
-    /** @enum {unknown} */
-    AccountWithBalanceRangeSortModel: AccountWithBalanceRangeSortModel | null;
-    /** @description A posted balance checkpoint for one event date. */
-    BalanceEventDateBalanceModel: {
-      /**
-       * Format: date
-       * @description Posting date.
-       */
-      date: string;
-      /**
-       * Format: double
-       * @description Posted balance after the last matching event on this date.
-       */
-      totalBalance: number;
-    };
-    /** @description Model representing balance events and their totals */
-    BalanceEventsWithTotalsModelOfAccountBalanceEventModel: {
-      /** @description Matching balance events */
-      events: components["schemas"]["AccountBalanceEventModel"][];
-      /**
-       * Format: int32
-       * @description Number of matching balance events before pagination
-       */
-      totalCount: number;
-      /** @description Totals of the matching posted balance events */
-      totals: components["schemas"]["BalanceEventTotalsModel"];
-    };
-    /** @description Model representing balance events and their totals */
-    BalanceEventsWithTotalsModelOfFundBalanceEventModel: {
-      /** @description Matching balance events */
-      events: components["schemas"]["FundBalanceEventModel"][];
-      /**
-       * Format: int32
-       * @description Number of matching balance events before pagination
-       */
-      totalCount: number;
-      /** @description Totals of the matching posted balance events */
-      totals: components["schemas"]["BalanceEventTotalsModel"];
-    };
-    /** @description Totals of posted balance events in the requested range. */
-    BalanceEventTotalsModel: {
-      /**
-       * Format: double
-       * @description Sum of posted credits.
-       */
-      totalInflow: number;
-      /**
-       * Format: double
-       * @description Sum of posted debits.
-       */
-      totalOutflow: number;
-      /**
-       * Format: double
-       * @description Posted balance before the first matching posted event.
-       */
-      openingBalance?: null | number;
-      /**
-       * @description Last matching posted balance on each event date, or at the end of each day, week, or month when a date range
-       *     is requested.
-       */
-      dates?: null | components["schemas"]["BalanceEventDateBalanceModel"][];
-      granularity?: null | components["schemas"]["BalanceGranularityModel"];
-      /** @description Totals for each Accounting Period with posted events, given when an Accounting Period range is requested. */
-      accountingPeriods?:
-        | null
-        | components["schemas"]["AccountingPeriodBalanceEventTotalsModel"][];
-    };
-    /**
-     * @description Model representing the type of a balance event.
-     * @enum {unknown}
-     */
-    BalanceEventTypeModel: BalanceEventTypeModel;
-    /**
-     * @description Enum representing the spacing between the points in a balance series
-     * @enum {unknown}
-     */
-    BalanceGranularityModel: BalanceGranularityModel;
-    /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
-    CollectionModelOfAccountingPeriodModel: {
-      /** @description The collection of items. */
-      items: components["schemas"]["AccountingPeriodModel"][];
-      /**
-       * Format: int32
-       * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
-       */
-      totalCount: number;
-    };
-    /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
-    CollectionModelOfAccountingPeriodWithBalanceModel: {
-      /** @description The collection of items. */
-      items: components["schemas"]["AccountingPeriodWithBalanceModel"][];
-      /**
-       * Format: int32
-       * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
-       */
-      totalCount: number;
-    };
-    /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
-    CollectionModelOfAccountWithBalanceModel: {
-      /** @description The collection of items. */
-      items: components["schemas"]["AccountWithBalanceModel"][];
-      /**
-       * Format: int32
-       * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
-       */
-      totalCount: number;
-    };
-    /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
-    CollectionModelOfAccountWithBalanceRangeModel: {
-      /** @description The collection of items. */
-      items: components["schemas"]["AccountWithBalanceRangeModel"][];
-      /**
-       * Format: int32
-       * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
-       */
-      totalCount: number;
-    };
-    /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
-    CollectionModelOfFundGoalModel: {
-      /** @description The collection of items. */
-      items: components["schemas"]["FundGoalModel"][];
-      /**
-       * Format: int32
-       * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
-       */
-      totalCount: number;
-    };
-    /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
-    CollectionModelOfFundWithBalanceModel: {
-      /** @description The collection of items. */
-      items: components["schemas"]["FundWithBalanceModel"][];
-      /**
-       * Format: int32
-       * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
-       */
-      totalCount: number;
-    };
-    /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
-    CollectionModelOfFundWithBalanceRangeModel: {
-      /** @description The collection of items. */
-      items: components["schemas"]["FundWithBalanceRangeModel"][];
-      /**
-       * Format: int32
-       * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
-       */
-      totalCount: number;
-    };
-    /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
-    CollectionModelOfLocationModel: {
-      /** @description The collection of items. */
-      items: components["schemas"]["LocationModel"][];
-      /**
-       * Format: int32
-       * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
-       */
-      totalCount: number;
-    };
-    /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
-    CollectionModelOfLocationRangeSummaryModel: {
-      /** @description The collection of items. */
-      items: components["schemas"]["LocationRangeSummaryModel"][];
-      /**
-       * Format: int32
-       * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
-       */
-      totalCount: number;
-    };
-    /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
-    CollectionModelOfstring: {
-      /** @description The collection of items. */
-      items: string[];
-      /**
-       * Format: int32
-       * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
-       */
-      totalCount: number;
-    };
-    /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
-    CollectionModelOfTransactionModel: {
-      /** @description The collection of items. */
-      items: components["schemas"]["TransactionModel"][];
-      /**
-       * Format: int32
-       * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
-       */
-      totalCount: number;
-    };
-    /** @description API request to consolidate a duplicate Location. */
-    ConsolidateLocationModel: {
-      /**
-       * Format: uuid
-       * @description ID of the Location that will survive consolidation.
-       */
-      targetLocationId: string;
-    };
-    /** @description Model describing contribution progress. */
-    ContributionProgressModel: {
-      /**
-       * Format: double
-       * @description Gets the configured planned contribution before applying the maximum ending-balance constraint.
-       */
-      plannedAmount: number;
-      /**
-       * Format: double
-       * @description Gets the expected contribution.
-       */
-      expectedAmount: number;
-      /**
-       * Format: double
-       * @description Gets the nonnegative amount removed from the planned contribution by the maximum ending-balance constraint.
-       */
-      amountReducedByMaximumEndingBalance: number;
-      /**
-       * Format: double
-       * @description Gets the amount assigned.
-       */
-      assignedAmount: number;
-      /**
-       * Format: double
-       * @description Gets the nonnegative remaining amount.
-       */
-      remainingAmount: number;
-      /** @description Gets whether the recommendation is satisfied. */
-      isSatisfied: boolean;
-    };
-    /** @description Model representing a request to create an Accounting Period */
-    CreateAccountingPeriodModel: {
-      /**
-       * Format: int32
-       * @description Year for the Accounting Period
-       */
-      year: number;
-      /**
-       * Format: int32
-       * @description Month for the Accounting Period
-       */
-      month: number;
-    };
-    /** @description Model representing a request to create an Account. */
-    CreateAccountModel: {
-      /** @description Name for the Account */
-      name: string;
-      /** @description Financial institution for the Account, when specified. */
-      financialInstitution?: null | string;
-      /** @description Type of the Account */
-      type: components["schemas"]["AccountTypeModel"];
-      /**
-       * Format: uuid
-       * @description Opening Accounting Period for the Account
-       */
-      openingAccountingPeriodId: string;
-      /**
-       * Format: date
-       * @description Date the Account is being opened
-       */
-      dateOpened: string;
-      /**
-       * Format: double
-       * @description Minimum ending balance for the Account's goals, when the Account is a standard Account.
-       */
-      minimumEndingBalance?: null | number;
-      /**
-       * Format: double
-       * @description Maximum ending balance for the Account's goals, when the Account is a standard Account.
-       */
-      maximumEndingBalance?: null | number;
-    };
-    /** @description Model representing a request for one of the accounts or locations that an account transaction sends money to */
-    CreateAccountTransactionDestinationModel: {
-      /**
-       * Format: uuid
-       * @description ID of the account, when the money goes to an account
-       */
-      accountId?: null | string;
-      location?: null | components["schemas"]["LocationInputModel"];
-      /**
-       * Format: double
-       * @description Amount for this destination
-       */
-      amount: number;
-      /** @description Funds that this destination's money is spent from, returned to, or added to. Transfers have none. */
-      fundAssignments: components["schemas"]["CreateFundAmountModel"][];
-    };
-    /** @description Model representing everything about an account transaction that is entered the same way when creating and updating it */
-    CreateAccountTransactionDetailsModel: {
-      /** @description Where the money comes from */
-      source: components["schemas"]["CreateAccountTransactionSourceModel"];
-      /** @description Where the money goes */
-      destinations: components["schemas"]["CreateAccountTransactionDestinationModel"][];
-      incomingMoney?: null | components["schemas"]["IncomingMoneyModel"];
-      /** @description Optional breakdown of income before deductions */
-      incomeLines: components["schemas"]["CreateIncomeLineModel"][];
-      /** @description Amounts taken out of the income lines */
-      incomeDeductions: components["schemas"]["CreateIncomeDeductionModel"][];
-      /**
-       * Format: uuid
-       * @description ID of the Expected Income Source this income was planned as, or null when it is unplanned or not income
-       */
-      expectedIncomeSourceId?: null | string;
-      recurringCharge?:
-        null | components["schemas"]["RecurringChargeLinkModel"];
-    };
-    /** @description Model representing a request for the account or location that an account transaction takes money from */
-    CreateAccountTransactionSourceModel: {
-      /**
-       * Format: uuid
-       * @description ID of the account, when the money comes from an account
-       */
-      accountId?: null | string;
-      location?: null | components["schemas"]["LocationInputModel"];
-    };
-    /** @description Model representing a request to create a Fund Amount */
-    CreateFundAmountModel: {
-      /**
-       * Format: uuid
-       * @description Fund for this Fund Amount
-       */
-      fundId: string;
-      /**
-       * Format: double
-       * @description Amount for this Fund Amount
-       */
-      amount: number;
-    };
-    /** @description Model representing a request to create a Fund */
-    CreateFundModel: {
-      /** @description Name for the Fund */
-      name: string;
-      /** @description Description for the Fund */
-      description: string;
-      /**
-       * Format: uuid
-       * @description Accounting Period that the Fund is being added to
-       */
-      accountingPeriodId: string;
-      /**
-       * Format: double
-       * @description Planned monthly contribution for the Fund Goal.
-       */
-      plannedMonthlyContribution?: null | number;
-      /**
-       * Format: double
-       * @description Minimum ending balance for the Fund Goal.
-       */
-      minimumEndingBalance?: null | number;
-      /**
-       * Format: double
-       * @description Maximum ending balance for the Fund Goal.
-       */
-      maximumEndingBalance?: null | number;
-      /** @description Whether the planned contribution may exceed the maximum ending balance. */
-      allowExpectedContributionAboveMaximum?: boolean;
-    };
-    /** @description Model representing a destination of a fund transaction create request. */
-    CreateFundTransactionDestinationModel: {
-      /**
-       * Format: uuid
-       * @description Fund ID for the destination fund.
-       */
-      fundId: string;
-      /**
-       * Format: double
-       * @description Amount directed to this destination fund.
-       */
-      amount: number;
-    };
-    /** @description Model representing the source of a fund transaction create request. */
-    CreateFundTransactionSourceModel: {
-      /**
-       * Format: uuid
-       * @description Fund ID for the source fund.
-       */
-      fundId: string;
-    };
-    /** @description Model representing an income deduction in a create income transaction request. */
-    CreateIncomeDeductionModel: {
-      /** @description Description for the income deduction. */
-      description: string;
-      /**
-       * Format: double
-       * @description Amount for the income deduction.
-       */
-      amount: number;
-    };
-    /** @description Model representing an income line in a create income transaction request. */
-    CreateIncomeLineModel: {
-      /** @description Description for the income line. */
-      description: string;
-      /**
-       * Format: double
-       * @description Amount for the income line.
-       */
-      amount: number;
-    };
-    /** @description Model representing a request to create a recurring charge */
-    CreateRecurringChargeModel: {
-      /** @description IDs of the transactions that already paid the charge */
-      transactionIds?: string[];
-      /**
-       * Format: uuid
-       * @description ID of the account that usually pays the charge
-       */
-      accountId: string;
-      /** @description Accounts and locations that the charge sends money to */
-      destinations: components["schemas"]["RecurringChargeDestinationInputModel"][];
-      /**
-       * Format: int32
-       * @description Number of weeks or months between charges
-       */
-      intervalCount: number;
-      /** @description Whether the interval is in weeks or months */
-      intervalUnit: components["schemas"]["RecurringChargeIntervalUnitModel"];
-      /**
-       * Format: date
-       * @description Next date to expect the charge
-       */
-      nextDate: string;
-    };
-    /** @description Model representing a request to create a Transaction. */
-    CreateTransactionModel:
-      | components["schemas"]["CreateTransactionModelCreateAccountTransactionModel"]
-      | components["schemas"]["CreateTransactionModelCreateFundTransactionModel"]
-      | components["schemas"]["CreateTransactionModelCreateBalanceAdjustmentModel"];
-    /** @description Model representing a request to create an account transaction */
-    CreateTransactionModelCreateAccountTransactionModel: {
-      /** @enum {string} */
-      type?: CreateTransactionModelCreateAccountTransactionModelType;
-      /** @description Details for the account transaction */
-      details: components["schemas"]["CreateAccountTransactionDetailsModel"];
-      /**
-       * Format: uuid
-       * @description Accounting Period for the Transaction.
-       */
-      accountingPeriodId: string;
-      /**
-       * Format: date
-       * @description Date for the Transaction.
-       */
-      date: string;
-      /** @description Optional note for the Transaction. */
-      note?: null | string;
-      /**
-       * Format: double
-       * @description Amount for the Transaction.
-       */
-      amount: number;
-    };
-    /**
-     * @description Model representing a request to create a balance adjustment. Its amount is a signed change to the account's
-     *     balance as it is displayed.
-     */
-    CreateTransactionModelCreateBalanceAdjustmentModel: {
-      /** @enum {string} */
-      type?: CreateTransactionModelCreateBalanceAdjustmentModelType;
-      /**
-       * Format: uuid
-       * @description ID of the account whose balance is adjusted.
-       */
-      accountId: string;
-      /**
-       * Format: uuid
-       * @description Accounting Period for the Transaction.
-       */
-      accountingPeriodId: string;
-      /**
-       * Format: date
-       * @description Date for the Transaction.
-       */
-      date: string;
-      /** @description Optional note for the Transaction. */
-      note?: null | string;
-      /**
-       * Format: double
-       * @description Amount for the Transaction.
-       */
-      amount: number;
-    };
-    /** @description Model representing a request to create a fund transaction. */
-    CreateTransactionModelCreateFundTransactionModel: {
-      /** @enum {string} */
-      type?: CreateTransactionModelCreateFundTransactionModelType;
-      /** @description Source for the fund transaction. */
-      source: components["schemas"]["CreateFundTransactionSourceModel"];
-      /** @description Destinations for the fund transaction. */
-      destinations: components["schemas"]["CreateFundTransactionDestinationModel"][];
-      /**
-       * Format: uuid
-       * @description Accounting Period for the Transaction.
-       */
-      accountingPeriodId: string;
-      /**
-       * Format: date
-       * @description Date for the Transaction.
-       */
-      date: string;
-      /** @description Optional note for the Transaction. */
-      note?: null | string;
-      /**
-       * Format: double
-       * @description Amount for the Transaction.
-       */
-      amount: number;
-    };
-    /** @description Model returned after creating a Transaction. */
-    CreateTransactionResultModel: {
-      /**
-       * Format: uuid
-       * @description Gets the ID of the created Transaction.
-       */
-      id: string;
-    };
-    /** @description The signed-in user, as the hub describes them. */
-    CurrentUserModel: {
-      /**
-       * Format: uuid
-       * @description The user's id at the hub.
-       */
-      id: string;
-      /** @description The user's display name. */
-      name: string;
-      /** @description The user's email address. */
-      email: string;
-      /** @description The user's role in the Financial Tracker. */
-      role: components["schemas"]["UserRoleModel"];
-    };
-    /** @description Model representing a request to stop suggesting that money goes to accounts or locations regularly */
-    DismissRecurringChargeSuggestionModel: {
-      /** @description IDs of the accounts */
-      accountIds?: string[];
-      /** @description IDs of the locations */
-      locationIds?: string[];
-    };
-    /** @description Model representing everything shown for a single Expected Income Source. */
-    ExpectedIncomeSourceDetailModel: {
-      /** @description The Accounting Period that owns the source. */
-      accountingPeriod: components["schemas"]["AccountingPeriodModel"];
-      /** @description The source, with the income received from it so far. */
-      source: components["schemas"]["ExpectedIncomeSourceModel"];
-      /** @description The Income Transactions linked to the source, in date order. */
-      income: components["schemas"]["ExpectedIncomeSourceIncomeModel"][];
-    };
-    /** @description Model representing an Income Transaction linked to an Expected Income Source. */
-    ExpectedIncomeSourceIncomeModel: {
-      /**
-       * Format: uuid
-       * @description Identifier for the Income Transaction.
-       */
-      transactionId: string;
-      /**
-       * Format: date
-       * @description Date of the Income Transaction.
-       */
-      date: string;
-      /** @description Optional note on the Income Transaction, or null when it has none. */
-      note?: null | string;
-      /**
-       * Format: double
-       * @description Amount the Income Transaction sends to its destination Accounts.
-       */
-      amount: number;
-      /** @description Part of the amount that has posted. */
-      receivedAmount: components["schemas"]["IncomeAmountModel"];
-    };
-    /** @description Expected income from a named source during an Accounting Period. */
-    ExpectedIncomeSourceModel: {
-      /**
-       * Format: uuid
-       * @description Identifier for the source.
-       */
-      id: string;
-      /** @description Source name. */
-      name: string;
-      /** @description Income lines expected for each payment. */
-      incomeLines: components["schemas"]["IncomeLineModel"][];
-      /** @description Deductions expected for each payment. */
-      incomeDeductions: components["schemas"]["IncomeDeductionModel"][];
-      /** @description Expected payment dates. */
-      expectedDates: string[];
-      /** @description Net income expected for one payment. */
-      netAmount: components["schemas"]["IncomeAmountModel"];
-      /** @description Total income expected for this source. */
-      expectedAmount: components["schemas"]["IncomeAmountModel"];
-      /** @description Posted income received from this source so far. */
-      receivedAmount: components["schemas"]["IncomeAmountModel"];
-      /** @description Transfers expected from each payment to untracked accounts. */
-      untrackedTransfers: components["schemas"]["ExpectedUntrackedIncomeTransferModel"][];
-    };
-    /** @description Request model for an expected income source. */
-    ExpectedIncomeSourceRequestModel: {
-      /** @description Source name. */
-      name: string;
-      /** @description Income lines expected for each payment. */
-      incomeLines: components["schemas"]["CreateIncomeLineModel"][];
-      /** @description Deductions expected for each payment. */
-      incomeDeductions: components["schemas"]["CreateIncomeDeductionModel"][];
-      /** @description Transfers expected from each payment to untracked accounts. */
-      untrackedTransfers: components["schemas"]["ExpectedUntrackedIncomeTransferRequestModel"][];
-      /** @description Expected payment dates. */
-      expectedDates: string[];
-    };
-    /** @description An expected transfer to an untracked account. */
-    ExpectedUntrackedIncomeTransferModel: {
-      /** @description Description of the transfer. */
-      description: string;
-      /**
-       * Format: double
-       * @description Expected transfer amount for each payment.
-       */
-      amount: number;
-    };
-    /** @description Request model for an expected transfer to an untracked account. */
-    ExpectedUntrackedIncomeTransferRequestModel: {
-      /** @description Description of the transfer. */
-      description: string;
-      /**
-       * Format: double
-       * @description Expected transfer amount for each payment.
-       */
-      amount: number;
-    };
-    FundAmountModel: {
-      /** Format: uuid */
-      fundId: string;
-      fundName: string;
-      /** Format: decimal */
-      amount: number;
-    };
-    /** @description Model representing a balance event for a fund. */
-    FundBalanceEventModel: {
-      /** @description Fund affected by the balance event. */
-      fund: components["schemas"]["FundModel"];
-      /** @description Source associated with the balance event's Transaction. */
-      source: components["schemas"]["FundBalanceEventPartyModel"];
-      /** @description Destinations associated with the balance event's Transaction. */
-      destinations: components["schemas"]["FundBalanceEventPartyModel"][];
-      /** @description Names of the accounts the money was spent from or received into, empty for fund transactions. */
-      accountNames: string[];
-      previousBalance: null | components["schemas"]["FundBalanceModel"];
-      newBalance: null | components["schemas"]["FundBalanceModel"];
-      /** @description Accounting Period for the balance event. */
-      accountingPeriod: components["schemas"]["AccountingPeriodModel"];
-      /**
-       * Format: uuid
-       * @description Transaction for the balance event.
-       */
-      transactionId: string;
-      /** @description Optional note on the transaction associated with the balance event, or null when it has none. */
-      note?: null | string;
-      /**
-       * Format: date
-       * @description Date on which the Transaction was created.
-       */
-      transactionDate: string;
-      /**
-       * Format: int32
-       * @description Sequence of the Transaction on its transaction date.
-       */
-      transactionSequence: number;
-      /**
-       * Format: date
-       * @description Event date for the balance event, or null if it's still pending.
-       */
-      eventDate?: null | string;
-      /**
-       * Format: int32
-       * @description Sequence within the event date, or null when the event is pending.
-       */
-      eventDateSequence?: null | number;
-      /** @description Type of balance event. */
-      type: components["schemas"]["BalanceEventTypeModel"];
-      /** @description True if the balance event has been posted, false otherwise. */
-      isPosted: boolean;
-      /**
-       * Format: double
-       * @description Amount associated with the balance event.
-       */
-      amount: number;
-    };
-    /** @description Model representing a named source or destination for a Fund balance event. */
-    FundBalanceEventPartyModel: {
-      /** @description Display name for the source or destination. */
-      displayName: string;
-      /**
-       * Format: double
-       * @description Amount associated with the source or destination when applicable.
-       */
-      amount?: null | number;
-    };
-    /** @description Model representing an Fund Balance */
-    FundBalanceModel: {
-      /**
-       * Format: double
-       * @description Posted Balance for the Fund Balance
-       */
-      postedBalance: number;
-    };
-    /** @description Model representing a summary of fund balances for a specific date. */
-    FundBalanceSummaryByDateModel: {
-      /**
-       * Format: date
-       * @description Date for this summary.
-       */
-      date: string;
-      /**
-       * Format: double
-       * @description Sum of the posted balances for all Funds.
-       */
-      totalBalance: number;
-      /**
-       * Format: double
-       * @description Sum of the posted balances for all Funds except the unassigned Fund.
-       */
-      totalAssignedBalance: number;
-      /**
-       * Format: double
-       * @description Posted balance of the unassigned Fund.
-       */
-      totalUnassignedBalance: number;
-    };
-    /** @description Model representing a summary of fund balances for a specific Accounting Period. */
-    FundBalanceSummaryByPeriodModel: {
-      /** @description Accounting Period for this summary. */
-      accountingPeriod: components["schemas"]["AccountingPeriodModel"];
-      /** @description Opening balance summary for this period. */
-      openingBalance: components["schemas"]["FundBalanceSummaryModel"];
-      /** @description Closing balance summary for this period. */
-      closingBalance: components["schemas"]["FundBalanceSummaryModel"];
-    };
-    /** @description Model representing summary fund balances. */
-    FundBalanceSummaryModel: {
-      /**
-       * Format: double
-       * @description Sum of the posted balances for all Funds.
-       */
-      totalBalance: number;
-      /**
-       * Format: double
-       * @description Sum of the posted balances for all Funds except the unassigned Fund.
-       */
-      totalAssignedBalance: number;
-      /**
-       * Format: double
-       * @description Posted balance of the unassigned Fund.
-       */
-      totalUnassignedBalance: number;
-    };
-    /** @description Balance event showing a Transaction's effect on Fund Goal totals. */
-    FundGoalBalanceEventModel: {
-      /** @description Fund whose Fund Goal totals were affected. */
-      fund: components["schemas"]["FundModel"];
-      /** @description Source associated with the balance event's Transaction. */
-      source: components["schemas"]["FundGoalBalanceEventPartyModel"];
-      /** @description Destinations associated with the balance event's Transaction. */
-      destinations: components["schemas"]["FundGoalBalanceEventPartyModel"][];
-      /** @description Names of the accounts the money was spent from or received into, empty for fund transactions. */
-      accountNames: string[];
-      previousTotals: null | components["schemas"]["FundGoalTotalsModel"];
-      newTotals: null | components["schemas"]["FundGoalTotalsModel"];
-      /** @description Accounting Period for the balance event. */
-      accountingPeriod: components["schemas"]["AccountingPeriodModel"];
-      /**
-       * Format: uuid
-       * @description Transaction for the balance event.
-       */
-      transactionId: string;
-      /** @description Optional note on the transaction associated with the balance event, or null when it has none. */
-      note?: null | string;
-      /**
-       * Format: date
-       * @description Date on which the Transaction was created.
-       */
-      transactionDate: string;
-      /**
-       * Format: int32
-       * @description Sequence of the Transaction on its transaction date.
-       */
-      transactionSequence: number;
-      /**
-       * Format: date
-       * @description Event date for the balance event, or null if it's still pending.
-       */
-      eventDate?: null | string;
-      /**
-       * Format: int32
-       * @description Sequence within the event date, or null when the event is pending.
-       */
-      eventDateSequence?: null | number;
-      /** @description Type of balance event. */
-      type: components["schemas"]["BalanceEventTypeModel"];
-      /** @description True if the balance event has been posted, false otherwise. */
-      isPosted: boolean;
-      /**
-       * Format: double
-       * @description Amount associated with the balance event.
-       */
-      amount: number;
-    };
-    /** @description Model representing a named source or destination for a Fund Goal balance event. */
-    FundGoalBalanceEventPartyModel: {
-      /** @description Display name for the source or destination. */
-      displayName: string;
-      /**
-       * Format: double
-       * @description Amount associated with the source or destination when applicable.
-       */
-      amount?: null | number;
-    };
-    /** @description Model describing ending-balance progress for a Fund Goal. */
-    FundGoalEndingBalanceProgressModel: {
-      /**
-       * Format: double
-       * @description Gets the ending balance.
-       */
-      endingBalance: number;
-      /**
-       * Format: double
-       * @description Gets the configured minimum ending balance.
-       */
-      minimumBalance: number;
-      /**
-       * Format: double
-       * @description Gets the configured maximum ending balance.
-       */
-      maximumBalance?: null | number;
-      /**
-       * Format: double
-       * @description Gets the nonnegative amount below the minimum.
-       */
-      amountBelowMinimum: number;
-      /**
-       * Format: double
-       * @description Gets the nonnegative amount above the maximum.
-       */
-      amountAboveMaximum: number;
-      /** @description Gets the ending-balance status. */
-      status: components["schemas"]["FundGoalEndingBalanceStatusModel"];
-    };
-    /**
-     * @description Status of a Fund balance relative to its ending-balance bounds.
-     * @enum {unknown}
-     */
-    FundGoalEndingBalanceStatusModel: FundGoalEndingBalanceStatusModel;
-    /** @description Model representing a Fund Goal for an Accounting Period. */
-    FundGoalModel: {
-      /**
-       * Format: uuid
-       * @description Gets the Fund Goal ID.
-       */
-      id: string;
-      /** @description Gets the Fund associated with the fundGoal. */
-      fund: components["schemas"]["FundModel"];
-      accountingPeriod?: null | components["schemas"]["AccountingPeriodModel"];
-      /**
-       * Format: double
-       * @description Gets the planned monthly contribution.
-       */
-      plannedMonthlyContribution?: null | number;
-      /**
-       * Format: double
-       * @description Gets the minimum ending balance.
-       */
-      minimumEndingBalance: number;
-      /**
-       * Format: double
-       * @description Gets the maximum ending balance.
-       */
-      maximumEndingBalance?: null | number;
-      /** @description Gets whether the planned contribution may exceed the maximum ending balance. */
-      allowExpectedContributionAboveMaximum?: boolean;
-    };
-    /** @description Model pairing a Fund Goal with its progress in the goal's Accounting Period. */
-    FundGoalPeriodProgressModel: {
-      /** @description Gets the Fund Goal. */
-      goal: components["schemas"]["FundGoalModel"];
-      /** @description Gets the calculated progress for the Fund Goal. */
-      progress: components["schemas"]["FundGoalProgressModel"];
-    };
-    /** @description Model comparing a Fund's financial state with its Fund Goal. */
-    FundGoalProgressModel: {
-      contribution?: null | components["schemas"]["ContributionProgressModel"];
-      /** @description Gets ending-balance progress, with a default minimum of zero. */
-      endingBalance: components["schemas"]["FundGoalEndingBalanceProgressModel"];
-    };
-    /** @description Model pairing a Fund Goal with its progress for an Accounting Period. */
-    FundGoalProgressResultModel: {
-      /** @description Gets the Fund Goal. */
-      fundGoal: components["schemas"]["FundGoalModel"];
-      /** @description Gets the calculated progress for the Fund Goal. */
-      progress: components["schemas"]["FundGoalProgressModel"];
-      /**
-       * Format: double
-       * @description Gets the amount assigned to the Fund by planned income that has not posted, which the progress excludes.
-       */
-      pendingContribution: number;
-    };
-    /** @description Model representing assignment and spending totals for a Fund Goal. */
-    FundGoalTotalsModel: {
-      /**
-       * Format: double
-       * @description Posted amount assigned.
-       */
-      amountAssigned: number;
-      /**
-       * Format: double
-       * @description Posted amount assigned toward the expected monthly contribution.
-       */
-      amountAssignedToExpectedContribution: number;
-      /**
-       * Format: double
-       * @description Amount remaining to assign toward the expected monthly contribution.
-       */
-      remainingAmountToAssignToExpectedContribution: number;
-      /**
-       * Format: double
-       * @description Posted amount spent.
-       */
-      amountSpent: number;
-    };
-    /** @description Model representing a Fund */
-    FundModel: {
-      /**
-       * Format: uuid
-       * @description ID for the Fund
-       */
-      id: string;
-      /** @description Name for the Fund */
-      name: string;
-      /** @description Description for the Fund */
-      description: string;
-    };
-    /** @description Model representing the collection of Funds within a specified accounting period range. */
-    FundsInAccountingPeriodRangeModel: {
-      /** @description Matching Funds with their balances for the requested accounting period range. */
-      funds: components["schemas"]["CollectionModelOfFundWithBalanceRangeModel"];
-      /** @description List of all fund names in the range before fund-name filtering. */
-      availableFundNames: string[];
-      /** @description Summary balances for each accounting period in the requested range. */
-      accountingPeriods: components["schemas"]["FundBalanceSummaryByPeriodModel"][];
-    };
-    /** @description Model representing the collection of Funds within a specified date range. */
-    FundsInDateRangeModel: {
-      /** @description Matching Funds with their balances for the requested date range. */
-      funds: components["schemas"]["CollectionModelOfFundWithBalanceRangeModel"];
-      /** @description List of all fund names in the range before fund-name filtering. */
-      availableFundNames: string[];
-      openingBalance: null | components["schemas"]["FundBalanceSummaryModel"];
-      /** @description Spacing between the dates in the balance series. */
-      granularity: components["schemas"]["BalanceGranularityModel"];
-      /** @description Summary balances for each date in the requested range. */
-      dates: components["schemas"]["FundBalanceSummaryByDateModel"][];
-    };
-    /** @description Model representing a destination of a fund transaction response. */
-    FundTransactionDestinationModel: {
-      /** @description Fund for the destination. */
-      fund: components["schemas"]["FundBalanceEventModel"];
-      fundGoal?: null | components["schemas"]["FundGoalBalanceEventModel"];
-    };
-    /** @description Model representing the source of a fund transaction response. */
-    FundTransactionSourceModel: {
-      /** @description Fund for the source. */
-      fund: components["schemas"]["FundBalanceEventModel"];
-      fundGoal?: null | components["schemas"]["FundGoalBalanceEventModel"];
-    };
-    /** @description Model representing a Fund along with its current balance. */
-    FundWithBalanceModel: {
-      /** @description Current balance for the Fund along with its details. */
-      currentBalance: components["schemas"]["FundBalanceModel"];
-      /**
-       * Format: double
-       * @description Net change from unposted Transactions, which is not included in the current balance.
-       */
-      pendingAmount: number;
-      /**
-       * Format: uuid
-       * @description ID for the Fund
-       */
-      id: string;
-      /** @description Name for the Fund */
-      name: string;
-      /** @description Description for the Fund */
-      description: string;
-    };
-    /** @description Model representing a Fund with a balance range. */
-    FundWithBalanceRangeModel: {
-      /**
-       * Format: double
-       * @description Balance at the beginning of the requested range.
-       */
-      startingBalance: number;
-      /**
-       * Format: double
-       * @description Balance at the end of the requested range.
-       */
-      endingBalance: number;
-      /**
-       * Format: uuid
-       * @description ID for the Fund
-       */
-      id: string;
-      /** @description Name for the Fund */
-      name: string;
-      /** @description Description for the Fund */
-      description: string;
-    };
-    /** @enum {unknown} */
-    FundWithBalanceRangeSortModel: FundWithBalanceRangeSortModel | null;
-    /** @description Model representing an income amount. */
-    IncomeAmountModel: {
-      /**
-       * Format: double
-       * @description The total amount of income.
-       */
-      total: number;
-      /**
-       * Format: double
-       * @description The tracked portion of the income.
-       */
-      tracked: number;
-      /**
-       * Format: double
-       * @description The untracked portion of the income.
-       */
-      untracked: number;
-    };
-    /** @description Model representing an income deduction on an income transaction. */
-    IncomeDeductionModel: {
-      /** @description Description for the income deduction. */
-      description: string;
-      /**
-       * Format: double
-       * @description Amount for the income deduction.
-       */
-      amount: number;
-    };
-    /** @description Model representing an income line on an income transaction. */
-    IncomeLineModel: {
-      /** @description Description for the income line. */
-      description: string;
-      /**
-       * Format: double
-       * @description Amount for the income line.
-       */
-      amount: number;
-    };
-    /** @enum {unknown} */
-    IncomingMoneyModel: IncomingMoneyModel | null;
-    /** @description One Location's activity over a range, by month, and how it was paid for. */
-    LocationDetailRangeModel: {
-      /** @description The Location's totals over the range. */
-      summary: components["schemas"]["LocationRangeSummaryModel"];
-      /** @description The Location's activity in each month of the range. */
-      months: components["schemas"]["LocationMonthModel"][];
-      /** @description Accounts the Location was paid from, most first. */
-      accounts: components["schemas"]["LocationPaymentShareModel"][];
-      /** @description Funds the Location was paid with, most first. */
-      funds: components["schemas"]["LocationPaymentShareModel"][];
-    };
-    /** @description API model for the Funds that spending at a Location usually uses. */
-    LocationFundSuggestionModel: {
-      /**
-       * Format: uuid
-       * @description Location ID.
-       */
-      locationId: string;
-      /**
-       * Format: uuid
-       * @description Fund that the next spending most likely uses, or null when recent spending doesn't agree on one.
-       */
-      suggestedFundId: null | string;
-      /**
-       * Format: date
-       * @description First date that the suggested Fund can be used, or null when there is no limit.
-       */
-      suggestedFundStartDate: null | string;
-      /** @description Funds used by recent spending, latest first. */
-      recentFundIds: string[];
-    };
-    /** @description Selects an existing Location or explicitly requests a new one. */
-    LocationInputModel: {
-      /**
-       * Format: uuid
-       * @description Existing Location ID.
-       */
-      locationId?: null | string;
-      /** @description Confirmed name for a new Location created with the parent operation. */
-      newLocationName?: null | string;
-    };
-    /** @description API model for a Location. */
-    LocationModel: {
-      /**
-       * Format: uuid
-       * @description Location ID.
-       */
-      id: string;
-      /** @description Canonical Location name. */
-      name: string;
-    };
-    /** @description A Location's activity in one month. */
-    LocationMonthModel: {
-      /**
-       * Format: int32
-       * @description Year of the month.
-       */
-      year: number;
-      /**
-       * Format: int32
-       * @description Month of the year, from 1.
-       */
-      month: number;
-      /**
-       * Format: double
-       * @description Money paid to the Location in the month.
-       */
-      spent: number;
-      /**
-       * Format: double
-       * @description Money received from the Location in the month.
-       */
-      received: number;
-    };
-    /** @description An amount paid to a Location from one Account or Fund. */
-    LocationPaymentShareModel: {
-      /**
-       * Format: uuid
-       * @description ID of the Account or Fund.
-       */
-      id: string;
-      /** @description Name of the Account or Fund. */
-      name: string;
-      /**
-       * Format: double
-       * @description Amount paid.
-       */
-      amount: number;
-    };
-    /** @enum {unknown} */
-    LocationRangeSortModel: LocationRangeSortModel | null;
-    /** @description A Location's activity over a range. */
-    LocationRangeSummaryModel: {
-      /**
-       * Format: uuid
-       * @description ID of the Location.
-       */
-      id: string;
-      /** @description Name of the Location. */
-      name: string;
-      /**
-       * Format: double
-       * @description Money paid to the Location in the range.
-       */
-      spent: number;
-      /**
-       * Format: double
-       * @description Money received from the Location in the range.
-       */
-      received: number;
-      /**
-       * Format: int32
-       * @description Number of transactions with the Location in the range.
-       */
-      transactionCount: number;
-      /**
-       * Format: int32
-       * @description Number of transactions that spent money at the Location in the range.
-       */
-      spendingTransactionCount: number;
-      /**
-       * Format: date
-       * @description Date of the latest transaction with the Location in the range.
-       */
-      lastActivity?: null | string;
-    };
-    /** @description The Locations over a range, and totals across all of them. */
-    LocationsInRangeModel: {
-      /** @description The requested page of Locations. */
-      locations: components["schemas"]["CollectionModelOfLocationRangeSummaryModel"];
-      /**
-       * Format: double
-       * @description Money paid to all matching Locations in the range.
-       */
-      totalSpent: number;
-      /**
-       * Format: double
-       * @description Money received from all matching Locations in the range.
-       */
-      totalReceived: number;
-      /**
-       * Format: int32
-       * @description Number of matching Locations with any activity in the range.
-       */
-      activeLocationCount: number;
-      /**
-       * Format: double
-       * @description Money paid to the five Locations with the most spending.
-       */
-      topFiveSpent: number;
-    };
-    /** @description Location endpoint and its signed impact on a Transaction. */
-    LocationWithAmountModel: {
-      /**
-       * Format: double
-       * @description Positive for money received and negative for money sent.
-       */
-      amount: number;
-      /**
-       * Format: uuid
-       * @description Location ID.
-       */
-      id: string;
-      /** @description Canonical Location name. */
-      name: string;
-    };
-    /** @description Model representing a request to onboard an Account. */
-    OnboardAccountModel: {
-      /** @description Name for the Account */
-      name: string;
-      /** @description Financial institution for the Account, when specified. */
-      financialInstitution?: null | string;
-      /** @description Type of the Account */
-      type: components["schemas"]["AccountTypeModel"];
-      /**
-       * Format: double
-       * @description Starting balance assigned during onboarding
-       */
-      onboardedBalance: number;
-      /**
-       * Format: double
-       * @description Minimum ending balance for the Account's goals, when the Account is a standard Account.
-       */
-      minimumEndingBalance?: null | number;
-      /**
-       * Format: double
-       * @description Maximum ending balance for the Account's goals, when the Account is a standard Account.
-       */
-      maximumEndingBalance?: null | number;
-    };
-    /** @description Model representing a request to onboard a Fund. */
-    OnboardFundModel: {
-      /** @description Name for the Fund */
-      name: string;
-      /** @description Description for the Fund */
-      description: string;
-      /**
-       * Format: double
-       * @description Starting balance assigned during onboarding
-       */
-      onboardedBalance: number;
-      /**
-       * Format: double
-       * @description Planned monthly contribution for the Fund Goal.
-       */
-      plannedMonthlyContribution?: null | number;
-      /**
-       * Format: double
-       * @description Minimum ending balance for the Fund Goal.
-       */
-      minimumEndingBalance?: null | number;
-      /**
-       * Format: double
-       * @description Maximum ending balance for the Fund Goal.
-       */
-      maximumEndingBalance?: null | number;
-      /** @description Whether the planned contribution may exceed the maximum ending balance. */
-      allowExpectedContributionAboveMaximum?: boolean;
-    };
-    /** @description Model representing a group of related items needing attention. */
-    OverviewAttentionGroupModel: {
-      /** @description Kind of items in the group. */
-      kind: components["schemas"]["OverviewAttentionKindModel"];
-      /**
-       * Format: int32
-       * @description Number of items in the group. For unposted Transactions, the number of Transactions. For income not received,
-       *     the number of Expected Income Sources that are behind.
-       */
-      count: number;
-      /**
-       * Format: double
-       * @description Total amount of the group: the shortfall for goals and income, or the effect on net worth for unposted
-       *     Transactions.
-       */
-      amount: number;
-      /**
-       * Format: int32
-       * @description Number of items the top items were chosen from. For unposted Transactions, the number of Accounts they affect.
-       */
-      itemCount: number;
-      /** @description The items with the largest amounts. For unposted Transactions, the Accounts they affect. */
-      topItems: components["schemas"]["OverviewAttentionItemModel"][];
-      /**
-       * Format: date
-       * @description Earliest date among the items, when the group's items are dated. For income not received, the earliest expected
-       *     date a source's received income does not cover.
-       */
-      oldestDate?: null | string;
-      income?: null | components["schemas"]["OverviewIncomeShortfallModel"];
-    };
-    /** @description Model representing a single item needing attention. */
-    OverviewAttentionItemModel: {
-      /** @description Name of the Fund, Account, or expected income source. */
-      name: string;
-      /**
-       * Format: double
-       * @description Amount for the item.
-       */
-      amount: number;
-      /**
-       * Format: int32
-       * @description Number of Transactions the item stands for, when it stands for several.
-       */
-      count?: null | number;
-    };
-    /**
-     * @description Enum representing the kinds of items the overview flags as needing attention
-     * @enum {unknown}
-     */
-    OverviewAttentionKindModel: OverviewAttentionKindModel;
-    /** @description Model representing a total balance at the end of a date. */
-    OverviewDateBalanceModel: {
-      /**
-       * Format: date
-       * @description Date of the balance.
-       */
-      date: string;
-      /**
-       * Format: double
-       * @description Total posted balance at the end of the date.
-       */
-      totalBalance: number;
-    };
-    /**
-     * @description Enum representing the length of the balance history shown on the overview
-     * @enum {unknown}
-     */
-    OverviewHistoryRangeModel: OverviewHistoryRangeModel;
-    /**
-     * @description Model representing tracked income expected so far from the current Accounting Period's Expected Income Sources that
-     *     are behind, and how much of it has been received.
-     */
-    OverviewIncomeShortfallModel: {
-      /**
-       * Format: double
-       * @description Tracked income expected so far.
-       */
-      expectedAmount: number;
-      /**
-       * Format: double
-       * @description Tracked income received so far.
-       */
-      receivedAmount: number;
-    };
-    /** @description Model representing everything shown on the overview. */
-    OverviewModel: {
-      /**
-       * Format: date
-       * @description First date of the balance history.
-       */
-      historyStart: string;
-      /** @description Account balances at the start of the balance history. */
-      accountOpeningBalance: components["schemas"]["AccountBalanceSummaryModel"];
-      /** @description Account balances as of the as-of date. */
-      accountClosingBalance: components["schemas"]["AccountBalanceSummaryModel"];
-      /** @description Total Account balances over the balance history. */
-      accountBalances: components["schemas"]["OverviewDateBalanceModel"][];
-      /** @description Fund balances as of the as-of date. */
-      fundClosingBalance: components["schemas"]["FundBalanceSummaryModel"];
-      /** @description Total Fund balances over the balance history. */
-      fundBalances: components["schemas"]["OverviewDateBalanceModel"][];
-      /** @description Spacing between the dates in the balance history. */
-      granularity: components["schemas"]["BalanceGranularityModel"];
-      currentPeriod?: null | components["schemas"]["OverviewPeriodModel"];
-      /** @description Groups of items needing attention, only for groups that have items. */
-      attention: components["schemas"]["OverviewAttentionGroupModel"][];
-    };
-    /** @description Model representing the figures for the most recent open Accounting Period. */
-    OverviewPeriodModel: {
-      /** @description The most recent open Accounting Period. */
-      accountingPeriod: components["schemas"]["AccountingPeriodModel"];
-      /**
-       * Format: double
-       * @description Tracked income expected during the Accounting Period.
-       */
-      expectedTrackedIncome: number;
-      /**
-       * Format: double
-       * @description Tracked income received during the Accounting Period that was planned as one of its Expected Income Sources.
-       */
-      actualPlannedTrackedIncome: number;
-      /**
-       * Format: double
-       * @description Tracked income received during the Accounting Period that was not planned as any Expected Income Source.
-       */
-      actualUnplannedTrackedIncome: number;
-      /**
-       * Format: double
-       * @description Total contributions expected toward Fund Goals during the Accounting Period.
-       */
-      expectedGoalContributions: number;
-      /**
-       * Format: double
-       * @description Total contributions made toward Fund Goals during the Accounting Period.
-       */
-      actualGoalContributions: number;
-      /**
-       * Format: double
-       * @description Unplanned income assigned to Fund Goals during the Accounting Period, which does not count toward their
-       *     contributions.
-       */
-      actualUnplannedGoalContributions: number;
-      /**
-       * Format: double
-       * @description Total posted spending during the Accounting Period.
-       */
-      totalSpending: number;
-      /**
-       * Format: double
-       * @description Change in net worth from the start of the Accounting Period, across every Account with debts subtracted.
-       */
-      netWorthChange: number;
-    };
-    /** @description Model representing everything shown for one Account in one Accounting Period */
-    PeriodAccountDetailModel: {
-      /** @description Account's balances and goal progress in the Accounting Period */
-      account: components["schemas"]["AccountingPeriodAccountModel"];
-      goal: null | components["schemas"]["AccountGoalModel"];
-      /** @description Account's balance events in the Accounting Period, newest first */
-      events: components["schemas"]["AccountBalanceEventModel"][];
-      /** @description Accounting Period being shown */
-      accountingPeriod: components["schemas"]["AccountingPeriodModel"];
-      previousPeriod: null | components["schemas"]["AccountingPeriodModel"];
-      nextPeriod: null | components["schemas"]["AccountingPeriodModel"];
-      /**
-       * Format: double
-       * @description Total posted inflow during the Accounting Period
-       */
-      totalInflow: number;
-      /**
-       * Format: double
-       * @description Total posted outflow during the Accounting Period
-       */
-      totalOutflow: number;
-      /** @description Daily posted balances during the Accounting Period */
-      dailyBalances: components["schemas"]["PeriodBalanceDateRangeModel"];
-    };
-    /** @description Posted balance at the end of a calendar day, scoped to an Accounting Period. */
-    PeriodBalanceDateModel: {
-      /**
-       * Format: date
-       * @description Calendar date represented by this balance.
-       */
-      date: string;
-      /**
-       * Format: double
-       * @description Opening balance plus posted movements assigned to the Accounting Period through this date.
-       */
-      totalBalance: number;
-    };
-    /** @description Daily balances and opening balance for an Accounting Period. */
-    PeriodBalanceDateRangeModel: {
-      /**
-       * Format: double
-       * @description Balance before the first date in Dates. Dates may begin before the calendar month when a movement assigned to this Accounting Period posted earlier.
-       */
-      openingBalance: number;
-      /** @description One balance per day across the calendar month, extended to include any earlier or later posted movements assigned to this Accounting Period. */
-      dates: components["schemas"]["PeriodBalanceDateModel"][];
-    };
-    /** @description Model representing everything shown for one Fund in one Accounting Period */
-    PeriodFundDetailModel: {
-      /** @description Fund's balances and goal progress in the Accounting Period */
-      fund: components["schemas"]["AccountingPeriodFundModel"];
-      goal: null | components["schemas"]["FundGoalModel"];
-      /** @description Fund's balance events in the Accounting Period, newest first */
-      events: components["schemas"]["FundGoalBalanceEventModel"][];
-      /** @description Accounting Period being shown */
-      accountingPeriod: components["schemas"]["AccountingPeriodModel"];
-      previousPeriod: null | components["schemas"]["AccountingPeriodModel"];
-      nextPeriod: null | components["schemas"]["AccountingPeriodModel"];
-      /**
-       * Format: double
-       * @description Total posted inflow during the Accounting Period
-       */
-      totalInflow: number;
-      /**
-       * Format: double
-       * @description Total posted outflow during the Accounting Period
-       */
-      totalOutflow: number;
-      /** @description Daily posted balances during the Accounting Period */
-      dailyBalances: components["schemas"]["PeriodBalanceDateRangeModel"];
-    };
-    /** @description Model representing a request to post a Transaction */
-    PostTransactionModel: {
-      /**
-       * Format: uuid
-       * @description Account to post the Transaction to
-       */
-      accountId: string;
-      /**
-       * Format: date
-       * @description Date for the Transaction
-       */
-      date: string;
-    };
-    ProblemDetails: {
-      type?: null | string;
-      title?: null | string;
-      /** Format: int32 */
-      status?: null | number;
-      detail?: null | string;
-      instance?: null | string;
-    };
-    /** @description Model representing a request about one date of a recurring charge */
-    RecurringChargeDateModel: {
-      /**
-       * Format: date
-       * @description The date
-       */
-      date: string;
-    };
-    /** @description Model representing an account or location that a recurring charge should send money to */
-    RecurringChargeDestinationInputModel: {
-      /**
-       * Format: uuid
-       * @description ID of the account, when the money goes to an account
-       */
-      accountId?: null | string;
-      location?: null | components["schemas"]["LocationInputModel"];
-      /**
-       * Format: uuid
-       * @description ID of the fund that usually pays for this destination
-       */
-      fundId: string;
-      /**
-       * Format: double
-       * @description Amount to expect, or null when it is different every time
-       */
-      amount: null | number;
-    };
-    /** @description Model representing one of the accounts or locations that a recurring charge sends money to */
-    RecurringChargeDestinationModel: {
-      /**
-       * Format: uuid
-       * @description ID of the account, or null when the money goes to a location
-       */
-      accountId: null | string;
-      /**
-       * Format: uuid
-       * @description ID of the location, or null when the money goes to an account
-       */
-      locationId: null | string;
-      /** @description Name of the account or location */
-      name: string;
-      /**
-       * Format: uuid
-       * @description ID of the fund that usually pays for this destination
-       */
-      fundId: string;
-      /** @description Name of the fund that usually pays for this destination */
-      fundName: string;
-      /**
-       * Format: double
-       * @description Amount to expect, which follows the latest payment, or null when it is different every time
-       */
-      amount: null | number;
-    };
-    /** @description Model representing a recurring charge with its history */
-    RecurringChargeDetailModel: {
-      /** @description Transactions that paid the charge, latest first */
-      payments: components["schemas"]["RecurringChargePaymentModel"][];
-      /** @description Dates of the current schedule that were skipped, latest first */
-      skippedDates: string[];
-      /** @description Dates up to the requested one that were neither paid nor skipped, earliest first */
-      outstandingDates: string[];
-      /**
-       * Format: uuid
-       * @description ID of the recurring charge
-       */
-      id: string;
-      /** @description Accounts and locations that the charge sends money to */
-      destinations: components["schemas"]["RecurringChargeDestinationModel"][];
-      /**
-       * Format: uuid
-       * @description ID of the account that usually pays the charge
-       */
-      accountId: string;
-      /** @description Name of the account that usually pays the charge */
-      accountName: string;
-      /**
-       * Format: double
-       * @description Amount to expect altogether, or null when it is different every time
-       */
-      amount: null | number;
-      /**
-       * Format: double
-       * @description What the charge comes to per month on average, or null while its amount isn't known
-       */
-      averageMonthlyAmount: null | number;
-      /** @description What the charge takes from each of the funds that pay for it */
-      funds: components["schemas"]["RecurringChargeFundModel"][];
-      /**
-       * Format: int32
-       * @description Number of weeks or months between charges
-       */
-      intervalCount: number;
-      /** @description Whether the interval is in weeks or months */
-      intervalUnit: components["schemas"]["RecurringChargeIntervalUnitModel"];
-      /**
-       * Format: date
-       * @description Earliest date that was neither paid nor skipped, which can be in the past, or null when the charge has ended
-       */
-      nextDate: null | string;
-      lastPayment: null | components["schemas"]["RecurringChargePaymentModel"];
-    };
-    /** @description Model representing what a recurring charge takes from one of the funds that pay for it */
-    RecurringChargeFundModel: {
-      /**
-       * Format: uuid
-       * @description ID of the fund
-       */
-      fundId: string;
-      /**
-       * Format: double
-       * @description Amount to expect each time, averaged when it varies, or null while it isn't known
-       */
-      expectedAmount: null | number;
-      /**
-       * Format: double
-       * @description What the charge takes from the fund per month on average, or null while its amount isn't known
-       */
-      monthlyAmount: null | number;
-    };
-    /**
-     * @description Units that the time between charges is counted in
-     * @enum {unknown}
-     */
-    RecurringChargeIntervalUnitModel: RecurringChargeIntervalUnitModel;
-    /** @description Model representing which of a recurring charge's dates a transaction pays */
-    RecurringChargeLinkModel: {
-      /**
-       * Format: uuid
-       * @description ID of the recurring charge
-       */
-      recurringChargeId: string;
-      /**
-       * Format: date
-       * @description Date that the recurring charge was due, which can be different from when it was paid
-       */
-      date: string;
-    };
-    /** @description Model representing spending that happens on a regular schedule */
-    RecurringChargeModel: {
-      /**
-       * Format: uuid
-       * @description ID of the recurring charge
-       */
-      id: string;
-      /** @description Accounts and locations that the charge sends money to */
-      destinations: components["schemas"]["RecurringChargeDestinationModel"][];
-      /**
-       * Format: uuid
-       * @description ID of the account that usually pays the charge
-       */
-      accountId: string;
-      /** @description Name of the account that usually pays the charge */
-      accountName: string;
-      /**
-       * Format: double
-       * @description Amount to expect altogether, or null when it is different every time
-       */
-      amount: null | number;
-      /**
-       * Format: double
-       * @description What the charge comes to per month on average, or null while its amount isn't known
-       */
-      averageMonthlyAmount: null | number;
-      /** @description What the charge takes from each of the funds that pay for it */
-      funds: components["schemas"]["RecurringChargeFundModel"][];
-      /**
-       * Format: int32
-       * @description Number of weeks or months between charges
-       */
-      intervalCount: number;
-      /** @description Whether the interval is in weeks or months */
-      intervalUnit: components["schemas"]["RecurringChargeIntervalUnitModel"];
-      /**
-       * Format: date
-       * @description Earliest date that was neither paid nor skipped, which can be in the past, or null when the charge has ended
-       */
-      nextDate: null | string;
-      lastPayment: null | components["schemas"]["RecurringChargePaymentModel"];
-    };
-    /** @description Model representing one date that a recurring charge is still expected on */
-    RecurringChargeOccurrenceModel: {
-      /** @description The recurring charge */
-      recurringCharge: components["schemas"]["RecurringChargeModel"];
-      /**
-       * Format: date
-       * @description Date that the charge is due
-       */
-      date: string;
-    };
-    /** @description Model representing a transaction that paid a recurring charge */
-    RecurringChargePaymentModel: {
-      /**
-       * Format: uuid
-       * @description ID of the transaction
-       */
-      transactionId: string;
-      /**
-       * Format: date
-       * @description Date that the charge was due
-       */
-      dueDate: string;
-      /**
-       * Format: date
-       * @description Date of the transaction
-       */
-      date: string;
-      /**
-       * Format: double
-       * @description Amount paid
-       */
-      amount: number;
-    };
-    /** @description Model representing payments that look like a recurring charge which isn't set up yet */
-    RecurringChargeSuggestionModel: {
-      /** @description Accounts and locations that the charge sends money to */
-      destinations: components["schemas"]["RecurringChargeDestinationModel"][];
-      /**
-       * Format: uuid
-       * @description ID of the account that the latest payment came from
-       */
-      accountId: string;
-      /** @description Name of the account that the latest payment came from */
-      accountName: string;
-      /**
-       * Format: double
-       * @description Amount to expect altogether, or null when it seems to be different every time
-       */
-      amount: null | number;
-      /**
-       * Format: double
-       * @description Amount of the latest payment
-       */
-      lastAmount: number;
-      /**
-       * Format: date
-       * @description Date of the latest payment
-       */
-      lastDate: string;
-      /**
-       * Format: int32
-       * @description Number of weeks or months between charges
-       */
-      intervalCount: number;
-      /** @description Whether the interval is in weeks or months */
-      intervalUnit: components["schemas"]["RecurringChargeIntervalUnitModel"];
-      /**
-       * Format: date
-       * @description Next date to expect the charge
-       */
-      nextDate: string;
-      /** @description IDs of the transactions that look like the charge, earliest first */
-      transactionIds: string[];
-    };
-    /** @description Model representing a Transaction. */
-    TransactionModel:
-      | components["schemas"]["TransactionModelAccountTransactionModel"]
-      | components["schemas"]["TransactionModelFundTransactionModel"]
-      | components["schemas"]["TransactionModelBalanceAdjustmentModel"];
-    /** @description Model representing money moving from one account or location to others */
-    TransactionModelAccountTransactionModel: {
-      /** @enum {string} */
-      type?: TransactionModelAccountTransactionModelType;
-      /** @description Where the money comes from */
-      source: components["schemas"]["AccountTransactionSourceModel"];
-      /** @description Where the money goes */
-      destinations: components["schemas"]["AccountTransactionDestinationModel"][];
-      /** @description Breakdown of income before deductions, or empty when there is none */
-      incomeLines: components["schemas"]["IncomeLineModel"][];
-      /** @description Amounts taken out of the income lines */
-      incomeDeductions: components["schemas"]["IncomeDeductionModel"][];
-      /**
-       * Format: uuid
-       * @description ID of the Expected Income Source this income was planned as, or null when it is unplanned or not income
-       */
-      expectedIncomeSourceId: null | string;
-      recurringCharge: null | components["schemas"]["RecurringChargeLinkModel"];
-      /**
-       * Format: uuid
-       * @description ID for the Transaction.
-       */
-      id: string;
-      /** @description Type of the Transaction. */
-      transactionType: components["schemas"]["TransactionTypeModel"];
-      /**
-       * Format: uuid
-       * @description Accounting Period ID for the Transaction.
-       */
-      accountingPeriodId: string;
-      /** @description Name of the Accounting Period for the Transaction. */
-      accountingPeriodName: string;
-      /**
-       * Format: date
-       * @description Date for the Transaction.
-       */
-      date: string;
-      /**
-       * Format: int32
-       * @description Sequence number for the Transaction.
-       */
-      sequence: number;
-      /** @description Optional note for the Transaction, or null when it has none. */
-      note?: null | string;
-      /**
-       * Format: double
-       * @description Amount for the Transaction.
-       */
-      amount: number;
-      /** @description Whether the Transaction is posted to every affected Account. */
-      fullyPosted: boolean;
-    };
-    /** @description Model representing a balance adjustment. Its amount is a signed change to the account's balance as it is displayed. */
-    TransactionModelBalanceAdjustmentModel: {
-      /** @enum {string} */
-      type?: TransactionModelBalanceAdjustmentModelType;
-      /** @description Account whose balance is adjusted. */
-      account: components["schemas"]["AccountBalanceEventModel"];
-      /**
-       * Format: uuid
-       * @description ID for the Transaction.
-       */
-      id: string;
-      /** @description Type of the Transaction. */
-      transactionType: components["schemas"]["TransactionTypeModel"];
-      /**
-       * Format: uuid
-       * @description Accounting Period ID for the Transaction.
-       */
-      accountingPeriodId: string;
-      /** @description Name of the Accounting Period for the Transaction. */
-      accountingPeriodName: string;
-      /**
-       * Format: date
-       * @description Date for the Transaction.
-       */
-      date: string;
-      /**
-       * Format: int32
-       * @description Sequence number for the Transaction.
-       */
-      sequence: number;
-      /** @description Optional note for the Transaction, or null when it has none. */
-      note?: null | string;
-      /**
-       * Format: double
-       * @description Amount for the Transaction.
-       */
-      amount: number;
-      /** @description Whether the Transaction is posted to every affected Account. */
-      fullyPosted: boolean;
-    };
-    /** @description Model representing a fund transaction. */
-    TransactionModelFundTransactionModel: {
-      /** @enum {string} */
-      type?: TransactionModelFundTransactionModelType;
-      /** @description Source for the fund transaction. */
-      source: components["schemas"]["FundTransactionSourceModel"];
-      /** @description Destinations for the fund transaction. */
-      destinations: components["schemas"]["FundTransactionDestinationModel"][];
-      /**
-       * Format: uuid
-       * @description ID for the Transaction.
-       */
-      id: string;
-      /** @description Type of the Transaction. */
-      transactionType: components["schemas"]["TransactionTypeModel"];
-      /**
-       * Format: uuid
-       * @description Accounting Period ID for the Transaction.
-       */
-      accountingPeriodId: string;
-      /** @description Name of the Accounting Period for the Transaction. */
-      accountingPeriodName: string;
-      /**
-       * Format: date
-       * @description Date for the Transaction.
-       */
-      date: string;
-      /**
-       * Format: int32
-       * @description Sequence number for the Transaction.
-       */
-      sequence: number;
-      /** @description Optional note for the Transaction, or null when it has none. */
-      note?: null | string;
-      /**
-       * Format: double
-       * @description Amount for the Transaction.
-       */
-      amount: number;
-      /** @description Whether the Transaction is posted to every affected Account. */
-      fullyPosted: boolean;
-    };
-    /** @description Model representing the collection of Transactions within a specified accounting period range. */
-    TransactionsInAccountingPeriodRangeModel: {
-      /** @description Transactions for the requested accounting period range. */
-      transactions: components["schemas"]["CollectionModelOfTransactionModel"];
-      /** @description Available Account Names for the current snapshot filters. */
-      availableAccountNames: string[];
-      /** @description Available Fund Names for the current snapshot filters. */
-      availableFundNames: string[];
-      /** @description Summary counts and amounts for each Transaction Type in the current Accounting Period. */
-      transactionTypes: components["schemas"]["TransactionSummaryByTypeModel"][];
-      /**
-       * Format: int32
-       * @description Maximum number of results to return
-       */
-      limit?: null | number;
-      /**
-       * Format: int32
-       * @description Number of results to skip
-       */
-      offset?: null | number;
-    };
-    /** @description Model representing the collection of Transactions within a specified date range. */
-    TransactionsInDateRangeModel: {
-      /** @description Transactions for the requested date range. */
-      transactions: components["schemas"]["CollectionModelOfTransactionModel"];
-      /** @description Available Account Names for the current snapshot filters. */
-      availableAccountNames: string[];
-      /** @description Available Fund Names for the current snapshot filters. */
-      availableFundNames: string[];
-      /** @description Summary counts and amounts for each Transaction Type in the current date range. */
-      transactionTypes: components["schemas"]["TransactionSummaryByTypeModel"][];
-      /**
-       * Format: int32
-       * @description Maximum number of results to return
-       */
-      limit?: null | number;
-      /**
-       * Format: int32
-       * @description Number of results to skip
-       */
-      offset?: null | number;
-    };
-    /** @enum {unknown} */
-    TransactionSortModel: TransactionSortModel | null;
-    /** @description Model representing a summary of transactions for a specific transaction type. */
-    TransactionSummaryByTypeModel: {
-      /** @description Transaction type for this summary. */
-      transactionType: components["schemas"]["TransactionTypeModel"];
-      /**
-       * Format: int32
-       * @description Total count of transactions.
-       */
-      totalCount: number;
-      /**
-       * Format: double
-       * @description Total amount of transactions.
-       */
-      totalAmount: number;
-    };
-    /**
-     * @description Enum representing the different transaction types exposed by the REST API.
-     * @enum {unknown}
-     */
-    TransactionTypeModel: TransactionTypeModel;
-    /** @description Model representing Account Goal configuration updates. */
-    UpdateAccountGoalModel: {
-      /**
-       * Format: double
-       * @description Gets the minimum desired ending balance. Omitted or null values default to zero.
-       */
-      minimumEndingBalance?: null | number;
-      /**
-       * Format: double
-       * @description Gets the maximum desired ending balance.
-       */
-      maximumEndingBalance?: null | number;
-    };
-    /** @description Model representing a request to update an Account */
-    UpdateAccountModel: {
-      /** @description Name for the Account */
-      name: string;
-      /** @description Financial institution for the Account, when specified. */
-      financialInstitution?: null | string;
-    };
-    /** @description Model representing Fund Goal configuration updates. */
-    UpdateFundGoalModel: {
-      /**
-       * Format: double
-       * @description Gets the new planned monthly contribution.
-       */
-      plannedMonthlyContribution?: null | number;
-      /**
-       * Format: double
-       * @description Gets the new minimum ending balance. Omitted or null values default to zero.
-       */
-      minimumEndingBalance?: null | number;
-      /**
-       * Format: double
-       * @description Gets the new maximum ending balance.
-       */
-      maximumEndingBalance?: null | number;
-      /** @description Gets whether the planned contribution may exceed the maximum ending balance. */
-      allowExpectedContributionAboveMaximum?: boolean;
-    };
-    /** @description Model representing a request to update a Fund */
-    UpdateFundModel: {
-      /** @description Name for the Fund */
-      name: string;
-      /** @description Description for the Fund */
-      description: string;
-    };
-    /** @description API request to rename a Location. */
-    UpdateLocationModel: {
-      /** @description New canonical Location name. */
-      name: string;
-    };
-    /** @description Model representing a request to update a recurring charge */
-    UpdateRecurringChargeModel: {
-      /**
-       * Format: uuid
-       * @description ID of the account that usually pays the charge
-       */
-      accountId: string;
-      /** @description Accounts and locations that the charge sends money to */
-      destinations: components["schemas"]["RecurringChargeDestinationInputModel"][];
-      /**
-       * Format: int32
-       * @description Number of weeks or months between charges
-       */
-      intervalCount: number;
-      /** @description Whether the interval is in weeks or months */
-      intervalUnit: components["schemas"]["RecurringChargeIntervalUnitModel"];
-      /**
-       * Format: date
-       * @description Next date to expect the charge
-       */
-      nextDate: string;
-    };
-    /** @description Model representing a request to update a Transaction. */
-    UpdateTransactionModel:
-      | components["schemas"]["UpdateTransactionModelUpdateAccountTransactionModel"]
-      | components["schemas"]["UpdateTransactionModelUpdateFundTransactionModel"]
-      | components["schemas"]["UpdateTransactionModelUpdateBalanceAdjustmentModel"];
-    /** @description Model representing a request to update an account transaction */
-    UpdateTransactionModelUpdateAccountTransactionModel: {
-      /** @enum {string} */
-      type?: UpdateTransactionModelUpdateAccountTransactionModelType;
-      /** @description Details for the account transaction */
-      details: components["schemas"]["CreateAccountTransactionDetailsModel"];
-      /**
-       * Format: date
-       * @description Date for the Transaction.
-       */
-      date: string;
-      /** @description Optional note for the Transaction. */
-      note?: null | string;
-      /**
-       * Format: double
-       * @description Amount for the Transaction.
-       */
-      amount: number;
-    };
-    /**
-     * @description Model representing a request to update a balance adjustment. Its amount is a signed change to the account's
-     *     balance as it is displayed.
-     */
-    UpdateTransactionModelUpdateBalanceAdjustmentModel: {
-      /** @enum {string} */
-      type?: UpdateTransactionModelUpdateBalanceAdjustmentModelType;
-      /**
-       * Format: uuid
-       * @description ID of the account whose balance is adjusted.
-       */
-      accountId: string;
-      /**
-       * Format: date
-       * @description Date for the Transaction.
-       */
-      date: string;
-      /** @description Optional note for the Transaction. */
-      note?: null | string;
-      /**
-       * Format: double
-       * @description Amount for the Transaction.
-       */
-      amount: number;
-    };
-    /** @description Model representing a request to update a fund transaction. */
-    UpdateTransactionModelUpdateFundTransactionModel: {
-      /** @enum {string} */
-      type?: UpdateTransactionModelUpdateFundTransactionModelType;
-      /** @description Source for the fund transaction. */
-      source: components["schemas"]["CreateFundTransactionSourceModel"];
-      /** @description Destinations for the fund transaction. */
-      destinations: components["schemas"]["CreateFundTransactionDestinationModel"][];
-      /**
-       * Format: date
-       * @description Date for the Transaction.
-       */
-      date: string;
-      /** @description Optional note for the Transaction. */
-      note?: null | string;
-      /**
-       * Format: double
-       * @description Amount for the Transaction.
-       */
-      amount: number;
-    };
-    /**
-     * @description A user's role in the Financial Tracker.
-     * @enum {unknown}
-     */
-    UserRoleModel: UserRoleModel;
-    ValidationProblemDetails: {
-      type?: null | string;
-      title?: null | string;
-      /** Format: int32 */
-      status?: null | number;
-      detail?: null | string;
-      instance?: null | string;
-      errors?: {
-        [key: string]: string[];
-      };
-    };
-  };
-  responses: never;
-  parameters: never;
-  requestBodies: never;
-  headers: never;
-  pathItems: never;
+    schemas: {
+        /** @description Model representing a balance event for an account. */
+        AccountBalanceEventModel: {
+            /** @description Account for the balance event. */
+            account: components["schemas"]["AccountModel"];
+            /** @description Source of the transaction associated with the balance event. */
+            source: components["schemas"]["AccountBalanceEventPartyModel"];
+            /** @description Destinations of the transaction associated with the balance event. */
+            destinations: components["schemas"]["AccountBalanceEventPartyModel"][];
+            /** @description Names of the Funds a spending or refund transaction is assigned to, empty for other transactions. */
+            fundNames: string[];
+            previousBalance: null | components["schemas"]["AccountBalanceModel"];
+            newBalance: null | components["schemas"]["AccountBalanceModel"];
+            /** @description Accounting Period for the balance event. */
+            accountingPeriod: components["schemas"]["AccountingPeriodModel"];
+            /**
+             * Format: uuid
+             * @description Transaction for the balance event.
+             */
+            transactionId: string;
+            /** @description Optional note on the transaction associated with the balance event, or null when it has none. */
+            note?: null | string;
+            /**
+             * Format: date
+             * @description Date on which the Transaction was created.
+             */
+            transactionDate: string;
+            /**
+             * Format: int32
+             * @description Sequence of the Transaction on its transaction date.
+             */
+            transactionSequence: number;
+            /**
+             * Format: date
+             * @description Event date for the balance event, or null if it's still pending.
+             */
+            eventDate?: null | string;
+            /**
+             * Format: int32
+             * @description Sequence within the event date, or null when the event is pending.
+             */
+            eventDateSequence?: null | number;
+            /** @description Type of balance event. */
+            type: components["schemas"]["BalanceEventTypeModel"];
+            /** @description True if the balance event has been posted, false otherwise. */
+            isPosted: boolean;
+            /**
+             * Format: double
+             * @description Amount associated with the balance event.
+             */
+            amount: number;
+        };
+        /** @description Model representing a named source or destination for an Account balance event. */
+        AccountBalanceEventPartyModel: {
+            /** @description Display name for the source or destination. */
+            displayName: string;
+            /**
+             * Format: double
+             * @description Amount associated with the source or destination when applicable.
+             */
+            amount?: null | number;
+        };
+        /** @description Model representing an Account Balance */
+        AccountBalanceModel: {
+            /**
+             * Format: double
+             * @description Posted Balance for the Account Balance
+             */
+            postedBalance: number;
+        };
+        /** @description Model representing a summary of account balances for a specific date. */
+        AccountBalanceSummaryByDateModel: {
+            /**
+             * Format: date
+             * @description Date for this summary.
+             */
+            date: string;
+            /**
+             * Format: double
+             * @description Sum of the posted balances for all Accounts.
+             */
+            totalBalance: number;
+            /**
+             * Format: double
+             * @description Sum of the posted balances for tracked Accounts.
+             */
+            totalTrackedBalance: number;
+            /**
+             * Format: double
+             * @description Sum of the posted balances for untracked Accounts.
+             */
+            totalUntrackedBalance: number;
+            /** @description Breakdown of total posted balances by Account Type. */
+            balanceByAccountType: components["schemas"]["AccountTypeBalanceModel"][];
+        };
+        /** @description Model representing a summary of account balances for a specific Accounting Period. */
+        AccountBalanceSummaryByPeriodModel: {
+            /** @description Accounting Period for this summary. */
+            accountingPeriod: components["schemas"]["AccountingPeriodModel"];
+            /** @description Opening balance summary for this period. */
+            openingBalance: components["schemas"]["AccountBalanceSummaryModel"];
+            /** @description Closing balance summary for this period. */
+            closingBalance: components["schemas"]["AccountBalanceSummaryModel"];
+        };
+        /** @description Model representing summary balances for Accounts. */
+        AccountBalanceSummaryModel: {
+            /**
+             * Format: double
+             * @description Sum of the posted balances for all Accounts.
+             */
+            totalBalance: number;
+            /**
+             * Format: double
+             * @description Sum of the posted balances for tracked Accounts.
+             */
+            totalTrackedBalance: number;
+            /**
+             * Format: double
+             * @description Sum of the posted balances for untracked Accounts.
+             */
+            totalUntrackedBalance: number;
+            /** @description Breakdown of total posted balances by Account Type. */
+            balanceByAccountType: components["schemas"]["AccountTypeBalanceModel"][];
+        };
+        /** @description Model describing ending-balance progress for an Account Goal. */
+        AccountGoalEndingBalanceProgressModel: {
+            /**
+             * Format: double
+             * @description Gets the current Account balance.
+             */
+            currentBalance: number;
+            /**
+             * Format: double
+             * @description Gets the configured minimum ending balance.
+             */
+            minimumBalance: number;
+            /**
+             * Format: double
+             * @description Gets the configured maximum ending balance.
+             */
+            maximumBalance?: null | number;
+            /**
+             * Format: double
+             * @description Gets the amount below the configured minimum.
+             */
+            amountBelowMinimum: number;
+            /**
+             * Format: double
+             * @description Gets the amount above the configured maximum.
+             */
+            amountAboveMaximum: number;
+            /** @description Gets the ending-balance status. */
+            status: components["schemas"]["AccountGoalEndingBalanceStatusModel"];
+        };
+        /**
+         * @description Status of an Account balance relative to configured ending-balance bounds.
+         * @enum {unknown}
+         */
+        AccountGoalEndingBalanceStatusModel: AccountGoalEndingBalanceStatusModel;
+        /** @description Model representing an Account Goal for an Accounting Period. */
+        AccountGoalModel: {
+            /**
+             * Format: uuid
+             * @description Gets the Account Goal ID.
+             */
+            id: string;
+            /** @description Gets the Account associated with the Account Goal. */
+            account: components["schemas"]["AccountModel"];
+            accountingPeriod?: null | components["schemas"]["AccountingPeriodModel"];
+            /**
+             * Format: double
+             * @description Gets the minimum desired ending balance.
+             */
+            minimumEndingBalance: number;
+            /**
+             * Format: double
+             * @description Gets the maximum desired ending balance.
+             */
+            maximumEndingBalance?: null | number;
+        };
+        /** @description Model pairing a Account Goal with its progress in the goal's Accounting Period. */
+        AccountGoalPeriodProgressModel: {
+            /** @description Gets the Account Goal. */
+            goal: components["schemas"]["AccountGoalModel"];
+            /** @description Gets the calculated progress for the Account Goal. */
+            progress: components["schemas"]["AccountGoalProgressModel"];
+        };
+        /** @description Model comparing an Account's financial state with its Account Goal. */
+        AccountGoalProgressModel: {
+            /** @description Gets whether the Account Goal is achieved. */
+            isSatisfied: boolean;
+            /** @description Gets ending-balance progress, with a default minimum of zero. */
+            endingBalance: components["schemas"]["AccountGoalEndingBalanceProgressModel"];
+        };
+        /** @description Model representing an Account's balances and goal progress in an Accounting Period. */
+        AccountingPeriodAccountModel: {
+            /** @description The Account. */
+            account: components["schemas"]["AccountModel"];
+            /**
+             * Format: double
+             * @description The Account's balance at the start of the Accounting Period.
+             */
+            openingBalance: number;
+            /**
+             * Format: double
+             * @description The Account's balance at the end of the Accounting Period.
+             */
+            closingBalance: number;
+            goalProgress?: null | components["schemas"]["AccountGoalProgressModel"];
+        };
+        /** @description Totals of posted balance events in one Accounting Period. */
+        AccountingPeriodBalanceEventTotalsModel: {
+            /**
+             * Format: uuid
+             * @description Accounting Period the events' Transactions belong to.
+             */
+            accountingPeriodId: string;
+            /**
+             * Format: double
+             * @description Sum of posted credits.
+             */
+            totalInflow: number;
+            /**
+             * Format: double
+             * @description Sum of posted debits.
+             */
+            totalOutflow: number;
+        };
+        /** @description Model representing the earliest and latest Accounting Periods */
+        AccountingPeriodBoundsModel: {
+            first: null | components["schemas"]["AccountingPeriodModel"];
+            latest: null | components["schemas"]["AccountingPeriodModel"];
+        };
+        /** @description Model representing everything shown for a single Accounting Period. */
+        AccountingPeriodDetailModel: {
+            /** @description The Accounting Period with its balance and totals. */
+            accountingPeriod: components["schemas"]["AccountingPeriodWithBalanceModel"];
+            previousPeriod: null | components["schemas"]["AccountingPeriodModel"];
+            nextPeriod: null | components["schemas"]["AccountingPeriodModel"];
+            /**
+             * Format: double
+             * @description Posted spending, net of refunds, during the Accounting Period.
+             */
+            totalSpending: number;
+            /** @description Account balances at the start of the Accounting Period. */
+            accountOpeningBalance: components["schemas"]["AccountBalanceSummaryModel"];
+            /** @description Account balances at the end of the Accounting Period. */
+            accountClosingBalance: components["schemas"]["AccountBalanceSummaryModel"];
+            /** @description Fund balances at the start of the Accounting Period. */
+            fundOpeningBalance: components["schemas"]["FundBalanceSummaryModel"];
+            /** @description Fund balances at the end of the Accounting Period. */
+            fundClosingBalance: components["schemas"]["FundBalanceSummaryModel"];
+            /** @description The Accounts in the Accounting Period with their balances and goal progress. */
+            accounts: components["schemas"]["AccountingPeriodAccountModel"][];
+            /** @description The Funds in the Accounting Period with their balances and goal progress. */
+            funds: components["schemas"]["AccountingPeriodFundModel"][];
+        };
+        /** @description Model representing a Fund's balances and goal progress in an Accounting Period. */
+        AccountingPeriodFundModel: {
+            /** @description The Fund. */
+            fund: components["schemas"]["FundModel"];
+            /**
+             * Format: double
+             * @description The Fund's balance at the start of the Accounting Period.
+             */
+            openingBalance: number;
+            /**
+             * Format: double
+             * @description The Fund's balance at the end of the Accounting Period.
+             */
+            closingBalance: number;
+            goalProgress?: null | components["schemas"]["FundGoalProgressModel"];
+        };
+        /** @description Model representing an Accounting Period */
+        AccountingPeriodModel: {
+            /**
+             * Format: uuid
+             * @description ID for the Accounting Period
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description Year for the Accounting Period
+             */
+            year: number;
+            /**
+             * Format: int32
+             * @description Month for the Accounting Period
+             */
+            month: number;
+            /** @description Name of the Accounting Period */
+            name: string;
+            /** @description True if the Accounting Period is open, false otherwise */
+            isOpen: boolean;
+        };
+        /** @description Model representing the Accounting Periods in a requested range. */
+        AccountingPeriodsInRangeModel: {
+            /** @description Accounting Periods in the requested range, in date order. */
+            accountingPeriods: components["schemas"]["AccountingPeriodWithBalanceModel"][];
+            /**
+             * Format: double
+             * @description Total spending for the requested range.
+             */
+            totalSpending: number;
+        };
+        /** @description Model representing an Accounting Period along with its balance */
+        AccountingPeriodWithBalanceModel: {
+            /**
+             * Format: double
+             * @description Opening balance for the Accounting Period
+             */
+            openingBalance: number;
+            /**
+             * Format: double
+             * @description Closing balance for the Accounting Period
+             */
+            closingBalance: number;
+            /** @description Sources of expected income for the Accounting Period. */
+            expectedIncomeSources: components["schemas"]["ExpectedIncomeSourceModel"][];
+            /** @description Income expected for the Accounting Period. */
+            expectedIncome: components["schemas"]["IncomeAmountModel"];
+            /** @description Posted income for the Accounting Period. */
+            actualIncome: components["schemas"]["IncomeAmountModel"];
+            /** @description Income received during the Accounting Period that was not planned as any Expected Income Source. */
+            unplannedIncome: components["schemas"]["IncomeAmountModel"];
+            /**
+             * Format: double
+             * @description Sum of the planned monthly contributions for all Fund Goals in the Accounting Period.
+             */
+            plannedGoalContributions: number;
+            /**
+             * Format: double
+             * @description Amount required to satisfy all Fund Goals for the Accounting Period.
+             */
+            expectedGoalContributions: number;
+            /**
+             * Format: double
+             * @description Amount assigned toward expected monthly contributions for all Fund Goals in the Accounting Period.
+             */
+            actualGoalContributions: number;
+            /**
+             * Format: double
+             * @description Amount of unplanned income assigned to Fund Goals in the Accounting Period, which does not count toward their
+             *     contributions.
+             */
+            actualUnplannedGoalContributions: number;
+            /**
+             * Format: uuid
+             * @description ID for the Accounting Period
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description Year for the Accounting Period
+             */
+            year: number;
+            /**
+             * Format: int32
+             * @description Month for the Accounting Period
+             */
+            month: number;
+            /** @description Name of the Accounting Period */
+            name: string;
+            /** @description True if the Accounting Period is open, false otherwise */
+            isOpen: boolean;
+        };
+        /** @description Model representing an Accounting Period with its Expected Income Sources. */
+        AccountingPeriodWithExpectedIncomeSourcesModel: {
+            /** @description Sources of expected income for the Accounting Period, with the income received from each so far. */
+            expectedIncomeSources: components["schemas"]["ExpectedIncomeSourceModel"][];
+            /**
+             * Format: uuid
+             * @description ID for the Accounting Period
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description Year for the Accounting Period
+             */
+            year: number;
+            /**
+             * Format: int32
+             * @description Month for the Accounting Period
+             */
+            month: number;
+            /** @description Name of the Accounting Period */
+            name: string;
+            /** @description True if the Accounting Period is open, false otherwise */
+            isOpen: boolean;
+        };
+        /** @description Model representing an Account */
+        AccountModel: {
+            /**
+             * Format: uuid
+             * @description ID for the Account
+             */
+            id: string;
+            /** @description Name for the Account */
+            name: string;
+            /** @description Financial institution for the Account, when specified. */
+            financialInstitution: null | string;
+            /** @description Type for the Account */
+            type: components["schemas"]["AccountTypeModel"];
+        };
+        /** @description Model representing the collection of Accounts within a specified accounting period range. */
+        AccountsInAccountingPeriodRangeModel: {
+            /** @description Matching Accounts with their balances for the requested accounting period range. */
+            accounts: components["schemas"]["CollectionModelOfAccountWithBalanceRangeModel"];
+            /** @description List of all account names in the range before account-name filtering. */
+            availableAccountNames: string[];
+            /** @description Summary balances for each accounting period in the requested range. */
+            accountingPeriods: components["schemas"]["AccountBalanceSummaryByPeriodModel"][];
+        };
+        /** @description Model representing the collection of Accounts within a specified date range. */
+        AccountsInDateRangeModel: {
+            /** @description Matching Accounts with their balances for the requested date range. */
+            accounts: components["schemas"]["CollectionModelOfAccountWithBalanceRangeModel"];
+            /** @description List of all account names in the range before account-name filtering. */
+            availableAccountNames: string[];
+            openingBalance: null | components["schemas"]["AccountBalanceSummaryModel"];
+            /** @description Spacing between the dates in the balance series. */
+            granularity: components["schemas"]["BalanceGranularityModel"];
+            /** @description Summary balances for each date in the requested range. */
+            dates: components["schemas"]["AccountBalanceSummaryByDateModel"][];
+        };
+        /** @description Model representing one of the accounts or locations that an account transaction sends money to */
+        AccountTransactionDestinationModel: {
+            account?: null | components["schemas"]["AccountBalanceEventModel"];
+            location?: null | components["schemas"]["LocationWithAmountModel"];
+            /**
+             * Format: double
+             * @description Amount for this destination
+             */
+            amount: number;
+            /**
+             * Format: date
+             * @description Date the transaction was posted to this destination's account
+             */
+            postedDate: null | string;
+            /** @description Funds that this destination's money is spent from, returned to, or added to */
+            fundAssignments: components["schemas"]["FundBalanceEventModel"][];
+            /** @description Fund goal changes for this destination's fund assignments */
+            fundGoals: components["schemas"]["FundGoalBalanceEventModel"][];
+        };
+        /** @description Model representing the account or location that an account transaction takes money from */
+        AccountTransactionSourceModel: {
+            account?: null | components["schemas"]["AccountBalanceEventModel"];
+            location?: null | components["schemas"]["LocationWithAmountModel"];
+        };
+        /** @description Model representing the total posted balance for an Account Type. */
+        AccountTypeBalanceModel: {
+            /** @description Account Type for this balance total. */
+            accountType: components["schemas"]["AccountTypeModel"];
+            /**
+             * Format: double
+             * @description Total posted balance for the Account Type.
+             */
+            totalBalance: number;
+        };
+        /**
+         * @description Enum representing the different Account types
+         * @enum {unknown}
+         */
+        AccountTypeModel: AccountTypeModel;
+        /** @description Model representing an Account along with its current balance. */
+        AccountWithBalanceModel: {
+            /** @description Current Balance for the Account along with its details. */
+            currentBalance: components["schemas"]["AccountBalanceModel"];
+            /**
+             * Format: double
+             * @description Net change from unposted Transactions, which is not included in the current balance.
+             */
+            pendingAmount: number;
+            /**
+             * Format: uuid
+             * @description ID for the Account
+             */
+            id: string;
+            /** @description Name for the Account */
+            name: string;
+            /** @description Financial institution for the Account, when specified. */
+            financialInstitution: null | string;
+            /** @description Type for the Account */
+            type: components["schemas"]["AccountTypeModel"];
+        };
+        /** @description Model representing an Account with a balance range. */
+        AccountWithBalanceRangeModel: {
+            /**
+             * Format: double
+             * @description Balance at the beginning of the requested range.
+             */
+            startingBalance: number;
+            /**
+             * Format: double
+             * @description Balance at the end of the requested range.
+             */
+            endingBalance: number;
+            /**
+             * Format: uuid
+             * @description ID for the Account
+             */
+            id: string;
+            /** @description Name for the Account */
+            name: string;
+            /** @description Financial institution for the Account, when specified. */
+            financialInstitution: null | string;
+            /** @description Type for the Account */
+            type: components["schemas"]["AccountTypeModel"];
+        };
+        /** @enum {unknown} */
+        AccountWithBalanceRangeSortModel: AccountWithBalanceRangeSortModel | null;
+        /** @description A posted balance checkpoint for one event date. */
+        BalanceEventDateBalanceModel: {
+            /**
+             * Format: date
+             * @description Posting date.
+             */
+            date: string;
+            /**
+             * Format: double
+             * @description Posted balance after the last matching event on this date.
+             */
+            totalBalance: number;
+        };
+        /** @description Model representing balance events and their totals */
+        BalanceEventsWithTotalsModelOfAccountBalanceEventModel: {
+            /** @description Matching balance events */
+            events: components["schemas"]["AccountBalanceEventModel"][];
+            /**
+             * Format: int32
+             * @description Number of matching balance events before pagination
+             */
+            totalCount: number;
+            /** @description Totals of the matching posted balance events */
+            totals: components["schemas"]["BalanceEventTotalsModel"];
+        };
+        /** @description Model representing balance events and their totals */
+        BalanceEventsWithTotalsModelOfFundBalanceEventModel: {
+            /** @description Matching balance events */
+            events: components["schemas"]["FundBalanceEventModel"][];
+            /**
+             * Format: int32
+             * @description Number of matching balance events before pagination
+             */
+            totalCount: number;
+            /** @description Totals of the matching posted balance events */
+            totals: components["schemas"]["BalanceEventTotalsModel"];
+        };
+        /** @description Totals of posted balance events in the requested range. */
+        BalanceEventTotalsModel: {
+            /**
+             * Format: double
+             * @description Sum of posted credits.
+             */
+            totalInflow: number;
+            /**
+             * Format: double
+             * @description Sum of posted debits.
+             */
+            totalOutflow: number;
+            /**
+             * Format: double
+             * @description Posted balance before the first matching posted event.
+             */
+            openingBalance?: null | number;
+            /**
+             * @description Last matching posted balance on each event date, or at the end of each day, week, or month when a date range
+             *     is requested.
+             */
+            dates?: null | components["schemas"]["BalanceEventDateBalanceModel"][];
+            granularity?: null | components["schemas"]["BalanceGranularityModel"];
+            /** @description Totals for each Accounting Period with posted events, given when an Accounting Period range is requested. */
+            accountingPeriods?: null | components["schemas"]["AccountingPeriodBalanceEventTotalsModel"][];
+        };
+        /**
+         * @description Model representing the type of a balance event.
+         * @enum {unknown}
+         */
+        BalanceEventTypeModel: BalanceEventTypeModel;
+        /**
+         * @description Enum representing the spacing between the points in a balance series
+         * @enum {unknown}
+         */
+        BalanceGranularityModel: BalanceGranularityModel;
+        /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
+        CollectionModelOfAccountingPeriodModel: {
+            /** @description The collection of items. */
+            items: components["schemas"]["AccountingPeriodModel"][];
+            /**
+             * Format: int32
+             * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
+             */
+            totalCount: number;
+        };
+        /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
+        CollectionModelOfAccountingPeriodWithBalanceModel: {
+            /** @description The collection of items. */
+            items: components["schemas"]["AccountingPeriodWithBalanceModel"][];
+            /**
+             * Format: int32
+             * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
+             */
+            totalCount: number;
+        };
+        /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
+        CollectionModelOfAccountWithBalanceModel: {
+            /** @description The collection of items. */
+            items: components["schemas"]["AccountWithBalanceModel"][];
+            /**
+             * Format: int32
+             * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
+             */
+            totalCount: number;
+        };
+        /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
+        CollectionModelOfAccountWithBalanceRangeModel: {
+            /** @description The collection of items. */
+            items: components["schemas"]["AccountWithBalanceRangeModel"][];
+            /**
+             * Format: int32
+             * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
+             */
+            totalCount: number;
+        };
+        /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
+        CollectionModelOfFundGoalModel: {
+            /** @description The collection of items. */
+            items: components["schemas"]["FundGoalModel"][];
+            /**
+             * Format: int32
+             * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
+             */
+            totalCount: number;
+        };
+        /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
+        CollectionModelOfFundWithBalanceModel: {
+            /** @description The collection of items. */
+            items: components["schemas"]["FundWithBalanceModel"][];
+            /**
+             * Format: int32
+             * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
+             */
+            totalCount: number;
+        };
+        /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
+        CollectionModelOfFundWithBalanceRangeModel: {
+            /** @description The collection of items. */
+            items: components["schemas"]["FundWithBalanceRangeModel"][];
+            /**
+             * Format: int32
+             * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
+             */
+            totalCount: number;
+        };
+        /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
+        CollectionModelOfLocationModel: {
+            /** @description The collection of items. */
+            items: components["schemas"]["LocationModel"][];
+            /**
+             * Format: int32
+             * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
+             */
+            totalCount: number;
+        };
+        /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
+        CollectionModelOfLocationRangeSummaryModel: {
+            /** @description The collection of items. */
+            items: components["schemas"]["LocationRangeSummaryModel"][];
+            /**
+             * Format: int32
+             * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
+             */
+            totalCount: number;
+        };
+        /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
+        CollectionModelOfstring: {
+            /** @description The collection of items. */
+            items: string[];
+            /**
+             * Format: int32
+             * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
+             */
+            totalCount: number;
+        };
+        /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
+        CollectionModelOfTransactionModel: {
+            /** @description The collection of items. */
+            items: components["schemas"]["TransactionModel"][];
+            /**
+             * Format: int32
+             * @description The total count of items in the collection, which may be greater than the number of items in the Items property if pagination is being used.
+             */
+            totalCount: number;
+        };
+        /** @description API request to consolidate a duplicate Location. */
+        ConsolidateLocationModel: {
+            /**
+             * Format: uuid
+             * @description ID of the Location that will survive consolidation.
+             */
+            targetLocationId: string;
+        };
+        /** @description Model describing contribution progress. */
+        ContributionProgressModel: {
+            /**
+             * Format: double
+             * @description Gets the configured planned contribution before applying the maximum ending-balance constraint.
+             */
+            plannedAmount: number;
+            /**
+             * Format: double
+             * @description Gets the expected contribution.
+             */
+            expectedAmount: number;
+            /**
+             * Format: double
+             * @description Gets the nonnegative amount removed from the planned contribution by the maximum ending-balance constraint.
+             */
+            amountReducedByMaximumEndingBalance: number;
+            /**
+             * Format: double
+             * @description Gets the amount assigned.
+             */
+            assignedAmount: number;
+            /**
+             * Format: double
+             * @description Gets the nonnegative remaining amount.
+             */
+            remainingAmount: number;
+            /** @description Gets whether the recommendation is satisfied. */
+            isSatisfied: boolean;
+        };
+        /** @description Model representing a request to create an Accounting Period */
+        CreateAccountingPeriodModel: {
+            /**
+             * Format: int32
+             * @description Year for the Accounting Period
+             */
+            year: number;
+            /**
+             * Format: int32
+             * @description Month for the Accounting Period
+             */
+            month: number;
+        };
+        /** @description Model representing a request to create an Account. */
+        CreateAccountModel: {
+            /** @description Name for the Account */
+            name: string;
+            /** @description Financial institution for the Account, when specified. */
+            financialInstitution?: null | string;
+            /** @description Type of the Account */
+            type: components["schemas"]["AccountTypeModel"];
+            /**
+             * Format: uuid
+             * @description Opening Accounting Period for the Account
+             */
+            openingAccountingPeriodId: string;
+            /**
+             * Format: date
+             * @description Date the Account is being opened
+             */
+            dateOpened: string;
+            /**
+             * Format: double
+             * @description Minimum ending balance for the Account's goals, when the Account is a standard Account.
+             */
+            minimumEndingBalance?: null | number;
+            /**
+             * Format: double
+             * @description Maximum ending balance for the Account's goals, when the Account is a standard Account.
+             */
+            maximumEndingBalance?: null | number;
+        };
+        /** @description Model representing a request for one of the accounts or locations that an account transaction sends money to */
+        CreateAccountTransactionDestinationModel: {
+            /**
+             * Format: uuid
+             * @description ID of the account, when the money goes to an account
+             */
+            accountId?: null | string;
+            location?: null | components["schemas"]["LocationInputModel"];
+            /**
+             * Format: double
+             * @description Amount for this destination
+             */
+            amount: number;
+            /** @description Funds that this destination's money is spent from, returned to, or added to. Transfers have none. */
+            fundAssignments: components["schemas"]["CreateFundAmountModel"][];
+        };
+        /** @description Model representing everything about an account transaction that is entered the same way when creating and updating it */
+        CreateAccountTransactionDetailsModel: {
+            /** @description Where the money comes from */
+            source: components["schemas"]["CreateAccountTransactionSourceModel"];
+            /** @description Where the money goes */
+            destinations: components["schemas"]["CreateAccountTransactionDestinationModel"][];
+            incomingMoney?: null | components["schemas"]["IncomingMoneyModel"];
+            /** @description Optional breakdown of income before deductions */
+            incomeLines: components["schemas"]["CreateIncomeLineModel"][];
+            /** @description Amounts taken out of the income lines */
+            incomeDeductions: components["schemas"]["CreateIncomeDeductionModel"][];
+            /**
+             * Format: uuid
+             * @description ID of the Expected Income Source this income was planned as, or null when it is unplanned or not income
+             */
+            expectedIncomeSourceId?: null | string;
+            recurringCharge?: null | components["schemas"]["RecurringChargeLinkModel"];
+        };
+        /** @description Model representing a request for the account or location that an account transaction takes money from */
+        CreateAccountTransactionSourceModel: {
+            /**
+             * Format: uuid
+             * @description ID of the account, when the money comes from an account
+             */
+            accountId?: null | string;
+            location?: null | components["schemas"]["LocationInputModel"];
+        };
+        /** @description Model representing a request to create a Fund Amount */
+        CreateFundAmountModel: {
+            /**
+             * Format: uuid
+             * @description Fund for this Fund Amount
+             */
+            fundId: string;
+            /**
+             * Format: double
+             * @description Amount for this Fund Amount
+             */
+            amount: number;
+        };
+        /** @description Model representing a request to create a Fund */
+        CreateFundModel: {
+            /** @description Name for the Fund */
+            name: string;
+            /** @description Description for the Fund */
+            description: string;
+            /**
+             * Format: uuid
+             * @description Accounting Period that the Fund is being added to
+             */
+            accountingPeriodId: string;
+            /**
+             * Format: double
+             * @description Planned monthly contribution for the Fund Goal.
+             */
+            plannedMonthlyContribution?: null | number;
+            /**
+             * Format: double
+             * @description Minimum ending balance for the Fund Goal.
+             */
+            minimumEndingBalance?: null | number;
+            /**
+             * Format: double
+             * @description Maximum ending balance for the Fund Goal.
+             */
+            maximumEndingBalance?: null | number;
+            /** @description Whether the planned contribution may exceed the maximum ending balance. */
+            allowExpectedContributionAboveMaximum?: boolean;
+        };
+        /** @description Model representing a destination of a fund transaction create request. */
+        CreateFundTransactionDestinationModel: {
+            /**
+             * Format: uuid
+             * @description Fund ID for the destination fund.
+             */
+            fundId: string;
+            /**
+             * Format: double
+             * @description Amount directed to this destination fund.
+             */
+            amount: number;
+        };
+        /** @description Model representing the source of a fund transaction create request. */
+        CreateFundTransactionSourceModel: {
+            /**
+             * Format: uuid
+             * @description Fund ID for the source fund.
+             */
+            fundId: string;
+        };
+        /** @description Model representing an income deduction in a create income transaction request. */
+        CreateIncomeDeductionModel: {
+            /** @description Description for the income deduction. */
+            description: string;
+            /**
+             * Format: double
+             * @description Amount for the income deduction.
+             */
+            amount: number;
+        };
+        /** @description Model representing an income line in a create income transaction request. */
+        CreateIncomeLineModel: {
+            /** @description Description for the income line. */
+            description: string;
+            /**
+             * Format: double
+             * @description Amount for the income line.
+             */
+            amount: number;
+        };
+        /** @description Model representing a request to create a recurring charge */
+        CreateRecurringChargeModel: {
+            /** @description IDs of the transactions that already paid the charge */
+            transactionIds?: string[];
+            /**
+             * Format: uuid
+             * @description ID of the account that usually pays the charge
+             */
+            accountId: string;
+            /** @description Accounts and locations that the charge sends money to */
+            destinations: components["schemas"]["RecurringChargeDestinationInputModel"][];
+            /**
+             * Format: int32
+             * @description Number of weeks or months between charges
+             */
+            intervalCount: number;
+            /** @description Whether the interval is in weeks or months */
+            intervalUnit: components["schemas"]["RecurringChargeIntervalUnitModel"];
+            /**
+             * Format: date
+             * @description Next date to expect the charge
+             */
+            nextDate: string;
+        };
+        /** @description Model representing a request to create a Transaction. */
+        CreateTransactionModel: components["schemas"]["CreateTransactionModelCreateAccountTransactionModel"] | components["schemas"]["CreateTransactionModelCreateFundTransactionModel"] | components["schemas"]["CreateTransactionModelCreateBalanceAdjustmentModel"];
+        /** @description Model representing a request to create an account transaction */
+        CreateTransactionModelCreateAccountTransactionModel: {
+            /** @enum {string} */
+            type?: CreateTransactionModelCreateAccountTransactionModelType;
+            /** @description Details for the account transaction */
+            details: components["schemas"]["CreateAccountTransactionDetailsModel"];
+            /**
+             * Format: uuid
+             * @description Accounting Period for the Transaction.
+             */
+            accountingPeriodId: string;
+            /**
+             * Format: date
+             * @description Date for the Transaction.
+             */
+            date: string;
+            /** @description Optional note for the Transaction. */
+            note?: null | string;
+            /**
+             * Format: double
+             * @description Amount for the Transaction.
+             */
+            amount: number;
+        };
+        /**
+         * @description Model representing a request to create a balance adjustment. Its amount is a signed change to the account's
+         *     balance as it is displayed.
+         */
+        CreateTransactionModelCreateBalanceAdjustmentModel: {
+            /** @enum {string} */
+            type?: CreateTransactionModelCreateBalanceAdjustmentModelType;
+            /**
+             * Format: uuid
+             * @description ID of the account whose balance is adjusted.
+             */
+            accountId: string;
+            /**
+             * Format: uuid
+             * @description Accounting Period for the Transaction.
+             */
+            accountingPeriodId: string;
+            /**
+             * Format: date
+             * @description Date for the Transaction.
+             */
+            date: string;
+            /** @description Optional note for the Transaction. */
+            note?: null | string;
+            /**
+             * Format: double
+             * @description Amount for the Transaction.
+             */
+            amount: number;
+        };
+        /** @description Model representing a request to create a fund transaction. */
+        CreateTransactionModelCreateFundTransactionModel: {
+            /** @enum {string} */
+            type?: CreateTransactionModelCreateFundTransactionModelType;
+            /** @description Source for the fund transaction. */
+            source: components["schemas"]["CreateFundTransactionSourceModel"];
+            /** @description Destinations for the fund transaction. */
+            destinations: components["schemas"]["CreateFundTransactionDestinationModel"][];
+            /**
+             * Format: uuid
+             * @description Accounting Period for the Transaction.
+             */
+            accountingPeriodId: string;
+            /**
+             * Format: date
+             * @description Date for the Transaction.
+             */
+            date: string;
+            /** @description Optional note for the Transaction. */
+            note?: null | string;
+            /**
+             * Format: double
+             * @description Amount for the Transaction.
+             */
+            amount: number;
+        };
+        /** @description Model returned after creating a Transaction. */
+        CreateTransactionResultModel: {
+            /**
+             * Format: uuid
+             * @description Gets the ID of the created Transaction.
+             */
+            id: string;
+        };
+        /** @description The signed-in user, as the hub describes them. */
+        CurrentUserModel: {
+            /**
+             * Format: uuid
+             * @description The user's id at the hub.
+             */
+            id: string;
+            /** @description The user's display name. */
+            name: string;
+            /** @description The user's email address. */
+            email: string;
+            /** @description The user's role in the Financial Tracker. */
+            role: components["schemas"]["UserRoleModel"];
+        };
+        /** @description Model representing a request to stop suggesting that money goes to accounts or locations regularly */
+        DismissRecurringChargeSuggestionModel: {
+            /** @description IDs of the accounts */
+            accountIds?: string[];
+            /** @description IDs of the locations */
+            locationIds?: string[];
+        };
+        /** @description Model representing everything shown for a single Expected Income Source. */
+        ExpectedIncomeSourceDetailModel: {
+            /** @description The Accounting Period that owns the source. */
+            accountingPeriod: components["schemas"]["AccountingPeriodModel"];
+            /** @description The source, with the income received from it so far. */
+            source: components["schemas"]["ExpectedIncomeSourceModel"];
+            /** @description The Income Transactions linked to the source, in date order. */
+            income: components["schemas"]["ExpectedIncomeSourceIncomeModel"][];
+        };
+        /** @description Model representing an Income Transaction linked to an Expected Income Source. */
+        ExpectedIncomeSourceIncomeModel: {
+            /**
+             * Format: uuid
+             * @description Identifier for the Income Transaction.
+             */
+            transactionId: string;
+            /**
+             * Format: date
+             * @description Date of the Income Transaction.
+             */
+            date: string;
+            /** @description Optional note on the Income Transaction, or null when it has none. */
+            note?: null | string;
+            /**
+             * Format: double
+             * @description Amount the Income Transaction sends to its destination Accounts.
+             */
+            amount: number;
+            /** @description Part of the amount that has posted. */
+            receivedAmount: components["schemas"]["IncomeAmountModel"];
+        };
+        /** @description Expected income from a named source during an Accounting Period. */
+        ExpectedIncomeSourceModel: {
+            /**
+             * Format: uuid
+             * @description Identifier for the source.
+             */
+            id: string;
+            /** @description Source name. */
+            name: string;
+            /** @description Income lines expected for each payment. */
+            incomeLines: components["schemas"]["IncomeLineModel"][];
+            /** @description Deductions expected for each payment. */
+            incomeDeductions: components["schemas"]["IncomeDeductionModel"][];
+            /** @description Expected payment dates. */
+            expectedDates: string[];
+            /** @description Net income expected for one payment. */
+            netAmount: components["schemas"]["IncomeAmountModel"];
+            /** @description Total income expected for this source. */
+            expectedAmount: components["schemas"]["IncomeAmountModel"];
+            /** @description Posted income received from this source so far. */
+            receivedAmount: components["schemas"]["IncomeAmountModel"];
+            /** @description Transfers expected from each payment to untracked accounts. */
+            untrackedTransfers: components["schemas"]["ExpectedUntrackedIncomeTransferModel"][];
+        };
+        /** @description Request model for an expected income source. */
+        ExpectedIncomeSourceRequestModel: {
+            /** @description Source name. */
+            name: string;
+            /** @description Income lines expected for each payment. */
+            incomeLines: components["schemas"]["CreateIncomeLineModel"][];
+            /** @description Deductions expected for each payment. */
+            incomeDeductions: components["schemas"]["CreateIncomeDeductionModel"][];
+            /** @description Transfers expected from each payment to untracked accounts. */
+            untrackedTransfers: components["schemas"]["ExpectedUntrackedIncomeTransferRequestModel"][];
+            /** @description Expected payment dates. */
+            expectedDates: string[];
+        };
+        /** @description An expected transfer to an untracked account. */
+        ExpectedUntrackedIncomeTransferModel: {
+            /** @description Description of the transfer. */
+            description: string;
+            /**
+             * Format: double
+             * @description Expected transfer amount for each payment.
+             */
+            amount: number;
+        };
+        /** @description Request model for an expected transfer to an untracked account. */
+        ExpectedUntrackedIncomeTransferRequestModel: {
+            /** @description Description of the transfer. */
+            description: string;
+            /**
+             * Format: double
+             * @description Expected transfer amount for each payment.
+             */
+            amount: number;
+        };
+        FundAmountModel: {
+            /** Format: uuid */
+            fundId: string;
+            fundName: string;
+            /** Format: decimal */
+            amount: number;
+        };
+        /** @description Model representing a balance event for a fund. */
+        FundBalanceEventModel: {
+            /** @description Fund affected by the balance event. */
+            fund: components["schemas"]["FundModel"];
+            /** @description Source associated with the balance event's Transaction. */
+            source: components["schemas"]["FundBalanceEventPartyModel"];
+            /** @description Destinations associated with the balance event's Transaction. */
+            destinations: components["schemas"]["FundBalanceEventPartyModel"][];
+            /** @description Names of the accounts the money was spent from or received into, empty for fund transactions. */
+            accountNames: string[];
+            previousBalance: null | components["schemas"]["FundBalanceModel"];
+            newBalance: null | components["schemas"]["FundBalanceModel"];
+            /** @description Accounting Period for the balance event. */
+            accountingPeriod: components["schemas"]["AccountingPeriodModel"];
+            /**
+             * Format: uuid
+             * @description Transaction for the balance event.
+             */
+            transactionId: string;
+            /** @description Optional note on the transaction associated with the balance event, or null when it has none. */
+            note?: null | string;
+            /**
+             * Format: date
+             * @description Date on which the Transaction was created.
+             */
+            transactionDate: string;
+            /**
+             * Format: int32
+             * @description Sequence of the Transaction on its transaction date.
+             */
+            transactionSequence: number;
+            /**
+             * Format: date
+             * @description Event date for the balance event, or null if it's still pending.
+             */
+            eventDate?: null | string;
+            /**
+             * Format: int32
+             * @description Sequence within the event date, or null when the event is pending.
+             */
+            eventDateSequence?: null | number;
+            /** @description Type of balance event. */
+            type: components["schemas"]["BalanceEventTypeModel"];
+            /** @description True if the balance event has been posted, false otherwise. */
+            isPosted: boolean;
+            /**
+             * Format: double
+             * @description Amount associated with the balance event.
+             */
+            amount: number;
+        };
+        /** @description Model representing a named source or destination for a Fund balance event. */
+        FundBalanceEventPartyModel: {
+            /** @description Display name for the source or destination. */
+            displayName: string;
+            /**
+             * Format: double
+             * @description Amount associated with the source or destination when applicable.
+             */
+            amount?: null | number;
+        };
+        /** @description Model representing an Fund Balance */
+        FundBalanceModel: {
+            /**
+             * Format: double
+             * @description Posted Balance for the Fund Balance
+             */
+            postedBalance: number;
+        };
+        /** @description Model representing a summary of fund balances for a specific date. */
+        FundBalanceSummaryByDateModel: {
+            /**
+             * Format: date
+             * @description Date for this summary.
+             */
+            date: string;
+            /**
+             * Format: double
+             * @description Sum of the posted balances for all Funds.
+             */
+            totalBalance: number;
+            /**
+             * Format: double
+             * @description Sum of the posted balances for all Funds except the unassigned Fund.
+             */
+            totalAssignedBalance: number;
+            /**
+             * Format: double
+             * @description Posted balance of the unassigned Fund.
+             */
+            totalUnassignedBalance: number;
+        };
+        /** @description Model representing a summary of fund balances for a specific Accounting Period. */
+        FundBalanceSummaryByPeriodModel: {
+            /** @description Accounting Period for this summary. */
+            accountingPeriod: components["schemas"]["AccountingPeriodModel"];
+            /** @description Opening balance summary for this period. */
+            openingBalance: components["schemas"]["FundBalanceSummaryModel"];
+            /** @description Closing balance summary for this period. */
+            closingBalance: components["schemas"]["FundBalanceSummaryModel"];
+        };
+        /** @description Model representing summary fund balances. */
+        FundBalanceSummaryModel: {
+            /**
+             * Format: double
+             * @description Sum of the posted balances for all Funds.
+             */
+            totalBalance: number;
+            /**
+             * Format: double
+             * @description Sum of the posted balances for all Funds except the unassigned Fund.
+             */
+            totalAssignedBalance: number;
+            /**
+             * Format: double
+             * @description Posted balance of the unassigned Fund.
+             */
+            totalUnassignedBalance: number;
+        };
+        /** @description Balance event showing a Transaction's effect on Fund Goal totals. */
+        FundGoalBalanceEventModel: {
+            /** @description Fund whose Fund Goal totals were affected. */
+            fund: components["schemas"]["FundModel"];
+            /** @description Source associated with the balance event's Transaction. */
+            source: components["schemas"]["FundGoalBalanceEventPartyModel"];
+            /** @description Destinations associated with the balance event's Transaction. */
+            destinations: components["schemas"]["FundGoalBalanceEventPartyModel"][];
+            /** @description Names of the accounts the money was spent from or received into, empty for fund transactions. */
+            accountNames: string[];
+            previousTotals: null | components["schemas"]["FundGoalTotalsModel"];
+            newTotals: null | components["schemas"]["FundGoalTotalsModel"];
+            /** @description Accounting Period for the balance event. */
+            accountingPeriod: components["schemas"]["AccountingPeriodModel"];
+            /**
+             * Format: uuid
+             * @description Transaction for the balance event.
+             */
+            transactionId: string;
+            /** @description Optional note on the transaction associated with the balance event, or null when it has none. */
+            note?: null | string;
+            /**
+             * Format: date
+             * @description Date on which the Transaction was created.
+             */
+            transactionDate: string;
+            /**
+             * Format: int32
+             * @description Sequence of the Transaction on its transaction date.
+             */
+            transactionSequence: number;
+            /**
+             * Format: date
+             * @description Event date for the balance event, or null if it's still pending.
+             */
+            eventDate?: null | string;
+            /**
+             * Format: int32
+             * @description Sequence within the event date, or null when the event is pending.
+             */
+            eventDateSequence?: null | number;
+            /** @description Type of balance event. */
+            type: components["schemas"]["BalanceEventTypeModel"];
+            /** @description True if the balance event has been posted, false otherwise. */
+            isPosted: boolean;
+            /**
+             * Format: double
+             * @description Amount associated with the balance event.
+             */
+            amount: number;
+        };
+        /** @description Model representing a named source or destination for a Fund Goal balance event. */
+        FundGoalBalanceEventPartyModel: {
+            /** @description Display name for the source or destination. */
+            displayName: string;
+            /**
+             * Format: double
+             * @description Amount associated with the source or destination when applicable.
+             */
+            amount?: null | number;
+        };
+        /** @description Model describing ending-balance progress for a Fund Goal. */
+        FundGoalEndingBalanceProgressModel: {
+            /**
+             * Format: double
+             * @description Gets the ending balance.
+             */
+            endingBalance: number;
+            /**
+             * Format: double
+             * @description Gets the configured minimum ending balance.
+             */
+            minimumBalance: number;
+            /**
+             * Format: double
+             * @description Gets the configured maximum ending balance.
+             */
+            maximumBalance?: null | number;
+            /**
+             * Format: double
+             * @description Gets the nonnegative amount below the minimum.
+             */
+            amountBelowMinimum: number;
+            /**
+             * Format: double
+             * @description Gets the nonnegative amount above the maximum.
+             */
+            amountAboveMaximum: number;
+            /** @description Gets the ending-balance status. */
+            status: components["schemas"]["FundGoalEndingBalanceStatusModel"];
+        };
+        /**
+         * @description Status of a Fund balance relative to its ending-balance bounds.
+         * @enum {unknown}
+         */
+        FundGoalEndingBalanceStatusModel: FundGoalEndingBalanceStatusModel;
+        /** @description Model representing a Fund Goal for an Accounting Period. */
+        FundGoalModel: {
+            /**
+             * Format: uuid
+             * @description Gets the Fund Goal ID.
+             */
+            id: string;
+            /** @description Gets the Fund associated with the fundGoal. */
+            fund: components["schemas"]["FundModel"];
+            accountingPeriod?: null | components["schemas"]["AccountingPeriodModel"];
+            /**
+             * Format: double
+             * @description Gets the planned monthly contribution.
+             */
+            plannedMonthlyContribution?: null | number;
+            /**
+             * Format: double
+             * @description Gets the minimum ending balance.
+             */
+            minimumEndingBalance: number;
+            /**
+             * Format: double
+             * @description Gets the maximum ending balance.
+             */
+            maximumEndingBalance?: null | number;
+            /** @description Gets whether the planned contribution may exceed the maximum ending balance. */
+            allowExpectedContributionAboveMaximum?: boolean;
+        };
+        /** @description Model pairing a Fund Goal with its progress in the goal's Accounting Period. */
+        FundGoalPeriodProgressModel: {
+            /** @description Gets the Fund Goal. */
+            goal: components["schemas"]["FundGoalModel"];
+            /** @description Gets the calculated progress for the Fund Goal. */
+            progress: components["schemas"]["FundGoalProgressModel"];
+        };
+        /** @description Model comparing a Fund's financial state with its Fund Goal. */
+        FundGoalProgressModel: {
+            contribution?: null | components["schemas"]["ContributionProgressModel"];
+            /** @description Gets ending-balance progress, with a default minimum of zero. */
+            endingBalance: components["schemas"]["FundGoalEndingBalanceProgressModel"];
+        };
+        /** @description Model pairing a Fund Goal with its progress for an Accounting Period. */
+        FundGoalProgressResultModel: {
+            /** @description Gets the Fund Goal. */
+            fundGoal: components["schemas"]["FundGoalModel"];
+            /** @description Gets the calculated progress for the Fund Goal. */
+            progress: components["schemas"]["FundGoalProgressModel"];
+            /**
+             * Format: double
+             * @description Gets the amount assigned to the Fund by planned income that has not posted, which the progress excludes.
+             */
+            pendingContribution: number;
+        };
+        /** @description Model representing assignment and spending totals for a Fund Goal. */
+        FundGoalTotalsModel: {
+            /**
+             * Format: double
+             * @description Posted amount assigned.
+             */
+            amountAssigned: number;
+            /**
+             * Format: double
+             * @description Posted amount assigned toward the expected monthly contribution.
+             */
+            amountAssignedToExpectedContribution: number;
+            /**
+             * Format: double
+             * @description Amount remaining to assign toward the expected monthly contribution.
+             */
+            remainingAmountToAssignToExpectedContribution: number;
+            /**
+             * Format: double
+             * @description Posted amount spent.
+             */
+            amountSpent: number;
+        };
+        /** @description Model representing a Fund */
+        FundModel: {
+            /**
+             * Format: uuid
+             * @description ID for the Fund
+             */
+            id: string;
+            /** @description Name for the Fund */
+            name: string;
+            /** @description Description for the Fund */
+            description: string;
+        };
+        /** @description Model representing the collection of Funds within a specified accounting period range. */
+        FundsInAccountingPeriodRangeModel: {
+            /** @description Matching Funds with their balances for the requested accounting period range. */
+            funds: components["schemas"]["CollectionModelOfFundWithBalanceRangeModel"];
+            /** @description List of all fund names in the range before fund-name filtering. */
+            availableFundNames: string[];
+            /** @description Summary balances for each accounting period in the requested range. */
+            accountingPeriods: components["schemas"]["FundBalanceSummaryByPeriodModel"][];
+        };
+        /** @description Model representing the collection of Funds within a specified date range. */
+        FundsInDateRangeModel: {
+            /** @description Matching Funds with their balances for the requested date range. */
+            funds: components["schemas"]["CollectionModelOfFundWithBalanceRangeModel"];
+            /** @description List of all fund names in the range before fund-name filtering. */
+            availableFundNames: string[];
+            openingBalance: null | components["schemas"]["FundBalanceSummaryModel"];
+            /** @description Spacing between the dates in the balance series. */
+            granularity: components["schemas"]["BalanceGranularityModel"];
+            /** @description Summary balances for each date in the requested range. */
+            dates: components["schemas"]["FundBalanceSummaryByDateModel"][];
+        };
+        /** @description Model representing a destination of a fund transaction response. */
+        FundTransactionDestinationModel: {
+            /** @description Fund for the destination. */
+            fund: components["schemas"]["FundBalanceEventModel"];
+            fundGoal?: null | components["schemas"]["FundGoalBalanceEventModel"];
+        };
+        /** @description Model representing the source of a fund transaction response. */
+        FundTransactionSourceModel: {
+            /** @description Fund for the source. */
+            fund: components["schemas"]["FundBalanceEventModel"];
+            fundGoal?: null | components["schemas"]["FundGoalBalanceEventModel"];
+        };
+        /** @description Model representing a Fund along with its current balance. */
+        FundWithBalanceModel: {
+            /** @description Current balance for the Fund along with its details. */
+            currentBalance: components["schemas"]["FundBalanceModel"];
+            /**
+             * Format: double
+             * @description Net change from unposted Transactions, which is not included in the current balance.
+             */
+            pendingAmount: number;
+            /**
+             * Format: uuid
+             * @description ID for the Fund
+             */
+            id: string;
+            /** @description Name for the Fund */
+            name: string;
+            /** @description Description for the Fund */
+            description: string;
+        };
+        /** @description Model representing a Fund with a balance range. */
+        FundWithBalanceRangeModel: {
+            /**
+             * Format: double
+             * @description Balance at the beginning of the requested range.
+             */
+            startingBalance: number;
+            /**
+             * Format: double
+             * @description Balance at the end of the requested range.
+             */
+            endingBalance: number;
+            /**
+             * Format: uuid
+             * @description ID for the Fund
+             */
+            id: string;
+            /** @description Name for the Fund */
+            name: string;
+            /** @description Description for the Fund */
+            description: string;
+        };
+        /** @enum {unknown} */
+        FundWithBalanceRangeSortModel: FundWithBalanceRangeSortModel | null;
+        /** @description Model representing an income amount. */
+        IncomeAmountModel: {
+            /**
+             * Format: double
+             * @description The total amount of income.
+             */
+            total: number;
+            /**
+             * Format: double
+             * @description The tracked portion of the income.
+             */
+            tracked: number;
+            /**
+             * Format: double
+             * @description The untracked portion of the income.
+             */
+            untracked: number;
+        };
+        /** @description Model representing an income deduction on an income transaction. */
+        IncomeDeductionModel: {
+            /** @description Description for the income deduction. */
+            description: string;
+            /**
+             * Format: double
+             * @description Amount for the income deduction.
+             */
+            amount: number;
+        };
+        /** @description Model representing an income line on an income transaction. */
+        IncomeLineModel: {
+            /** @description Description for the income line. */
+            description: string;
+            /**
+             * Format: double
+             * @description Amount for the income line.
+             */
+            amount: number;
+        };
+        /** @enum {unknown} */
+        IncomingMoneyModel: IncomingMoneyModel | null;
+        /** @description One Location's activity over a range, by month, and how it was paid for. */
+        LocationDetailRangeModel: {
+            /** @description The Location's totals over the range. */
+            summary: components["schemas"]["LocationRangeSummaryModel"];
+            /** @description The Location's activity in each month of the range. */
+            months: components["schemas"]["LocationMonthModel"][];
+            /** @description Accounts the Location was paid from, most first. */
+            accounts: components["schemas"]["LocationPaymentShareModel"][];
+            /** @description Funds the Location was paid with, most first. */
+            funds: components["schemas"]["LocationPaymentShareModel"][];
+        };
+        /** @description API model for the Funds that spending at a Location usually uses. */
+        LocationFundSuggestionModel: {
+            /**
+             * Format: uuid
+             * @description Location ID.
+             */
+            locationId: string;
+            /**
+             * Format: uuid
+             * @description Fund that the next spending most likely uses, or null when recent spending doesn't agree on one.
+             */
+            suggestedFundId: null | string;
+            /**
+             * Format: date
+             * @description First date that the suggested Fund can be used, or null when there is no limit.
+             */
+            suggestedFundStartDate: null | string;
+            /** @description Funds used by recent spending, latest first. */
+            recentFundIds: string[];
+        };
+        /** @description Selects an existing Location or explicitly requests a new one. */
+        LocationInputModel: {
+            /**
+             * Format: uuid
+             * @description Existing Location ID.
+             */
+            locationId?: null | string;
+            /** @description Confirmed name for a new Location created with the parent operation. */
+            newLocationName?: null | string;
+        };
+        /** @description API model for a Location. */
+        LocationModel: {
+            /**
+             * Format: uuid
+             * @description Location ID.
+             */
+            id: string;
+            /** @description Canonical Location name. */
+            name: string;
+        };
+        /** @description A Location's activity in one month. */
+        LocationMonthModel: {
+            /**
+             * Format: int32
+             * @description Year of the month.
+             */
+            year: number;
+            /**
+             * Format: int32
+             * @description Month of the year, from 1.
+             */
+            month: number;
+            /**
+             * Format: double
+             * @description Money paid to the Location in the month.
+             */
+            spent: number;
+            /**
+             * Format: double
+             * @description Money received from the Location in the month.
+             */
+            received: number;
+        };
+        /** @description An amount paid to a Location from one Account or Fund. */
+        LocationPaymentShareModel: {
+            /**
+             * Format: uuid
+             * @description ID of the Account or Fund.
+             */
+            id: string;
+            /** @description Name of the Account or Fund. */
+            name: string;
+            /**
+             * Format: double
+             * @description Amount paid.
+             */
+            amount: number;
+        };
+        /** @enum {unknown} */
+        LocationRangeSortModel: LocationRangeSortModel | null;
+        /** @description A Location's activity over a range. */
+        LocationRangeSummaryModel: {
+            /**
+             * Format: uuid
+             * @description ID of the Location.
+             */
+            id: string;
+            /** @description Name of the Location. */
+            name: string;
+            /**
+             * Format: double
+             * @description Money paid to the Location in the range.
+             */
+            spent: number;
+            /**
+             * Format: double
+             * @description Money received from the Location in the range.
+             */
+            received: number;
+            /**
+             * Format: int32
+             * @description Number of transactions with the Location in the range.
+             */
+            transactionCount: number;
+            /**
+             * Format: int32
+             * @description Number of transactions that spent money at the Location in the range.
+             */
+            spendingTransactionCount: number;
+            /**
+             * Format: date
+             * @description Date of the latest transaction with the Location in the range.
+             */
+            lastActivity?: null | string;
+        };
+        /** @description The Locations over a range, and totals across all of them. */
+        LocationsInRangeModel: {
+            /** @description The requested page of Locations. */
+            locations: components["schemas"]["CollectionModelOfLocationRangeSummaryModel"];
+            /**
+             * Format: double
+             * @description Money paid to all matching Locations in the range.
+             */
+            totalSpent: number;
+            /**
+             * Format: double
+             * @description Money received from all matching Locations in the range.
+             */
+            totalReceived: number;
+            /**
+             * Format: int32
+             * @description Number of matching Locations with any activity in the range.
+             */
+            activeLocationCount: number;
+            /**
+             * Format: double
+             * @description Money paid to the five Locations with the most spending.
+             */
+            topFiveSpent: number;
+        };
+        /** @description Location endpoint and its signed impact on a Transaction. */
+        LocationWithAmountModel: {
+            /**
+             * Format: double
+             * @description Positive for money received and negative for money sent.
+             */
+            amount: number;
+            /**
+             * Format: uuid
+             * @description Location ID.
+             */
+            id: string;
+            /** @description Canonical Location name. */
+            name: string;
+        };
+        /** @description Model representing a request to onboard an Account. */
+        OnboardAccountModel: {
+            /** @description Name for the Account */
+            name: string;
+            /** @description Financial institution for the Account, when specified. */
+            financialInstitution?: null | string;
+            /** @description Type of the Account */
+            type: components["schemas"]["AccountTypeModel"];
+            /**
+             * Format: double
+             * @description Starting balance assigned during onboarding
+             */
+            onboardedBalance: number;
+            /**
+             * Format: double
+             * @description Minimum ending balance for the Account's goals, when the Account is a standard Account.
+             */
+            minimumEndingBalance?: null | number;
+            /**
+             * Format: double
+             * @description Maximum ending balance for the Account's goals, when the Account is a standard Account.
+             */
+            maximumEndingBalance?: null | number;
+        };
+        /** @description Model representing a request to onboard a Fund. */
+        OnboardFundModel: {
+            /** @description Name for the Fund */
+            name: string;
+            /** @description Description for the Fund */
+            description: string;
+            /**
+             * Format: double
+             * @description Starting balance assigned during onboarding
+             */
+            onboardedBalance: number;
+            /**
+             * Format: double
+             * @description Planned monthly contribution for the Fund Goal.
+             */
+            plannedMonthlyContribution?: null | number;
+            /**
+             * Format: double
+             * @description Minimum ending balance for the Fund Goal.
+             */
+            minimumEndingBalance?: null | number;
+            /**
+             * Format: double
+             * @description Maximum ending balance for the Fund Goal.
+             */
+            maximumEndingBalance?: null | number;
+            /** @description Whether the planned contribution may exceed the maximum ending balance. */
+            allowExpectedContributionAboveMaximum?: boolean;
+        };
+        /** @description Model representing a group of related items needing attention. */
+        OverviewAttentionGroupModel: {
+            /** @description Kind of items in the group. */
+            kind: components["schemas"]["OverviewAttentionKindModel"];
+            /**
+             * Format: int32
+             * @description Number of items in the group. For unposted Transactions, the number of Transactions. For income not received,
+             *     the number of Expected Income Sources that are behind.
+             */
+            count: number;
+            /**
+             * Format: double
+             * @description Total amount of the group: the shortfall for goals and income, or the effect on net worth for unposted
+             *     Transactions.
+             */
+            amount: number;
+            /**
+             * Format: int32
+             * @description Number of items the top items were chosen from. For unposted Transactions, the number of Accounts they affect.
+             */
+            itemCount: number;
+            /** @description The items with the largest amounts. For unposted Transactions, the Accounts they affect. */
+            topItems: components["schemas"]["OverviewAttentionItemModel"][];
+            /**
+             * Format: date
+             * @description Earliest date among the items, when the group's items are dated. For income not received, the earliest expected
+             *     date a source's received income does not cover.
+             */
+            oldestDate?: null | string;
+            income?: null | components["schemas"]["OverviewIncomeShortfallModel"];
+        };
+        /** @description Model representing a single item needing attention. */
+        OverviewAttentionItemModel: {
+            /** @description Name of the Fund, Account, or expected income source. */
+            name: string;
+            /**
+             * Format: double
+             * @description Amount for the item.
+             */
+            amount: number;
+            /**
+             * Format: int32
+             * @description Number of Transactions the item stands for, when it stands for several.
+             */
+            count?: null | number;
+        };
+        /**
+         * @description Enum representing the kinds of items the overview flags as needing attention
+         * @enum {unknown}
+         */
+        OverviewAttentionKindModel: OverviewAttentionKindModel;
+        /** @description Model representing a total balance at the end of a date. */
+        OverviewDateBalanceModel: {
+            /**
+             * Format: date
+             * @description Date of the balance.
+             */
+            date: string;
+            /**
+             * Format: double
+             * @description Total posted balance at the end of the date.
+             */
+            totalBalance: number;
+        };
+        /**
+         * @description Enum representing the length of the balance history shown on the overview
+         * @enum {unknown}
+         */
+        OverviewHistoryRangeModel: OverviewHistoryRangeModel;
+        /**
+         * @description Model representing tracked income expected so far from the current Accounting Period's Expected Income Sources that
+         *     are behind, and how much of it has been received.
+         */
+        OverviewIncomeShortfallModel: {
+            /**
+             * Format: double
+             * @description Tracked income expected so far.
+             */
+            expectedAmount: number;
+            /**
+             * Format: double
+             * @description Tracked income received so far.
+             */
+            receivedAmount: number;
+        };
+        /** @description Model representing everything shown on the overview. */
+        OverviewModel: {
+            /**
+             * Format: date
+             * @description First date of the balance history.
+             */
+            historyStart: string;
+            /** @description Account balances at the start of the balance history. */
+            accountOpeningBalance: components["schemas"]["AccountBalanceSummaryModel"];
+            /** @description Account balances as of the as-of date. */
+            accountClosingBalance: components["schemas"]["AccountBalanceSummaryModel"];
+            /** @description Total Account balances over the balance history. */
+            accountBalances: components["schemas"]["OverviewDateBalanceModel"][];
+            /** @description Fund balances as of the as-of date. */
+            fundClosingBalance: components["schemas"]["FundBalanceSummaryModel"];
+            /** @description Total Fund balances over the balance history. */
+            fundBalances: components["schemas"]["OverviewDateBalanceModel"][];
+            /** @description Spacing between the dates in the balance history. */
+            granularity: components["schemas"]["BalanceGranularityModel"];
+            currentPeriod?: null | components["schemas"]["OverviewPeriodModel"];
+            /** @description Groups of items needing attention, only for groups that have items. */
+            attention: components["schemas"]["OverviewAttentionGroupModel"][];
+        };
+        /** @description Model representing the figures for the most recent open Accounting Period. */
+        OverviewPeriodModel: {
+            /** @description The most recent open Accounting Period. */
+            accountingPeriod: components["schemas"]["AccountingPeriodModel"];
+            /**
+             * Format: double
+             * @description Tracked income expected during the Accounting Period.
+             */
+            expectedTrackedIncome: number;
+            /**
+             * Format: double
+             * @description Tracked income received during the Accounting Period that was planned as one of its Expected Income Sources.
+             */
+            actualPlannedTrackedIncome: number;
+            /**
+             * Format: double
+             * @description Tracked income received during the Accounting Period that was not planned as any Expected Income Source.
+             */
+            actualUnplannedTrackedIncome: number;
+            /**
+             * Format: double
+             * @description Total contributions expected toward Fund Goals during the Accounting Period.
+             */
+            expectedGoalContributions: number;
+            /**
+             * Format: double
+             * @description Total contributions made toward Fund Goals during the Accounting Period.
+             */
+            actualGoalContributions: number;
+            /**
+             * Format: double
+             * @description Unplanned income assigned to Fund Goals during the Accounting Period, which does not count toward their
+             *     contributions.
+             */
+            actualUnplannedGoalContributions: number;
+            /**
+             * Format: double
+             * @description Total posted spending during the Accounting Period.
+             */
+            totalSpending: number;
+            /**
+             * Format: double
+             * @description Change in net worth from the start of the Accounting Period, across every Account with debts subtracted.
+             */
+            netWorthChange: number;
+        };
+        /** @description Model representing everything shown for one Account in one Accounting Period */
+        PeriodAccountDetailModel: {
+            /** @description Account's balances and goal progress in the Accounting Period */
+            account: components["schemas"]["AccountingPeriodAccountModel"];
+            goal: null | components["schemas"]["AccountGoalModel"];
+            /** @description Account's balance events in the Accounting Period, newest first */
+            events: components["schemas"]["AccountBalanceEventModel"][];
+            /** @description Accounting Period being shown */
+            accountingPeriod: components["schemas"]["AccountingPeriodModel"];
+            previousPeriod: null | components["schemas"]["AccountingPeriodModel"];
+            nextPeriod: null | components["schemas"]["AccountingPeriodModel"];
+            /**
+             * Format: double
+             * @description Total posted inflow during the Accounting Period
+             */
+            totalInflow: number;
+            /**
+             * Format: double
+             * @description Total posted outflow during the Accounting Period
+             */
+            totalOutflow: number;
+            /** @description Daily posted balances during the Accounting Period */
+            dailyBalances: components["schemas"]["PeriodBalanceDateRangeModel"];
+        };
+        /** @description Posted balance at the end of a calendar day, scoped to an Accounting Period. */
+        PeriodBalanceDateModel: {
+            /**
+             * Format: date
+             * @description Calendar date represented by this balance.
+             */
+            date: string;
+            /**
+             * Format: double
+             * @description Opening balance plus posted movements assigned to the Accounting Period through this date.
+             */
+            totalBalance: number;
+        };
+        /** @description Daily balances and opening balance for an Accounting Period. */
+        PeriodBalanceDateRangeModel: {
+            /**
+             * Format: double
+             * @description Balance before the first date in Dates. Dates may begin before the calendar month when a movement assigned to this Accounting Period posted earlier.
+             */
+            openingBalance: number;
+            /** @description One balance per day across the calendar month, extended to include any earlier or later posted movements assigned to this Accounting Period. */
+            dates: components["schemas"]["PeriodBalanceDateModel"][];
+        };
+        /** @description Model representing everything shown for one Fund in one Accounting Period */
+        PeriodFundDetailModel: {
+            /** @description Fund's balances and goal progress in the Accounting Period */
+            fund: components["schemas"]["AccountingPeriodFundModel"];
+            goal: null | components["schemas"]["FundGoalModel"];
+            /** @description Fund's balance events in the Accounting Period, newest first */
+            events: components["schemas"]["FundGoalBalanceEventModel"][];
+            /** @description Accounting Period being shown */
+            accountingPeriod: components["schemas"]["AccountingPeriodModel"];
+            previousPeriod: null | components["schemas"]["AccountingPeriodModel"];
+            nextPeriod: null | components["schemas"]["AccountingPeriodModel"];
+            /**
+             * Format: double
+             * @description Total posted inflow during the Accounting Period
+             */
+            totalInflow: number;
+            /**
+             * Format: double
+             * @description Total posted outflow during the Accounting Period
+             */
+            totalOutflow: number;
+            /** @description Daily posted balances during the Accounting Period */
+            dailyBalances: components["schemas"]["PeriodBalanceDateRangeModel"];
+        };
+        /** @description Model representing a request to post a Transaction */
+        PostTransactionModel: {
+            /**
+             * Format: uuid
+             * @description Account to post the Transaction to
+             */
+            accountId: string;
+            /**
+             * Format: date
+             * @description Date for the Transaction
+             */
+            date: string;
+        };
+        ProblemDetails: {
+            type?: null | string;
+            title?: null | string;
+            /** Format: int32 */
+            status?: null | number;
+            detail?: null | string;
+            instance?: null | string;
+        };
+        /** @description Model representing a request about one date of a recurring charge */
+        RecurringChargeDateModel: {
+            /**
+             * Format: date
+             * @description The date
+             */
+            date: string;
+        };
+        /** @description Model representing an account or location that a recurring charge should send money to */
+        RecurringChargeDestinationInputModel: {
+            /**
+             * Format: uuid
+             * @description ID of the account, when the money goes to an account
+             */
+            accountId?: null | string;
+            location?: null | components["schemas"]["LocationInputModel"];
+            /**
+             * Format: uuid
+             * @description ID of the fund that usually pays for this destination
+             */
+            fundId: string;
+            /**
+             * Format: double
+             * @description Amount to expect, or null when it is different every time
+             */
+            amount: null | number;
+        };
+        /** @description Model representing one of the accounts or locations that a recurring charge sends money to */
+        RecurringChargeDestinationModel: {
+            /**
+             * Format: uuid
+             * @description ID of the account, or null when the money goes to a location
+             */
+            accountId: null | string;
+            /**
+             * Format: uuid
+             * @description ID of the location, or null when the money goes to an account
+             */
+            locationId: null | string;
+            /** @description Name of the account or location */
+            name: string;
+            /**
+             * Format: uuid
+             * @description ID of the fund that usually pays for this destination
+             */
+            fundId: string;
+            /** @description Name of the fund that usually pays for this destination */
+            fundName: string;
+            /**
+             * Format: double
+             * @description Amount to expect, which follows the latest payment, or null when it is different every time
+             */
+            amount: null | number;
+        };
+        /** @description Model representing a recurring charge with its history */
+        RecurringChargeDetailModel: {
+            /** @description Transactions that paid the charge, latest first */
+            payments: components["schemas"]["RecurringChargePaymentModel"][];
+            /** @description Dates of the current schedule that were skipped, latest first */
+            skippedDates: string[];
+            /** @description Dates up to the requested one that were neither paid nor skipped, earliest first */
+            outstandingDates: string[];
+            /**
+             * Format: uuid
+             * @description ID of the recurring charge
+             */
+            id: string;
+            /** @description Accounts and locations that the charge sends money to */
+            destinations: components["schemas"]["RecurringChargeDestinationModel"][];
+            /**
+             * Format: uuid
+             * @description ID of the account that usually pays the charge
+             */
+            accountId: string;
+            /** @description Name of the account that usually pays the charge */
+            accountName: string;
+            /**
+             * Format: double
+             * @description Amount to expect altogether, or null when it is different every time
+             */
+            amount: null | number;
+            /**
+             * Format: double
+             * @description What the charge comes to per month on average, or null while its amount isn't known
+             */
+            averageMonthlyAmount: null | number;
+            /** @description What the charge takes from each of the funds that pay for it */
+            funds: components["schemas"]["RecurringChargeFundModel"][];
+            /**
+             * Format: int32
+             * @description Number of weeks or months between charges
+             */
+            intervalCount: number;
+            /** @description Whether the interval is in weeks or months */
+            intervalUnit: components["schemas"]["RecurringChargeIntervalUnitModel"];
+            /**
+             * Format: date
+             * @description Earliest date that was neither paid nor skipped, which can be in the past, or null when the charge has ended
+             */
+            nextDate: null | string;
+            lastPayment: null | components["schemas"]["RecurringChargePaymentModel"];
+        };
+        /** @description Model representing what a recurring charge takes from one of the funds that pay for it */
+        RecurringChargeFundModel: {
+            /**
+             * Format: uuid
+             * @description ID of the fund
+             */
+            fundId: string;
+            /**
+             * Format: double
+             * @description Amount to expect each time, averaged when it varies, or null while it isn't known
+             */
+            expectedAmount: null | number;
+            /**
+             * Format: double
+             * @description What the charge takes from the fund per month on average, or null while its amount isn't known
+             */
+            monthlyAmount: null | number;
+        };
+        /**
+         * @description Units that the time between charges is counted in
+         * @enum {unknown}
+         */
+        RecurringChargeIntervalUnitModel: RecurringChargeIntervalUnitModel;
+        /** @description Model representing which of a recurring charge's dates a transaction pays */
+        RecurringChargeLinkModel: {
+            /**
+             * Format: uuid
+             * @description ID of the recurring charge
+             */
+            recurringChargeId: string;
+            /**
+             * Format: date
+             * @description Date that the recurring charge was due, which can be different from when it was paid
+             */
+            date: string;
+        };
+        /** @description Model representing spending that happens on a regular schedule */
+        RecurringChargeModel: {
+            /**
+             * Format: uuid
+             * @description ID of the recurring charge
+             */
+            id: string;
+            /** @description Accounts and locations that the charge sends money to */
+            destinations: components["schemas"]["RecurringChargeDestinationModel"][];
+            /**
+             * Format: uuid
+             * @description ID of the account that usually pays the charge
+             */
+            accountId: string;
+            /** @description Name of the account that usually pays the charge */
+            accountName: string;
+            /**
+             * Format: double
+             * @description Amount to expect altogether, or null when it is different every time
+             */
+            amount: null | number;
+            /**
+             * Format: double
+             * @description What the charge comes to per month on average, or null while its amount isn't known
+             */
+            averageMonthlyAmount: null | number;
+            /** @description What the charge takes from each of the funds that pay for it */
+            funds: components["schemas"]["RecurringChargeFundModel"][];
+            /**
+             * Format: int32
+             * @description Number of weeks or months between charges
+             */
+            intervalCount: number;
+            /** @description Whether the interval is in weeks or months */
+            intervalUnit: components["schemas"]["RecurringChargeIntervalUnitModel"];
+            /**
+             * Format: date
+             * @description Earliest date that was neither paid nor skipped, which can be in the past, or null when the charge has ended
+             */
+            nextDate: null | string;
+            lastPayment: null | components["schemas"]["RecurringChargePaymentModel"];
+        };
+        /** @description Model representing one date that a recurring charge is still expected on */
+        RecurringChargeOccurrenceModel: {
+            /** @description The recurring charge */
+            recurringCharge: components["schemas"]["RecurringChargeModel"];
+            /**
+             * Format: date
+             * @description Date that the charge is due
+             */
+            date: string;
+        };
+        /** @description Model representing a transaction that paid a recurring charge */
+        RecurringChargePaymentModel: {
+            /**
+             * Format: uuid
+             * @description ID of the transaction
+             */
+            transactionId: string;
+            /**
+             * Format: date
+             * @description Date that the charge was due
+             */
+            dueDate: string;
+            /**
+             * Format: date
+             * @description Date of the transaction
+             */
+            date: string;
+            /**
+             * Format: double
+             * @description Amount paid
+             */
+            amount: number;
+        };
+        /** @description Model representing payments that look like a recurring charge which isn't set up yet */
+        RecurringChargeSuggestionModel: {
+            /** @description Accounts and locations that the charge sends money to */
+            destinations: components["schemas"]["RecurringChargeDestinationModel"][];
+            /**
+             * Format: uuid
+             * @description ID of the account that the latest payment came from
+             */
+            accountId: string;
+            /** @description Name of the account that the latest payment came from */
+            accountName: string;
+            /**
+             * Format: double
+             * @description Amount to expect altogether, or null when it seems to be different every time
+             */
+            amount: null | number;
+            /**
+             * Format: double
+             * @description Amount of the latest payment
+             */
+            lastAmount: number;
+            /**
+             * Format: date
+             * @description Date of the latest payment
+             */
+            lastDate: string;
+            /**
+             * Format: int32
+             * @description Number of weeks or months between charges
+             */
+            intervalCount: number;
+            /** @description Whether the interval is in weeks or months */
+            intervalUnit: components["schemas"]["RecurringChargeIntervalUnitModel"];
+            /**
+             * Format: date
+             * @description Next date to expect the charge
+             */
+            nextDate: string;
+            /** @description IDs of the transactions that look like the charge, earliest first */
+            transactionIds: string[];
+        };
+        /** @description Model representing a Transaction. */
+        TransactionModel: components["schemas"]["TransactionModelAccountTransactionModel"] | components["schemas"]["TransactionModelFundTransactionModel"] | components["schemas"]["TransactionModelBalanceAdjustmentModel"];
+        /** @description Model representing money moving from one account or location to others */
+        TransactionModelAccountTransactionModel: {
+            /** @enum {string} */
+            type?: TransactionModelAccountTransactionModelType;
+            /** @description Where the money comes from */
+            source: components["schemas"]["AccountTransactionSourceModel"];
+            /** @description Where the money goes */
+            destinations: components["schemas"]["AccountTransactionDestinationModel"][];
+            /** @description Breakdown of income before deductions, or empty when there is none */
+            incomeLines: components["schemas"]["IncomeLineModel"][];
+            /** @description Amounts taken out of the income lines */
+            incomeDeductions: components["schemas"]["IncomeDeductionModel"][];
+            /**
+             * Format: uuid
+             * @description ID of the Expected Income Source this income was planned as, or null when it is unplanned or not income
+             */
+            expectedIncomeSourceId: null | string;
+            recurringCharge: null | components["schemas"]["RecurringChargeLinkModel"];
+            /**
+             * Format: uuid
+             * @description ID for the Transaction.
+             */
+            id: string;
+            /** @description Type of the Transaction. */
+            transactionType: components["schemas"]["TransactionTypeModel"];
+            /**
+             * Format: uuid
+             * @description Accounting Period ID for the Transaction.
+             */
+            accountingPeriodId: string;
+            /** @description Name of the Accounting Period for the Transaction. */
+            accountingPeriodName: string;
+            /**
+             * Format: date
+             * @description Date for the Transaction.
+             */
+            date: string;
+            /**
+             * Format: int32
+             * @description Sequence number for the Transaction.
+             */
+            sequence: number;
+            /** @description Optional note for the Transaction, or null when it has none. */
+            note?: null | string;
+            /**
+             * Format: double
+             * @description Amount for the Transaction.
+             */
+            amount: number;
+            /** @description Whether the Transaction is posted to every affected Account. */
+            fullyPosted: boolean;
+        };
+        /** @description Model representing a balance adjustment. Its amount is a signed change to the account's balance as it is displayed. */
+        TransactionModelBalanceAdjustmentModel: {
+            /** @enum {string} */
+            type?: TransactionModelBalanceAdjustmentModelType;
+            /** @description Account whose balance is adjusted. */
+            account: components["schemas"]["AccountBalanceEventModel"];
+            /**
+             * Format: uuid
+             * @description ID for the Transaction.
+             */
+            id: string;
+            /** @description Type of the Transaction. */
+            transactionType: components["schemas"]["TransactionTypeModel"];
+            /**
+             * Format: uuid
+             * @description Accounting Period ID for the Transaction.
+             */
+            accountingPeriodId: string;
+            /** @description Name of the Accounting Period for the Transaction. */
+            accountingPeriodName: string;
+            /**
+             * Format: date
+             * @description Date for the Transaction.
+             */
+            date: string;
+            /**
+             * Format: int32
+             * @description Sequence number for the Transaction.
+             */
+            sequence: number;
+            /** @description Optional note for the Transaction, or null when it has none. */
+            note?: null | string;
+            /**
+             * Format: double
+             * @description Amount for the Transaction.
+             */
+            amount: number;
+            /** @description Whether the Transaction is posted to every affected Account. */
+            fullyPosted: boolean;
+        };
+        /** @description Model representing a fund transaction. */
+        TransactionModelFundTransactionModel: {
+            /** @enum {string} */
+            type?: TransactionModelFundTransactionModelType;
+            /** @description Source for the fund transaction. */
+            source: components["schemas"]["FundTransactionSourceModel"];
+            /** @description Destinations for the fund transaction. */
+            destinations: components["schemas"]["FundTransactionDestinationModel"][];
+            /**
+             * Format: uuid
+             * @description ID for the Transaction.
+             */
+            id: string;
+            /** @description Type of the Transaction. */
+            transactionType: components["schemas"]["TransactionTypeModel"];
+            /**
+             * Format: uuid
+             * @description Accounting Period ID for the Transaction.
+             */
+            accountingPeriodId: string;
+            /** @description Name of the Accounting Period for the Transaction. */
+            accountingPeriodName: string;
+            /**
+             * Format: date
+             * @description Date for the Transaction.
+             */
+            date: string;
+            /**
+             * Format: int32
+             * @description Sequence number for the Transaction.
+             */
+            sequence: number;
+            /** @description Optional note for the Transaction, or null when it has none. */
+            note?: null | string;
+            /**
+             * Format: double
+             * @description Amount for the Transaction.
+             */
+            amount: number;
+            /** @description Whether the Transaction is posted to every affected Account. */
+            fullyPosted: boolean;
+        };
+        /** @description Model representing the collection of Transactions within a specified accounting period range. */
+        TransactionsInAccountingPeriodRangeModel: {
+            /** @description Transactions for the requested accounting period range. */
+            transactions: components["schemas"]["CollectionModelOfTransactionModel"];
+            /** @description Available Account Names for the current snapshot filters. */
+            availableAccountNames: string[];
+            /** @description Available Fund Names for the current snapshot filters. */
+            availableFundNames: string[];
+            /** @description Summary counts and amounts for each Transaction Type in the current Accounting Period. */
+            transactionTypes: components["schemas"]["TransactionSummaryByTypeModel"][];
+            /**
+             * Format: int32
+             * @description Maximum number of results to return
+             */
+            limit?: null | number;
+            /**
+             * Format: int32
+             * @description Number of results to skip
+             */
+            offset?: null | number;
+        };
+        /** @description Model representing the collection of Transactions within a specified date range. */
+        TransactionsInDateRangeModel: {
+            /** @description Transactions for the requested date range. */
+            transactions: components["schemas"]["CollectionModelOfTransactionModel"];
+            /** @description Available Account Names for the current snapshot filters. */
+            availableAccountNames: string[];
+            /** @description Available Fund Names for the current snapshot filters. */
+            availableFundNames: string[];
+            /** @description Summary counts and amounts for each Transaction Type in the current date range. */
+            transactionTypes: components["schemas"]["TransactionSummaryByTypeModel"][];
+            /**
+             * Format: int32
+             * @description Maximum number of results to return
+             */
+            limit?: null | number;
+            /**
+             * Format: int32
+             * @description Number of results to skip
+             */
+            offset?: null | number;
+        };
+        /** @enum {unknown} */
+        TransactionSortModel: TransactionSortModel | null;
+        /** @description Model representing a summary of transactions for a specific transaction type. */
+        TransactionSummaryByTypeModel: {
+            /** @description Transaction type for this summary. */
+            transactionType: components["schemas"]["TransactionTypeModel"];
+            /**
+             * Format: int32
+             * @description Total count of transactions.
+             */
+            totalCount: number;
+            /**
+             * Format: double
+             * @description Total amount of transactions.
+             */
+            totalAmount: number;
+        };
+        /**
+         * @description Enum representing the different transaction types exposed by the REST API.
+         * @enum {unknown}
+         */
+        TransactionTypeModel: TransactionTypeModel;
+        /** @description Model representing Account Goal configuration updates. */
+        UpdateAccountGoalModel: {
+            /**
+             * Format: double
+             * @description Gets the minimum desired ending balance. Omitted or null values default to zero.
+             */
+            minimumEndingBalance?: null | number;
+            /**
+             * Format: double
+             * @description Gets the maximum desired ending balance.
+             */
+            maximumEndingBalance?: null | number;
+        };
+        /** @description Model representing a request to update an Account */
+        UpdateAccountModel: {
+            /** @description Name for the Account */
+            name: string;
+            /** @description Financial institution for the Account, when specified. */
+            financialInstitution?: null | string;
+        };
+        /** @description Model representing Fund Goal configuration updates. */
+        UpdateFundGoalModel: {
+            /**
+             * Format: double
+             * @description Gets the new planned monthly contribution.
+             */
+            plannedMonthlyContribution?: null | number;
+            /**
+             * Format: double
+             * @description Gets the new minimum ending balance. Omitted or null values default to zero.
+             */
+            minimumEndingBalance?: null | number;
+            /**
+             * Format: double
+             * @description Gets the new maximum ending balance.
+             */
+            maximumEndingBalance?: null | number;
+            /** @description Gets whether the planned contribution may exceed the maximum ending balance. */
+            allowExpectedContributionAboveMaximum?: boolean;
+        };
+        /** @description Model representing a request to update a Fund */
+        UpdateFundModel: {
+            /** @description Name for the Fund */
+            name: string;
+            /** @description Description for the Fund */
+            description: string;
+        };
+        /** @description API request to rename a Location. */
+        UpdateLocationModel: {
+            /** @description New canonical Location name. */
+            name: string;
+        };
+        /** @description Model representing a request to update a recurring charge */
+        UpdateRecurringChargeModel: {
+            /**
+             * Format: uuid
+             * @description ID of the account that usually pays the charge
+             */
+            accountId: string;
+            /** @description Accounts and locations that the charge sends money to */
+            destinations: components["schemas"]["RecurringChargeDestinationInputModel"][];
+            /**
+             * Format: int32
+             * @description Number of weeks or months between charges
+             */
+            intervalCount: number;
+            /** @description Whether the interval is in weeks or months */
+            intervalUnit: components["schemas"]["RecurringChargeIntervalUnitModel"];
+            /**
+             * Format: date
+             * @description Next date to expect the charge
+             */
+            nextDate: string;
+        };
+        /** @description Model representing a request to update a Transaction. */
+        UpdateTransactionModel: components["schemas"]["UpdateTransactionModelUpdateAccountTransactionModel"] | components["schemas"]["UpdateTransactionModelUpdateFundTransactionModel"] | components["schemas"]["UpdateTransactionModelUpdateBalanceAdjustmentModel"];
+        /** @description Model representing a request to update an account transaction */
+        UpdateTransactionModelUpdateAccountTransactionModel: {
+            /** @enum {string} */
+            type?: UpdateTransactionModelUpdateAccountTransactionModelType;
+            /** @description Details for the account transaction */
+            details: components["schemas"]["CreateAccountTransactionDetailsModel"];
+            /**
+             * Format: date
+             * @description Date for the Transaction.
+             */
+            date: string;
+            /** @description Optional note for the Transaction. */
+            note?: null | string;
+            /**
+             * Format: double
+             * @description Amount for the Transaction.
+             */
+            amount: number;
+        };
+        /**
+         * @description Model representing a request to update a balance adjustment. Its amount is a signed change to the account's
+         *     balance as it is displayed.
+         */
+        UpdateTransactionModelUpdateBalanceAdjustmentModel: {
+            /** @enum {string} */
+            type?: UpdateTransactionModelUpdateBalanceAdjustmentModelType;
+            /**
+             * Format: uuid
+             * @description ID of the account whose balance is adjusted.
+             */
+            accountId: string;
+            /**
+             * Format: date
+             * @description Date for the Transaction.
+             */
+            date: string;
+            /** @description Optional note for the Transaction. */
+            note?: null | string;
+            /**
+             * Format: double
+             * @description Amount for the Transaction.
+             */
+            amount: number;
+        };
+        /** @description Model representing a request to update a fund transaction. */
+        UpdateTransactionModelUpdateFundTransactionModel: {
+            /** @enum {string} */
+            type?: UpdateTransactionModelUpdateFundTransactionModelType;
+            /** @description Source for the fund transaction. */
+            source: components["schemas"]["CreateFundTransactionSourceModel"];
+            /** @description Destinations for the fund transaction. */
+            destinations: components["schemas"]["CreateFundTransactionDestinationModel"][];
+            /**
+             * Format: date
+             * @description Date for the Transaction.
+             */
+            date: string;
+            /** @description Optional note for the Transaction. */
+            note?: null | string;
+            /**
+             * Format: double
+             * @description Amount for the Transaction.
+             */
+            amount: number;
+        };
+        /**
+         * @description A user's role in the Financial Tracker.
+         * @enum {unknown}
+         */
+        UserRoleModel: UserRoleModel;
+        ValidationProblemDetails: {
+            type?: null | string;
+            title?: null | string;
+            /** Format: int32 */
+            status?: null | number;
+            detail?: null | string;
+            instance?: null | string;
+            errors?: {
+                [key: string]: string[];
+            };
+        };
+    };
+    responses: never;
+    parameters: never;
+    requestBodies: never;
+    headers: never;
+    pathItems: never;
 }
 export type $defs = Record<string, never>;
 export enum AccountGoalEndingBalanceStatusModel {
-  BelowMinimum = "BelowMinimum",
-  WithinRange = "WithinRange",
-  AboveMaximum = "AboveMaximum",
+    BelowMinimum = "BelowMinimum",
+    WithinRange = "WithinRange",
+    AboveMaximum = "AboveMaximum"
 }
 export enum AccountTypeModel {
-  Standard = "Standard",
-  CreditCard = "CreditCard",
-  Investment = "Investment",
-  Debt = "Debt",
-  Retirement = "Retirement",
-  Escrow = "Escrow",
+    Standard = "Standard",
+    CreditCard = "CreditCard",
+    Investment = "Investment",
+    Debt = "Debt",
+    Retirement = "Retirement",
+    Escrow = "Escrow"
 }
 export enum AccountWithBalanceRangeSortModel {
-  Name = "Name",
-  NameDescending = "NameDescending",
-  Type = "Type",
-  TypeDescending = "TypeDescending",
-  StartingBalance = "StartingBalance",
-  StartingBalanceDescending = "StartingBalanceDescending",
-  EndingBalance = "EndingBalance",
-  EndingBalanceDescending = "EndingBalanceDescending",
-  NetChange = "NetChange",
-  NetChangeDescending = "NetChangeDescending",
+    Name = "Name",
+    NameDescending = "NameDescending",
+    Type = "Type",
+    TypeDescending = "TypeDescending",
+    StartingBalance = "StartingBalance",
+    StartingBalanceDescending = "StartingBalanceDescending",
+    EndingBalance = "EndingBalance",
+    EndingBalanceDescending = "EndingBalanceDescending",
+    NetChange = "NetChange",
+    NetChangeDescending = "NetChangeDescending"
 }
 export enum BalanceEventTypeModel {
-  Debit = "Debit",
-  Credit = "Credit",
+    Debit = "Debit",
+    Credit = "Credit"
 }
 export enum BalanceGranularityModel {
-  Day = "Day",
-  Week = "Week",
-  Month = "Month",
+    Day = "Day",
+    Week = "Week",
+    Month = "Month"
 }
 export enum CreateTransactionModelCreateAccountTransactionModelType {
-  Account = "Account",
+    Account = "Account"
 }
 export enum CreateTransactionModelCreateBalanceAdjustmentModelType {
-  BalanceAdjustment = "BalanceAdjustment",
+    BalanceAdjustment = "BalanceAdjustment"
 }
 export enum CreateTransactionModelCreateFundTransactionModelType {
-  Fund = "Fund",
+    Fund = "Fund"
 }
 export enum FundGoalEndingBalanceStatusModel {
-  BelowMinimum = "BelowMinimum",
-  WithinRange = "WithinRange",
-  AboveMaximum = "AboveMaximum",
+    BelowMinimum = "BelowMinimum",
+    WithinRange = "WithinRange",
+    AboveMaximum = "AboveMaximum"
 }
 export enum FundWithBalanceRangeSortModel {
-  Name = "Name",
-  NameDescending = "NameDescending",
-  StartingBalance = "StartingBalance",
-  StartingBalanceDescending = "StartingBalanceDescending",
-  EndingBalance = "EndingBalance",
-  EndingBalanceDescending = "EndingBalanceDescending",
-  NetChange = "NetChange",
-  NetChangeDescending = "NetChangeDescending",
+    Name = "Name",
+    NameDescending = "NameDescending",
+    StartingBalance = "StartingBalance",
+    StartingBalanceDescending = "StartingBalanceDescending",
+    EndingBalance = "EndingBalance",
+    EndingBalanceDescending = "EndingBalanceDescending",
+    NetChange = "NetChange",
+    NetChangeDescending = "NetChangeDescending"
 }
 export enum IncomingMoneyModel {
-  Income = "Income",
-  Refund = "Refund",
+    Income = "Income",
+    Refund = "Refund"
 }
 export enum LocationRangeSortModel {
-  Name = "Name",
-  NameDescending = "NameDescending",
-  Spent = "Spent",
-  SpentDescending = "SpentDescending",
-  Received = "Received",
-  ReceivedDescending = "ReceivedDescending",
-  TransactionCount = "TransactionCount",
-  TransactionCountDescending = "TransactionCountDescending",
-  LastActivity = "LastActivity",
-  LastActivityDescending = "LastActivityDescending",
+    Name = "Name",
+    NameDescending = "NameDescending",
+    Spent = "Spent",
+    SpentDescending = "SpentDescending",
+    Received = "Received",
+    ReceivedDescending = "ReceivedDescending",
+    TransactionCount = "TransactionCount",
+    TransactionCountDescending = "TransactionCountDescending",
+    LastActivity = "LastActivity",
+    LastActivityDescending = "LastActivityDescending"
 }
 export enum OverviewAttentionKindModel {
-  FundGoalsOutOfRange = "FundGoalsOutOfRange",
-  AccountGoalsOutOfRange = "AccountGoalsOutOfRange",
-  GoalsBehind = "GoalsBehind",
-  UnpostedTransactions = "UnpostedTransactions",
-  IncomeNotReceived = "IncomeNotReceived",
+    FundGoalsOutOfRange = "FundGoalsOutOfRange",
+    AccountGoalsOutOfRange = "AccountGoalsOutOfRange",
+    GoalsBehind = "GoalsBehind",
+    UnpostedTransactions = "UnpostedTransactions",
+    IncomeNotReceived = "IncomeNotReceived"
 }
 export enum OverviewHistoryRangeModel {
-  ThreeMonths = "ThreeMonths",
-  OneYear = "OneYear",
-  FiveYears = "FiveYears",
+    ThreeMonths = "ThreeMonths",
+    OneYear = "OneYear",
+    FiveYears = "FiveYears"
 }
 export enum RecurringChargeIntervalUnitModel {
-  Week = "Week",
-  Month = "Month",
+    Week = "Week",
+    Month = "Month"
 }
 export enum TransactionModelAccountTransactionModelType {
-  Account = "Account",
+    Account = "Account"
 }
 export enum TransactionModelBalanceAdjustmentModelType {
-  BalanceAdjustment = "BalanceAdjustment",
+    BalanceAdjustment = "BalanceAdjustment"
 }
 export enum TransactionModelFundTransactionModelType {
-  Fund = "Fund",
+    Fund = "Fund"
 }
 export enum TransactionSortModel {
-  Date = "Date",
-  DateDescending = "DateDescending",
-  Source = "Source",
-  SourceDescending = "SourceDescending",
-  Destination = "Destination",
-  DestinationDescending = "DestinationDescending",
-  Amount = "Amount",
-  AmountDescending = "AmountDescending",
-  FullyPosted = "FullyPosted",
-  FullyPostedDescending = "FullyPostedDescending",
+    Date = "Date",
+    DateDescending = "DateDescending",
+    Source = "Source",
+    SourceDescending = "SourceDescending",
+    Destination = "Destination",
+    DestinationDescending = "DestinationDescending",
+    Amount = "Amount",
+    AmountDescending = "AmountDescending",
+    FullyPosted = "FullyPosted",
+    FullyPostedDescending = "FullyPostedDescending"
 }
 export enum TransactionTypeModel {
-  Spending = "Spending",
-  Income = "Income",
-  Transfer = "Transfer",
-  Fund = "Fund",
-  Refund = "Refund",
-  BalanceAdjustment = "BalanceAdjustment",
+    Spending = "Spending",
+    Income = "Income",
+    Transfer = "Transfer",
+    Fund = "Fund",
+    Refund = "Refund",
+    BalanceAdjustment = "BalanceAdjustment"
 }
 export enum UpdateTransactionModelUpdateAccountTransactionModelType {
-  Account = "Account",
+    Account = "Account"
 }
 export enum UpdateTransactionModelUpdateBalanceAdjustmentModelType {
-  BalanceAdjustment = "BalanceAdjustment",
+    BalanceAdjustment = "BalanceAdjustment"
 }
 export enum UpdateTransactionModelUpdateFundTransactionModelType {
-  Fund = "Fund",
+    Fund = "Fund"
 }
 export enum UserRoleModel {
-  Standard = "Standard",
-  ReadOnly = "ReadOnly",
+    Standard = "Standard",
+    ReadOnly = "ReadOnly"
 }
 export type operations = Record<string, never>;

@@ -50,13 +50,7 @@ def test_scan_fails_on_findings_by_default():
 
     security_images.run(make_context(runner), Namespace())
 
-    assert [exit_code(command) for command, _ in runner.calls] == [
-        "1",
-        "1",
-        "1",
-        "1",
-        "1",
-    ]
+    assert [exit_code(command) for command, _ in runner.calls] == ["1"] * 6
     assert all("check" not in kwargs for _, kwargs in runner.calls)
 
 
@@ -68,13 +62,7 @@ def test_report_mode_writes_findings_to_summary(monkeypatch, tmp_path: Path):
 
     security_images.run(make_context(runner), Namespace())
 
-    assert [exit_code(command) for command, _ in runner.calls] == [
-        "0",
-        "0",
-        "0",
-        "0",
-        "0",
-    ]
+    assert [exit_code(command) for command, _ in runner.calls] == ["0"] * 6
     summary = summary_path.read_text(encoding="utf-8")
     assert "### backend" in summary
     assert "### migrator" in summary

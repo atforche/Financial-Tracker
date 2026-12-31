@@ -1,6 +1,6 @@
 # App suite: design notes
 
-Status: agreed (2026-12-30). Steps 1 to 3 of the plan are done.
+Status: agreed (2026-12-30). Steps 1 to 4 of the plan are done.
 
 ## Problem
 
@@ -262,6 +262,13 @@ Moving to the 4 GB plan is the fallback, and nothing in the design depends on it
    Google until step 5, which replaces them with the hub's, and the backup restore check, which can only see that the
    restored API refuses a request without a token, reads data again once a hub is deployed to issue one.
 4. **Hub frontend.** Build the launcher and the redesigned admin pages.
+   **Done** locally: `apps/hub/frontend` signs in through the hub like finance, and shows each user the apps they have
+   a grant for (the hub's app list now carries each app's address). Administrators also get Users (users and pending
+   invitations, filtered by status and app, with inviting and revoking), a page per user (administrator flag, enabling
+   and disabling, a role per app, and the last-administrator rule shown beside the controls), and Activity (the audit
+   log, filtered by user, app, and change). The access-denied and error pages moved to `shared/ui`. The hub's backend
+   writes an OpenAPI document as finance's does, and its frontend's types are generated from it. The launcher image is
+   built, scanned, and run by the smoke test, and it is published with the others in step 5.
 5. **Deployment.** Add the edge Caddy routing by host, the wildcard DNS record, a compose project per app, and the
    orchestrator changes, and the backup workflow for every app. Move Financial Tracker to its subdomain and redirect the
    old URL.

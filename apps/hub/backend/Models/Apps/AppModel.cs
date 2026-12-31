@@ -29,4 +29,9 @@ public sealed class AppModel
     /// Roles a grant for the app can name.
     /// </summary>
     public required IReadOnlyCollection<string> Roles { get; init; }
+
+    /// <summary>
+    /// Public address of the app, where the launcher sends the user, or null where the app is not deployed.
+    /// </summary>
+    public required Uri? Url { get; init; }
 }

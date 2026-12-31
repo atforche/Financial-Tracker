@@ -74,6 +74,14 @@ def run(context: Context, _args: Namespace) -> int:
             dotnet_build_args,
             hub_scopes,
         ),
+        (
+            context.root,
+            "launcher",
+            RepoPaths(root=context.root, app="hub").frontend_dockerfile,
+            None,
+            node_build_args,
+            ("financial-tracker-launcher",),
+        ),
     )
     for build_context, image_name, dockerfile, target, build_args, scopes in images:
         tag = toolchain.require_image(image_name)

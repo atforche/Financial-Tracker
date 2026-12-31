@@ -23,6 +23,6 @@
 
   <!-- Configure OpenAPI file generation -->
   <PropertyGroup>
-    <OpenApiGenerateDocumentsOptions>--file-name Financial-Tracker-API</OpenApiGenerateDocumentsOptions>
+    <OpenApiGenerateDocumentsOptions>--file-name API</OpenApiGenerateDocumentsOptions>
   </PropertyGroup>
 </Project>

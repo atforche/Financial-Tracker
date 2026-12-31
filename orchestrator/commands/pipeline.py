@@ -73,21 +73,34 @@ def backend(context: Context, _args: Namespace) -> int:
 
 
 def frontend(context: Context, _args: Namespace) -> int:
-    return _run(
+    _run(
         context,
         [
             frontend_install.run,
-            frontend_format.check,
-            frontend_lint.run,
-            frontend_typecheck.run,
-            frontend_test.run,
+            frontend_format.check_shared,
+            frontend_lint.run_shared,
+            frontend_typecheck.run_shared,
+            frontend_test.run_shared,
         ],
     )
+    for app_context in context.frontend_apps():
+        _run(
+            app_context,
+            [
+                frontend_format.check_app,
+                frontend_lint.run_app,
+                frontend_typecheck.run_app,
+                frontend_test.run_app,
+            ],
+        )
+    return 0
 
 
 def api_contract(context: Context, _args: Namespace) -> int:
     frontend_install.run(context, Namespace())
-    return frontend_models.run(context, Namespace(verify=True))
+    for app_context in context.frontend_apps():
+        frontend_models.run(app_context, Namespace(verify=True))
+    return 0
 
 
 def dependencies(context: Context, _args: Namespace) -> int:

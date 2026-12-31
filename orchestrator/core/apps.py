@@ -21,8 +21,7 @@ APPS: tuple[App, ...] = (
     App("finance", "Build, test, and run the Financial Tracker"),
     App(
         "hub",
-        "Build, test, and run the hub's identity service",
-        frontend=False,
+        "Build, test, and run the hub: its identity service and the launcher",
         debug="service",
     ),
 )

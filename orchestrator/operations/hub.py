@@ -26,6 +26,20 @@ DEVELOPMENT_ADMINISTRATOR = "local-developer"
 DEVELOPMENT_STANDARD_USER = "local-standard"
 
 
+def launcher_settings(
+    *, hub_url: str, launcher_url: str, auth_secret: str
+) -> dict[str, str]:
+    """The launcher's settings for signing in through a local identity service, whose API it calls."""
+
+    return {
+        "HUB_ISSUER": hub_url,
+        "HUB_CLIENT_SECRET": DEVELOPMENT_CLIENT_SECRET,
+        "PUBLIC_ORIGIN": launcher_url.rstrip("/"),
+        "API_URL": hub_url.rstrip("/"),
+        "AUTH_SECRET": auth_secret,
+    }
+
+
 def development_settings(
     *,
     port: int,
@@ -33,6 +47,7 @@ def development_settings(
     database_path: str,
     keys_directory: str,
     log_directory: str,
+    launcher_url: str = "http://localhost:3002/",
 ) -> dict[str, str]:
     """The identity service's settings for development sign-in on ``localhost:port``."""
 
@@ -46,7 +61,7 @@ def development_settings(
         "LOG_DIRECTORY": log_directory,
         "Apps__finance__Url": finance_url,
         "Apps__finance__ClientSecret": DEVELOPMENT_CLIENT_SECRET,
-        "Launcher__Url": "http://localhost:3002/",
+        "Launcher__Url": launcher_url,
         "Launcher__ClientSecret": DEVELOPMENT_CLIENT_SECRET,
     }
 

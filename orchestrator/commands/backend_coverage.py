@@ -23,6 +23,9 @@ def run(context: Context, args: Namespace) -> int:
         "XPlat Code Coverage",
         "--results-directory",
         str(results_directory),
+        # Leaves out code the build generates, such as the OpenAPI document's comment support.
+        "--settings",
+        str(context.root / "config" / "coverage.runsettings"),
     ]
     previous = set(results_directory.glob("**/coverage.cobertura.xml"))
     context.runner.run(command, cwd=context.root)

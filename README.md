@@ -117,7 +117,11 @@ imported:
 ```sh
 forche hub debug create
 forche hub debug backend
+forche hub debug frontend
 ```
+
+The last runs the launcher and its admin pages on port 3002, signing in through
+the local identity service.
 
 `forche hub debug destroy` removes `debug/hub`, leaving finance's data alone.
 
