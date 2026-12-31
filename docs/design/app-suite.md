@@ -240,23 +240,25 @@ once after the switch.
 
 ## Memory budget
 
-Measured on 2026-12-30, `free -m` on the server shows about 1,000 MB available with the Financial Tracker running, so
-the current stack and the system use about 900 MB of the 2 GB. Per container, these are still estimates:
+Measured on 2026-12-31 on the server, shortly after the suite was deployed, with `docker stats --no-stream` and
+`free -m`. The 2 GB plan shows 1,906 MB, of which 871 MB stays available with the whole suite running, against about
+1,000 MB with only the Financial Tracker before the hub. The server has no swap.
 
-| Piece               | Estimate                                               |
-| ------------------- | ------------------------------------------------------ |
-| Caddy               | ~30 MB                                                 |
-| Each .NET backend   | ~100-150 MB, less with workstation GC and a heap limit |
-| Each Next.js server | ~150-250 MB                                            |
-| System, Docker      | ~300 MB                                                |
+| Container                        | Used   | Limit  |
+| -------------------------------- | ------ | ------ |
+| Caddy                            | 16 MB  | 96 MB  |
+| Identity service (.NET)          | 126 MB | 256 MB |
+| Financial Tracker backend (.NET) | 101 MB | 256 MB |
+| Launcher (Next.js)               | 68 MB  | 320 MB |
+| Financial Tracker frontend       | 71 MB  | 320 MB |
 
-The hub adds about 250-400 MB, leaving roughly 600-750 MB with both running. Each further app with its own backend and frontend adds
-about 300-400 MB. To make room:
+The containers use about 380 MB together, and every one is under half its limit, so the limits stay as they are. These
+are light-use figures: each container grows with traffic and cached data, up to its limit. An app with a backend and
+frontend adds about 170 MB at this level of use, so two or three more fit before the server runs short.
 
-- Set a memory limit on every container. Done: 96 MB for Caddy, 256 MB for each backend, and 320 MB for each Next.js
-  server, to be checked against `docker stats` once deployed.
-- Run .NET with workstation GC. Done; .NET already limits its heap to 75% of the container's limit.
-- Add a swap file.
+To make more room:
+
+- Add a swap file, so a spike slows the server down rather than stopping a container.
 - Build small apps as Next.js only, with no separate backend.
 
 Moving to the 4 GB plan is the fallback, and nothing in the design depends on it.
@@ -321,7 +323,6 @@ Every app frontend signs in through the hub with Better Auth (decided 2026-12-31
 
 ## Follow-ups from the restructure
 
-- Measure memory per container on the server with `sudo docker stats --no-stream`, to replace the per-container estimates.
 - Check that Dependabot's NuGet job finds `Directory.Packages.props` at the root.
 - Add a unit test runner to `shared/ui` with its first test.
 - Find a way to check for unused exports in packages. `import/no-unused-modules` is off there, because a package's
