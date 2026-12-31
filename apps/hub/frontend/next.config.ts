@@ -7,6 +7,13 @@ import path from "node:path";
  * accept requests whose Origin matches the Host header, which the public proxy passes on unchanged.
  */
 const nextConfig: NextConfig = {
+  experimental: {
+    /*
+     * The container's file system is read-only, so pages rendered again at run time stay in memory rather than being
+     * written back beside the build's prerendered pages, which the server still reads.
+     */
+    isrFlushToDisk: false,
+  },
   output: "standalone",
   outputFileTracingRoot: path.join(import.meta.dirname, "../../.."),
   reactCompiler: true,

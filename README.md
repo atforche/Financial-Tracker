@@ -76,12 +76,15 @@ forche finance debug stack-up
 ```
 
 The command creates the ignored `debug/.env` file, generates a local
-authentication secret, builds the images, including the hub's identity service,
-applies database migrations, and waits for the services to become healthy.
+authentication secret, builds the images, including the hub's identity service
+and the apps page, applies database migrations, and waits for the services to
+become healthy.
 
 Open the application at [http://localhost:3001](http://localhost:3001). The API
 and its development Swagger UI are available at
-[http://localhost:8081/swagger](http://localhost:8081/swagger).
+[http://localhost:8081/swagger](http://localhost:8081/swagger), and the apps
+page, with user administration and settings, at
+[http://localhost:3002](http://localhost:3002).
 
 The Financial Tracker signs users in through the hub, at
 [http://localhost:8082](http://localhost:8082), whose development sign-in page

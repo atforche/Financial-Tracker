@@ -58,6 +58,7 @@ services:
       - "127.0.0.1:8082:8082"
       - "127.0.0.1:${DEBUG_BACKEND_PORT:?DEBUG_BACKEND_PORT must be configured}:8080"
       - "127.0.0.1:${DEBUG_FRONTEND_PORT:?DEBUG_FRONTEND_PORT must be configured}:3000"
+      - "127.0.0.1:3002:3002"
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: "8082"
@@ -116,8 +117,32 @@ services:
       PUBLIC_ORIGIN: "http://localhost:${DEBUG_FRONTEND_PORT:?DEBUG_FRONTEND_PORT must be configured}"
       HUB_ISSUER: http://localhost:8082/
       TZ: "${TZ:-America/New_York}"
+      # Both frontends are on localhost, so each receives both apps' sign-in cookies.
+      NODE_OPTIONS: --max-http-header-size=65536
     depends_on:
       backend:
+        condition: service_healthy
+
+  # The apps page and its administration, on the address the identity service registers for it. It shares the
+  # network too, so it listens on 3002 beside finance's frontend on 3000.
+  launcher:
+    build:
+      context: ../..
+      dockerfile: apps/hub/frontend/Dockerfile
+      args:
+        NODE_IMAGE: "${NODE_IMAGE:?NODE_IMAGE must be configured}"
+    env_file:
+      - ../../debug/.env
+    network_mode: service:hub
+    environment:
+      PORT: "3002"
+      API_URL: http://localhost:8082
+      PUBLIC_ORIGIN: http://localhost:3002
+      HUB_ISSUER: http://localhost:8082/
+      TZ: "${TZ:-America/New_York}"
+      NODE_OPTIONS: --max-http-header-size=65536
+    depends_on:
+      hub:
         condition: service_healthy
 
 volumes:
