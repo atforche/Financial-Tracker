@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -15,27 +16,24 @@ internal sealed class TestApiClient : IDisposable
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private const string TestUserHeader = "X-Test-User";
-
     private readonly HttpClient _client;
+    private readonly HubTokens _tokens;
 
     /// <summary>
-    /// Creates a client authenticated as the default test user.
+    /// Creates a client signed in as the default test user, with the standard role.
     /// </summary>
-    public TestApiClient(HttpClient client)
+    public TestApiClient(HttpClient client, HubTokens tokens)
     {
         _client = client;
-        client.DefaultRequestHeaders.Add(TestUserHeader, "test-user");
+        _tokens = tokens;
+        AuthenticateAs("standard");
     }
 
     /// <summary>
-    /// Changes the authenticated test subject for subsequent requests.
+    /// Signs in as the default test user with another role in the Financial Tracker, for later requests.
     /// </summary>
-    public void AuthenticateAs(string subject)
-    {
-        _ = _client.DefaultRequestHeaders.Remove(TestUserHeader);
-        _ = _client.DefaultRequestHeaders.TryAddWithoutValidation(TestUserHeader, subject);
-    }
+    public void AuthenticateAs(string role) =>
+        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _tokens.Create(role));
 
     /// <summary>
     /// Sends a GET request and returns its required response body.

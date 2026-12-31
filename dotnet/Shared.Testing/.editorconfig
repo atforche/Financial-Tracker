@@ -1,0 +1,5 @@
+[*.cs]
+# "Shared" is a keyword only in Visual Basic; every app in the suite is C#.
+dotnet_diagnostic.CA1716.severity = none
+# Services are created by dependency injection, which the analyzer cannot see.
+dotnet_diagnostic.CA1812.severity = none

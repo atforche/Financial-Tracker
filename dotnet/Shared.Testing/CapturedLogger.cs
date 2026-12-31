@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 
-namespace Tests.Support;
+namespace Shared.Testing;
 
 /// <summary>
 /// Writes one category's log messages, including their structured values and scopes, to <see cref="CapturedLogs"/>.

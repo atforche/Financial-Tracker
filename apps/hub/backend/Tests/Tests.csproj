@@ -5,6 +5,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Rest/Rest.csproj" />
+    <ProjectReference Include="../../../../dotnet/Shared.Testing/Shared.Testing.csproj" />
     <ProjectReference Include="../Models/Models.csproj" />
   </ItemGroup>
 

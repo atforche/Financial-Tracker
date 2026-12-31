@@ -1,12 +1,12 @@
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 
-namespace Tests.Support;
+namespace Shared.Testing;
 
 /// <summary>
 /// Keeps every log message the host writes, at every level, so tests can check what reaches the logs.
 /// </summary>
-internal sealed class CapturedLogs : ILoggerProvider
+public sealed class CapturedLogs : ILoggerProvider
 {
     private readonly ConcurrentQueue<string> _messages = new();
 

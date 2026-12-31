@@ -10,7 +10,7 @@ internal sealed class FinancialTrackerTestContext : IAsyncDisposable
 
     private FinancialTrackerTestContext()
     {
-        ApiClient = new TestApiClient(_factory.CreateClient());
+        ApiClient = new TestApiClient(_factory.CreateClient(), _factory.Tokens);
     }
 
     /// <summary>
