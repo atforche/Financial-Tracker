@@ -2,10 +2,10 @@
 
 import { Box, Button, Stack, Typography } from "@mui/material";
 import type { JSX, ReactNode } from "react";
+import { BackLink } from "./ReturnLink";
 import ErrorAlert from "../alerts/ErrorAlert";
 import Link from "next/link";
 import PageLayout from "./PageLayout";
-import ReturnLink from "./ReturnLink";
 import type { Route } from "next";
 
 /**
@@ -72,10 +72,7 @@ const FormPage = function ({
   return (
     <PageLayout>
       <Stack spacing={2} sx={{ width: "100%", maxWidth: 780, mx: "auto" }}>
-        <ReturnLink
-          returnUrl={undefined}
-          fallback={{ href: returnHref, label: returnLabel }}
-        />
+        <BackLink link={{ href: returnHref, label: returnLabel }} />
         <Stack
           direction="row"
           useFlexGap

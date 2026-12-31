@@ -10,7 +10,7 @@ import AdministratorsOnly from "@/framework/auth/AdministratorsOnly";
 import type { JSX } from "react";
 import PageLayout from "@shared/ui/view/PageLayout";
 import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
-import ReturnLink from "@shared/ui/view/ReturnLink";
+import ReturnLink from "@/framework/routes/returnLinks";
 import StatCard from "@shared/ui/view/StatCard";
 import { Typography } from "@mui/material";
 import UserActions from "@/users/UserActions";
