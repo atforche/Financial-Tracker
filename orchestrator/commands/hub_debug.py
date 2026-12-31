@@ -10,6 +10,7 @@ from ..core.context import Context
 from ..core.paths import RepoPaths
 from ..operations.hub import development_settings, launcher_settings
 from .common import add_command, ensure_directory
+from .debug_support import LOCAL_FRONTEND_NODE_OPTIONS
 
 #: Port of the local identity service, beside finance's backend (8081) and frontend (3001).
 HUB_PORT = 8082
@@ -91,11 +92,14 @@ def _frontend(context: Context, _args: Namespace) -> int:
     return context.runner.run(
         ["npm", "exec", "--", "next", "dev", "--port", str(LAUNCHER_PORT)],
         cwd=context.paths.frontend,
-        env=launcher_settings(
-            hub_url=f"http://localhost:{HUB_PORT}/",
-            launcher_url=f"http://localhost:{LAUNCHER_PORT}/",
-            auth_secret=secret_file.read_text(encoding="utf-8").strip(),
-        ),
+        env={
+            **launcher_settings(
+                hub_url=f"http://localhost:{HUB_PORT}/",
+                launcher_url=f"http://localhost:{LAUNCHER_PORT}/",
+                auth_secret=secret_file.read_text(encoding="utf-8").strip(),
+            ),
+            **LOCAL_FRONTEND_NODE_OPTIONS,
+        },
     ).returncode
 
 

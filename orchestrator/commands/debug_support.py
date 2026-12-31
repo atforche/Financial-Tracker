@@ -12,6 +12,11 @@ from ..core.paths import RepoPaths
 from .common import ensure_directory
 from .env_render import run as render
 
+#: Node settings for every local frontend. Locally every app is on localhost, so a browser signed in to several apps
+#: sends all their sign-in cookies to each, which together pass Node's default 16 KB header limit. Deployed apps are on
+#: their own subdomains and get only their own cookies.
+LOCAL_FRONTEND_NODE_OPTIONS = {"NODE_OPTIONS": "--max-http-header-size=65536"}
+
 
 def prepare(context: Context) -> None:
     ensure_directory(context.paths.debug)
