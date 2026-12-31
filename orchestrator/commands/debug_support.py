@@ -56,7 +56,7 @@ def default_debug_frontend_port() -> int:
 
 
 def _debug_default(name: str) -> str:
-    schema = EnvironmentSchema.read(RepoPaths.discover().environment_schema)
+    schema = EnvironmentSchema.read(*RepoPaths.discover().environment_schemas)
     value = schema.variables[name].default_for("debug")
     if not value:
         raise ValueError(f"The debug default for {name} is not configured")

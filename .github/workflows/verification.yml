@@ -44,6 +44,7 @@ jobs:
             python:
               - *shared
               - "config/**"
+              - "apps/*/config/**"
             backend:
               - *shared
               - "apps/*/backend/**"

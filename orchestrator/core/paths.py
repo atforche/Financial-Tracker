@@ -120,8 +120,17 @@ class RepoPaths:
         return self.debug / ".env"
 
     @property
-    def environment_schema(self) -> Path:
-        return self.root / "config" / "environment.toml"
+    def environment_schemas(self) -> tuple[Path, ...]:
+        """The suite's environment schema, then the app's, when it has one."""
+
+        app_schema = self.app_config / "environment.toml"
+        return (self.root / "config" / "environment.toml",) + (
+            (app_schema,) if app_schema.is_file() else ()
+        )
+
+    @property
+    def app_config(self) -> Path:
+        return self.app_root / "config"
 
     @property
     def toolchain(self) -> Path:
@@ -129,7 +138,7 @@ class RepoPaths:
 
     @property
     def production_template(self) -> Path:
-        return self.root / "config" / "profiles" / "production.env.example"
+        return self.app_config / "profiles" / "production.env.example"
 
     @property
     def pyproject(self) -> Path:

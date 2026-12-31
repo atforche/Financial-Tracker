@@ -7,14 +7,15 @@ applies to, and is not repeated lower down.
 
 ## Layout
 
-- `apps/<app>/`: one app, with its `frontend/`, `backend/`, `docs/design/`, and compose files.
+- `apps/<app>/`: one app, with its `frontend/`, `backend/`, `docs/design/`, compose files, and `config/`: its part of
+  the environment contract and the example profiles generated from it.
 - `shared/`: code and configuration shared by every app. For the frontends, `ui` holds the theme, layout, and
   generic components, `auth-client` signs every app in through the hub, and `eslint-config` and `tsconfig` hold the
   shared lint and compiler settings.
 - `shared/dotnet/`: .NET libraries shared by every app backend. `Shared.Authentication` checks the hub's access tokens. Each
   app that uses one adds it and its tests to the app's solution, so the app's build, tests, and coverage include it.
 - `orchestrator/`: the repository CLI, used for every build, check, and deployment task.
-- `config/`: the toolchain, the environment contract and its example profiles, the image scan's accepted findings
+- `config/`: the toolchain, the suite-wide part of the environment contract, the image scan's accepted findings
   (`trivyignore`), and the public proxy's Caddy configuration (`proxy/`).
 - `docs/design/`: suite-wide design notes. App design notes live in that app's `docs/design/`.
 - `Directory.Build.props`, `Directory.Packages.props`, `global.json`, `.editorconfig`: .NET settings for every app.

@@ -17,7 +17,7 @@ def test_read_dotenv_preserves_empty_quoted_values(tmp_path: Path):
 
 
 def test_debug_schema_reports_missing_required_values(tmp_path: Path):
-    schema = EnvironmentSchema.read(Path("config/environment.toml"))
+    schema = EnvironmentSchema.read(*RepoPaths(Path(".")).environment_schemas)
 
     errors = schema.validate("debug", {"AUTH_MODE": "development"})
 
@@ -26,7 +26,7 @@ def test_debug_schema_reports_missing_required_values(tmp_path: Path):
 
 
 def test_production_schema_derives_required_values_from_variable_metadata():
-    schema = EnvironmentSchema.read(Path("config/environment.toml"))
+    schema = EnvironmentSchema.read(*RepoPaths(Path(".")).environment_schemas)
 
     errors = schema.validate(
         "production",
@@ -49,7 +49,7 @@ def test_production_schema_derives_required_values_from_variable_metadata():
 
 
 def test_schema_rejects_non_https_public_origin():
-    schema = EnvironmentSchema.read(Path("config/environment.toml"))
+    schema = EnvironmentSchema.read(*RepoPaths(Path(".")).environment_schemas)
 
     errors = schema.validate("production", {"PUBLIC_ORIGIN": "http://localhost"})
 
@@ -57,7 +57,7 @@ def test_schema_rejects_non_https_public_origin():
 
 
 def test_schema_documents_transient_bootstrap_environment_variable():
-    schema = EnvironmentSchema.read(Path("config/environment.toml"))
+    schema = EnvironmentSchema.read(*RepoPaths(Path(".")).environment_schemas)
 
     variable = schema.variables["BOOTSTRAP_ADMIN_EMAIL"]
 
@@ -109,3 +109,29 @@ def test_dotenv_rejects_malformed_lines(tmp_path: Path):
 
     with pytest.raises(ValueError, match="Invalid dotenv line"):
         read_dotenv(path)
+
+
+def test_schema_combines_the_suite_and_an_app_but_refuses_a_name_defined_twice(
+    tmp_path: Path,
+):
+    suite = tmp_path / "suite.toml"
+    app = tmp_path / "app.toml"
+    suite.write_text(
+        '[profiles.ci]\n\n[variables.RELEASE_SHA]\nrequired_in = ["ci"]\n',
+        encoding="utf-8",
+    )
+    app.write_text(
+        '[profiles.debug]\n\n[variables.API_URL]\nrequired_in = ["debug"]\n',
+        encoding="utf-8",
+    )
+
+    schema = EnvironmentSchema.read(suite, app)
+    assert set(schema.profiles) == {"ci", "debug"}
+    assert schema.profiles["debug"] == frozenset({"API_URL"})
+
+    app.write_text(
+        '[profiles.debug]\n\n[variables.RELEASE_SHA]\nrequired_in = ["debug"]\n',
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="RELEASE_SHA"):
+        EnvironmentSchema.read(suite, app)

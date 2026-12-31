@@ -90,7 +90,7 @@ class Configuration:
     @staticmethod
     def _schema() -> EnvironmentSchema:
         paths = RepoPaths.discover()
-        return EnvironmentSchema.read(paths.environment_schema)
+        return EnvironmentSchema.read(*paths.environment_schemas)
 
     @staticmethod
     def _toolchain() -> Toolchain:

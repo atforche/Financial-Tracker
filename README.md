@@ -215,13 +215,15 @@ frontend models are checked together by the backend verification job.
 
 ## Configuration and authentication
 
-The environment contract and generated profile defaults are defined in
-[`config/environment.toml`](config/environment.toml). The checked-in examples
-are generated from that schema:
+The environment contract is in two parts. Settings for CI, releases,
+deployment, and backups are in [`config/environment.toml`](config/environment.toml),
+and the Financial Tracker's own settings, with its local and deployed profiles,
+are in [`apps/finance/config/environment.toml`](apps/finance/config/environment.toml).
+The checked-in examples are generated from them:
 
-- [`config/profiles/debug.env.example`](config/profiles/debug.env.example) for
-  local development.
-- [`config/profiles/production.env.example`](config/profiles/production.env.example)
+- [`apps/finance/config/profiles/debug.env.example`](apps/finance/config/profiles/debug.env.example)
+  for local development.
+- [`apps/finance/config/profiles/production.env.example`](apps/finance/config/profiles/production.env.example)
   for production deployment values.
 
 The Financial Tracker signs users in through the hub. Its frontend needs

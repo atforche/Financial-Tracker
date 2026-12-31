@@ -14,7 +14,9 @@ def register(commands: object) -> None:
             "--profile",
             required=True,
             choices=sorted(
-                EnvironmentSchema.read(RepoPaths.discover().environment_schema).profiles
+                EnvironmentSchema.read(
+                    *RepoPaths.discover().environment_schemas
+                ).profiles
             ),
         )
         parser.add_argument(
