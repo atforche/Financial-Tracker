@@ -268,8 +268,8 @@ Moving to the 4 GB plan is the fallback, and nothing in the design depends on it
 1. **Restructure. Done.** The Financial Tracker is under `apps/finance`, generic frontend code is in `shared/ui`, the
    lint and TypeScript configs are shared packages, and the .NET props are at the root. CI, deployment, and backups
    work as before. The repository is renamed `forche-apps` once the change merges.
-2. **Hub backend. Done.** OpenIddict, Google sign-in, the data model, the admin API, development sign-in, and the
-   import of finance's users, as [hub.md](../../apps/hub/docs/design/hub.md) describes.
+2. **Hub backend. Done.** OpenIddict, Google sign-in, the data model, the admin API, development sign-in, and a
+   one-time import of finance's users (since removed), as [hub.md](../../apps/hub/docs/design/hub.md) describes.
 3. **Finance on the hub.** Add `Shared.Authentication` and `shared/auth-client`, and remove the Users domain from the
    Financial Tracker. Move to `shared/ui` the framework code that step 1 left in finance because it depends on the
    finance API or the Google token: the application shell (`ApplicationShell`, `Navigation`, `CurrentUserMenu`, and
@@ -296,8 +296,8 @@ Moving to the 4 GB plan is the fallback, and nothing in the design depends on it
    **Done** and deployed on 2026-12-31: the suite runs as one Compose project (`config/compose.yaml`, see
    "One deployed instance" below), and Caddy routes the root domain to the launcher, `auth.` to the identity service,
    and `finance.` to the Financial Tracker, redirecting finance's old links at the root. The release publishes all six
-   images in one manifest. A deployment migrates finance's database and then the hub's, whose migrator imports
-   finance's users, and replaces neither until both succeed. Backups hold both databases, but not the hub's signing keys, which only its container user can read; deploys and rollbacks leave the keys in place. The apps
+   images in one manifest. A deployment migrates finance's database and then the hub's, whose migrator imported
+   finance's users on the first deployment, and replaces neither until both succeed. Backups hold both databases, but not the hub's signing keys, which only its container user can read; deploys and rollbacks leave the keys in place. The apps
    start only once the proxy is healthy, since each reads the identity service's discovery document through it when it
    starts. The backup restore check still only sees that the restored API refuses a request without a token; reading data needs a
    token, and so a user's sign-in.

@@ -57,10 +57,6 @@ def _clear_data_except_keys(data_directory: Path) -> None:
     clear(data_directory)
 
 
-#: Where the hub's migrator finds finance's database, to import its users on the hub's first start.
-FINANCE_IMPORT_PATH = "/finance/database.db"
-
-
 def _prepare_writable(directory: Path, database: bool = False) -> None:
     directory.mkdir(mode=0o777, exist_ok=True)
     os.chmod(directory, 0o777)
@@ -106,8 +102,7 @@ def apply_migrations(
 ) -> None:
     """Migrate copies of finance's and the hub's databases, then replace both once every migrator has succeeded.
 
-    The hub's migrator imports finance's users from the migrated copy of finance's database, read-only, while the hub
-    has no users, and invites the bootstrap administrator when there is no active administrator.
+    The hub's migrator invites the bootstrap administrator when there is no active administrator.
     """
 
     runner = runner or Runner()
@@ -117,15 +112,13 @@ def apply_migrations(
     hub_copy = _staged_copy(hub_database, Path(configuration.path))
     try:
         run_migrator(configuration.images.migrator, finance_copy.parent, runner=runner)
-        hub_environment = {"FINANCE_DATABASE_PATH": FINANCE_IMPORT_PATH}
-        if bootstrap_admin_email:
-            hub_environment["BOOTSTRAP_ADMIN_EMAIL"] = bootstrap_admin_email
         run_migrator(
             configuration.images.hub_migrator,
             hub_copy.parent,
-            hub_environment,
+            {"BOOTSTRAP_ADMIN_EMAIL": bootstrap_admin_email}
+            if bootstrap_admin_email
+            else None,
             runner=runner,
-            read_only_files={finance_copy: FINANCE_IMPORT_PATH},
         )
 
         archive_directory = Path(configuration.path) / "archive"

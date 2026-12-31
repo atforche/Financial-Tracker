@@ -183,8 +183,7 @@ refresh and consent code.
   used) and created on start, along with any grant one of them lacks for an app added since. The administrator and standard user get each app's first role, and the
   read-only user gets `read-only` where an app has it, and no grant where it does not.
 - `forche hub debug create` and `forche hub debug backend` run the identity service natively on port 8082, beside
-  finance's local stack. Its database is under `debug/hub`, and it imports finance's native debug users the first
-  time. Finance's local container stack runs the identity service too, from its own image. Finance's containers share
+  finance's local stack. Its database is under `debug/hub`. Finance's local container stack runs the identity service too, from its own image. Finance's containers share
   the hub container's network, so `localhost:8082` is the same issuer to the browser, the frontend, and the backend,
   and the stack publishes every port on the hub container. The container smoke test runs the same way.
 - Browser tests sign in through the development page, so they cover the real sign-in flow.
@@ -240,9 +239,11 @@ Every app's current-user menu gains a link back to the launcher, and **Sign out*
 
 ## Moving finance onto the hub
 
-**Data.** On its first start, the hub's migrator imports finance's users, invitations, and audit events from the
-database at `FINANCE_DATABASE_PATH`, read-only, when the hub has no users yet. It reads finance's tables with SQL, since
-apps never reference each other, and keeps every identifier, so audit events still point at what they describe:
+Done, and deployed on 2026-12-31.
+
+**Data.** On its first start, the hub's migrator imported finance's users, invitations, and audit events from the
+database at `FINANCE_DATABASE_PATH`, read-only, when the hub had no users yet. It read finance's tables with SQL, since
+apps never reference each other, and kept every identifier, so audit events still point at what they describe:
 
 | Finance                 | Hub                                                                                                                  |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -259,9 +260,10 @@ Google subjects carry over, so everyone signs in as themselves.
 tokens through `Shared.Authentication`, and its frontend signs in through `shared/auth-client`. The framework code
 that step 1 left in finance moves to `shared/ui`, as `app-suite.md` lists.
 
-**Keeping a way back.** Finance's user tables stay in its database, unused, for one release after the switch. If the
-hub has to be rolled back, the previous finance release still works with them. A later release removes them with a
-migration.
+**Keeping a way back.** Finance's user tables stayed in its database, unused, for one release after the switch, so the
+previous finance release could still run if the hub was rolled back. Once the switch had held, the import code was
+deleted and a finance migration (`RemoveUserTables`) dropped the tables, so rolling back now ends at the release that
+moved onto the hub.
 
 **Cutover.** The hub and the new finance release deploy together. Everyone signs in once again, through Google, on the
 hub. The old finance URL redirects to `finance.<domain>`.
@@ -272,7 +274,6 @@ hub. The old finance URL redirects to `finance.<domain>`.
   refused refreshes after a grant is removed, after disabling, after 7 days, and after a reused refresh token.
 - **Log tests** in every backend check that no token reaches the logs.
 - **Admin API tests** cover each endpoint and the last-administrator rule.
-- **Migration tests** import a finance database holding each role, a pending invitation, and audit events.
 - **Finance tests** swap their test authentication for tokens shaped like the hub's.
 - **The container smoke test** brings up the hub and finance together and signs in through the development page as
   each identity, checking what each one may reach.

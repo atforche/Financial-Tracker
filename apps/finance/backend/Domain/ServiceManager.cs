@@ -17,7 +17,6 @@ using Domain.Transactions;
 using Domain.Transactions.Accounts;
 using Domain.Transactions.BalanceAdjustments;
 using Domain.Transactions.Funds;
-using Domain.Users;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Domain;
@@ -68,6 +67,5 @@ public static class ServiceManager
         _ = serviceCollection.AddScoped<RecurringChargeService>();
         _ = serviceCollection.AddScoped<RecurringChargeQueryService>();
         _ = serviceCollection.AddScoped<OverviewQueryService>();
-        _ = serviceCollection.AddScoped<UserManagementService>();
     }
 }

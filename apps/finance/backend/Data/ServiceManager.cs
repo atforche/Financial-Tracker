@@ -7,7 +7,6 @@ using Data.Locations;
 using Data.Overview;
 using Data.RecurringCharges;
 using Data.Transactions;
-using Data.Users;
 using Domain.AccountGoals;
 using Domain.AccountGoals.Queries;
 using Domain.AccountingPeriods;
@@ -25,7 +24,6 @@ using Domain.RecurringCharges;
 using Domain.RecurringCharges.Queries;
 using Domain.Transactions;
 using Domain.Transactions.Queries;
-using Domain.Users;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Data;
@@ -85,9 +83,5 @@ public static class ServiceManager
 
         _ = serviceCollection.AddScoped<IOverviewQueryRepository, OverviewQueryRepository>();
 
-        _ = serviceCollection.AddScoped<IUserRepository, UserRepository>();
-        _ = serviceCollection.AddScoped<IUserInvitationRepository, UserInvitationRepository>();
-        _ = serviceCollection.AddScoped<IUserAdministrationAuditEventRepository, UserAdministrationAuditEventRepository>();
-        _ = serviceCollection.AddScoped<UserManagementBootstrapper>();
     }
 }

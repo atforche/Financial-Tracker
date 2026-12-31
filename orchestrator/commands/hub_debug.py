@@ -7,7 +7,6 @@ import shutil
 from argparse import Namespace
 
 from ..core.context import Context
-from ..core.paths import RepoPaths
 from ..operations.hub import development_settings, launcher_settings
 from .common import add_command, ensure_directory
 from .debug_support import LOCAL_FRONTEND_NODE_OPTIONS
@@ -42,17 +41,13 @@ def environment(context: Context) -> dict[str, str]:
     """The identity service's local settings: development sign-in, with every app on localhost."""
 
     paths = context.paths
-    finance_database = RepoPaths(root=paths.root, app="finance").debug_database
-    values = development_settings(
+    return development_settings(
         port=HUB_PORT,
         finance_url="http://localhost:3001/",
         database_path=str(paths.debug_data / "hub.db"),
         keys_directory=str(paths.debug_data / "keys"),
         log_directory=str(paths.debug_logs),
     )
-    if finance_database.is_file():
-        values["FINANCE_DATABASE_PATH"] = str(finance_database)
-    return values
 
 
 def _create(context: Context, _args: Namespace) -> int:
