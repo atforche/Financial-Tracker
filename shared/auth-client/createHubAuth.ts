@@ -66,6 +66,11 @@ const buildAuth = function (options: HubAuthOptions) {
       },
     },
     account: { storeStateStrategy: "cookie", storeAccountCookie: true },
+    /*
+     * Cookies are kept apart by host but not by port, so locally, where every app is on localhost, each app names its
+     * own. Otherwise signing in to one app would replace another's session.
+     */
+    advanced: { cookiePrefix: options.appId },
     plugins: [
       genericOAuth({
         config: [
