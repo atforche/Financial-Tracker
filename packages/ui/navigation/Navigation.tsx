@@ -1,9 +1,11 @@
 import { Drawer, type DrawerProps, Toolbar, Typography } from "@mui/material";
-import type { CurrentApplicationUser } from "@/framework/auth/currentApplicationUser";
-import CurrentUserMenu from "@/framework/navigation/CurrentUserMenu";
+import type { AppIdentity } from "./AppIdentity";
+import CurrentUserMenu from "./CurrentUserMenu";
 import Image from "next/image";
 import type { JSX } from "react";
-import NavigationLinks from "@/framework/navigation/NavigationLinks";
+import type { NavigationLink } from "./navigationLinkTypes";
+import NavigationLinks from "./NavigationLinks";
+import type { ShellUser } from "./ShellUser";
 
 /**
  * Width of the navigation drawer.
@@ -14,7 +16,11 @@ const navigationWidth = 280;
  * Props for the Navigation component.
  */
 interface NavigationProps {
-  readonly applicationUser: CurrentApplicationUser | null;
+  readonly app: AppIdentity;
+  readonly links: readonly NavigationLink[];
+  readonly user: ShellUser;
+  readonly launcherHref: string;
+  readonly onSignOut: () => Promise<void>;
   readonly variant?: DrawerProps["variant"];
   readonly open?: boolean;
   readonly onClose?: () => void;
@@ -26,7 +32,11 @@ interface NavigationProps {
  * Displays the navigation using either a permanent or temporary drawer.
  */
 const Navigation = function ({
-  applicationUser,
+  app,
+  links,
+  user,
+  launcherHref,
+  onSignOut,
   variant = "permanent",
   open = true,
   onClose,
@@ -56,23 +66,26 @@ const Navigation = function ({
         {showBranding ? (
           <>
             <Image
-              src="/icon.svg"
+              src={app.iconSrc}
               height={60}
               width={60}
-              alt="Financial Tracker Icon"
+              alt={`${app.name} Icon`}
             />
             <Typography variant="h6" sx={{ marginLeft: 2 }}>
-              Financial Tracker
+              {app.name}
             </Typography>
           </>
         ) : null}
       </Toolbar>
       <NavigationLinks
+        links={links}
         isTemporary={variant === "temporary"}
         onNavigate={variant === "temporary" ? onClose : undefined}
       />
       <CurrentUserMenu
-        applicationUser={applicationUser}
+        user={user}
+        launcherHref={launcherHref}
+        onSignOut={onSignOut}
         onNavigate={variant === "temporary" ? onClose : undefined}
       />
     </Drawer>

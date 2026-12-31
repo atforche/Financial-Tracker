@@ -2,7 +2,7 @@
 
 import mapActionError, {
   type ActionErrorState,
-} from "@/framework/forms/mapActionError";
+} from "@shared/ui/forms/mapActionError";
 import createApiClient from "@/framework/data/createApiClient";
 import { revalidatePath } from "next/cache";
 

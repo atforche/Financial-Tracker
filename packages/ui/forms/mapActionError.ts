@@ -1,5 +1,5 @@
-import { isApiError } from "@/framework/data/apiError";
-import mapApiValidationError from "@/framework/forms/mapApiValidationError";
+import { isApiError } from "../data/apiError";
+import mapApiValidationError from "./mapApiValidationError";
 
 /**
  * Common error fields returned by server actions.

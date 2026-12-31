@@ -1,29 +1,30 @@
 "use client";
 
 import { Box, Divider, List } from "@mui/material";
-import { type JSX, useEffect, useMemo, useState } from "react";
-import NavigationLinkGroup from "@shared/ui/navigation/NavigationLinkGroup";
-import NavigationLinkItem from "@shared/ui/navigation/NavigationLinkItem";
-import matchesPath from "@shared/ui/navigation/matchesPath";
-import navigationItems from "./navigationItems";
+import { type JSX, useEffect, useState } from "react";
+import type { NavigationLink } from "./navigationLinkTypes";
+import NavigationLinkGroup from "./NavigationLinkGroup";
+import NavigationLinkItem from "./NavigationLinkItem";
+import matchesPath from "./matchesPath";
 import { usePathname } from "next/navigation";
 
 /**
  * Props for the NavigationLinks component.
  */
 interface NavigationLinksProps {
+  readonly links: readonly NavigationLink[];
   readonly isTemporary?: boolean;
   readonly onNavigate?: (() => void) | undefined;
 }
 
 /**
- * Displays the navigation links for the application.
+ * Displays an app's navigation links, with the group holding the current page expanded.
  */
 const NavigationLinks = function ({
+  links,
   isTemporary = false,
   onNavigate,
 }: NavigationLinksProps): JSX.Element {
-  const links = useMemo(() => navigationItems(), []);
   const pathname = usePathname();
   const [expandedLinkName, setExpandedLinkName] = useState<string | null>(null);
 

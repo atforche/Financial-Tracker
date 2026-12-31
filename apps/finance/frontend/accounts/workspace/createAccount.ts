@@ -6,7 +6,7 @@ import type {
 } from "@shared/ui/forms/workspaceAction";
 import type { CreateAccountRequest } from "@/accounts/types";
 import createApiClient from "@/framework/data/createApiClient";
-import mapActionError from "@/framework/forms/mapActionError";
+import mapActionError from "@shared/ui/forms/mapActionError";
 import propertyName from "@shared/ui/data/propertyName";
 import { revalidatePath } from "next/cache";
 

@@ -8,6 +8,7 @@ import type { HubUser } from "./HubUser";
 import { applySetCookies } from "./forwardCookies";
 import { betterAuth } from "better-auth";
 import { genericOAuth } from "better-auth/plugins";
+import { getCallbackPath } from "./callbackPath";
 import { redirect } from "next/navigation";
 import { headers as requestHeaders } from "next/headers";
 import { shouldRefreshAccessToken } from "./refreshTiming";
@@ -26,6 +27,11 @@ const callbackPath = "api/auth/callback/hub";
  * Request header that carries the path and query of the page being requested, since pages cannot read their own URL.
  */
 const currentPathHeader = "x-current-path";
+
+/**
+ * The app's route that ends a session the backend no longer accepts. Each app exports `sessionExpired` there.
+ */
+const sessionExpiredPath = "/session-expired";
 
 /**
  * Longest a session lasts after sign-in. The hub refuses refreshes after the same time.
@@ -237,12 +243,41 @@ const createHubAuth = function (getOptions: () => HubAuthOptions): HubAuth {
   };
 
   /**
-   * Ends the app's session without signing out of the hub, for a session the backend no longer accepts. The next
-   * page starts sign-in again, which the hub completes without asking while its own session lasts. For a route
-   * handler or server action, which can clear cookies.
+   * Sends the user to sign in again, returning afterwards to the page they were on, when the backend no longer accepts
+   * their token. Pages can't clear the session cookies, so this redirects to the app's session-expired route, which
+   * does. The proxy records the requested page, which for a server action is the page it was called from.
    */
-  const clearSession = async function (): Promise<void> {
-    await current().auth.api.signOut({ headers: await requestHeaders() });
+  const redirectToSignIn = async function (): Promise<never> {
+    const callbackUrl = getCallbackPath(
+      (await requestHeaders()).get(currentPathHeader),
+      current().options.appUrl,
+    );
+    redirect(
+      `${sessionExpiredPath}?callbackUrl=${encodeURIComponent(callbackUrl)}`,
+    );
+  };
+
+  /**
+   * Ends the app's session without signing out of the hub, then returns to the page the user was on. That page starts
+   * sign-in again, which the hub completes without asking while its own session lasts.
+   */
+  const sessionExpired = async function (
+    request: NextRequest,
+  ): Promise<NextResponse> {
+    const callbackUrl = getCallbackPath(
+      request.nextUrl.searchParams.get("callbackUrl"),
+      current().options.appUrl,
+    );
+    await current().auth.api.signOut({ headers: request.headers });
+    /*
+     * The location stays relative because behind the reverse proxy the request URL carries the internal address of
+     * this server, which the browser cannot reach.
+     */
+    const response = new NextResponse(null, {
+      status: 307,
+      headers: { Location: callbackUrl },
+    });
+    return response;
   };
 
   /**
@@ -275,10 +310,10 @@ const createHubAuth = function (getOptions: () => HubAuthOptions): HubAuth {
     proxy,
     getAccessToken,
     getUser,
-    clearSession,
+    redirectToSignIn,
+    sessionExpired,
     signOut,
   };
 };
 
-export { currentPathHeader };
 export default createHubAuth;

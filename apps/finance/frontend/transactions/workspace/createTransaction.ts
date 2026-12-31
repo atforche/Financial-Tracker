@@ -2,7 +2,7 @@
 
 import mapActionError, {
   type ActionErrorState,
-} from "@/framework/forms/mapActionError";
+} from "@shared/ui/forms/mapActionError";
 import type { CreateTransactionRequest } from "@/transactions/types";
 import createApiClient from "@/framework/data/createApiClient";
 import propertyName from "@shared/ui/data/propertyName";

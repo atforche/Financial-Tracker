@@ -5,8 +5,9 @@ import "@fontsource/roboto/700.css";
 import { type JSX, Suspense } from "react";
 import AccessDeniedView from "@/framework/auth/AccessDeniedView";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
-import ApplicationShell from "@/framework/navigation/ApplicationShell";
+import ApplicationShell from "@shared/ui/navigation/ApplicationShell";
 import ApplicationThemeProvider from "@shared/ui/theme/ApplicationThemeProvider";
+import ApplicationUserProvider from "@/framework/auth/ApplicationUserProvider";
 import DateLocalizationProvider from "@shared/ui/forms/DateLocalizationProvider";
 import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
 import type { Metadata } from "next";
@@ -14,6 +15,8 @@ import NavigationTransitionProvider from "@shared/ui/routes/NavigationTransition
 import PageRestoration from "@shared/ui/routes/PageRestoration";
 import getCurrentApplicationUser from "@/framework/auth/currentApplicationUser";
 import hubAuth from "@/auth";
+import navigationItems from "@/framework/navigation/navigationItems";
+import signOutAction from "@/framework/auth/signOutAction";
 
 /**
  * Metadata for the application, including title and description.
@@ -36,12 +39,24 @@ const RootLayout = async function ({
     (await hubAuth.getUser()) === null
       ? { accessDenied: false, user: null }
       : await getCurrentApplicationUser();
-  const content = currentApplicationUser.accessDenied ? (
-    <AccessDeniedView />
-  ) : (
-    <ApplicationShell applicationUser={currentApplicationUser.user}>
+  const { user } = currentApplicationUser;
+  const shell = (
+    <ApplicationShell
+      app={{ name: "Financial Tracker", iconSrc: "/icon.svg" }}
+      links={navigationItems()}
+      user={user}
+      launcherHref="/launcher"
+      onSignOut={signOutAction}
+    >
       {children}
     </ApplicationShell>
+  );
+  const content = currentApplicationUser.accessDenied ? (
+    <AccessDeniedView />
+  ) : user === null ? (
+    shell
+  ) : (
+    <ApplicationUserProvider user={user}>{shell}</ApplicationUserProvider>
   );
 
   return (

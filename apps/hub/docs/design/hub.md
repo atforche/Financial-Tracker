@@ -1,8 +1,8 @@
 # Hub: design notes
 
 Status: agreed (2026-12-30). The identity service, step 2 of the plan in
-[app-suite.md](../../../../docs/design/app-suite.md), is implemented. Finance signs in through the hub locally, the main part of step 3; the hub
-frontend, step 4, is not built yet.
+[app-suite.md](../../../../docs/design/app-suite.md), is implemented. Finance signs in through the hub locally, step 3; the hub frontend, step 4,
+is not built yet.
 
 ## What the hub is
 
@@ -166,6 +166,9 @@ taken, and limits what a stolen one is worth:
 - signing out of the app and then of the hub, built from the identity token in the session cookie. Better Auth's own
   provider sign-out needs a session database.
 - the access-denied handling: a refused sign-in returns to the app's access-denied page with the hub's error code
+- signing in again when the backend refuses a token: pages redirect to the app's session-expired route, which clears
+  the app's session and returns to the page, and the hub signs the user in again without asking while its own session
+  lasts. The return path is checked to stay on the app.
 
 An app supplies its id, which is also its scope, its URLs, and its secrets. Finance's `auth.ts` keeps nothing of its Google-specific
 refresh and consent code.

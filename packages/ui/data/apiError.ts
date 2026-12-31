@@ -1,9 +1,15 @@
-import type { components } from "@/framework/data/api";
-
 /**
- * Type representing an API error response.
+ * A validation problem, as every app backend returns it for a refused change: RFC 9457 problem details, with errors
+ * by field.
  */
-type ApiError = components["schemas"]["ValidationProblemDetails"];
+interface ApiError {
+  readonly type?: string | null;
+  readonly title?: string | null;
+  readonly status?: number | null;
+  readonly detail?: string | null;
+  readonly instance?: string | null;
+  readonly errors?: Readonly<Record<string, string[]>>;
+}
 
 /**
  * Checks whether a value is a validation problem returned by the API.

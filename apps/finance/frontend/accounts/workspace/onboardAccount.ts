@@ -6,8 +6,8 @@ import type {
 } from "@shared/ui/forms/workspaceAction";
 import type { OnboardAccountRequest } from "@/accounts/types";
 import createApiClient from "@/framework/data/createApiClient";
-import { isApiError } from "@/framework/data/apiError";
-import mapApiValidationError from "@/framework/forms/mapApiValidationError";
+import { isApiError } from "@shared/ui/data/apiError";
+import mapApiValidationError from "@shared/ui/forms/mapApiValidationError";
 import propertyName from "@shared/ui/data/propertyName";
 import { revalidatePath } from "next/cache";
 

@@ -1,5 +1,5 @@
-import { isApiError } from "@/framework/data/apiError";
-import mapApiValidationError from "@/framework/forms/mapApiValidationError";
+import { isApiError } from "../data/apiError";
+import mapApiValidationError from "./mapApiValidationError";
 
 /**
  * Describes why a request failed, using the API's messages when it sent any. Server actions return this rather than

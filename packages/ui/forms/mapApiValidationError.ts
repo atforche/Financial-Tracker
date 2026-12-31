@@ -1,5 +1,5 @@
-import type { ApiError } from "@/framework/data/apiError";
-import formatErrors from "@shared/ui/forms/formatErrors";
+import type { ApiError } from "../data/apiError";
+import formatErrors from "./formatErrors";
 
 /**
  * Represents the mapped API validation error for a form, including field errors and unmapped errors.

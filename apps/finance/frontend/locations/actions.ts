@@ -2,7 +2,7 @@
 
 import type { Location } from "@/locations/types";
 import createApiClient from "@/framework/data/createApiClient";
-import describeActionFailure from "@/framework/forms/describeActionFailure";
+import describeActionFailure from "@shared/ui/forms/describeActionFailure";
 import { revalidatePath } from "next/cache";
 
 /**

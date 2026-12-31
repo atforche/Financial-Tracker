@@ -2,16 +2,17 @@
 
 import { Avatar, Box, Button, Stack, Typography } from "@mui/material";
 import Apps from "@mui/icons-material/Apps";
-import ColorSchemeSelector from "@shared/ui/navigation/ColorSchemeSelector";
-import type { CurrentApplicationUser } from "@/framework/auth/currentApplicationUser";
+import ColorSchemeSelector from "./ColorSchemeSelector";
 import type { JSX } from "react";
-import signOutAction from "@/framework/auth/signOutAction";
+import type { ShellUser } from "./ShellUser";
 
 /**
  * Props for the CurrentUserMenu component.
  */
 interface CurrentUserMenuProps {
-  readonly applicationUser: CurrentApplicationUser | null;
+  readonly user: ShellUser;
+  readonly launcherHref: string;
+  readonly onSignOut: () => Promise<void>;
   readonly onNavigate?: (() => void) | undefined;
 }
 
@@ -19,15 +20,12 @@ interface CurrentUserMenuProps {
  * Displays the signed-in user's identity, a link to the suite's other apps, and signing out.
  */
 const CurrentUserMenu = function ({
-  applicationUser,
+  user,
+  launcherHref,
+  onSignOut,
   onNavigate,
-}: CurrentUserMenuProps): JSX.Element | null {
-  if (applicationUser === null) {
-    return null;
-  }
-
-  const name =
-    applicationUser.name === "" ? applicationUser.email : applicationUser.name;
+}: CurrentUserMenuProps): JSX.Element {
+  const name = user.name === "" ? user.email : user.name;
 
   return (
     <Box sx={{ mt: "auto", p: 2 }}>
@@ -38,14 +36,14 @@ const CurrentUserMenu = function ({
             {name}
           </Typography>
           <Typography noWrap color="text.secondary" variant="caption">
-            {applicationUser.email}
+            {user.email}
           </Typography>
         </Box>
       </Stack>
       <ColorSchemeSelector />
       <Button
         fullWidth
-        href="/launcher"
+        href={launcherHref}
         startIcon={<Apps />}
         sx={{ mt: 2 }}
         variant="outlined"
@@ -58,7 +56,7 @@ const CurrentUserMenu = function ({
         sx={{ mt: 1 }}
         variant="outlined"
         onClick={() => {
-          signOutAction().catch(() => undefined);
+          onSignOut().catch(() => undefined);
         }}
       >
         Sign out

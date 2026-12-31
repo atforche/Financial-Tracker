@@ -5,7 +5,7 @@ import type {
   AccountingPeriodActionState,
 } from "@/accounting-periods/workspace/accountingPeriodAction";
 import createApiClient from "@/framework/data/createApiClient";
-import mapActionError from "@/framework/forms/mapActionError";
+import mapActionError from "@shared/ui/forms/mapActionError";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
