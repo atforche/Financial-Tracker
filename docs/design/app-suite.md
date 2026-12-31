@@ -74,15 +74,15 @@ deployed on its own.
 apps/
   hub/                frontend/ + backend/
   finance/            frontend/ + backend/   (the Financial Tracker)
-shared/               frontend code shared by every app, imported as @shared/<name>
+shared/               code shared by every app; the frontend code is imported as @shared/<name>
   ui/                 MUI theme and the shared framework components
   auth-client/        Better Auth setup for signing in through the hub
   eslint-config/
   tsconfig/
-dotnet/
-  Shared.Authentication/   validating hub tokens and app role policies
+  dotnet/
+    Shared.Authentication/   validating hub tokens and app role policies
 orchestrator/         deploys any app, and the edge proxy
-proxy/                one Caddy for every host
+config/proxy/         one Caddy for every host
 ```
 
 `Directory.Build.props`, `Directory.Packages.props`, and `global.json` sit at the root, where MSBuild and the SDK find
@@ -110,7 +110,7 @@ What is shared:
 - **Frontend behaviour.** The typed API client and its error handling, form error mapping, page state in the URL, date
   and currency helpers, and the access-denied and session-expired pages.
 - **Sign-in (`shared/auth-client`).** One Auth.js setup used by every app frontend, including the hub's.
-- **Backend (`dotnet/`).** Hub token validation and role policies, problem-details errors, rate limiting, forwarded
+- **Backend (`shared/dotnet/`).** Hub token validation and role policies, problem-details errors, rate limiting, forwarded
   headers, Serilog logging, health checks, and the build and analyzer settings.
 - **Tooling.** ESLint and TypeScript configs, Playwright configuration and helpers, Dockerfiles, compose templates, and
   the orchestrator.

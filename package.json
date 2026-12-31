@@ -32,5 +32,9 @@
       "@sveltejs/kit": "^2.0.0",
       "react-native": "~0.83.10"
     }
+  },
+  "prettier": {
+    "tabWidth": 2,
+    "useTabs": false
   }
 }

@@ -14,14 +14,14 @@ COPY apps/finance/backend/Domain/Domain.csproj apps/finance/backend/Domain/
 COPY apps/finance/backend/Models/Models.csproj apps/finance/backend/Models/
 COPY apps/finance/backend/Rest/Rest.csproj apps/finance/backend/Rest/
 COPY apps/finance/backend/Migrator/Migrator.csproj apps/finance/backend/Migrator/
-COPY dotnet/Shared.Authentication/Shared.Authentication.csproj dotnet/Shared.Authentication/
+COPY shared/dotnet/Shared.Authentication/Shared.Authentication.csproj shared/dotnet/Shared.Authentication/
 WORKDIR /repo/apps/finance/backend
 RUN dotnet restore Rest/Rest.csproj \
     && dotnet restore Migrator/Migrator.csproj
 
 # Analyzers and OpenAPI generation are enforced by the backend CI job, so the
 # image build skips them.
-COPY dotnet/Shared.Authentication/ /repo/dotnet/Shared.Authentication/
+COPY shared/dotnet/Shared.Authentication/ /repo/shared/dotnet/Shared.Authentication/
 COPY apps/finance/backend/ ./
 RUN dotnet publish Rest/Rest.csproj --configuration Release --no-restore \
         -p:RunAnalyzers=false -p:OpenApiGenerateDocuments=false \

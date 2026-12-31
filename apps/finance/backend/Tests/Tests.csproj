@@ -6,7 +6,7 @@
   <!-- Project References -->
   <ItemGroup>
     <ProjectReference Include="../Rest/Rest.csproj" />
-    <ProjectReference Include="../../../../dotnet/Shared.Testing/Shared.Testing.csproj" />
+    <ProjectReference Include="../../../../shared/dotnet/Shared.Testing/Shared.Testing.csproj" />
   </ItemGroup>
 
   <!-- Nuget Package References -->

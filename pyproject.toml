@@ -25,6 +25,8 @@ dev = [
 
 [tool.ruff]
 target-version = "py314"
+# The Python tools keep their caches in one ignored folder, out of the repository root.
+cache-dir = ".cache/ruff"
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "B", "UP", "SIM", "ANN"]
@@ -34,6 +36,7 @@ ignore = ["UP046"]
 "orchestrator/tests/**" = ["ANN"]
 
 [tool.mypy]
+cache_dir = ".cache/mypy"
 files = ["orchestrator"]
 exclude = ["orchestrator/tests"]
 python_version = "3.14"
@@ -46,9 +49,11 @@ warn_unreachable = true
 testpaths = ["orchestrator/tests"]
 pythonpath = ["."]
 addopts = "--strict-config --strict-markers"
+cache_dir = ".cache/pytest"
 
 [tool.coverage.run]
 branch = true
+data_file = ".cache/coverage"
 source = ["orchestrator"]
 
 [tool.coverage.report]

@@ -17,11 +17,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Migrator", "Migrator\Migrat
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Shared", "Shared", "{4F52FD11-658E-A102-6CD3-7D7C16FFA15B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shared.Authentication", "..\..\..\dotnet\Shared.Authentication\Shared.Authentication.csproj", "{9E2E879E-48C8-4EB7-941C-C12358738815}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shared.Authentication", "..\..\..\shared\dotnet\Shared.Authentication\Shared.Authentication.csproj", "{9E2E879E-48C8-4EB7-941C-C12358738815}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shared.Authentication.Tests", "..\..\..\dotnet\Shared.Authentication.Tests\Shared.Authentication.Tests.csproj", "{EAD142AA-2B0F-4493-86D1-282F6CD56FE4}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shared.Authentication.Tests", "..\..\..\shared\dotnet\Shared.Authentication.Tests\Shared.Authentication.Tests.csproj", "{EAD142AA-2B0F-4493-86D1-282F6CD56FE4}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shared.Testing", "..\..\..\dotnet\Shared.Testing\Shared.Testing.csproj", "{57767FDB-4221-4A3E-B138-E0D00412810F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shared.Testing", "..\..\..\shared\dotnet\Shared.Testing\Shared.Testing.csproj", "{57767FDB-4221-4A3E-B138-E0D00412810F}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

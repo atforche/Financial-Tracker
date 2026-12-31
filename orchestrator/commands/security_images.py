@@ -53,6 +53,8 @@ def run(context: Context, _args: Namespace) -> int:
             "HIGH,CRITICAL",
             "--scanners",
             "vuln",
+            "--ignorefile",
+            str(context.root / "config" / "trivyignore"),
             image,
         ]
         if report_only:

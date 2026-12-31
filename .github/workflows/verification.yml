@@ -47,6 +47,7 @@ jobs:
             backend:
               - *shared
               - "apps/*/backend/**"
+              - "shared/dotnet/**"
               - "Directory.Build.props"
               - "Directory.Packages.props"
               - ".editorconfig"
@@ -59,7 +60,6 @@ jobs:
               - "shared/**"
               - "package.json"
               - "package-lock.json"
-              - ".prettierrc"
             dependencies:
               - *shared
               - "package.json"

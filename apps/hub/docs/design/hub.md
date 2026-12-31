@@ -113,7 +113,7 @@ backups. Losing them only signs everyone out.
 
 Access tokens are **signed, not encrypted**, and each app backend checks the signature itself.
 
-- **How apps check tokens.** `Shared.Authentication` (`dotnet/`) configures the standard ASP.NET Core JWT bearer
+- **How apps check tokens.** `Shared.Authentication` (`shared/dotnet/`) configures the standard ASP.NET Core JWT bearer
   handler for the hub's issuer and the app's audience, using the hub's published public keys, and adds the role
   policies. Checking needs no call to the hub, so apps keep working for signed-in users while the hub restarts.
   It accepts only tokens of type `at+jwt`, so an identity token can't stand in for an access token. An app gives its

@@ -8,6 +8,24 @@
         "Uploaders",
         "xunit"
     ],
+    // Hides what is generated or only configures tools, so the explorer shows the repository's own folders.
+    "files.exclude": {
+        "**/node_modules": true,
+        "**/bin": true,
+        "**/obj": true,
+        "**/.artifacts": true,
+        "**/.next": true,
+        "**/test-results": true,
+        ".venv": true,
+        ".cache": true,
+        "*.egg-info": true,
+        ".config": true,
+        ".devcontainer": true,
+        ".editorconfig": true,
+        ".gitignore": true,
+        "CLAUDE.md": true,
+        "package-lock.json": true
+    },
     "editor.rulers": [
         120
     ],

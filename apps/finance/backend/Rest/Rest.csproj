@@ -4,7 +4,7 @@
     <ProjectReference Include="../Domain/Domain.csproj" />
     <ProjectReference Include="../Data/Data.csproj" />
     <ProjectReference Include="../Models/Models.csproj" />
-    <ProjectReference Include="../../../../dotnet/Shared.Authentication/Shared.Authentication.csproj" />
+    <ProjectReference Include="../../../../shared/dotnet/Shared.Authentication/Shared.Authentication.csproj" />
   </ItemGroup>
 
   <!-- Nuget Package References -->

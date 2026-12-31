@@ -221,7 +221,8 @@ are generated from that schema:
 
 - [`config/profiles/debug.env.example`](config/profiles/debug.env.example) for
   local development.
-- [`.env.example`](.env.example) for production deployment values.
+- [`config/profiles/production.env.example`](config/profiles/production.env.example)
+  for production deployment values.
 
 The Financial Tracker signs users in through the hub. Its frontend needs
 `HUB_ISSUER`, `HUB_CLIENT_SECRET`, and `AUTH_SECRET`, which encrypts its session
@@ -342,11 +343,11 @@ apps/finance/    The Financial Tracker
   frontend/      Next.js application and Playwright tests
   docs/design/   Design notes for the Financial Tracker
   compose*.yaml  Local and production container definitions
-shared/          Code and configuration shared by every app frontend
-proxy/           Caddy configuration for the public proxy
+shared/          Code and configuration shared by every app
+  dotnet/        .NET libraries shared by every app backend
 docs/design/     Design notes for the app suite
 orchestrator/    Repository management CLI
-config/          Toolchain and environment contracts
+config/          Toolchain, environment contracts, and the proxy's Caddyfile
 .github/         CI, release, deployment, and backup workflows
 ```
 
