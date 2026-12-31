@@ -161,7 +161,7 @@ class BackupOperations:
                     "--env",
                     # Only checked when a request carries a token, which this check does not send.
                     "HUB_ISSUER=http://localhost/",
-                    configuration.backend_image,
+                    configuration.images.backend,
                 ],
             )
             port = self.get_published_port(container)
@@ -186,6 +186,40 @@ class BackupOperations:
                 capture_output=True,
             )
 
+    def snapshot_hub(self, configuration: Configuration, destination: Path) -> None:
+        """Adds the hub's database and signing keys to a backup, once the instance has a hub."""
+
+        hub_database = Path(configuration.get_hub_database_file_path())
+        if not hub_database.is_file() or hub_database.stat().st_size == 0:
+            return
+        destination.mkdir()
+        self.create_database_snapshot(hub_database, destination / "database.db")
+        self.validate_database(destination / "database.db")
+        keys = hub_database.parent / "keys"
+        if keys.is_dir():
+            shutil.copytree(keys, destination / "keys")
+
+    def verify_restored_hub(
+        self, configuration: Configuration, snapshot_directory: Path
+    ) -> None:
+        """Checks the restored hub database, and that the current hub migrator can upgrade it."""
+
+        restored = snapshot_directory / "hub" / "database.db"
+        if not restored.is_file():
+            if configuration.images.hub_migrator:
+                raise RuntimeError("Restic did not restore the hub's database")
+            return
+        self.validate_database(restored)
+        migration_directory = snapshot_directory / "hub-migration"
+        migration_directory.mkdir(mode=0o777)
+        os.chmod(migration_directory, 0o777)
+        shutil.copy2(restored, migration_directory / "database.db")
+        os.chmod(migration_directory / "database.db", 0o666)
+        run_migrator(
+            configuration.images.hub_migrator, migration_directory, runner=self.runner
+        )
+        self.validate_database(migration_directory / "database.db")
+
     def initialize(self) -> None:
         self.run_restic(["init"])
 
@@ -200,10 +234,11 @@ class BackupOperations:
                 Path(configuration.get_database_file_path()), snapshot_path
             )
             self.validate_database(snapshot_path)
+            self.snapshot_hub(configuration, snapshot_directory / "hub")
             self.run_restic(
                 [
                     "backup",
-                    "/snapshot/database.db",
+                    "/snapshot",
                     "--host",
                     configuration.name,
                     "--tag",
@@ -261,9 +296,10 @@ class BackupOperations:
             shutil.copy2(restored_database, migration_database)
             os.chmod(migration_database, 0o666)
             run_migrator(
-                configuration.migrator_image,
+                configuration.images.migrator,
                 migration_directory,
                 runner=self.runner,
             )
             self.validate_database(migration_database)
+            self.verify_restored_hub(configuration, restore_directory / "snapshot")
             self.verify_restored_backend(configuration, migration_directory)

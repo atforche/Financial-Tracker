@@ -10,7 +10,7 @@ suite-wide standards are in the root [AGENTS.md](../../AGENTS.md). Design notes 
   persists them with Entity Framework Core and SQLite. `Models` holds the API request and response types. `Rest` holds
   the controllers and the application setup. `Migrator` applies database migrations. `Tests` covers them all.
 - `frontend/`: the Next.js app, with its own [AGENTS.md](frontend/AGENTS.md).
-- `compose.yaml` and `compose.dev.yaml`: the production and local container stacks.
+- `compose.dev.yaml`: the local container stack. The production stack runs the whole suite, from `config/compose.yaml`.
 
 ## API contract
 

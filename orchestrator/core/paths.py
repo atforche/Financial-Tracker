@@ -138,7 +138,7 @@ class RepoPaths:
 
     @property
     def production_template(self) -> Path:
-        return self.app_config / "profiles" / "production.env.example"
+        return self.root / "config" / "profiles" / "production.env.example"
 
     @property
     def pyproject(self) -> Path:

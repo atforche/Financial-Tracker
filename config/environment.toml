@@ -9,6 +9,12 @@
 
 [profiles.deployment]
 
+# The suite's deployed instance: one Compose project with the public proxy, the hub's identity service and launcher,
+# and every app. Its dotenv file holds these values. The apps page is at PUBLIC_ORIGIN, the root domain, and the
+# identity service and each app are on subdomains of it.
+[profiles.production]
+https_origins = ["PUBLIC_ORIGIN"]
+
 [variables.INSTANCE_PATH]
 description = "Absolute path to a deployed instance."
 required_in = ["deployment"]
@@ -69,3 +75,128 @@ description = "Docker build cache backend, currently empty or gha."
 
 [variables.E2E_BASE_URL]
 description = "Base URL used by Playwright smoke tests."
+
+[variables.INSTANCE_NAME]
+description = "Stable name used for a deployed instance and Compose project."
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.INSTANCE_DIR]
+description = "Derived deployed instance directory written to the instance dotenv file."
+derived = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.ENVIRONMENT]
+description = "ASP.NET environment name for a deployed instance."
+required_in = ["production"]
+defaults = { production = "Production" }
+
+[variables.PUBLIC_HOST]
+description = "Derived host of the suite's root, where the apps page is."
+derived = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.AUTH_HOST]
+description = "Derived host of the hub's identity service: auth. on PUBLIC_HOST."
+derived = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.FINANCE_HOST]
+description = "Derived host of the Financial Tracker: finance. on PUBLIC_HOST."
+derived = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.AUTH_ORIGIN]
+description = "Derived public origin of the hub's identity service, its token issuer."
+derived = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.FINANCE_ORIGIN]
+description = "Derived public origin of the Financial Tracker."
+derived = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.PUBLIC_PORT]
+description = "Derived public HTTPS port."
+derived = true
+required_in = ["production"]
+defaults = { production = "443" }
+
+[variables.BACKEND_IMAGE]
+description = "Immutable Financial Tracker backend image reference."
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.FRONTEND_IMAGE]
+description = "Immutable Financial Tracker frontend image reference."
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.MIGRATOR_IMAGE]
+description = "Immutable Financial Tracker database migrator image reference."
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.HUB_IMAGE]
+description = "Immutable image reference of the hub's identity service."
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.HUB_MIGRATOR_IMAGE]
+description = "Immutable image reference of the hub's database migrator."
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.LAUNCHER_IMAGE]
+description = "Immutable image reference of the hub's launcher, the apps page."
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.CADDY_IMAGE]
+description = "Immutable Caddy reverse-proxy image reference derived from the repository toolchain."
+derived = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.GOOGLE_CLIENT_ID]
+description = "Google OAuth client identifier, used by the hub's identity service."
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.GOOGLE_CLIENT_SECRET]
+description = "Google OAuth client secret, used by the hub's identity service."
+secret = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.AUTH_MODE]
+description = "The hub's sign-in: google in production."
+required_in = ["production"]
+defaults = { production = "google" }
+
+[variables.LAUNCHER_AUTH_SECRET]
+description = "Secret that encrypts the launcher's Better Auth session cookies, generated when the instance has none."
+secret = true
+derived = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.FINANCE_CLIENT_SECRET]
+description = "The Financial Tracker's client secret at the hub, generated when the instance has none."
+secret = true
+derived = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.LAUNCHER_CLIENT_SECRET]
+description = "The launcher's client secret at the hub, generated when the instance has none."
+secret = true
+derived = true
+required_in = ["production"]
+defaults = { production = "" }

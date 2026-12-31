@@ -59,6 +59,17 @@ to the flag: the last active administrator cannot lose the flag or be disabled, 
 administrator, the migrator creates an administrator invitation for `BOOTSTRAP_ADMIN_EMAIL`. Administrators of a single app are not needed now, but could be added later as a
 per-app permission.
 
+### One deployed instance
+
+The deployed suite is one Compose project, with one Caddy, one release manifest naming every image, one deployment,
+one rollback, and one backup. A Compose project per app was the first plan, but the apps cannot move separately: at the
+switch-over finance depends on the hub, a rollback must take both databases back together, and the proxy in front of
+them is shared anyway. Apps can move to their own projects once one needs to release on its own.
+
+The deployment's settings name only the root domain (`PUBLIC_ORIGIN`). The hosts of the identity service (`auth.`) and
+each app are derived from it. Secrets that only the suite's containers share, such as each app's client secret at the
+hub, are generated once and kept in the instance's dotenv file, so they need no secret store.
+
 ### The domain stays out of the repository
 
 The repository is public. The domain, subdomains, the hub's issuer URL, and Google redirect URIs are set at deploy time,
@@ -242,8 +253,9 @@ the current stack and the system use about 900 MB of the 2 GB. Per container, th
 The hub adds about 250-400 MB, leaving roughly 600-750 MB with both running. Each further app with its own backend and frontend adds
 about 300-400 MB. To make room:
 
-- Set a memory limit on every container.
-- Run .NET with workstation GC and `DOTNET_GCHeapHardLimit`.
+- Set a memory limit on every container. Done: 96 MB for Caddy, 256 MB for each backend, and 320 MB for each Next.js
+  server, to be checked against `docker stats` once deployed.
+- Run .NET with workstation GC. Done; .NET already limits its heap to 75% of the container's limit.
 - Add a swap file.
 - Build small apps as Next.js only, with no separate backend.
 
@@ -276,9 +288,17 @@ Moving to the 4 GB plan is the fallback, and nothing in the design depends on it
    log, filtered by user, app, and change). The access-denied and error pages moved to `shared/ui`. The hub's backend
    writes an OpenAPI document as finance's does, and its frontend's types are generated from it. The launcher image is
    built, scanned, and run by the smoke test, and it is published with the others in step 5.
-5. **Deployment.** Add the edge Caddy routing by host, the wildcard DNS record, a compose project per app, and the
+5. **Deployment.** Add the edge Caddy routing by host, the wildcard DNS record, the suite's Compose project, and the
    orchestrator changes, and the backup workflow for every app. Move Financial Tracker to its subdomain and redirect the
    old URL.
+   **Done** in the repository, not yet deployed: the suite runs as one Compose project (`config/compose.yaml`, see
+   "One deployed instance" below), and Caddy routes the root domain to the launcher, `auth.` to the identity service,
+   and `finance.` to the Financial Tracker, redirecting finance's old links at the root. The release publishes all six
+   images in one manifest. A deployment migrates finance's database and then the hub's, whose migrator imports
+   finance's users, and replaces neither until both succeed. Backups hold both databases and the hub's keys. Left for
+   the switch-over: the DNS record, the hub's redirect URI in Google's OAuth client, and the first deployment. The
+   backup restore check still only sees that the restored API refuses a request without a token; reading data needs a
+   token, and so a user's sign-in.
 
 Steps 2 to 5 go live together, because the Financial Tracker can't switch to the hub until the hub can be deployed.
 They can be built and tested locally in that order.

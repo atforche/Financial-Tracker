@@ -1,4 +1,6 @@
-https://{$PUBLIC_HOST} {
+# The public proxy for the suite: one site per host, each with the same hardening. The apps page is at the root domain,
+# the hub's identity service at AUTH_HOST, and each app on its own subdomain. Caddy obtains a certificate for each host.
+(hardened) {
 	encode zstd gzip
 
 	request_body {
@@ -14,13 +16,41 @@ https://{$PUBLIC_HOST} {
 		Content-Security-Policy-Report-Only "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:"
 		-Server
 	}
+}
+
+(upstream) {
+	transport http {
+		dial_timeout 5s
+		response_header_timeout 30s
+		read_timeout 30s
+		write_timeout 30s
+	}
+}
+
+https://{$PUBLIC_HOST} {
+	import hardened
+
+	# The Financial Tracker used to be at the root domain, so its old links lead to its subdomain.
+	@finance path /accounting-periods /accounting-periods/* /accounts /accounts/* /funds /funds/* /locations /locations/* /recurring-charges /recurring-charges/* /transactions /transactions/*
+	redir @finance https://{$FINANCE_HOST}{uri} permanent
+
+	reverse_proxy launcher:3000 {
+		import upstream
+	}
+}
+
+https://{$AUTH_HOST} {
+	import hardened
+
+	reverse_proxy hub:8080 {
+		import upstream
+	}
+}
+
+https://{$FINANCE_HOST} {
+	import hardened
 
 	reverse_proxy frontend:3000 {
-		transport http {
-			dial_timeout 5s
-			response_header_timeout 30s
-			read_timeout 30s
-			write_timeout 30s
-		}
+		import upstream
 	}
 }

@@ -1,79 +1,16 @@
-# The Financial Tracker's part of the environment-variable contract: its local (debug) and deployed (production)
-# profiles. The suite-wide part is in config/environment.toml. Values belonging to secrets or deployments remain empty
-# by design.
+# The Financial Tracker's part of the environment-variable contract: its local (debug) profile, and the two values its
+# debug profile shares with the suite's deployed (production) profile. The suite-wide part, including the rest of the
+# production profile, is in config/environment.toml. Values belonging to secrets or deployments remain empty by design.
 
 [profiles.debug]
 
-[profiles.production]
-https_origins = ["PUBLIC_ORIGIN"]
-
-[variables.INSTANCE_NAME]
-description = "Stable name used for a deployed instance and Compose project."
-required_in = ["production"]
-defaults = { production = "" }
-
-[variables.INSTANCE_DIR]
-description = "Derived deployed instance directory written to the instance dotenv file."
-derived = true
-required_in = ["production"]
-defaults = { production = "" }
-
-[variables.ENVIRONMENT]
-description = "ASP.NET environment name for a deployed instance."
-required_in = ["production"]
-defaults = { production = "Production" }
-
 [variables.PUBLIC_ORIGIN]
-description = "Public HTTPS origin of the application."
+description = "Public origin: the Financial Tracker's locally, and in production the suite's root, where the apps page is. The other hosts are subdomains of it."
 required_in = ["debug", "production"]
 defaults = { debug = "http://localhost:3001", production = "" }
 
-[variables.PUBLIC_HOST]
-description = "Derived hostname used by the reverse proxy."
-derived = true
-required_in = ["production"]
-defaults = { production = "" }
-
-[variables.PUBLIC_PORT]
-description = "Derived public HTTPS port."
-derived = true
-required_in = ["production"]
-defaults = { production = "443" }
-
-[variables.BACKEND_IMAGE]
-description = "Immutable backend image reference."
-required_in = ["production"]
-defaults = { production = "" }
-
-[variables.FRONTEND_IMAGE]
-description = "Immutable frontend image reference."
-required_in = ["production"]
-defaults = { production = "" }
-
-[variables.MIGRATOR_IMAGE]
-description = "Immutable database migrator image reference."
-required_in = ["production"]
-defaults = { production = "" }
-
-[variables.CADDY_IMAGE]
-description = "Immutable Caddy reverse-proxy image reference derived from the repository toolchain."
-derived = true
-required_in = ["production"]
-defaults = { production = "" }
-
-[variables.GOOGLE_CLIENT_ID]
-description = "Google OAuth client identifier."
-required_in = ["production"]
-defaults = { production = "" }
-
-[variables.GOOGLE_CLIENT_SECRET]
-description = "Google OAuth client secret."
-secret = true
-required_in = ["production"]
-defaults = { production = "" }
-
 [variables.AUTH_SECRET]
-description = "Secret that encrypts the frontend's Better Auth session cookies."
+description = "Secret that encrypts the Financial Tracker frontend's Better Auth session cookies."
 secret = true
 required_in = ["debug", "production"]
 defaults = { debug = "", production = "" }
@@ -82,11 +19,6 @@ defaults = { debug = "", production = "" }
 description = "IANA timezone the frontend server uses to determine the current date. Compose defaults it to America/New_York."
 render_in = ["debug"]
 defaults = { debug = "America/New_York" }
-
-[variables.AUTH_MODE]
-description = "The hub's sign-in: development, or google in production."
-required_in = ["production"]
-defaults = { production = "google" }
 
 [variables.HUB_ISSUER]
 description = "Public issuer URL of the hub's identity service, which the frontend signs in through and the backend checks tokens against."

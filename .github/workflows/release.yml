@@ -21,7 +21,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Repository Toolchain
-        id: toolchain
         uses: ./.github/actions/setup-toolchain
         with:
           cache-trivy: "true"
@@ -42,15 +41,6 @@ jobs:
           IMAGE_SCAN_MODE: report
         run: python -m orchestrator ci container-release
 
-      - name: Resolve Registry Image Names
-        id: images
-        shell: bash
-        run: |
-          repository="${GITHUB_REPOSITORY,,}"
-          echo "backend=ghcr.io/${repository}-backend" >> "$GITHUB_OUTPUT"
-          echo "frontend=ghcr.io/${repository}-frontend" >> "$GITHUB_OUTPUT"
-          echo "migrator=ghcr.io/${repository}-migrator" >> "$GITHUB_OUTPUT"
-
       - name: Login to GitHub Container Registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -58,57 +48,39 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish Backend Image
-        env:
-          IMAGE: ${{ steps.images.outputs.backend }}
+      # Each image is published as ghcr.io/<repository>-<name>, and the manifest names it by digest under its key.
+      - name: Publish Images and Create Release Manifest
+        shell: bash
         run: |
-          docker tag "${{ steps.toolchain.outputs.backend_image }}" "${IMAGE}:sha-${GITHUB_SHA}"
-          docker push "${IMAGE}:sha-${GITHUB_SHA}"
-
-      - name: Publish Frontend Image
-        env:
-          IMAGE: ${{ steps.images.outputs.frontend }}
-        run: |
-          docker tag "${{ steps.toolchain.outputs.frontend_image }}" "${IMAGE}:sha-${GITHUB_SHA}"
-          docker push "${IMAGE}:sha-${GITHUB_SHA}"
-
-      - name: Publish Migrator Image
-        env:
-          IMAGE: ${{ steps.images.outputs.migrator }}
-        run: |
-          docker tag "${{ steps.toolchain.outputs.migrator_image }}" "${IMAGE}:sha-${GITHUB_SHA}"
-          docker push "${IMAGE}:sha-${GITHUB_SHA}"
-
-      - name: Create Release Manifest
-        env:
-          BACKEND_IMAGE: ${{ steps.images.outputs.backend }}
-          FRONTEND_IMAGE: ${{ steps.images.outputs.frontend }}
-          MIGRATOR_IMAGE: ${{ steps.images.outputs.migrator }}
-        run: |
-          # An image can have digests for several repositories, so select the published one.
-          resolve_reference() {
-            local reference
-            reference="$(docker image inspect --format='{{range .RepoDigests}}{{println .}}{{end}}' "$1:sha-${GITHUB_SHA}" | grep -F "$1@" | head -n 1)"
+          repository="${GITHUB_REPOSITORY,,}"
+          manifest="$(jq --null-input --arg commit "${GITHUB_SHA}" '{commit: $commit}')"
+          while read -r key local_image name; do
+            image="ghcr.io/${repository}-${name}"
+            docker tag "${local_image}" "${image}:sha-${GITHUB_SHA}"
+            docker push "${image}:sha-${GITHUB_SHA}"
+            # An image can have digests for several repositories, so select the published one.
+            reference="$(docker image inspect --format='{{range .RepoDigests}}{{println .}}{{end}}' "${image}:sha-${GITHUB_SHA}" | grep -F "${image}@" | head -n 1)"
             if [[ -z "${reference}" ]]; then
-              echo "No registry digest found for $1." >&2
-              return 1
+              echo "No registry digest found for ${image}." >&2
+              exit 1
             fi
-            echo "${reference}"
-          }
-          backend_reference="$(resolve_reference "${BACKEND_IMAGE}")"
-          frontend_reference="$(resolve_reference "${FRONTEND_IMAGE}")"
-          migrator_reference="$(resolve_reference "${MIGRATOR_IMAGE}")"
-          jq --null-input \
-            --arg commit "${GITHUB_SHA}" \
-            --arg backendImage "${backend_reference}" \
-            --arg frontendImage "${frontend_reference}" \
-            --arg migratorImage "${migrator_reference}" \
-            '{commit: $commit, backendImage: $backendImage, frontendImage: $frontendImage, migratorImage: $migratorImage}' \
-            > release-manifest.json
+            manifest="$(jq --arg key "${key}" --arg reference "${reference}" '.[$key] = $reference' <<< "${manifest}")"
+          done < <(
+            image_value() {
+              sed -n "/^\[images\]/,/^\[/{s/^$1 = \"\(.*\)\"$/\1/p}" config/toolchain.toml
+            }
+            echo "backendImage $(image_value backend) backend"
+            echo "frontendImage $(image_value frontend) frontend"
+            echo "migratorImage $(image_value migrator) migrator"
+            echo "hubImage $(image_value hub) hub"
+            echo "hubMigratorImage $(image_value hub_migrator) hub-migrator"
+            echo "launcherImage $(image_value launcher) launcher"
+          )
+          echo "${manifest}" > release-manifest.json
 
       # Deployment expects the release files side by side, as they sit in a deployed instance.
       - name: Stage Release Files
-        run: cp apps/finance/compose.yaml config/proxy/Caddyfile .
+        run: cp config/compose.yaml config/proxy/Caddyfile .
 
       - name: Upload Release Manifest
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

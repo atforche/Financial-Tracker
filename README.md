@@ -223,24 +223,22 @@ frontend models are checked together by the backend verification job.
 ## Configuration and authentication
 
 The environment contract is in two parts. Settings for CI, releases,
-deployment, and backups are in [`config/environment.toml`](config/environment.toml),
-and the Financial Tracker's own settings, with its local and deployed profiles,
-are in [`apps/finance/config/environment.toml`](apps/finance/config/environment.toml).
+deployment, and backups, and the deployed suite's production profile, are in
+[`config/environment.toml`](config/environment.toml), and the Financial
+Tracker's own settings, with its local profile, are in
+[`apps/finance/config/environment.toml`](apps/finance/config/environment.toml).
 The checked-in examples are generated from them:
 
 - [`apps/finance/config/profiles/debug.env.example`](apps/finance/config/profiles/debug.env.example)
   for local development.
-- [`apps/finance/config/profiles/production.env.example`](apps/finance/config/profiles/production.env.example)
-  for production deployment values.
+- [`config/profiles/production.env.example`](config/profiles/production.env.example)
+  for a deployed instance's values.
 
 The Financial Tracker signs users in through the hub. Its frontend needs
 `HUB_ISSUER`, `HUB_CLIENT_SECRET`, and `AUTH_SECRET`, which encrypts its session
 cookies; its backend checks the hub's access tokens against `HUB_ISSUER`. The
 debug environment has local values for all of them, and generates its own
 `AUTH_SECRET`.
-
-Production deployment through the hub comes with the hub's own deployment. Until
-then the production settings still name the Google sign-in.
 
 Never commit OAuth credentials, authentication secrets, backup credentials, or
 real financial data. Use ignored local environment files or an approved secret
@@ -288,15 +286,29 @@ forche ci container-scan
 
 ## Production deployment
 
-Production runs from immutable container images on a self-hosted Linux GitHub
-Actions runner with the `production` label. The target host must have Docker
-installed.
+Production runs the whole suite as one Compose project,
+[`config/compose.yaml`](config/compose.yaml), from immutable container images on
+a self-hosted Linux GitHub Actions runner with the `production` label. The
+target host must have Docker installed.
+
+`PUBLIC_ORIGIN` is the suite's root domain, where the apps page is. The hub's
+sign-in service is at `auth.` and the Financial Tracker at `finance.` on that
+domain, and links to the Financial Tracker's pages at the root redirect there.
+DNS needs a record for each host, or one wildcard record, pointing at the
+server, and Caddy obtains a certificate for each. Google's OAuth client must
+list `https://auth.<domain>/signin-google` as a redirect URI, since the hub is
+now the only part of the suite that signs in with Google.
 
 Configure the GitHub `production` environment with:
 
 - **Variables:** `INSTANCE_PATH`, `INSTANCE_NAME`, `ENVIRONMENT` (normally
   `Production`), `PUBLIC_ORIGIN`, `GOOGLE_CLIENT_ID`, and `INITIAL_ADMIN_EMAIL`.
-- **Secrets:** `GOOGLE_CLIENT_SECRET` and `AUTH_SECRET`.
+- **Secrets:** `GOOGLE_CLIENT_SECRET` and `AUTH_SECRET` (the Financial
+  Tracker's session secret).
+
+The deployment generates the secrets the suite's own containers share (the
+apps page's session secret and each app's client secret at the hub) once, and
+keeps them in the instance's `.env` file.
 
 The release workflow publishes images and a release manifest when `main` changes.
 To deploy, dispatch **Deploy Production** from `main` with the full commit SHA and
@@ -304,9 +316,12 @@ the ID of a successful release workflow run. A new instance is created when
 `INSTANCE_PATH` does not exist; an existing valid instance is updated
 transactionally and retains its previous release.
 
-On the first deployment, `INITIAL_ADMIN_EMAIL` receives the bootstrap
-administrator invitation. Additional users are invited by an administrator from
-the application.
+Each deployment migrates finance's database and then the hub's. While the hub
+has no users, its migrator imports the Financial Tracker's users, invitations,
+and audit events, read-only, so everyone keeps their access and signs in once
+more. When there is no active administrator, `INITIAL_ADMIN_EMAIL` receives the
+bootstrap administrator invitation. Further users are invited by an
+administrator from the apps page.
 
 The deployment workflow is defined in
 [`deploy-production.yml`](.github/workflows/deploy-production.yml).
@@ -317,8 +332,8 @@ To roll back an instance to its previous healthy release:
 forche deploy rollback --path /srv/financial-tracker
 ```
 
-Rollback restores the previous release together with the database as it was just
-before the latest deployment, which also undoes that deployment's migrations.
+Rollback restores the previous release together with every database as it was
+just before the latest deployment, which also undoes that deployment's migrations.
 **Anything entered since that deployment is removed from the application.** The
 replaced release and database are kept as the new recovery point, so running
 rollback again returns to them until the next deployment replaces that recovery
@@ -341,8 +356,11 @@ forche backup backup --path /srv/financial-tracker
 forche backup verify --path /srv/financial-tracker
 ```
 
-The scheduled GitHub Actions workflow runs regular backups and restore
-verification. Keep the backup repository off the application host.
+Each backup holds finance's database and the hub's database and signing keys.
+Verification restores the latest backup, checks both databases, and upgrades
+each with its release's migrator. The scheduled GitHub Actions workflow runs
+regular backups and restore verification. Keep the backup repository off the
+application host.
 
 ## Repository layout
 

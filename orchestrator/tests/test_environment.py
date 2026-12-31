@@ -1,3 +1,4 @@
+import re
 from argparse import Namespace
 from pathlib import Path
 
@@ -135,3 +136,24 @@ def test_schema_combines_the_suite_and_an_app_but_refuses_a_name_defined_twice(
     )
     with pytest.raises(ValueError, match="RELEASE_SHA"):
         EnvironmentSchema.read(suite, app)
+
+
+def test_production_files_use_only_values_the_deployment_writes():
+    """The suite's Compose file and Caddyfile read only production values, and Caddy only those the proxy is given."""
+
+    paths = RepoPaths.discover()
+    schema = EnvironmentSchema.read(*paths.environment_schemas)
+    written = {variable.name for variable in schema.rendered_variables("production")}
+    compose = (paths.root / "config" / "compose.yaml").read_text(encoding="utf-8")
+    caddyfile = (paths.root / "config" / "proxy" / "Caddyfile").read_text(
+        encoding="utf-8"
+    )
+
+    compose_names = set(re.findall(r"\$\{([A-Z_]+)", compose))
+    caddy_names = set(re.findall(r"\{\$([A-Z_]+)\}", caddyfile))
+    proxy = compose.split("\n  proxy:\n", 1)[1].split("\n\n", 1)[0]
+
+    # TZ has a default in the Compose file, so an instance may leave it out.
+    assert compose_names - written == {"TZ"}
+    assert caddy_names <= written
+    assert all(f"      {name}: " in proxy for name in caddy_names)

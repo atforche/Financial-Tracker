@@ -127,8 +127,9 @@ Access tokens are **signed, not encrypted**, and each app backend checks the sig
 - **Revocation takes up to 10 minutes**, the access token's lifetime. Checking each token with the hub would make it
   immediate, at the cost above. Shortening the lifetime is the way to narrow the window if that is ever needed.
 
-Inside the Docker network, backends fetch the hub's metadata and keys from its internal address, but still require
-the public issuer in each token.
+Inside the Docker network, the identity service's public host is an alias of the proxy, so apps fetch its metadata and
+keys, and exchange codes for tokens, at the issuer's own HTTPS address without leaving the host. The identity service
+requires HTTPS outside development, and its own address inside the network has none.
 
 ### Protecting tokens
 
@@ -231,7 +232,7 @@ All of these are built from `shared/ui`, and any piece they lack goes there.
   - their recent activity
   - the last-administrator rule shown inline, rather than as an error after saving
 - **Invite.** A dialog with an email address, the administrator flag, a role picker per app, and an optional expiry.
-  It says that the hub sends no email, so the user must be told to sign in.
+  The hub sends no email, so the administrator tells the user to sign in.
 - **Activity.** The audit log, filterable by user, app, and action, newest first.
 
 Every app's current-user menu gains a link back to the launcher, and **Sign out** signs out of the whole suite.
