@@ -65,3 +65,24 @@ test("an administrator changes a user's role, which the activity log records", a
   await expect(page.getByText("Role changed").first()).toBeVisible();
   await expect(page.getByText("Read-only → Standard").first()).toBeVisible();
 });
+
+test("the color scheme chosen in settings is kept for every app", async ({
+  page,
+  context,
+}) => {
+  await signInAs(page, subjects.member, "/settings");
+  await page.getByRole("button", { name: "Use dark color scheme" }).click();
+  await expect
+    .poll(async () => {
+      const cookies = await context.cookies();
+      return cookies.find((cookie) => cookie.name === "forche-color-scheme")
+        ?.value;
+    })
+    .toBe("dark");
+
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-dark", "");
+
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Use system color scheme" }).click();
+});

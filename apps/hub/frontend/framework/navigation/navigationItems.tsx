@@ -1,8 +1,9 @@
-import { Apps, History, People } from "@mui/icons-material";
+import { Apps, History, People, Settings } from "@mui/icons-material";
 import type { NavigationLink } from "@shared/ui/navigation/navigationLinkTypes";
 
 /**
- * The launcher's navigation: its home page for everyone, and the administration pages for administrators.
+ * The launcher's navigation: its home page and settings for everyone, and the administration pages for
+ * administrators.
  */
 const navigationItems = function (isAdministrator: boolean): NavigationLink[] {
   return [
@@ -13,6 +14,7 @@ const navigationItems = function (isAdministrator: boolean): NavigationLink[] {
           { name: "Activity", href: "/activity", icon: <History /> },
         ]
       : []),
+    { name: "Settings", href: "/settings", icon: <Settings /> },
   ];
 };
 

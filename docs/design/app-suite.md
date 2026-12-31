@@ -106,7 +106,10 @@ What is shared:
 - **Look and layout (`shared/ui`).** The theme, including colour schemes and the color-scheme selector, the
   application shell with its navigation and current-user menu, page layouts and surfaces, dialogs, alerts and toasts,
   form fields, tables, cards, empty states, and chart framing and styles. The current-user menu links back to the
-  launcher in every app.
+  launcher in every app but the launcher itself.
+- **Settings.** Settings that apply in every app live on the launcher's Settings page, not in each app. The colour
+  scheme is the first: it is kept in one cookie (`forche-color-scheme`) set for the launcher's host, the root domain,
+  so every app's subdomain receives it. Each app's server reads it, so pages draw in the chosen scheme from the start.
 - **Frontend behaviour.** The typed API client and its error handling, form error mapping, page state in the URL, date
   and currency helpers, and the access-denied and session-expired pages.
 - **Sign-in (`shared/auth-client`).** One Better Auth setup used by every app frontend, including the hub's.

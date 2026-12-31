@@ -7,14 +7,15 @@ import AccessDeniedView from "@shared/ui/view/AccessDeniedView";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import ApplicationShell from "@shared/ui/navigation/ApplicationShell";
 import ApplicationThemeProvider from "@shared/ui/theme/ApplicationThemeProvider";
+import ColorSchemeScript from "@shared/ui/theme/ColorSchemeScript";
 import DateLocalizationProvider from "@shared/ui/forms/DateLocalizationProvider";
-import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
 import type { Metadata } from "next";
 import NavigationTransitionProvider from "@shared/ui/routes/NavigationTransitionProvider";
 import PageRestoration from "@shared/ui/routes/PageRestoration";
 import getCurrentUser from "@/framework/auth/currentUser";
 import hubAuth from "@/auth";
 import navigationItems from "@/framework/navigation/navigationItems";
+import readColorSchemeMode from "@shared/ui/theme/readColorSchemeMode";
 import signOutAction from "@/framework/auth/signOutAction";
 
 /**
@@ -34,6 +35,7 @@ const RootLayout = async function ({
 }: Readonly<{
   children: JSX.Element;
 }>): Promise<JSX.Element> {
+  const colorSchemeMode = await readColorSchemeMode();
   // Only the access-denied page is shown without a session; the proxy signs in every other request.
   const session = await hubAuth.getUser();
   const currentUser = session === null ? null : await getCurrentUser();
@@ -63,9 +65,9 @@ const RootLayout = async function ({
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
-        <InitColorSchemeScript attribute="data" defaultMode="system" />
+        <ColorSchemeScript mode={colorSchemeMode} />
         <AppRouterCacheProvider>
-          <ApplicationThemeProvider>
+          <ApplicationThemeProvider mode={colorSchemeMode}>
             <DateLocalizationProvider>
               <NavigationTransitionProvider>
                 <Suspense fallback={null}>

@@ -2,7 +2,6 @@
 
 import { Avatar, Box, Button, Stack, Typography } from "@mui/material";
 import Apps from "@mui/icons-material/Apps";
-import ColorSchemeSelector from "./ColorSchemeSelector";
 import type { JSX } from "react";
 import type { ShellUser } from "./ShellUser";
 
@@ -40,7 +39,6 @@ const CurrentUserMenu = function ({
           </Typography>
         </Box>
       </Stack>
-      <ColorSchemeSelector />
       {launcherHref === null ? null : (
         <Button
           fullWidth
