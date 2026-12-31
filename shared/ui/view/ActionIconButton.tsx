@@ -2,6 +2,8 @@
 
 import { IconButton, Tooltip } from "@mui/material";
 import Add from "@mui/icons-material/Add";
+import Block from "@mui/icons-material/Block";
+import CheckCircleOutline from "@mui/icons-material/CheckCircleOutline";
 import Close from "@mui/icons-material/Close";
 import DeleteOutline from "@mui/icons-material/DeleteOutline";
 import EditOutlined from "@mui/icons-material/EditOutlined";
@@ -17,6 +19,8 @@ const actions = {
   add: { Icon: Add, color: "primary" },
   edit: { Icon: EditOutlined, color: "primary" },
   delete: { Icon: DeleteOutline, color: "error" },
+  disable: { Icon: Block, color: "error" },
+  enable: { Icon: CheckCircleOutline, color: "primary" },
   dismiss: { Icon: Close, color: "default" },
   post: { Icon: EventAvailable, color: "primary" },
   skip: { Icon: EventBusy, color: "default" },

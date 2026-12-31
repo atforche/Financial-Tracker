@@ -90,6 +90,9 @@ test("rows are filtered by status and by access to an app", () => {
     ["i1", "u1"],
   );
   expect(filterUserRows(rows, { status: "anything" })).toHaveLength(3);
+  expect(
+    filterUserRows(rows, { search: " INVITED@" }).map((row) => row.id),
+  ).toEqual(["i1"]);
 });
 
 test("only active administrators are counted", () => {

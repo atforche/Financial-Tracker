@@ -1,10 +1,10 @@
-import AppCard from "@/home/AppCard";
 import CardResponsiveGrid from "@shared/ui/view/CardResponsiveGrid";
 import type { JSX } from "react";
+import LinkCard from "@shared/ui/view/LinkCard";
 import PageLayout from "@shared/ui/view/PageLayout";
 import { People } from "@mui/icons-material";
-import { Typography } from "@mui/material";
 import WorkspaceEmptyState from "@shared/ui/view/WorkspaceEmptyState";
+import WorkspaceHeader from "@shared/ui/view/WorkspaceHeader";
 import appLogo from "@/home/appLogo";
 import getCurrentUser from "@/framework/auth/currentUser";
 
@@ -21,7 +21,9 @@ const HomeView = async function (): Promise<JSX.Element> {
 
   return (
     <PageLayout>
-      <Typography variant="h4">Apps</Typography>
+      <WorkspaceHeader title="Apps" action={null}>
+        {null}
+      </WorkspaceHeader>
       {apps.length === 0 && !isAdministrator ? (
         <WorkspaceEmptyState
           title="No Apps Yet"
@@ -30,17 +32,17 @@ const HomeView = async function (): Promise<JSX.Element> {
       ) : (
         <CardResponsiveGrid minimumColumnWidth={280}>
           {apps.map(({ app }) => (
-            <AppCard
+            <LinkCard
               key={app.id}
-              name={app.name}
+              title={app.name}
               description={app.description}
               icon={appLogo(app.url)}
               href={app.url ?? "/"}
             />
           ))}
           {isAdministrator ? (
-            <AppCard
-              name="Users"
+            <LinkCard
+              title="Users"
               description="Invite people, and choose which apps each user may use"
               icon={<People fontSize="large" />}
               href="/users"

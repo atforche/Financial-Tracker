@@ -5,12 +5,10 @@ import {
   rowsPerPage,
 } from "@shared/ui/view/pagination";
 import AdministratorsOnly from "@/framework/auth/AdministratorsOnly";
-import InviteUserDialog from "@/users/InviteUserDialog";
 import type { JSX } from "react";
 import PageLayout from "@shared/ui/view/PageLayout";
 import UsersFilter from "@/users/UsersFilter";
 import UsersTable from "@/users/UsersTable";
-import WorkspaceHeader from "@shared/ui/view/WorkspaceHeader";
 import createApiClient from "@/framework/data/createApiClient";
 import getCurrentUser from "@/framework/auth/currentUser";
 import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
@@ -20,6 +18,7 @@ import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";
  */
 interface UsersSearchParams {
   status?: string;
+  search?: string;
   app?: string;
   page?: string;
 }
@@ -35,7 +34,7 @@ const UsersView = async function ({
   if ((await getCurrentUser())?.user.isAdministrator !== true) {
     return <AdministratorsOnly />;
   }
-  const { status, app, page } = await searchParams;
+  const { status, app, search, page } = await searchParams;
   const client = await createApiClient();
   const [users, invitations, apps] = await Promise.all([
     client.GET("/users"),
@@ -48,18 +47,13 @@ const UsersView = async function ({
       unwrapApiResponse(users, "Failed to fetch the users").items,
       unwrapApiResponse(invitations, "Failed to fetch the invitations").items,
     ),
-    { status, app },
+    { status, app, search },
   );
   const offset = getPageOffset(normalizePageValue(page));
 
   return (
     <PageLayout>
-      <WorkspaceHeader
-        title="Users"
-        action={<InviteUserDialog apps={appList} />}
-      >
-        <UsersFilter apps={appList} />
-      </WorkspaceHeader>
+      <UsersFilter apps={appList} />
       <UsersTable
         rows={rows.slice(offset, offset + rowsPerPage)}
         totalCount={rows.length}

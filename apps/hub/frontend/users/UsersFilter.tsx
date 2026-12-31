@@ -5,9 +5,12 @@ import {
   type ComboBoxOption,
 } from "@shared/ui/forms/ComboBoxEntryField";
 import type { App } from "@/users/types";
+import InviteUserDialog from "@/users/InviteUserDialog";
 import type { JSX } from "react";
 import ResetFiltersButton from "@shared/ui/view/ResetFiltersButton";
+import SearchBar from "@shared/ui/view/SearchBar";
 import { Stack } from "@mui/material";
+import WorkspaceHeader from "@shared/ui/view/WorkspaceHeader";
 import useSearchParamUpdater from "@shared/ui/routes/useSearchParamUpdater";
 import { useSearchParams } from "next/navigation";
 
@@ -44,11 +47,7 @@ const UsersFilter = function ({
   };
 
   return (
-    <Stack
-      direction={{ xs: "column", sm: "row" }}
-      spacing={1.5}
-      sx={{ alignItems: { sm: "center" }, width: "100%" }}
-    >
+    <WorkspaceHeader title="Users" action={<InviteUserDialog apps={apps} />}>
       <Stack sx={{ minWidth: 200 }}>
         <ComboBoxEntryField
           label="Status"
@@ -73,16 +72,22 @@ const UsersFilter = function ({
           }}
         />
       </Stack>
+      <SearchBar searchParamName="search" pageParamName="page" />
       <ResetFiltersButton
-        active={status !== "" || app !== ""}
+        active={
+          status !== "" ||
+          app !== "" ||
+          (searchParams.get("search") ?? "") !== ""
+        }
         onClick={() => {
           updateSearchParams((params) => {
             params.delete("status");
             params.delete("app");
+            params.delete("search");
           });
         }}
       />
-    </Stack>
+    </WorkspaceHeader>
   );
 };
 

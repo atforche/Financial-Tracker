@@ -1,9 +1,9 @@
 "use client";
 
-import { Chip, Stack, Typography } from "@mui/material";
 import { type JSX, useState, useTransition } from "react";
 import PagedTable, { type PagedTableColumn } from "@shared/ui/view/PagedTable";
 import type { RowStatus, UserRow } from "@/users/userRows";
+import { Stack, Typography } from "@mui/material";
 import type { App } from "@/users/types";
 import ErrorAlert from "@shared/ui/alerts/ErrorAlert";
 import FormDialog from "@shared/ui/dialog/FormDialog";
@@ -11,12 +11,10 @@ import { revokeInvitation } from "@/users/actions";
 import roleLabel from "@/users/roleLabel";
 import { useRouter } from "next/navigation";
 
-const statusChips: Readonly<
-  Record<RowStatus, { label: string; color: "success" | "default" | "info" }>
-> = {
-  active: { label: "Active", color: "success" },
-  disabled: { label: "Disabled", color: "default" },
-  invited: { label: "Invited", color: "info" },
+const statusLabels: Readonly<Record<RowStatus, string>> = {
+  active: "Active",
+  disabled: "Disabled",
+  invited: "Invited",
 };
 
 /**
@@ -47,13 +45,7 @@ const UsersTable = function ({
     {
       name: "status",
       header: "Status",
-      getValue: (row) => (
-        <Chip
-          size="small"
-          label={statusChips[row.status].label}
-          color={statusChips[row.status].color}
-        />
-      ),
+      getValue: (row) => statusLabels[row.status],
       width: "minmax(0, 1fr)",
     },
     {
@@ -78,7 +70,7 @@ const UsersTable = function ({
   return (
     <>
       <PagedTable
-        title="Users"
+        title="Users and Invitations"
         columns={columns}
         data={rows}
         getKey={(row) => row.key}

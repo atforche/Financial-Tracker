@@ -26,6 +26,11 @@ interface UserRow {
 interface UserRowFilters {
   readonly status?: string | undefined;
   readonly app?: string | undefined;
+
+  /**
+   * Text to find in a name or email, ignoring case.
+   */
+  readonly search?: string | undefined;
 }
 
 /**
@@ -84,8 +89,12 @@ const filterUserRows = function (
 ): UserRow[] {
   const statuses: readonly string[] = ["active", "disabled", "invited"];
   const { status, app } = filters;
+  const search = (filters.search ?? "").trim().toLowerCase();
   return rows.filter(
     (row) =>
+      (search === "" ||
+        row.name.toLowerCase().includes(search) ||
+        row.email.toLowerCase().includes(search)) &&
       (status === undefined ||
         !statuses.includes(status) ||
         row.status === status) &&

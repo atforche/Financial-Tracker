@@ -26,7 +26,7 @@ const ActivityTable = function ({
   totalCount,
   names,
   appNames,
-  title = "Activity",
+  title = "Changes",
   pageParamName = "page",
 }: {
   readonly events: readonly AuditEvent[];

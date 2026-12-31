@@ -29,6 +29,9 @@ app.
 
 - New components and helpers go in `shared/ui` unless only one app could ever use them. Code written for one app
   that a second app needs moves to the shared package; it is not copied.
+- Build pages from the shared components wherever one fits: cards, page headers, action buttons, search, tables, and
+  dialogs. Reach for Material UI directly only for something no shared component covers, and before writing a page,
+  look at how an existing app's page of the same kind is put together.
 - Apps do not restyle or override shared components, and no app creates its own theme. An app that needs something
   different changes the shared component for every app.
 - Code about one app's domain stays in that app, even when it is a component.

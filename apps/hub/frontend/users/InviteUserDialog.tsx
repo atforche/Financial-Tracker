@@ -1,24 +1,18 @@
 "use client";
 
-import {
-  Alert,
-  Button,
-  Checkbox,
-  FormControlLabel,
-  Stack,
-} from "@mui/material";
+import { Alert, Checkbox, FormControlLabel, Stack } from "@mui/material";
 import {
   ComboBoxEntryField,
   type ComboBoxOption,
 } from "@shared/ui/forms/ComboBoxEntryField";
 import { type InvitationResult, createInvitation } from "@/users/actions";
 import { type JSX, useState, useTransition } from "react";
+import ActionIconButton from "@shared/ui/view/ActionIconButton";
 import type { App } from "@/users/types";
 import DateEntryField from "@shared/ui/forms/DateEntryField";
 import type { Dayjs } from "dayjs";
 import ErrorAlert from "@shared/ui/alerts/ErrorAlert";
 import FormDialog from "@shared/ui/dialog/FormDialog";
-import PersonAdd from "@mui/icons-material/PersonAdd";
 import StringEntryField from "@shared/ui/forms/StringEntryField";
 import roleLabel from "@/users/roleLabel";
 
@@ -80,15 +74,13 @@ const InviteUserDialog = function ({
 
   return (
     <>
-      <Button
-        variant="contained"
-        startIcon={<PersonAdd />}
+      <ActionIconButton
+        action="add"
+        label="Invite user"
         onClick={() => {
           setOpen(true);
         }}
-      >
-        Invite User
-      </Button>
+      />
       <FormDialog
         open={open}
         title="Invite User"

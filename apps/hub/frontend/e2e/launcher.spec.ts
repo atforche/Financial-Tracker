@@ -21,7 +21,7 @@ test("an administrator invites someone, sees them as invited, and revokes the in
   const email = `invitee-${Date.now().toString()}@example.test`;
   await signInAs(page, subjects.administrator, "/users");
 
-  await page.getByRole("button", { name: "Invite User" }).click();
+  await page.getByRole("button", { name: "Invite user" }).click();
   await page.getByRole("textbox", { name: "Email" }).fill(email);
   await page.getByRole("combobox", { name: "Financial Tracker" }).click();
   await page.getByRole("option", { name: "Read-only" }).click();
@@ -40,21 +40,26 @@ test("an administrator changes a user's role, which the activity log records", a
   page,
 }) => {
   await signInAs(page, subjects.administrator, "/users");
-  await page.getByRole("button", { name: /Read-only user/u }).click();
+  await page.getByRole("button", { name: /read-only user/iu }).click();
   await expect(
     page.getByRole("heading", { name: "Read-only user" }),
   ).toBeVisible();
 
-  const role = page.getByRole("combobox", { name: "Financial Tracker" });
-  await role.click();
-  await page.getByRole("option", { name: "Standard" }).click();
-  await expect(role).toHaveValue("Standard");
-  await page.reload();
-  await expect(role).toHaveValue("Standard");
+  const setRole = async function (role: string): Promise<void> {
+    await page.getByRole("button", { name: "Edit access" }).click();
+    await page.getByRole("combobox", { name: "Financial Tracker" }).click();
+    await page.getByRole("option", { name: role }).click();
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  };
+  const roleCard = page.getByText("Role in this app").locator("..");
 
-  await role.click();
-  await page.getByRole("option", { name: "Read-only" }).click();
-  await expect(role).toHaveValue("Read-only");
+  await setRole("Standard");
+  await expect(roleCard).toContainText("Standard");
+  await page.reload();
+  await expect(roleCard).toContainText("Standard");
+  await setRole("Read-only");
+  await expect(roleCard).toContainText("Read-only");
 
   await page.goto("/activity");
   await expect(page.getByText("Role changed").first()).toBeVisible();
