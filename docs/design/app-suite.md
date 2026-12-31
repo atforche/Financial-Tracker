@@ -1,6 +1,6 @@
 # App suite: design notes
 
-Status: agreed (2026-12-30). Steps 1 to 4 of the plan are done.
+Status: implemented (2026-12-31). Every step of the plan is done and deployed.
 
 ## Problem
 
@@ -291,17 +291,17 @@ Moving to the 4 GB plan is the fallback, and nothing in the design depends on it
 5. **Deployment.** Add the edge Caddy routing by host, the wildcard DNS record, the suite's Compose project, and the
    orchestrator changes, and the backup workflow for every app. Move Financial Tracker to its subdomain and redirect the
    old URL.
-   **Done** in the repository, not yet deployed: the suite runs as one Compose project (`config/compose.yaml`, see
+   **Done** and deployed on 2026-12-31: the suite runs as one Compose project (`config/compose.yaml`, see
    "One deployed instance" below), and Caddy routes the root domain to the launcher, `auth.` to the identity service,
    and `finance.` to the Financial Tracker, redirecting finance's old links at the root. The release publishes all six
    images in one manifest. A deployment migrates finance's database and then the hub's, whose migrator imports
-   finance's users, and replaces neither until both succeed. Backups hold both databases, but not the hub's signing keys, which only its container user can read; deploys and rollbacks leave the keys in place. Left for
-   the switch-over: the DNS record, the hub's redirect URI in Google's OAuth client, and the first deployment. The
-   backup restore check still only sees that the restored API refuses a request without a token; reading data needs a
+   finance's users, and replaces neither until both succeed. Backups hold both databases, but not the hub's signing keys, which only its container user can read; deploys and rollbacks leave the keys in place. The apps
+   start only once the proxy is healthy, since each reads the identity service's discovery document through it when it
+   starts. The backup restore check still only sees that the restored API refuses a request without a token; reading data needs a
    token, and so a user's sign-in.
 
-Steps 2 to 5 go live together, because the Financial Tracker can't switch to the hub until the hub can be deployed.
-They can be built and tested locally in that order.
+Steps 2 to 5 went live together, because the Financial Tracker couldn't switch to the hub until the hub could be
+deployed.
 
 ## Sign-in library
 
