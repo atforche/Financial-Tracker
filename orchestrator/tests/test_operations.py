@@ -16,6 +16,7 @@ from orchestrator.operations import container_smoke, debug_restore, migrator
 from orchestrator.operations.backup import BackupOperations
 from orchestrator.operations.configuration import Configuration, Environment, Images
 from orchestrator.operations.deployment import (
+    TransactionalDeployment,
     apply_migrations,
     prepare_database_directory,
     validate_deploy_request,
@@ -556,3 +557,43 @@ def test_debug_restore_formats_snapshot_time_for_display():
     assert debug_restore.ResticSnapshot.format_time(
         datetime(2026, 9, 1, 4, 5, tzinfo=UTC)
     ) == ("September 1, 2026 at 4:05 AM UTC")
+
+
+def test_recovery_points_leave_out_the_hub_keys_the_deployment_cannot_read(
+    tmp_path: Path,
+):
+    """The hub's keys are readable only by its container user, as on the server, where copying them failed."""
+
+    instance = tmp_path / "instance"
+    instance.mkdir()
+    for name in (".env", "compose.yaml", "Caddyfile"):
+        (instance / name).write_text(name, encoding="utf-8")
+    prepare_database_directory(instance)
+    (instance / "data" / "database.db").write_text("finance", encoding="utf-8")
+    (instance / "data" / "hub" / "database.db").write_text("hub", encoding="utf-8")
+    key = instance / "data" / "hub" / "keys" / "signing.pem"
+    key.write_text("key", encoding="utf-8")
+    key.chmod(0)
+    deployment = TransactionalDeployment(instance, runner=SimpleNamespace())
+    recovery = tmp_path / "recovery"
+    try:
+        deployment.create_recovery_point(recovery)
+        (instance / "data" / "database.db").write_text("migrated", encoding="utf-8")
+        (instance / "data" / "hub" / "database.db").write_text(
+            "migrated", encoding="utf-8"
+        )
+        (instance / "data" / "stray.db").write_text("stray", encoding="utf-8")
+
+        deployment.restore_recovery_point(recovery)
+
+        assert not (recovery / "data" / "hub" / "keys").exists()
+        assert (instance / "data" / "database.db").read_text(
+            encoding="utf-8"
+        ) == "finance"
+        assert (instance / "data" / "hub" / "database.db").read_text(
+            encoding="utf-8"
+        ) == "hub"
+        assert not (instance / "data" / "stray.db").exists()
+        assert key.exists()
+    finally:
+        key.chmod(0o600)
