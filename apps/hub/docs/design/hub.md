@@ -77,7 +77,7 @@ Every refusal shows the same message, so it reveals nothing about which check fa
 
 Every client, including the launcher, uses the authorization code flow with PKCE and a client secret.
 
-1. Someone opens an app without a session. Auth.js redirects to `auth.<domain>/connect/authorize`, asking for
+1. Someone opens an app without a session. Better Auth redirects to `auth.<domain>/connect/authorize`, asking for
    `openid profile email offline_access` and the app's own scope (for example `finance`).
 2. Without a hub session, the identity service sends them to Google, through ASP.NET Core's OpenID Connect handler,
    which reads Google's identity token, including `email_verified`. On return it applies the rules above. If they
@@ -86,7 +86,7 @@ Every client, including the launcher, uses the authorization code flow with PKCE
 3. The identity service checks that the user is active and holds a grant for the app the client belongs to. If
    not, it returns an `access_denied` error and the app shows its access-denied page. It asks for no consent, because
    every client is part of the suite.
-4. The app exchanges the code for tokens and keeps them in its Auth.js session cookie.
+4. The app exchanges the code for tokens and keeps them in its Better Auth session cookies.
 
 **Tokens:**
 
@@ -113,7 +113,7 @@ backups. Losing them only signs everyone out.
 
 Access tokens are **signed, not encrypted**, and each app backend checks the signature itself.
 
-- **How apps check tokens.** `Suite.Authentication` (`dotnet/`) configures the standard ASP.NET Core JWT bearer
+- **How apps check tokens.** `Shared.Authentication` (`dotnet/`) configures the standard ASP.NET Core JWT bearer
   handler for the hub's issuer and the app's audience, using the hub's published public keys, and adds the role
   policies. Checking needs no call to the hub, so apps keep working for signed-in users while the hub restarts.
 - **Why not encrypted.** OpenIddict encrypts access tokens by default, so the identity service turns that off.
@@ -132,7 +132,7 @@ the public issuer in each token.
 A stolen token can be used until it expires, whether or not it is encrypted, so the design keeps tokens from being
 taken, and limits what a stolen one is worth:
 
-- **Browsers never hold tokens.** They stay inside each app's Auth.js session cookie, which Auth.js encrypts with
+- **Browsers never hold tokens.** They stay inside each app's Better Auth session cookies, which Better Auth encrypts with
   the app's own secret, and which is `HttpOnly`, `Secure`, and `SameSite`.
 - **Tokens are never logged.** No service writes the `Authorization` header, a token, or the session cookie to its
   logs. A test in each backend sends authenticated requests with every log level captured, and checks that no secret
@@ -151,7 +151,7 @@ taken, and limits what a stolen one is worth:
 
 ### The shared sign-in package
 
-`packages/auth-client` holds the Auth.js setup that every frontend uses:
+`packages/auth-client` holds the Better Auth setup that every frontend uses (the choice is in the suite note's "Sign-in library"):
 
 - the hub as a generic OpenID Connect provider
 - refreshing the access token before it expires
@@ -240,7 +240,7 @@ apps never reference each other, and keeps every identifier, so audit events sti
 Google subjects carry over, so everyone signs in as themselves.
 
 **Code.** Finance drops its user, invitation, and identity endpoints and its user pages. Its backend validates hub
-tokens through `Suite.Authentication`, and its frontend signs in through `packages/auth-client`. The framework code
+tokens through `Shared.Authentication`, and its frontend signs in through `packages/auth-client`. The framework code
 that step 1 left in finance moves to `packages/ui`, as `app-suite.md` lists.
 
 **Keeping a way back.** Finance's user tables stay in its database, unused, for one release after the switch. If the

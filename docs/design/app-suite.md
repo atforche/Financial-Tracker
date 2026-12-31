@@ -80,7 +80,7 @@ packages/
   eslint-config/
   tsconfig/
 dotnet/
-  Suite.Authentication/   validating hub tokens and app role policies
+  Shared.Authentication/   validating hub tokens and app role policies
 orchestrator/         deploys any app, and the edge proxy
 proxy/                one Caddy for every host
 ```
@@ -194,7 +194,7 @@ Removed:
 
 Changed:
 
-- The backend validates hub tokens through `Suite.Authentication`. `ActiveUser` and `WriteCapableUser` become
+- The backend validates hub tokens through `Shared.Authentication`. `ActiveUser` and `WriteCapableUser` become
   role checks.
 - The frontend signs in through `packages/auth-client`.
 - The current-user menu gains a link back to the launcher.
@@ -248,13 +248,12 @@ Moving to the 4 GB plan is the fallback, and nothing in the design depends on it
    work as before. The repository is renamed `forche-apps` once the change merges.
 2. **Hub backend. Done.** OpenIddict, Google sign-in, the data model, the admin API, development sign-in, and the
    import of finance's users, as [hub.md](../../apps/hub/docs/design/hub.md) describes.
-3. **Finance on the hub.** Add `Suite.Authentication` and `packages/auth-client`, and remove the Users domain from the
+3. **Finance on the hub.** Add `Shared.Authentication` and `packages/auth-client`, and remove the Users domain from the
    Financial Tracker. Move to `packages/ui` the framework code that step 1 left in finance because it depends on the
    finance API or the Google token: the application shell (`ApplicationShell`, `Navigation`, `CurrentUserMenu`, and
    `NavigationLinks`, which takes its menu as a prop), the API client (`createApiClient`), and the error helpers
-   (`apiError`, `describeActionFailure`, `mapActionError`, `mapApiValidationError`). First, check whether Auth.js,
-   which says it is now part of Better Auth, is still maintained for Next.js, or whether Better Auth is the better
-   base for `packages/auth-client`. Finance's current Google sign-in is also on Auth.js.
+   (`apiError`, `describeActionFailure`, `mapActionError`, `mapApiValidationError`). `packages/auth-client` is built on
+   Better Auth, which finance's sign-in also moves to (see "Sign-in library" below).
 4. **Hub frontend.** Build the launcher and the redesigned admin pages.
 5. **Deployment.** Add the edge Caddy routing by host, the wildcard DNS record, a compose project per app, and the
    orchestrator changes, and the backup workflow for every app. Move Financial Tracker to its subdomain and redirect the
@@ -262,6 +261,22 @@ Moving to the 4 GB plan is the fallback, and nothing in the design depends on it
 
 Steps 2 to 5 go live together, because the Financial Tracker can't switch to the hub until the hub can be deployed.
 They can be built and tested locally in that order.
+
+## Sign-in library
+
+Every app frontend signs in through the hub with Better Auth (decided 2026-12-31), not Auth.js.
+
+- Auth.js became part of Better Auth in September 2025 and now gets only security and urgent fixes. Its README
+  recommends Better Auth for new projects.
+- Better Auth's Generic OAuth plugin is an OpenID Connect client: it reads the hub's discovery document, uses PKCE, and
+  checks the issuer and ID token. Its callback path is configurable, so it keeps the hub's registered
+  `api/auth/callback/hub`.
+- Sessions are stateless, with no database in the frontend: the session and the hub's tokens are in encrypted
+  cookies. A spike against the local hub on Next.js 16's App Router signed in and read a hub access token (about 1 KB)
+  on a server-rendered page. The token cookie is about 6.6 KB, which Better Auth splits into two cookies under the
+  browser's per-cookie limit.
+- A stateless session can't be revoked on its own. That costs little here: the app refreshes through the hub every 10
+  minutes, and the hub refuses disabled and removed users.
 
 ## Follow-ups from the restructure
 
