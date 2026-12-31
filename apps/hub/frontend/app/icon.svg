@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
-  <!-- Forche Apps: a grid of apps on a rounded square in the suite's blue, one faded for the apps still to come. -->
+  <!-- Forche Apps: a grid of app tiles on a rounded square in the suite's blue, one faded for the apps still to come. -->
   <rect x="4" y="4" width="112" height="112" rx="28" fill="#6191F1"/>
   <g fill="#fff">
-    <circle cx="40" cy="40" r="14"/>
-    <circle cx="80" cy="40" r="14"/>
-    <circle cx="40" cy="80" r="14"/>
-    <circle cx="80" cy="80" r="14" fill-opacity="0.55"/>
+    <rect x="27" y="27" width="29" height="29" rx="7"/>
+    <rect x="64" y="27" width="29" height="29" rx="7"/>
+    <rect x="27" y="64" width="29" height="29" rx="7"/>
+    <rect x="64" y="64" width="29" height="29" rx="7" fill-opacity="0.55"/>
   </g>
 </svg>
