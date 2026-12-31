@@ -50,12 +50,17 @@ services:
     read_only: true
     mem_limit: 96m
     restart: unless-stopped
+    # Healthy once Caddy has loaded its configuration, and with it the certificates it has already obtained. The apps
+    # wait for this, because each reads the identity service's discovery document through the proxy when it starts,
+    # and leaves the hub out of its sign-in providers if that fails.
+    healthcheck:
+      test:
+        ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:2019/config/"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
     depends_on:
       hub:
-        condition: service_healthy
-      launcher:
-        condition: service_healthy
-      frontend:
         condition: service_healthy
 
   hub:
@@ -96,7 +101,7 @@ services:
       TZ: "${TZ:-America/New_York}"
     mem_limit: 320m
     depends_on:
-      hub:
+      proxy:
         condition: service_healthy
 
   backend:
@@ -134,6 +139,8 @@ services:
       TZ: "${TZ:-America/New_York}"
     mem_limit: 320m
     depends_on:
+      proxy:
+        condition: service_healthy
       backend:
         condition: service_healthy
 
