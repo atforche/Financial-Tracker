@@ -26,26 +26,25 @@ COPY apps/finance/frontend/ ./apps/finance/frontend/
 WORKDIR /repo/apps/finance/frontend
 RUN --mount=type=cache,target=/repo/apps/finance/frontend/.next/cache npm run build
 
-# Workspace dependencies count as production dependencies, so tools used only in development, such as the ESLint
-# config's plugins, are development dependencies of the root package.json instead.
-FROM build AS production-dependencies
-WORKDIR /repo
-RUN npm prune --omit=dev --workspace @forche-apps/finance
-
 FROM ${NODE_IMAGE} AS runtime
-WORKDIR /repo/apps/finance/frontend
+WORKDIR /app
 ENV NODE_ENV=production
+# The standalone server listens on HOSTNAME, which Docker sets to the container's id.
+ENV HOSTNAME=0.0.0.0
+ENV PORT=3000
 
 # Passed by the build so this layer is rebuilt daily with current security updates.
 ARG OS_PACKAGES_DATE
 RUN echo "OS packages as of ${OS_PACKAGES_DATE}" \
     && apk upgrade --no-cache
 
-COPY --from=production-dependencies --chown=node:node /repo/node_modules /repo/node_modules
-COPY --from=build --chown=node:node /repo/apps/finance/frontend/.next ./.next
+# The standalone build holds only the files the server uses, laid out as in the repository. Its static assets are
+# copied beside it.
+COPY --from=build --chown=node:node /repo/apps/finance/frontend/.next/standalone ./
+COPY --from=build --chown=node:node /repo/apps/finance/frontend/.next/static ./apps/finance/frontend/.next/static
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 USER node
 HEALTHCHECK --interval=10s --timeout=3s --start-period=15s --retries=3 \
     CMD ["node", "-e", "fetch('http://127.0.0.1:3000/access-denied').then(response => { if (!response.ok) process.exit(1) }).catch(() => process.exit(1))"]
-ENTRYPOINT ["/repo/node_modules/.bin/next", "start", "--port", "3000"]
+ENTRYPOINT ["node", "apps/finance/frontend/server.js"]

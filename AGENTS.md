@@ -47,7 +47,8 @@ app.
   (`import/no-restricted-paths`).
 - Inside a package, files import each other by relative path.
 - Lint toolchain dependencies (ESLint, its plugins, Prettier) are development dependencies of the root `package.json`.
-  A dependency listed by a workspace counts as a production dependency, and would reach the production image.
+  A dependency a workspace lists counts as a production dependency of it, which keeps lint tools out of what its
+  image build installs. The image itself ships only the files the server uses (Next.js standalone output).
 - A runtime dependency that a shared package and the apps all import, such as `better-auth`, is also a dependency of
   the root `package.json`, so npm installs one copy at the root, where every workspace resolves it. The root's
   `overrides` for `better-auth` pin optional peers it never loads (SvelteKit and React Native), whose newest releases

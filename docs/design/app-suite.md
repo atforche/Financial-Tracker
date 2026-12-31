@@ -288,8 +288,6 @@ Every app frontend signs in through the hub with Better Auth (decided 2026-12-31
 ## Follow-ups from the restructure
 
 - Measure memory per container on the server with `sudo docker stats --no-stream`, to replace the per-container estimates.
-- Switch the frontend images to Next.js standalone output. The finance frontend image is 1.09 GB because it ships all
-  production `node_modules`.
 - Check that Dependabot's NuGet job finds `Directory.Packages.props` at the root.
 - Add a unit test runner to `shared/ui` with its first test.
 - Find a way to check for unused exports in packages. `import/no-unused-modules` is off there, because a package's

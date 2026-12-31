@@ -1,19 +1,16 @@
 import type { NextConfig } from "next";
+import path from "node:path";
 
-const publicOrigin = process.env["PUBLIC_ORIGIN"];
-const allowedServerActionOrigins =
-  publicOrigin === undefined || publicOrigin.trim() === ""
-    ? []
-    : [new URL(publicOrigin).host];
-
+/*
+ * The image ships only the files the server needs, traced from the repository root so that shared code and the root
+ * node_modules are included. The build fixes this configuration, so it reads no deployment settings: server actions
+ * accept requests whose Origin matches the Host header, which the public proxy passes on unchanged.
+ */
 const nextConfig: NextConfig = {
+  output: "standalone",
+  outputFileTracingRoot: path.join(import.meta.dirname, "../../.."),
   reactCompiler: true,
   typedRoutes: true,
-  experimental: {
-    serverActions: {
-      allowedOrigins: allowedServerActionOrigins,
-    },
-  },
 };
 
 export default nextConfig;
