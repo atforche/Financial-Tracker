@@ -1,4 +1,3 @@
-using Domain.AccountingPeriods;
 using Domain.Funds;
 using Domain.Funds.Queries;
 using Microsoft.EntityFrameworkCore;
@@ -12,7 +11,7 @@ public sealed class FundBalanceEventQueryRepository(DatabaseContext databaseCont
 {
     /// <inheritdoc/>
     public async Task<IReadOnlyCollection<FundBalanceHistory>> GetPeriodHistoriesAsync(
-        FundId fundId, AccountingPeriodId accountingPeriodId, CancellationToken cancellationToken = default) =>
+        Guid fundId, Guid accountingPeriodId, CancellationToken cancellationToken = default) =>
         await databaseContext.FundBalanceHistories.AsNoTracking()
             .Where(history => history.Fund.Id == fundId && history.AccountingPeriodId == accountingPeriodId)
             .OrderBy(history => history.Date).ThenBy(history => history.Sequence)
@@ -20,7 +19,7 @@ public sealed class FundBalanceEventQueryRepository(DatabaseContext databaseCont
 
     /// <inheritdoc/>
     public async Task<IReadOnlyCollection<Fund>> GetFundsAsync(
-        IReadOnlyCollection<FundId> ids,
+        IReadOnlyCollection<Guid> ids,
         CancellationToken cancellationToken = default) =>
         await databaseContext.Funds.AsNoTracking()
             .Where(fund => ids.Contains(fund.Id))
@@ -28,7 +27,7 @@ public sealed class FundBalanceEventQueryRepository(DatabaseContext databaseCont
 
     /// <inheritdoc/>
     public async Task<IReadOnlyCollection<FundBalanceHistory>> GetFundHistoriesAsync(
-        IReadOnlyCollection<FundId> ids,
+        IReadOnlyCollection<Guid> ids,
         CancellationToken cancellationToken = default) =>
         await databaseContext.FundBalanceHistories.AsNoTracking()
             .Where(history => ids.Contains(history.Fund.Id))

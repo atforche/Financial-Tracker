@@ -5,7 +5,7 @@ namespace Domain.AccountingPeriods;
 /// <summary>
 /// Entity class representing an Accounting Period
 /// </summary>
-public class AccountingPeriod : Entity<AccountingPeriodId>
+public class AccountingPeriod : Entity
 {
     private List<ExpectedIncomeSource> _expectedIncomeSources = [];
 
@@ -83,7 +83,7 @@ public class AccountingPeriod : Entity<AccountingPeriodId>
     /// Constructs a new instance of this class
     /// </summary>
     internal AccountingPeriod(int year, int month)
-        : base(new AccountingPeriodId(Guid.NewGuid()))
+        : base(Guid.NewGuid())
     {
         Year = year;
         Month = month;
@@ -97,19 +97,5 @@ public class AccountingPeriod : Entity<AccountingPeriodId>
     private AccountingPeriod() : base()
     {
         Name = null!;
-    }
-}
-
-/// <summary>
-/// Value object class representing the ID of an <see cref="AccountingPeriod"/>
-/// </summary>
-public record AccountingPeriodId : EntityId
-{
-    /// <summary>
-    /// Constructs a new instance of this class. 
-    /// </summary>
-    internal AccountingPeriodId(Guid value)
-        : base(value)
-    {
     }
 }

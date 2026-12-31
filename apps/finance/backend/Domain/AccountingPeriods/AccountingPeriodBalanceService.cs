@@ -71,7 +71,7 @@ public class AccountingPeriodBalanceService(
         {
             return;
         }
-        AccountingPeriod? accountingPeriod = accountingPeriodRepository.GetById(newFund.OpeningAccountingPeriodId);
+        AccountingPeriod? accountingPeriod = accountingPeriodRepository.GetById(newFund.OpeningAccountingPeriodId.Value);
         while (accountingPeriod != null)
         {
             AccountingPeriodBalanceHistory balanceHistory = accountingPeriodBalanceHistoryRepository.GetForAccountingPeriod(accountingPeriod.Id);
@@ -96,7 +96,7 @@ public class AccountingPeriodBalanceService(
         {
             return;
         }
-        AccountingPeriod? accountingPeriod = accountingPeriodRepository.GetById(fund.OpeningAccountingPeriodId);
+        AccountingPeriod? accountingPeriod = accountingPeriodRepository.GetById(fund.OpeningAccountingPeriodId.Value);
         while (accountingPeriod != null)
         {
             AccountingPeriodBalanceHistory balanceHistory = accountingPeriodBalanceHistoryRepository.GetForAccountingPeriod(accountingPeriod.Id);
@@ -115,7 +115,7 @@ public class AccountingPeriodBalanceService(
         {
             return;
         }
-        AccountingPeriod? accountingPeriod = accountingPeriodRepository.GetById(newAccount.OpeningAccountingPeriodId);
+        AccountingPeriod? accountingPeriod = accountingPeriodRepository.GetById(newAccount.OpeningAccountingPeriodId.Value);
         while (accountingPeriod != null)
         {
             AccountingPeriodBalanceHistory balanceHistory = accountingPeriodBalanceHistoryRepository.GetForAccountingPeriod(accountingPeriod.Id);
@@ -133,7 +133,7 @@ public class AccountingPeriodBalanceService(
         {
             return;
         }
-        AccountingPeriod? accountingPeriod = accountingPeriodRepository.GetById(account.OpeningAccountingPeriodId);
+        AccountingPeriod? accountingPeriod = accountingPeriodRepository.GetById(account.OpeningAccountingPeriodId.Value);
         while (accountingPeriod != null)
         {
             AccountingPeriodBalanceHistory balanceHistory = accountingPeriodBalanceHistoryRepository.GetForAccountingPeriod(accountingPeriod.Id);
@@ -160,7 +160,7 @@ public class AccountingPeriodBalanceService(
     /// <summary>
     /// Updates the Accounting Period Balances for a newly posted Transaction
     /// </summary>
-    internal void PostTransaction(Transaction transaction, AccountId accountId)
+    internal void PostTransaction(Transaction transaction, Guid accountId)
     {
         DateOnly? postedDate = transaction.GetPostedDateForAccount(accountId);
         if (postedDate == null)
@@ -212,7 +212,7 @@ public class AccountingPeriodBalanceService(
     /// Updates the Accounting Period Balances for a Transaction being unposted from the provided Account,
     /// or from all Accounts when none is provided
     /// </summary>
-    internal void UnpostTransaction(Transaction transaction, AccountId? accountId)
+    internal void UnpostTransaction(Transaction transaction, Guid? accountId)
     {
         foreach (Account account in transaction.GetAllAffectedAccountIds()
             .Where(id => accountId == null || id == accountId)
@@ -286,7 +286,7 @@ public class AccountingPeriodBalanceService(
     private static List<AccountingPeriodFundBalanceHistory> GetAffectedFundBalanceHistories(
         AccountingPeriodBalanceHistory balanceHistory,
         Transaction transaction,
-        AccountId? accountId)
+        Guid? accountId)
     {
         var affectedFundIds = transaction.GetAllAffectedFundIds(accountId).ToHashSet();
         return balanceHistory.FundBalances
@@ -300,7 +300,7 @@ public class AccountingPeriodBalanceService(
     private static void UpdateFundGoalTotals(
         AccountingPeriodBalanceHistory balanceHistory,
         Transaction transaction,
-        AccountId? accountId,
+        Guid? accountId,
         bool reverse,
         bool postingOnly)
     {

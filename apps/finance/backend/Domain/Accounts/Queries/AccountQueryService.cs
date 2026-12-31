@@ -15,7 +15,7 @@ public sealed class AccountQueryService(
     /// Retrieves the Account with the specified ID, or null when it does not exist.
     /// </summary>
     public Task<Account?> GetByIdAsync(Guid accountId, CancellationToken cancellationToken = default) =>
-        accountQueryRepository.GetByIdAsync(new AccountId(accountId), cancellationToken);
+        accountQueryRepository.GetByIdAsync(accountId, cancellationToken);
 
     /// <summary>
     /// Retrieves the Accounts matching the provided query.
@@ -85,8 +85,8 @@ public sealed class AccountQueryService(
             .Skip(query.Offset)
             .Take(query.Limit ?? int.MaxValue)
             .ToList();
-        IReadOnlyCollection<Guid> periodIds = orderedHistories.Select(history => history.AccountingPeriod.Id.Value).ToList();
-        IReadOnlyCollection<AccountId> accountIds = accounts.Select(account => account.Id).ToList();
+        IReadOnlyCollection<Guid> periodIds = orderedHistories.Select(history => history.AccountingPeriod.Id).ToList();
+        IReadOnlyCollection<Guid> accountIds = accounts.Select(account => account.Id).ToList();
         IReadOnlyCollection<AccountPeriodBalanceSummary> summaries = orderedHistories.Select(history => new AccountPeriodBalanceSummary(
             history.AccountingPeriod,
             Summarize(history.Balances.Where(balance => matchingIds.Contains(balance.Account.Id)), true),
@@ -124,7 +124,7 @@ public sealed class AccountQueryService(
             query.Start,
             query.End,
             cancellationToken);
-        IReadOnlyCollection<AccountId> accountIds = balances.Select(balance => balance.Account.Id).ToList();
+        IReadOnlyCollection<Guid> accountIds = balances.Select(balance => balance.Account.Id).ToList();
         BalanceGranularity granularity = BalanceGranularity.Day;
         List<AccountDateBalanceSummary> summaries = [];
         if (query.Start is DateOnly start && query.End is DateOnly end)

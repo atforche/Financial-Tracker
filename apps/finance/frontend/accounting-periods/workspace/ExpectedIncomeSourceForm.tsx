@@ -19,7 +19,7 @@ import ExpectedIncomePaymentCard from "@/accounting-periods/workspace/ExpectedIn
 import ExpectedIncomePeriodCard from "@/accounting-periods/workspace/ExpectedIncomePeriodCard";
 import ExpectedIncomeSourcesEditor from "@/accounting-periods/workspace/ExpectedIncomeSourcesEditor";
 import PageLayout from "@shared/ui/view/PageLayout";
-import ReturnLink from "@shared/ui/view/ReturnLink";
+import ReturnLink from "@/framework/routes/returnLinks";
 import StringEntryField from "@shared/ui/forms/StringEntryField";
 import routes from "@/accounting-periods/routes";
 import saveExpectedIncomeSource from "@/accounting-periods/workspace/saveExpectedIncomeSource";

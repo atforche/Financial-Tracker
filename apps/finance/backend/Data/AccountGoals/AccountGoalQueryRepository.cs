@@ -10,7 +10,7 @@ namespace Data.AccountGoals;
 public sealed class AccountGoalQueryRepository(DatabaseContext databaseContext) : IAccountGoalQueryRepository
 {
     /// <inheritdoc/>
-    public Task<AccountGoal?> GetByIdAsync(AccountGoalId id, CancellationToken cancellationToken = default) =>
+    public Task<AccountGoal?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
         databaseContext.AccountGoals.AsNoTracking().SingleOrDefaultAsync(accountGoal => accountGoal.Id == id, cancellationToken);
 
 }

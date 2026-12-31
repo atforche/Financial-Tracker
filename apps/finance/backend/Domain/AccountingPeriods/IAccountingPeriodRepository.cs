@@ -20,7 +20,7 @@ public interface IAccountingPeriodRepository
     /// <summary>
     /// Gets the Accounting Period with the specified ID.
     /// </summary>
-    AccountingPeriod GetById(AccountingPeriodId id);
+    AccountingPeriod GetById(Guid id);
 
     /// <summary>
     /// Attempts to get the Accounting Period with the specified ID.
@@ -40,7 +40,7 @@ public interface IAccountingPeriodRepository
     /// <summary>
     /// Gets the next Accounting Period for the Accounting Period with the specified ID
     /// </summary>
-    AccountingPeriod? GetNextAccountingPeriod(AccountingPeriodId id);
+    AccountingPeriod? GetNextAccountingPeriod(Guid id);
 
     /// <summary>
     /// Adds the provided Accounting Period to the repository

@@ -7,8 +7,8 @@ import type {
 } from "@/recurring-charges/types";
 import type { WorkspaceActionState } from "@shared/ui/forms/workspaceAction";
 import createApiClient from "@/framework/data/createApiClient";
-import describeActionFailure from "@/framework/forms/describeActionFailure";
-import mapActionError from "@/framework/forms/mapActionError";
+import describeActionFailure from "@shared/ui/forms/describeActionFailure";
+import mapActionError from "@shared/ui/forms/mapActionError";
 import { revalidatePath } from "next/cache";
 
 /**

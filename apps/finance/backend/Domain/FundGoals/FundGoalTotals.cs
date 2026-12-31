@@ -1,5 +1,3 @@
-using Domain.Funds;
-
 namespace Domain.FundGoals;
 
 /// <summary>
@@ -10,7 +8,7 @@ public sealed class FundGoalTotals
     /// <summary>
     /// Fund associated with this totals.
     /// </summary>
-    public FundId FundId { get; }
+    public Guid FundId { get; }
 
     /// <summary>
     /// Posted amount assigned during the Accounting Period.
@@ -55,7 +53,7 @@ public sealed class FundGoalTotals
     /// Constructs a new instance of this class.
     /// </summary>
     internal FundGoalTotals(
-        FundId fundId,
+        Guid fundId,
         decimal amountAssigned,
         decimal amountSpent,
         decimal? amountAssignedToExpectedContribution = null,

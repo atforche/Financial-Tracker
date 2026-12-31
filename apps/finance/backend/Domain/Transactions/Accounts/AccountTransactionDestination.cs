@@ -29,7 +29,7 @@ public class AccountTransactionDestination
     /// <summary>
     /// ID of the account or location
     /// </summary>
-    internal Guid PartyId => Account?.Id.Value ?? Location!.Id.Value;
+    internal Guid PartyId => Account?.Id ?? Location!.Id;
 
     /// <summary>
     /// Amount for this destination

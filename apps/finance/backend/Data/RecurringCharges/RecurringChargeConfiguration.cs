@@ -13,7 +13,6 @@ internal sealed class RecurringChargeConfiguration : IEntityTypeConfiguration<Re
     public void Configure(EntityTypeBuilder<RecurringCharge> builder)
     {
         builder.HasKey(charge => charge.Id);
-        builder.Property(charge => charge.Id).HasConversion(chargeId => chargeId.Value, value => new RecurringChargeId(value));
 
         builder.HasOne(charge => charge.Account).WithMany().IsRequired().OnDelete(DeleteBehavior.Restrict);
         builder.Navigation(charge => charge.Account).AutoInclude();

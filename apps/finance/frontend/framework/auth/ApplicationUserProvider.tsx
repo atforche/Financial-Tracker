@@ -42,9 +42,7 @@ const useApplicationUser = function (): CurrentApplicationUser | null {
  */
 const useWriteAccess = function (): boolean {
   const user = useApplicationUser();
-  return (
-    user?.role === UserRoleModel.Admin || user?.role === UserRoleModel.Standard
-  );
+  return user?.role === UserRoleModel.Standard;
 };
 
 export { useWriteAccess };

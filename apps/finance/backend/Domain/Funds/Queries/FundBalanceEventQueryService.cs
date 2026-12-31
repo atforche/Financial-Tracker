@@ -28,11 +28,11 @@ public sealed class FundBalanceEventQueryService(
         {
             return [];
         }
-        IReadOnlyCollection<FundId> requestedFundIds = requestedTransactions.SelectMany(transaction => transaction.GetAllAffectedFundIds(null)).Distinct().ToList();
+        IReadOnlyCollection<Guid> requestedFundIds = requestedTransactions.SelectMany(transaction => transaction.GetAllAffectedFundIds(null)).Distinct().ToList();
         IReadOnlyCollection<Transaction> pendingTransactions = await transactionQueryRepository.GetPendingForFundsAsync(requestedFundIds, cancellationToken);
         IReadOnlyCollection<Transaction> transactions = requestedTransactions.Concat(pendingTransactions).DistinctBy(transaction => transaction.Id).ToList();
-        IReadOnlyCollection<FundId> fundIds = transactions.SelectMany(transaction => transaction.GetAllAffectedFundIds(null)).Distinct().ToList();
-        IReadOnlyCollection<AccountingPeriodId> periodIds = transactions.Select(transaction => transaction.AccountingPeriodId).Distinct().ToList();
+        IReadOnlyCollection<Guid> fundIds = transactions.SelectMany(transaction => transaction.GetAllAffectedFundIds(null)).Distinct().ToList();
+        IReadOnlyCollection<Guid> periodIds = transactions.Select(transaction => transaction.AccountingPeriodId).Distinct().ToList();
         var periods = (await accountingPeriodRepository.GetByIdsAsync(periodIds, cancellationToken)).ToDictionary(period => period.Id);
         var funds = (await repository.GetFundsAsync(fundIds, cancellationToken)).ToDictionary(fund => fund.Id);
         IReadOnlyCollection<FundBalanceHistory> histories = await repository.GetFundHistoriesAsync(fundIds, cancellationToken);
@@ -51,16 +51,16 @@ public sealed class FundBalanceEventQueryService(
         FundBalanceEventQuery query,
         CancellationToken cancellationToken = default)
     {
-        IReadOnlyCollection<FundId>? requestedFundIds = query.Filter.Ids.Count == 0
+        IReadOnlyCollection<Guid>? requestedFundIds = query.Filter.Ids.Count == 0
             ? null
-            : query.Filter.Ids.Select(id => new FundId(id)).ToList();
+            : query.Filter.Ids.Select(id => id).ToList();
         IReadOnlyCollection<Transaction> postedTransactions = await transactionQueryRepository.GetForFundPostingsAsync(query.Start, query.End, requestedFundIds, cancellationToken);
         IReadOnlyCollection<Transaction> pendingTransactions = query.IncludePending
             ? await transactionQueryRepository.GetPendingForFundsAsync(requestedFundIds, cancellationToken)
             : [];
         IReadOnlyCollection<Transaction> transactions = postedTransactions.Concat(pendingTransactions)
             .DistinctBy(transaction => transaction.Id).ToList();
-        IReadOnlyCollection<AccountingPeriodId> periodIds = transactions.Select(transaction => transaction.AccountingPeriodId).Distinct().ToList();
+        IReadOnlyCollection<Guid> periodIds = transactions.Select(transaction => transaction.AccountingPeriodId).Distinct().ToList();
         IReadOnlyCollection<AccountingPeriod> periods = await accountingPeriodRepository.GetByIdsAsync(periodIds, cancellationToken);
         return await GetAsync(transactions, periods, query.Filter, query.Offset, query.Limit, cancellationToken,
             query.Start, query.End, true, query.IncludePending);
@@ -82,9 +82,9 @@ public sealed class FundBalanceEventQueryService(
         bool includePending = false)
     {
         var periods = accountingPeriods.ToDictionary(period => period.Id);
-        IReadOnlyCollection<FundId> fundIds = transactions.SelectMany(transaction => transaction.GetAllAffectedFundIds(null)).Distinct().ToList();
+        IReadOnlyCollection<Guid> fundIds = transactions.SelectMany(transaction => transaction.GetAllAffectedFundIds(null)).Distinct().ToList();
         var funds = (await repository.GetFundsAsync(fundIds, cancellationToken)).ToDictionary(fund => fund.Id);
-        IReadOnlyCollection<FundId> reportedFundIds = funds.Values.Where(fund => Matches(fund, filter)).Select(fund => fund.Id).ToList();
+        IReadOnlyCollection<Guid> reportedFundIds = funds.Values.Where(fund => Matches(fund, filter)).Select(fund => fund.Id).ToList();
         IReadOnlyCollection<FundBalanceHistory> histories = await repository.GetFundHistoriesAsync(reportedFundIds, cancellationToken);
         var historiesByFund = histories
             .GroupBy(history => history.Fund.Id)
@@ -108,8 +108,8 @@ public sealed class FundBalanceEventQueryService(
     private static IEnumerable<FundBalanceEvent> GetEvents(
         Transaction transaction,
         AccountingPeriod period,
-        Dictionary<FundId, Fund> funds,
-        IReadOnlyDictionary<FundId, List<FundBalanceHistory>> histories) => transaction switch
+        Dictionary<Guid, Fund> funds,
+        IReadOnlyDictionary<Guid, List<FundBalanceHistory>> histories) => transaction switch
         {
             AccountTransaction accountTransaction => accountTransaction.Destinations.SelectMany(destination => destination.FundAssignments
                 .Select(amount => Create(
@@ -161,7 +161,7 @@ public sealed class FundBalanceEventQueryService(
         BalanceEventType type,
         FundBalanceEventParty source,
         IReadOnlyList<FundBalanceEventParty> destinations,
-        IReadOnlyDictionary<FundId, List<FundBalanceHistory>> allHistories)
+        IReadOnlyDictionary<Guid, List<FundBalanceHistory>> allHistories)
     {
         List<FundBalanceHistory> histories = allHistories.GetValueOrDefault(fund.Id) ?? [];
         FundBalanceHistory? current = histories.LastOrDefault(history => history.TransactionId == transaction.Id && history.Date == postedDate);
@@ -209,7 +209,7 @@ public sealed class FundBalanceEventQueryService(
     private static bool Matches(Fund fund, FundFilter filter) =>
         (string.IsNullOrWhiteSpace(filter.NameSearch) || fund.Name.Contains(filter.NameSearch, StringComparison.OrdinalIgnoreCase))
         && (filter.Names.Count == 0 || filter.Names.Contains(fund.Name))
-        && (filter.Ids.Count == 0 || filter.Ids.Contains(fund.Id.Value));
+        && (filter.Ids.Count == 0 || filter.Ids.Contains(fund.Id));
 
     /// <summary>
     /// Orders Fund balance events newest first, with pending events ahead of posted ones.

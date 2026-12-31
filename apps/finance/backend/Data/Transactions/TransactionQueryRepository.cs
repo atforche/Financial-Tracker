@@ -1,8 +1,5 @@
 using Domain;
 using Domain.AccountingPeriods;
-using Domain.Accounts;
-using Domain.Funds;
-using Domain.Locations;
 using Domain.Transactions;
 using Domain.Transactions.Accounts;
 using Domain.Transactions.BalanceAdjustments;
@@ -18,7 +15,7 @@ namespace Data.Transactions;
 public sealed class TransactionQueryRepository(DatabaseContext databaseContext) : ITransactionQueryRepository
 {
     /// <inheritdoc/>
-    public Task<Transaction?> GetByIdAsync(TransactionId transactionId, CancellationToken cancellationToken = default) =>
+    public Task<Transaction?> GetByIdAsync(Guid transactionId, CancellationToken cancellationToken = default) =>
         databaseContext.Transactions.AsNoTracking().AsSplitQuery()
             .SingleOrDefaultAsync(transaction => transaction.Id == transactionId, cancellationToken);
 
@@ -53,7 +50,7 @@ public sealed class TransactionQueryRepository(DatabaseContext databaseContext) 
     /// <inheritdoc/>
     public async Task<TransactionAccountingPeriodRangeFacts> GetAccountingPeriodRangeAsync(
         TransactionAccountingPeriodRangeQuery query,
-        IReadOnlyCollection<AccountingPeriodId> accountingPeriodIds,
+        IReadOnlyCollection<Guid> accountingPeriodIds,
         CancellationToken cancellationToken = default)
     {
         IQueryable<Transaction> filtered = ApplyFilter(databaseContext.Transactions.AsNoTracking(), query.Filter)
@@ -139,7 +136,7 @@ public sealed class TransactionQueryRepository(DatabaseContext databaseContext) 
 
     /// <inheritdoc/>
     public async Task<TransactionDetailsFacts?> GetDetailsByIdAsync(
-        TransactionId transactionId,
+        Guid transactionId,
         CancellationToken cancellationToken = default)
     {
         Transaction? transaction = await databaseContext.Transactions.AsNoTracking().AsSplitQuery()
@@ -161,7 +158,7 @@ public sealed class TransactionQueryRepository(DatabaseContext databaseContext) 
         int totalCount,
         CancellationToken cancellationToken)
     {
-        IReadOnlyCollection<AccountingPeriodId> periodIds = transactions.Select(transaction => transaction.AccountingPeriodId).Distinct().ToList();
+        IReadOnlyCollection<Guid> periodIds = transactions.Select(transaction => transaction.AccountingPeriodId).Distinct().ToList();
         IReadOnlyCollection<AccountingPeriod> periods = await databaseContext.AccountingPeriods.AsNoTracking()
             .Where(period => periodIds.Contains(period.Id))
             .ToListAsync(cancellationToken);
@@ -175,12 +172,12 @@ public sealed class TransactionQueryRepository(DatabaseContext databaseContext) 
     {
         if (filter.AccountingPeriodIds.Count > 0)
         {
-            var accountingPeriodIds = filter.AccountingPeriodIds.Select(id => new AccountingPeriodId(id)).ToList();
+            var accountingPeriodIds = filter.AccountingPeriodIds.Select(id => id).ToList();
             transactions = transactions.Where(transaction => accountingPeriodIds.Contains(transaction.AccountingPeriodId));
         }
         if (filter.AccountIds.Count > 0)
         {
-            var accountIds = filter.AccountIds.Select(id => new AccountId(id)).ToList();
+            var accountIds = filter.AccountIds.Select(id => id).ToList();
             transactions = transactions.Where(transaction =>
                 (transaction is AccountTransaction
                     && ((((AccountTransaction)transaction).Source.Account != null && accountIds.Contains(((AccountTransaction)transaction).Source.Account!.Id))
@@ -189,7 +186,7 @@ public sealed class TransactionQueryRepository(DatabaseContext databaseContext) 
         }
         if (filter.FundIds.Count > 0)
         {
-            var fundIds = filter.FundIds.Select(id => new FundId(id)).ToList();
+            var fundIds = filter.FundIds.Select(id => id).ToList();
             transactions = transactions.Where(transaction =>
                 (transaction is AccountTransaction && ((AccountTransaction)transaction).Destinations.Any(destination => destination.FundAssignments.Any(amount => fundIds.Contains(amount.FundId))))
                 || (transaction is FundTransaction
@@ -198,14 +195,14 @@ public sealed class TransactionQueryRepository(DatabaseContext databaseContext) 
         }
         if (filter.LocationIds.Count > 0)
         {
-            var locationIds = filter.LocationIds.Select(id => new LocationId(id)).ToList();
+            var locationIds = filter.LocationIds.ToList();
             transactions = transactions.Where(transaction =>
                 transaction is AccountTransaction
-                && ((EF.Property<LocationId?>(((AccountTransaction)transaction).Source, "LocationId") != null
-                        && locationIds.Contains(EF.Property<LocationId?>(((AccountTransaction)transaction).Source, "LocationId")!))
+                && ((EF.Property<Guid?>(((AccountTransaction)transaction).Source, "LocationId") != null
+                        && locationIds.Contains(EF.Property<Guid?>(((AccountTransaction)transaction).Source, "LocationId")!.Value))
                     || ((AccountTransaction)transaction).Destinations.Any(destination =>
-                        EF.Property<LocationId?>(destination, "LocationId") != null
-                        && locationIds.Contains(EF.Property<LocationId?>(destination, "LocationId")!))));
+                        EF.Property<Guid?>(destination, "LocationId") != null
+                        && locationIds.Contains(EF.Property<Guid?>(destination, "LocationId")!.Value))));
         }
         if (filter.Types.Count > 0)
         {

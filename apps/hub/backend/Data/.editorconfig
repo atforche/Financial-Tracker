@@ -1,0 +1,5 @@
+[*.cs]
+# Entity Framework Core creates the configuration classes by reflection.
+dotnet_diagnostic.CA1812.severity = none
+# Entity Framework Core's fluent configuration returns builders that are rarely needed.
+dotnet_diagnostic.IDE0058.severity = none

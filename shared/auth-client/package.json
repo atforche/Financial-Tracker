@@ -1,0 +1,20 @@
+{
+  "name": "@forche-apps/auth-client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Signs every app frontend in through the hub, with Better Auth. Apps import it through the @shared/auth-client path alias in their tsconfig.json and compile it with their own code. This manifest records what the package needs, for its own lint and typecheck.",
+  "scripts": {
+    "lint": "eslint",
+    "test:unit": "playwright test --config unit.config.ts"
+  },
+  "peerDependencies": {
+    "next": "^16.4.5"
+  },
+  "devDependencies": {
+    "@forche-apps/eslint-config": "*",
+    "@forche-apps/tsconfig": "*",
+    "@playwright/test": "^1.62.1",
+    "better-auth": "^1.7.32",
+    "typescript": "^5"
+  }
+}

@@ -1,6 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using Domain.AccountingPeriods;
-using Domain.Funds;
 
 namespace Domain.FundGoals;
 
@@ -12,7 +10,7 @@ public interface IFundGoalRepository
     /// <summary>
     /// Gets the Fund Goal with the specified ID.
     /// </summary>
-    FundGoal GetById(FundGoalId id);
+    FundGoal GetById(Guid id);
 
     /// <summary>
     /// Attempts to get the Fund Goal with the specified ID.
@@ -22,22 +20,22 @@ public interface IFundGoalRepository
     /// <summary>
     /// Gets all Fund Goals associated with the specified Fund.
     /// </summary>
-    IReadOnlyCollection<FundGoal> GetAllByFund(FundId fundId);
+    IReadOnlyCollection<FundGoal> GetAllByFund(Guid fundId);
 
     /// <summary>
     /// Gets all Fund Goals associated with the specified Accounting Period.
     /// </summary>
-    IReadOnlyCollection<FundGoal> GetAllByAccountingPeriod(AccountingPeriodId? accountingPeriodId);
+    IReadOnlyCollection<FundGoal> GetAllByAccountingPeriod(Guid? accountingPeriodId);
 
     /// <summary>
     /// Gets all the Fund Goals associated with the specified Accounting Periods.
     /// </summary>
-    IReadOnlyCollection<FundGoal> GetAllByAccountingPeriods(IReadOnlyCollection<AccountingPeriodId> accountingPeriodIds);
+    IReadOnlyCollection<FundGoal> GetAllByAccountingPeriods(IReadOnlyCollection<Guid> accountingPeriodIds);
 
     /// <summary>
     /// Attempts to get the Fund Goal associated with the specified Fund and Accounting Period.
     /// </summary>
-    FundGoal? GetByFundAndAccountingPeriod(FundId fundId, AccountingPeriodId? accountingPeriodId);
+    FundGoal? GetByFundAndAccountingPeriod(Guid fundId, Guid? accountingPeriodId);
 
     /// <summary>
     /// Atomically attempts to add the provided Fund Goal when no Fund Goal exists for its Fund and Accounting Period.

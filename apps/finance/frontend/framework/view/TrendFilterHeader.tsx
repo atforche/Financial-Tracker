@@ -16,7 +16,7 @@ import {
 } from "@/framework/routes/dateRange";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import ResetFiltersButton from "@shared/ui/view/ResetFiltersButton";
-import ReturnLink from "@shared/ui/view/ReturnLink";
+import ReturnLink from "@/framework/routes/returnLinks";
 import SegmentedControl from "@shared/ui/view/SegmentedControl";
 import WorkspaceHeader from "@shared/ui/view/WorkspaceHeader";
 import useSearchParamUpdater from "@shared/ui/routes/useSearchParamUpdater";

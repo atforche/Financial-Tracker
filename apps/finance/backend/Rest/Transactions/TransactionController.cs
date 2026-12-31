@@ -100,7 +100,7 @@ public sealed class TransactionController(
             return new UnprocessableEntityObjectResult(result.Problem);
         }
         await unitOfWork.SaveChangesAsync();
-        return Ok(new CreateTransactionResultModel { Id = result.Transaction.Id.Value });
+        return Ok(new CreateTransactionResultModel { Id = result.Transaction.Id });
     }
 
     /// <summary>
@@ -310,7 +310,7 @@ public sealed class TransactionController(
     /// </summary>
     private async Task PostUnpostedAccountsOnTransactionDateAsync(Transaction transaction)
     {
-        foreach (AccountId accountId in transaction.GetAllAffectedAccountIds().Distinct()
+        foreach (Guid accountId in transaction.GetAllAffectedAccountIds().Distinct()
             .Where(accountId => transaction.GetPostedDateForAccount(accountId) == null)
             .ToList())
         {
@@ -372,7 +372,7 @@ public sealed class TransactionController(
             return new UnprocessableEntityObjectResult(result.Problem);
         }
         TransactionDetails details = await transactionQueryService.GetDetailsByIdInCurrentContextAsync(
-                result.Transaction.Id.Value,
+                result.Transaction.Id,
                 cancellationToken)
             ?? throw new InvalidOperationException("The previewed Transaction could not be read back.");
         await databaseTransaction.RollbackAsync(cancellationToken);

@@ -1,7 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
-using Domain.AccountingPeriods;
 using Domain.FundGoals;
-using Domain.Funds;
 using Microsoft.EntityFrameworkCore;
 
 namespace Data.FundGoals;
@@ -12,34 +10,34 @@ namespace Data.FundGoals;
 public sealed class FundGoalRepository(DatabaseContext databaseContext) : IFundGoalRepository
 {
     /// <inheritdoc/>
-    public FundGoal GetById(FundGoalId id) => databaseContext.FundGoals.AsSplitQuery().Single(fundGoal => fundGoal.Id == id);
+    public FundGoal GetById(Guid id) => databaseContext.FundGoals.AsSplitQuery().Single(fundGoal => fundGoal.Id == id);
 
     /// <inheritdoc/>
     public bool TryGetById(Guid id, [NotNullWhen(true)] out FundGoal? fundGoal)
     {
-        fundGoal = databaseContext.FundGoals.AsSplitQuery().SingleOrDefault(fundGoal => fundGoal.Id == new FundGoalId(id))
-            ?? databaseContext.FundGoals.Local.SingleOrDefault(fundGoal => fundGoal.Id == new FundGoalId(id));
+        fundGoal = databaseContext.FundGoals.AsSplitQuery().SingleOrDefault(fundGoal => fundGoal.Id == id)
+            ?? databaseContext.FundGoals.Local.SingleOrDefault(fundGoal => fundGoal.Id == id);
         return fundGoal != null;
     }
 
     /// <inheritdoc/>
-    public IReadOnlyCollection<FundGoal> GetAllByFund(FundId fundId) =>
+    public IReadOnlyCollection<FundGoal> GetAllByFund(Guid fundId) =>
         databaseContext.FundGoals.AsSplitQuery().Where(fundGoal => fundGoal.Fund.Id == fundId).ToList();
 
     /// <inheritdoc/>
-    public IReadOnlyCollection<FundGoal> GetAllByAccountingPeriod(AccountingPeriodId? accountingPeriodId) =>
+    public IReadOnlyCollection<FundGoal> GetAllByAccountingPeriod(Guid? accountingPeriodId) =>
         databaseContext.FundGoals.AsSplitQuery().Where(fundGoal => fundGoal.AccountingPeriod == null
             ? accountingPeriodId == null
             : fundGoal.AccountingPeriod.Id == accountingPeriodId).ToList();
 
     /// <inheritdoc/>
-    public IReadOnlyCollection<FundGoal> GetAllByAccountingPeriods(IReadOnlyCollection<AccountingPeriodId> accountingPeriodIds) =>
+    public IReadOnlyCollection<FundGoal> GetAllByAccountingPeriods(IReadOnlyCollection<Guid> accountingPeriodIds) =>
         databaseContext.FundGoals.AsSplitQuery()
             .Where(fundGoal => fundGoal.AccountingPeriod != null && accountingPeriodIds.Contains(fundGoal.AccountingPeriod.Id))
             .ToList();
 
     /// <inheritdoc/>
-    public FundGoal? GetByFundAndAccountingPeriod(FundId fundId, AccountingPeriodId? accountingPeriodId) =>
+    public FundGoal? GetByFundAndAccountingPeriod(Guid fundId, Guid? accountingPeriodId) =>
         databaseContext.FundGoals.AsSplitQuery().SingleOrDefault(fundGoal => fundGoal.Fund.Id == fundId && (fundGoal.AccountingPeriod == null
             ? accountingPeriodId == null
             : fundGoal.AccountingPeriod.Id == accountingPeriodId))

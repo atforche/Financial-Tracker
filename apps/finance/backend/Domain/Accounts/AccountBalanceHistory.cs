@@ -1,12 +1,9 @@
-using Domain.AccountingPeriods;
-using Domain.Transactions;
-
 namespace Domain.Accounts;
 
 /// <summary>
 /// Entity class representing the balance of an Account at some point in time.
 /// </summary>
-public class AccountBalanceHistory : Entity<AccountBalanceHistoryId>
+public class AccountBalanceHistory : Entity
 {
     /// <summary>
     /// Account for this Account Balance History
@@ -16,12 +13,12 @@ public class AccountBalanceHistory : Entity<AccountBalanceHistoryId>
     /// <summary>
     /// Transaction ID for this Account Balance History
     /// </summary>
-    public TransactionId TransactionId { get; init; }
+    public Guid TransactionId { get; init; }
 
     /// <summary>
     /// Accounting Period that owns this posted movement.
     /// </summary>
-    public AccountingPeriodId AccountingPeriodId { get; init; }
+    public Guid AccountingPeriodId { get; init; }
 
     /// <summary>
     /// Cumulative posted change within this Accounting Period, excluding its opening balance.
@@ -69,13 +66,13 @@ public class AccountBalanceHistory : Entity<AccountBalanceHistoryId>
     /// Constructs a new instance of this class
     /// </summary>
     internal AccountBalanceHistory(Account account,
-        TransactionId transactionId,
-        AccountingPeriodId accountingPeriodId,
+        Guid transactionId,
+        Guid accountingPeriodId,
         DateOnly date,
         int sequence,
         AccountBalance accountBalance,
         decimal accountingPeriodBalanceChange)
-        : base(new AccountBalanceHistoryId(Guid.NewGuid()))
+        : base(Guid.NewGuid())
     {
         Account = account;
         TransactionId = transactionId;
@@ -92,21 +89,5 @@ public class AccountBalanceHistory : Entity<AccountBalanceHistoryId>
     private AccountBalanceHistory()
     {
         Account = null!;
-        TransactionId = null!;
-        AccountingPeriodId = null!;
-    }
-}
-
-/// <summary>
-/// Value object class representing the ID of an <see cref="AccountBalanceHistory"/>
-/// </summary>
-public record AccountBalanceHistoryId : EntityId
-{
-    /// <summary>
-    /// Constructs a new instance of this class. 
-    /// </summary>
-    internal AccountBalanceHistoryId(Guid value)
-        : base(value)
-    {
     }
 }

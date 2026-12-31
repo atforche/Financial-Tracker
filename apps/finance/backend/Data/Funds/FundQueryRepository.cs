@@ -12,7 +12,7 @@ namespace Data.Funds;
 public sealed class FundQueryRepository(DatabaseContext databaseContext) : IFundQueryRepository
 {
     /// <inheritdoc/>
-    public Task<Fund?> GetByIdAsync(FundId fundId, CancellationToken cancellationToken = default) =>
+    public Task<Fund?> GetByIdAsync(Guid fundId, CancellationToken cancellationToken = default) =>
         databaseContext.Funds.AsNoTracking().SingleOrDefaultAsync(fund => fund.Id == fundId, cancellationToken);
 
     /// <inheritdoc/>
@@ -119,7 +119,7 @@ public sealed class FundQueryRepository(DatabaseContext databaseContext) : IFund
 
     /// <inheritdoc/>
     public async Task<IReadOnlyCollection<FundDateBalanceFact>> GetDateBalanceFactsAsync(
-        IReadOnlyCollection<FundId> fundIds,
+        IReadOnlyCollection<Guid> fundIds,
         DateOnly? startDate,
         DateOnly? endDate,
         CancellationToken cancellationToken = default) =>
@@ -147,7 +147,7 @@ public sealed class FundQueryRepository(DatabaseContext databaseContext) : IFund
         }
         if (filter.Ids.Count > 0)
         {
-            var ids = filter.Ids.Select(id => new FundId(id)).ToList();
+            var ids = filter.Ids.Select(id => id).ToList();
             query = query.Where(fund => ids.Contains(fund.Id));
         }
         return query;

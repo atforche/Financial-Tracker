@@ -22,19 +22,47 @@ DATABASE_DIRECTORY_NAME = "data"
 DATABASE_FILE_NAME = "database.db"
 
 
+HUB_DIRECTORY_NAME = "hub"
+#: Where the hub's migrator finds finance's database, to import its users on the hub's first start.
+FINANCE_IMPORT_PATH = "/finance/database.db"
+
+
+def _prepare_writable(directory: Path, database: bool = False) -> None:
+    directory.mkdir(mode=0o777, exist_ok=True)
+    os.chmod(directory, 0o777)
+    if database:
+        database_path = directory / DATABASE_FILE_NAME
+        if not database_path.exists():
+            database_path.touch(mode=0o666)
+        os.chmod(database_path, 0o666)
+
+
 def prepare_database_directory(instance_path: Path) -> None:
-    """Create the writable SQLite directory and migrate a legacy database file."""
+    """Create the writable SQLite directories, the hub's keys and logs, and migrate a legacy database file."""
 
     database_directory = instance_path / DATABASE_DIRECTORY_NAME
     database_path = database_directory / DATABASE_FILE_NAME
     legacy_database_path = instance_path / DATABASE_FILE_NAME
     database_directory.mkdir(mode=0o777, exist_ok=True)
-    os.chmod(database_directory, 0o777)
     if legacy_database_path.exists() and not database_path.exists():
         os.replace(legacy_database_path, database_path)
-    if not database_path.exists():
-        database_path.touch(mode=0o666)
-    os.chmod(database_path, 0o666)
+    _prepare_writable(database_directory, database=True)
+    hub_directory = database_directory / HUB_DIRECTORY_NAME
+    _prepare_writable(hub_directory, database=True)
+    _prepare_writable(hub_directory / "keys")
+    (instance_path / "logs").mkdir(mode=0o777, exist_ok=True)
+    _prepare_writable(instance_path / "logs" / HUB_DIRECTORY_NAME)
+
+
+def _staged_copy(database_file_path: Path, parent: Path) -> Path:
+    """Copies a database into a new writable directory, where a migrator can change it."""
+
+    directory = Path(tempfile.mkdtemp(prefix=".migration-", dir=parent))
+    os.chmod(directory, 0o777)
+    copy = directory / DATABASE_FILE_NAME
+    shutil.copy(database_file_path, copy)
+    os.chmod(copy, 0o666)
+    return copy
 
 
 def apply_migrations(
@@ -42,44 +70,44 @@ def apply_migrations(
     bootstrap_admin_email: str | None = None,
     runner: Runner | None = None,
 ) -> None:
-    """Apply migrations in a disposable copy, then atomically replace the database."""
+    """Migrate copies of finance's and the hub's databases, then replace both once every migrator has succeeded.
 
-    database_file_path = Path(configuration.get_database_file_path())
-    upgrade_directory = Path(
-        tempfile.mkdtemp(prefix=".migration-", dir=configuration.path)
-    )
-    os.chmod(upgrade_directory, 0o777)
-    upgrade_database_file_path = upgrade_directory / DATABASE_FILE_NAME
-    shutil.copy(database_file_path, upgrade_database_file_path)
-    os.chmod(upgrade_database_file_path, 0o666)
+    The hub's migrator imports finance's users from the migrated copy of finance's database, read-only, while the hub
+    has no users, and invites the bootstrap administrator when there is no active administrator.
+    """
+
+    runner = runner or Runner()
+    finance_database = Path(configuration.get_database_file_path())
+    hub_database = Path(configuration.get_hub_database_file_path())
+    finance_copy = _staged_copy(finance_database, Path(configuration.path))
+    hub_copy = _staged_copy(hub_database, Path(configuration.path))
     try:
-        environment = (
-            {"BOOTSTRAP_ADMIN_EMAIL": bootstrap_admin_email}
-            if bootstrap_admin_email
-            else None
+        run_migrator(configuration.images.migrator, finance_copy.parent, runner=runner)
+        hub_environment = {"FINANCE_DATABASE_PATH": FINANCE_IMPORT_PATH}
+        if bootstrap_admin_email:
+            hub_environment["BOOTSTRAP_ADMIN_EMAIL"] = bootstrap_admin_email
+        run_migrator(
+            configuration.images.hub_migrator,
+            hub_copy.parent,
+            hub_environment,
+            runner=runner,
+            read_only_files={finance_copy: FINANCE_IMPORT_PATH},
         )
-        if runner is None:
-            run_migrator(configuration.migrator_image, upgrade_directory, environment)
-        else:
-            run_migrator(
-                configuration.migrator_image,
-                upgrade_directory,
-                environment,
-                runner=runner,
-            )
-    except Exception:
-        shutil.rmtree(upgrade_directory)
-        raise
 
-    archive_directory = Path(configuration.path) / "archive"
-    archive_directory.mkdir(parents=True, exist_ok=True)
-    archive_timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    shutil.copy2(
-        database_file_path,
-        archive_directory / f"database-{archive_timestamp}.db",
-    )
-    os.replace(upgrade_database_file_path, database_file_path)
-    shutil.rmtree(upgrade_directory)
+        archive_directory = Path(configuration.path) / "archive"
+        archive_directory.mkdir(parents=True, exist_ok=True)
+        archive_timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+        shutil.copy2(
+            finance_database, archive_directory / f"database-{archive_timestamp}.db"
+        )
+        shutil.copy2(
+            hub_database, archive_directory / f"hub-database-{archive_timestamp}.db"
+        )
+        os.replace(finance_copy, finance_database)
+        os.replace(hub_copy, hub_database)
+    finally:
+        shutil.rmtree(finance_copy.parent, ignore_errors=True)
+        shutil.rmtree(hub_copy.parent, ignore_errors=True)
 
 
 def validate_deploy_request(instance_path: str, release_manifest: str) -> None:
@@ -121,24 +149,18 @@ def deploy_release(
             str(instance_path), change_configuration
         )
         configuration.path = str(instance_path)
-        configuration.backend_image = manifest.backend_image
-        configuration.frontend_image = manifest.frontend_image
-        configuration.migrator_image = manifest.migrator_image
+        configuration.images = manifest.images
         TransactionalDeployment(instance_path, runner).deploy(
             configuration, manifest_path, bootstrap_admin_email
         )
         return
 
     configuration = Configuration.build_from_environment(
-        str(instance_path),
-        manifest.backend_image,
-        manifest.frontend_image,
-        manifest.migrator_image,
+        str(instance_path), manifest.images
     )
     deployment = TransactionalDeployment(instance_path, runner)
     instance_path.mkdir(mode=0o750)
     try:
-        (instance_path / "logs").mkdir(mode=0o777)
         (instance_path / "archive").mkdir(mode=0o750)
         prepare_database_directory(instance_path)
         deployment.validate_release(configuration, manifest_path.parent)
@@ -264,12 +286,9 @@ class TransactionalDeployment:
                 self.runner.run(["docker", "pull", image])
 
     @staticmethod
-    def _images(configuration: Configuration) -> tuple[str, str, str]:
-        return (
-            configuration.backend_image,
-            configuration.frontend_image,
-            configuration.migrator_image,
-        )
+    def _images(configuration: Configuration) -> tuple[str, ...]:
+        # A release from before the hub names no hub images, so rolling back to it pulls only its own.
+        return tuple(image for image in configuration.images.all() if image)
 
     def validate_release(
         self, configuration: Configuration, release_directory: Path

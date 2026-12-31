@@ -1,4 +1,3 @@
-using Domain.AccountingPeriods;
 using Domain.FundGoals;
 using Domain.FundGoals.Queries;
 using Domain.Funds;
@@ -13,7 +12,7 @@ public sealed class FundGoalBalanceEventQueryRepository(DatabaseContext database
 {
     /// <inheritdoc/>
     public async Task<IReadOnlyCollection<Fund>> GetFundsAsync(
-        IReadOnlyCollection<FundId> ids,
+        IReadOnlyCollection<Guid> ids,
         CancellationToken cancellationToken = default) =>
         await databaseContext.Funds.AsNoTracking()
             .Where(fund => ids.Contains(fund.Id))
@@ -21,8 +20,8 @@ public sealed class FundGoalBalanceEventQueryRepository(DatabaseContext database
 
     /// <inheritdoc/>
     public async Task<IReadOnlyCollection<FundGoalTotalsHistory>> GetFundGoalHistoriesAsync(
-        IReadOnlyCollection<FundId> ids,
-        IReadOnlyCollection<AccountingPeriodId>? accountingPeriodIds,
+        IReadOnlyCollection<Guid> ids,
+        IReadOnlyCollection<Guid>? accountingPeriodIds,
         CancellationToken cancellationToken = default) =>
         await databaseContext.FundGoalTotalsHistories.AsNoTracking()
             .Where(history => ids.Contains(history.FundId)

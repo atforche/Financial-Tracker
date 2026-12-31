@@ -1,10 +1,8 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Models;
 using Rest.Authentication;
@@ -13,86 +11,21 @@ using Serilog;
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 bool shouldLaunchAPI = Rest.EnvironmentManager.ShouldLaunchAPI();
 bool isTesting = builder.Environment.IsEnvironment("Testing");
-string authenticationMode = Environment.GetEnvironmentVariable("AUTH_MODE") ?? "google";
-bool usesDevelopmentAuthentication = string.Equals(authenticationMode, "development", StringComparison.OrdinalIgnoreCase);
-bool usesGoogleAuthentication = string.Equals(authenticationMode, "google", StringComparison.OrdinalIgnoreCase);
-if (!usesDevelopmentAuthentication && !usesGoogleAuthentication)
-{
-    throw new InvalidOperationException("AUTH_MODE must be either 'development' or 'google'.");
-}
-if (usesDevelopmentAuthentication && !builder.Environment.IsDevelopment())
-{
-    throw new InvalidOperationException("AUTH_MODE=development is allowed only when ASPNETCORE_ENVIRONMENT is Development.");
-}
-string? googleClientId = Environment.GetEnvironmentVariable("GOOGLE_CLIENT_ID");
-if (shouldLaunchAPI && usesGoogleAuthentication
-    && string.IsNullOrWhiteSpace(googleClientId))
-{
-    throw new InvalidOperationException("GOOGLE_CLIENT_ID must be configured before launching the API.");
-}
-
 _ = builder.Services.AddHttpContextAccessor();
 _ = builder.Services.AddHealthChecks()
     .AddCheck<Rest.Health.DatabaseHealthCheck>("database", tags: ["ready"]);
-Microsoft.AspNetCore.Authentication.AuthenticationBuilder authenticationBuilder = builder.Services.AddAuthentication(options =>
+// Requests carry the hub's access tokens for this app.
+Shared.Authentication.ServiceManager.Register(builder.Services, "finance");
+_ = builder.Services.AddAuthorization(options =>
 {
-    string authenticationScheme = isTesting
-        ? TestAuthenticationDefaults.Scheme
-        : usesDevelopmentAuthentication
-            ? DevelopmentAuthenticationDefaults.Scheme
-            : JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultAuthenticateScheme = authenticationScheme;
-    options.DefaultChallengeScheme = authenticationScheme;
+    Shared.Authentication.HubAuthorizationPolicies.AddRolePolicy(
+        options, UserAuthorizationPolicies.ActiveUser, FinanceRoles.Standard, FinanceRoles.ReadOnly);
+    // Every endpoint without its own policy admits reads for every role, and changes for the standard role.
+    options.FallbackPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .AddRequirements(new ApplicationAccessRequirement())
+        .Build();
 });
-if (usesGoogleAuthentication)
-{
-    _ = authenticationBuilder.AddJwtBearer(options =>
-    {
-        options.Authority = "https://accounts.google.com";
-        options.MapInboundClaims = false;
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidIssuers = ["https://accounts.google.com", "accounts.google.com"],
-            ValidateAudience = true,
-            ValidAudience = googleClientId,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidAlgorithms = [SecurityAlgorithms.RsaSha256],
-            NameClaimType = "sub",
-        };
-    });
-}
-if (isTesting)
-{
-    _ = authenticationBuilder.AddScheme<TestAuthenticationOptions, TestAuthenticationHandler>(
-        TestAuthenticationDefaults.Scheme,
-        _ => { });
-}
-else if (usesDevelopmentAuthentication)
-{
-    _ = authenticationBuilder.AddScheme<DevelopmentAuthenticationOptions, DevelopmentAuthenticationHandler>(
-        DevelopmentAuthenticationDefaults.Scheme,
-        _ => { });
-}
-Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder authorizationPolicyBuilder =
-    new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
-        .RequireAuthenticatedUser()
-        .AddRequirements(new ApplicationAccessRequirement());
-_ = builder.Services.AddAuthorizationBuilder()
-    .AddPolicy(UserAuthorizationPolicies.ProviderIdentity, policy => policy
-        .RequireAuthenticatedUser()
-        .AddRequirements(new ProviderIdentityRequirement()))
-    .AddPolicy(UserAuthorizationPolicies.ActiveUser, policy => policy
-        .RequireAuthenticatedUser()
-        .AddRequirements(new ActiveUserRequirement()))
-    .AddPolicy(UserAuthorizationPolicies.WriteCapableUser, policy => policy
-        .RequireAuthenticatedUser()
-        .AddRequirements(new WriteCapableUserRequirement()))
-    .AddPolicy(UserAuthorizationPolicies.Administrator, policy => policy
-        .RequireAuthenticatedUser()
-        .AddRequirements(new AdministratorRequirement()))
-    .SetFallbackPolicy(authorizationPolicyBuilder.Build());
 // Each user's requests per minute. Tests that make many requests raise these rather than spreading them across users.
 int readPermitLimit = ReadPermitLimit("RATE_LIMIT_READS_PER_MINUTE", 300);
 int previewPermitLimit = ReadPermitLimit("RATE_LIMIT_PREVIEWS_PER_MINUTE", 60);
@@ -125,12 +58,13 @@ _ = builder.Services.AddRateLimiter(options =>
 });
 
 // Configure the JSON serializer to serialize enums as their string values
-_ = builder.Services.AddControllers(options => options.Filters.Add<Rest.EmptyEntityIdExceptionFilter>()).AddJsonOptions(options =>
+_ = builder.Services.AddControllers().AddJsonOptions(options =>
 {
     options.JsonSerializerOptions.Converters.Add(new DateOnlyJsonConverter());
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
 
+Rest.EnvironmentManager? environmentManager = shouldLaunchAPI ? new(builder.Configuration) : null;
 if (shouldLaunchAPI || isTesting)
 {
     // Register needed DI services
@@ -138,15 +72,17 @@ if (shouldLaunchAPI || isTesting)
     Domain.ServiceManager.Register(builder.Services);
     Rest.ServiceManager.Register(builder.Services);
 
-    if (shouldLaunchAPI)
+    if (environmentManager != null)
     {
+        _ = builder.Services.AddSingleton(environmentManager);
+
         // Configure CORS to allow requests from select origins
         _ = builder.Services.AddCors(options =>
         {
             options.AddDefaultPolicy(
                 policy =>
                 {
-                    _ = policy.WithOrigins(Rest.EnvironmentManager.Instance.FrontendOrigin)
+                    _ = policy.WithOrigins(environmentManager.FrontendOrigin)
                         .AllowAnyHeader()
                         .AllowAnyMethod();
                 });
@@ -157,7 +93,7 @@ if (shouldLaunchAPI || isTesting)
         {
             _ = configuration.ReadFrom.Configuration(context.Configuration)
                 .WriteTo.Console(formatProvider: CultureInfo.InvariantCulture)
-                .WriteTo.File(Rest.EnvironmentManager.Instance.LogDirectory + "/api-log-.log",
+                .WriteTo.File(environmentManager.LogDirectory + "/api-log-.log",
                     rollingInterval: RollingInterval.Day,
                     formatProvider: CultureInfo.InvariantCulture);
         });
@@ -231,9 +167,8 @@ app.MapControllers();
 
 if (shouldLaunchAPI)
 {
-    // Construct the validated environment configuration before accepting requests.
-    _ = Data.EnvironmentManager.Instance;
-    _ = Rest.EnvironmentManager.Instance;
+    // Validate the database settings before accepting requests.
+    _ = app.Services.GetRequiredService<Data.EnvironmentManager>();
 
     app.Run();
 }

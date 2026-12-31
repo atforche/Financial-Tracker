@@ -6,7 +6,7 @@ import AccountingPeriodYearSelector from "@/accounting-periods/workspace/Account
 import CardResponsiveGrid from "@shared/ui/view/CardResponsiveGrid";
 import type { JSX } from "react";
 import PageLayout from "@shared/ui/view/PageLayout";
-import ReturnLink from "@shared/ui/view/ReturnLink";
+import ReturnLink from "@/framework/routes/returnLinks";
 import WorkspaceEmptyState from "@shared/ui/view/WorkspaceEmptyState";
 import createApiClient from "@/framework/data/createApiClient";
 import unwrapApiResponse from "@shared/ui/data/unwrapApiResponse";

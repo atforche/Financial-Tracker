@@ -32,7 +32,7 @@ public sealed class RecurringChargeDestination
     /// <summary>
     /// ID of the account or location
     /// </summary>
-    public Guid PartyId => Account?.Id.Value ?? Location!.Id.Value;
+    public Guid PartyId => Account?.Id ?? Location!.Id;
 
     /// <summary>
     /// Name of the account or location

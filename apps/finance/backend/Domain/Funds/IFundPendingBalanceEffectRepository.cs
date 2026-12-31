@@ -1,5 +1,3 @@
-using Domain.Transactions;
-
 namespace Domain.Funds;
 
 /// <summary>
@@ -10,12 +8,12 @@ public interface IFundPendingBalanceEffectRepository
     /// <summary>
     /// Gets effects for the provided Funds.
     /// </summary>
-    IReadOnlyCollection<PendingFundBalanceEffect> GetAllByFundIds(IReadOnlyCollection<FundId> fundIds);
+    IReadOnlyCollection<PendingFundBalanceEffect> GetAllByFundIds(IReadOnlyCollection<Guid> fundIds);
 
     /// <summary>
     /// Gets effects created by a Transaction.
     /// </summary>
-    IReadOnlyCollection<PendingFundBalanceEffect> GetAllByTransactionId(TransactionId transactionId);
+    IReadOnlyCollection<PendingFundBalanceEffect> GetAllByTransactionId(Guid transactionId);
 
     /// <summary>
     /// Adds a pending effect.

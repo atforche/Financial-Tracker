@@ -24,15 +24,15 @@ public sealed class RecurringChargeConverter(
     /// </summary>
     public RecurringChargeModel ToModel(RecurringChargeDetails details) => new()
     {
-        Id = details.RecurringCharge.Id.Value,
+        Id = details.RecurringCharge.Id,
         Destinations = details.RecurringCharge.Destinations.Select(ToModel).ToList(),
-        AccountId = details.RecurringCharge.Account.Id.Value,
+        AccountId = details.RecurringCharge.Account.Id,
         AccountName = details.RecurringCharge.Account.Name,
         Amount = details.RecurringCharge.Amount,
         AverageMonthlyAmount = details.AverageMonthlyAmount,
         Funds = details.FundAmounts.Select(fund => new RecurringChargeFundModel
         {
-            FundId = fund.FundId.Value,
+            FundId = fund.FundId,
             ExpectedAmount = fund.ExpectedAmount,
             MonthlyAmount = fund.AverageMonthlyAmount,
         }).ToList(),
@@ -87,14 +87,14 @@ public sealed class RecurringChargeConverter(
     {
         Destinations = suggestion.LastPayment.Destinations.Select(destination => new RecurringChargeDestinationModel
         {
-            AccountId = destination.AccountId?.Value,
-            LocationId = destination.LocationId?.Value,
+            AccountId = destination.AccountId,
+            LocationId = destination.LocationId,
             Name = destination.Name,
-            FundId = destination.FundId.Value,
+            FundId = destination.FundId,
             FundName = destination.FundName,
             Amount = suggestion.Amount == null ? null : destination.Amount,
         }).ToList(),
-        AccountId = suggestion.LastPayment.AccountId.Value,
+        AccountId = suggestion.LastPayment.AccountId,
         AccountName = suggestion.LastPayment.AccountName,
         Amount = suggestion.Amount,
         LastAmount = suggestion.LastPayment.Amount,
@@ -102,7 +102,7 @@ public sealed class RecurringChargeConverter(
         IntervalCount = suggestion.Interval.Count,
         IntervalUnit = ToModel(suggestion.Interval.Unit),
         NextDate = suggestion.NextDate,
-        TransactionIds = suggestion.Payments.Select(payment => payment.TransactionId.Value).ToList(),
+        TransactionIds = suggestion.Payments.Select(payment => payment.TransactionId).ToList(),
     };
 
     /// <summary>
@@ -157,10 +157,10 @@ public sealed class RecurringChargeConverter(
 
     private static RecurringChargeDestinationModel ToModel(RecurringChargeDestination destination) => new()
     {
-        AccountId = destination.Account?.Id.Value,
-        LocationId = destination.Location?.Id.Value,
+        AccountId = destination.Account?.Id,
+        LocationId = destination.Location?.Id,
         Name = destination.Name,
-        FundId = destination.Fund.Id.Value,
+        FundId = destination.Fund.Id,
         FundName = destination.Fund.Name,
         Amount = destination.Amount,
     };
@@ -196,7 +196,7 @@ public sealed class RecurringChargeConverter(
 
     private static RecurringChargePaymentModel ToModel(RecurringChargePayment payment) => new()
     {
-        TransactionId = payment.TransactionId.Value,
+        TransactionId = payment.TransactionId,
         DueDate = payment.DueDate,
         Date = payment.Date,
         Amount = payment.Amount,

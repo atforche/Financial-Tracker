@@ -18,7 +18,7 @@ public class AccountingPeriodRepository(DatabaseContext databaseContext) : IAcco
         .ToList();
 
     /// <inheritdoc/>
-    public AccountingPeriod GetById(AccountingPeriodId id) => databaseContext.AccountingPeriods
+    public AccountingPeriod GetById(Guid id) => databaseContext.AccountingPeriods
         .AsSplitQuery()
         .Include(accountingPeriod => accountingPeriod.ExpectedIncomeSources)
         .SingleOrDefault(accountingPeriod => accountingPeriod.Id == id)
@@ -30,8 +30,8 @@ public class AccountingPeriodRepository(DatabaseContext databaseContext) : IAcco
         accountingPeriod = databaseContext.AccountingPeriods
             .AsSplitQuery()
             .Include(candidate => candidate.ExpectedIncomeSources)
-            .SingleOrDefault(candidate => candidate.Id == new AccountingPeriodId(id))
-            ?? databaseContext.AccountingPeriods.Local.SingleOrDefault(candidate => candidate.Id == new AccountingPeriodId(id));
+            .SingleOrDefault(candidate => candidate.Id == id)
+            ?? databaseContext.AccountingPeriods.Local.SingleOrDefault(candidate => candidate.Id == id);
         return accountingPeriod != null;
     }
 
@@ -47,7 +47,7 @@ public class AccountingPeriodRepository(DatabaseContext databaseContext) : IAcco
         .LastOrDefault();
 
     /// <inheritdoc/>
-    public AccountingPeriod? GetNextAccountingPeriod(AccountingPeriodId id)
+    public AccountingPeriod? GetNextAccountingPeriod(Guid id)
     {
         AccountingPeriod currentAccountingPeriod = GetById(id);
         DateOnly nextMonth = currentAccountingPeriod.PeriodStartDate.AddMonths(1);

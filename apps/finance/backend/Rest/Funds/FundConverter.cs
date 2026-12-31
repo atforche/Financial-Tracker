@@ -47,7 +47,7 @@ public sealed class FundConverter
     /// </summary>
     public FundModel ToModel(Fund fund) => new()
     {
-        Id = fund.Id.Value,
+        Id = fund.Id,
         Name = fund.Name,
         Description = fund.Description,
     };
@@ -66,7 +66,7 @@ public sealed class FundConverter
     /// </summary>
     public FundWithBalanceModel ToModel(FundBalance balance) => new()
     {
-        Id = balance.Fund.Id.Value,
+        Id = balance.Fund.Id,
         Name = balance.Fund.Name,
         Description = balance.Fund.Description,
         CurrentBalance = new FundBalanceModel
@@ -140,7 +140,7 @@ public sealed class FundConverter
     {
         Items = page.Items.Select(balance => new FundWithBalanceRangeModel
         {
-            Id = balance.Fund.Id.Value,
+            Id = balance.Fund.Id,
             Name = balance.Fund.Name,
             Description = balance.Fund.Description,
             StartingBalance = balance.StartingBalance,

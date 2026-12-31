@@ -13,7 +13,7 @@ import PageLayout from "@shared/ui/view/PageLayout";
 import ReadOnlyField from "@shared/ui/forms/ReadOnlyField";
 import RecurringChargeActions from "@/recurring-charges/RecurringChargeActions";
 import ResponsiveGrid from "@shared/ui/view/ResponsiveGrid";
-import ReturnLink from "@shared/ui/view/ReturnLink";
+import ReturnLink from "@/framework/routes/returnLinks";
 import RowList from "@shared/ui/view/RowList";
 import SkippedDates from "@/recurring-charges/SkippedDates";
 import StatCard from "@shared/ui/view/StatCard";

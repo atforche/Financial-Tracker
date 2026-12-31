@@ -1,7 +1,7 @@
 "use server";
 
 import createApiClient from "@/framework/data/createApiClient";
-import mapActionError from "@/framework/forms/mapActionError";
+import mapActionError from "@shared/ui/forms/mapActionError";
 import { revalidatePath } from "next/cache";
 
 /**

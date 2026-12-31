@@ -1,0 +1,7 @@
+[*.cs]
+# ASP.NET Core and the test host create these classes by reflection.
+dotnet_diagnostic.CA1812.severity = none
+# The test project uses the host's types, and an executable has no other consumers to hide them from.
+dotnet_diagnostic.CA1515.severity = none
+# A health check reports any failure as unhealthy, rather than letting it escape.
+dotnet_diagnostic.CA1031.severity = none

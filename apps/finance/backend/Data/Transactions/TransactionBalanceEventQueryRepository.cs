@@ -1,6 +1,3 @@
-using Domain.AccountingPeriods;
-using Domain.Accounts;
-using Domain.Funds;
 using Domain.Transactions;
 using Domain.Transactions.Accounts;
 using Domain.Transactions.BalanceAdjustments;
@@ -17,10 +14,10 @@ public sealed class TransactionBalanceEventQueryRepository(DatabaseContext datab
 {
     /// <inheritdoc/>
     public async Task<IReadOnlyCollection<Transaction>> GetForAccountAsync(
-        AccountId accountId,
+        Guid accountId,
         DateOnly? startDate,
         DateOnly? endDate,
-        IReadOnlyCollection<AccountingPeriodId>? accountingPeriodIds,
+        IReadOnlyCollection<Guid>? accountingPeriodIds,
         CancellationToken cancellationToken = default)
     {
         List<AccountTransaction> accountTransactions = await databaseContext.Transactions
@@ -42,10 +39,10 @@ public sealed class TransactionBalanceEventQueryRepository(DatabaseContext datab
 
     /// <inheritdoc/>
     public async Task<IReadOnlyCollection<Transaction>> GetForAccountPostingsAsync(
-        AccountId accountId, DateOnly? startDate, DateOnly? endDate,
+        Guid accountId, DateOnly? startDate, DateOnly? endDate,
         CancellationToken cancellationToken = default)
     {
-        IQueryable<TransactionId> ids = databaseContext.AccountBalanceHistories
+        IQueryable<Guid> ids = databaseContext.AccountBalanceHistories
             .Where(history => history.Account.Id == accountId
                 && (startDate == null || history.Date >= startDate)
                 && (endDate == null || history.Date <= endDate))
@@ -58,10 +55,10 @@ public sealed class TransactionBalanceEventQueryRepository(DatabaseContext datab
     /// <inheritdoc/>
     public async Task<IReadOnlyCollection<Transaction>> GetForFundPostingsAsync(
         DateOnly? startDate, DateOnly? endDate,
-        IReadOnlyCollection<FundId>? fundIds,
+        IReadOnlyCollection<Guid>? fundIds,
         CancellationToken cancellationToken = default)
     {
-        IQueryable<TransactionId> ids = databaseContext.FundBalanceHistories
+        IQueryable<Guid> ids = databaseContext.FundBalanceHistories
             .Where(history => (startDate == null || history.Date >= startDate)
                 && (endDate == null || history.Date <= endDate)
                 && (fundIds == null || fundIds.Contains(history.Fund.Id)))
@@ -73,8 +70,8 @@ public sealed class TransactionBalanceEventQueryRepository(DatabaseContext datab
 
     /// <inheritdoc/>
     public async Task<IReadOnlyCollection<Transaction>> GetForFundsAsync(
-        IReadOnlyCollection<AccountingPeriodId> accountingPeriodIds,
-        IReadOnlyCollection<FundId> fundIds,
+        IReadOnlyCollection<Guid> accountingPeriodIds,
+        IReadOnlyCollection<Guid> fundIds,
         CancellationToken cancellationToken = default)
     {
         IReadOnlyCollection<Transaction> assignedTransactions = await GetWithFundAssignmentsAsync(accountingPeriodIds, fundIds, false, cancellationToken);
@@ -89,7 +86,7 @@ public sealed class TransactionBalanceEventQueryRepository(DatabaseContext datab
 
     /// <inheritdoc/>
     public async Task<IReadOnlyCollection<Transaction>> GetAsync(
-        IReadOnlyCollection<AccountingPeriodId> accountingPeriodIds,
+        IReadOnlyCollection<Guid> accountingPeriodIds,
         CancellationToken cancellationToken = default) =>
         await databaseContext.Transactions.AsNoTracking().AsSplitQuery()
             .Where(transaction => accountingPeriodIds.Contains(transaction.AccountingPeriodId))
@@ -97,8 +94,8 @@ public sealed class TransactionBalanceEventQueryRepository(DatabaseContext datab
 
     /// <inheritdoc/>
     public async Task<IReadOnlyCollection<Transaction>> GetPendingForAccountsAsync(
-        IReadOnlyCollection<AccountId> accountIds,
-        IReadOnlyCollection<AccountingPeriodId>? accountingPeriodIds = null,
+        IReadOnlyCollection<Guid> accountIds,
+        IReadOnlyCollection<Guid>? accountingPeriodIds = null,
         CancellationToken cancellationToken = default) =>
         await databaseContext.Transactions
             .OfType<AccountTransaction>().AsNoTracking().AsSplitQuery()
@@ -109,7 +106,7 @@ public sealed class TransactionBalanceEventQueryRepository(DatabaseContext datab
 
     /// <inheritdoc/>
     public Task<IReadOnlyCollection<Transaction>> GetPendingForFundsAsync(
-        IReadOnlyCollection<FundId>? fundIds,
+        IReadOnlyCollection<Guid>? fundIds,
         CancellationToken cancellationToken = default) =>
         GetWithFundAssignmentsAsync(null, fundIds, true, cancellationToken);
 
@@ -118,8 +115,8 @@ public sealed class TransactionBalanceEventQueryRepository(DatabaseContext datab
     /// the assignments that haven't posted.
     /// </summary>
     private async Task<IReadOnlyCollection<Transaction>> GetWithFundAssignmentsAsync(
-        IReadOnlyCollection<AccountingPeriodId>? accountingPeriodIds,
-        IReadOnlyCollection<FundId>? fundIds,
+        IReadOnlyCollection<Guid>? accountingPeriodIds,
+        IReadOnlyCollection<Guid>? fundIds,
         bool pendingOnly,
         CancellationToken cancellationToken) =>
         await databaseContext.Transactions

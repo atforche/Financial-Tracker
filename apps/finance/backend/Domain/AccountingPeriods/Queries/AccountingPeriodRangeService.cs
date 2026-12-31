@@ -39,7 +39,7 @@ public sealed class AccountingPeriodRangeService(IAccountingPeriodQueryRepositor
         CancellationToken cancellationToken = default)
     {
         IReadOnlyCollection<AccountingPeriod> endpoints = await accountingPeriodQueryRepository.GetByIdsAsync(
-            [new(startId), new(endId)],
+            [startId, endId],
             cancellationToken);
         AccountingPeriodRangeQueryFailure failure = AccountingPeriodRangeResolver.ResolveEndpoints(
             endpoints,

@@ -10,7 +10,7 @@ namespace Domain.RecurringCharges;
 /// Only the schedule is stored, not which date comes next. A scheduled date is outstanding until a Transaction is linked
 /// to it or it is skipped, so deleting that Transaction makes it outstanding again.
 /// </remarks>
-public sealed class RecurringCharge : Entity<RecurringChargeId>
+public sealed class RecurringCharge : Entity
 {
     /// <summary>
     /// Last year to schedule charges in, which leaves room to work out the date after any of them
@@ -61,7 +61,7 @@ public sealed class RecurringCharge : Entity<RecurringChargeId>
     /// Constructs a new instance of this class
     /// </summary>
     internal RecurringCharge(CreateRecurringChargeRequest request)
-        : base(new RecurringChargeId(Guid.NewGuid()))
+        : base(Guid.NewGuid())
     {
         Account = request.Account;
         _destinations.AddRange(request.Destinations);
@@ -111,7 +111,7 @@ public sealed class RecurringCharge : Entity<RecurringChargeId>
     /// </summary>
     internal void ReplaceLocation(Location source, Location target) =>
         SetDestinations(_destinations
-            .GroupBy(destination => destination.Location?.Id == source.Id ? target.Id.Value : destination.PartyId)
+            .GroupBy(destination => destination.Location?.Id == source.Id ? target.Id : destination.PartyId)
             .Select(merged =>
             {
                 RecurringChargeDestination largest = merged.MaxBy(destination => destination.Amount)!;
@@ -148,17 +148,3 @@ public sealed class RecurringCharge : Entity<RecurringChargeId>
 /// Date that a <see cref="RecurringCharge"/> was expected but didn't happen
 /// </summary>
 public sealed record RecurringChargeSkip(DateOnly Date);
-
-/// <summary>
-/// Value object class representing the ID of a <see cref="RecurringCharge"/>
-/// </summary>
-public sealed record RecurringChargeId : EntityId
-{
-    /// <summary>
-    /// Constructs a new instance of this class
-    /// </summary>
-    internal RecurringChargeId(Guid value)
-        : base(value)
-    {
-    }
-}

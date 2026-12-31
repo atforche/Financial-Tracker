@@ -5,7 +5,7 @@ namespace Domain.AccountingPeriods;
 /// <summary>
 /// Entity class representing the balances of an Account within an Accounting Period.
 /// </summary>
-public class AccountingPeriodAccountBalanceHistory : Entity<AccountingPeriodAccountBalanceHistoryId>
+public class AccountingPeriodAccountBalanceHistory : Entity
 {
     /// <summary>
     /// Account for this Accounting Period Account Balance History
@@ -45,7 +45,7 @@ public class AccountingPeriodAccountBalanceHistory : Entity<AccountingPeriodAcco
         AccountingPeriod accountingPeriod,
         decimal openingBalance,
         decimal closingBalance)
-        : base(new AccountingPeriodAccountBalanceHistoryId(Guid.NewGuid()))
+        : base(Guid.NewGuid())
     {
         Account = account;
         AccountingPeriod = accountingPeriod;
@@ -60,19 +60,5 @@ public class AccountingPeriodAccountBalanceHistory : Entity<AccountingPeriodAcco
     {
         AccountingPeriod = null!;
         Account = null!;
-    }
-}
-
-/// <summary>
-/// Value object class representing the ID of an <see cref="AccountingPeriodAccountBalanceHistory"/>
-/// </summary>
-public record AccountingPeriodAccountBalanceHistoryId : EntityId
-{
-    /// <summary>
-    /// Constructs a new instance of this class
-    /// </summary>
-    internal AccountingPeriodAccountBalanceHistoryId(Guid value)
-        : base(value)
-    {
     }
 }

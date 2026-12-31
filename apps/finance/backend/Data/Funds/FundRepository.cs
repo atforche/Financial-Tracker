@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using Domain.AccountingPeriods;
 using Domain.Funds;
 
 namespace Data.Funds;
@@ -17,18 +16,18 @@ public class FundRepository(DatabaseContext databaseContext) : IFundRepository
         .ToList();
 
     /// <inheritdoc/>
-    public IReadOnlyCollection<Fund> GetAllFundsAddedInPeriod(AccountingPeriodId accountingPeriodId) =>
+    public IReadOnlyCollection<Fund> GetAllFundsAddedInPeriod(Guid accountingPeriodId) =>
         databaseContext.Funds.Where(fund => fund.OpeningAccountingPeriodId == accountingPeriodId).ToList();
 
     /// <inheritdoc/>
-    public Fund GetById(FundId id) => databaseContext.Funds.SingleOrDefault(fund => fund.Id == id)
+    public Fund GetById(Guid id) => databaseContext.Funds.SingleOrDefault(fund => fund.Id == id)
         ?? databaseContext.Funds.Local.Single(fund => fund.Id == id);
 
     /// <inheritdoc/>
     public bool TryGetById(Guid id, [NotNullWhen(true)] out Fund? fund)
     {
-        fund = databaseContext.Funds.SingleOrDefault(candidate => candidate.Id == new FundId(id))
-            ?? databaseContext.Funds.Local.SingleOrDefault(candidate => candidate.Id == new FundId(id));
+        fund = databaseContext.Funds.SingleOrDefault(candidate => candidate.Id == id)
+            ?? databaseContext.Funds.Local.SingleOrDefault(candidate => candidate.Id == id);
         return fund != null;
     }
 

@@ -10,7 +10,7 @@ public sealed record FinancialRangeIncomeFact(
     decimal Amount,
     AccountType AccountType,
     DateOnly? PostedDate,
-    ExpectedIncomeSourceId? ExpectedIncomeSourceId)
+    Guid? ExpectedIncomeSourceId)
 {
     /// <summary>
     /// Gets whether the income was planned as an Expected Income Source.

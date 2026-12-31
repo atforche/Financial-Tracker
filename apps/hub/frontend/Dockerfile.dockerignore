@@ -1,0 +1,17 @@
+# The build context is the repository root, so everything is left out except what the image is built from.
+*
+!package.json
+!package-lock.json
+!shared
+!apps/finance/frontend/package.json
+!apps/hub/frontend
+
+**/node_modules
+**/.next
+**/*.tsbuildinfo
+**/npm-debug.log*
+**/*.test.ts
+**/playwright-report
+**/test-results
+apps/hub/frontend/e2e
+apps/hub/frontend/unit.config.ts

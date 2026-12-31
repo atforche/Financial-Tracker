@@ -30,13 +30,13 @@ public sealed class PeriodEntityQueryService(
         Guid accountId,
         CancellationToken cancellationToken = default)
     {
-        AccountingPeriodId periodId = new(accountingPeriodId);
+        Guid periodId = accountingPeriodId;
         AccountingPeriod? period = await accountingPeriodQueryRepository.GetByIdAsync(periodId, cancellationToken);
         if (period == null)
         {
             return null;
         }
-        AccountId id = new(accountId);
+        Guid id = accountId;
         AccountingPeriodBalanceHistory history = accountingPeriodBalanceHistoryRepository.GetForAccountingPeriod(periodId);
         AccountingPeriodAccountBalanceHistory? balance = history.AccountBalances.SingleOrDefault(item => item.Account.Id == id);
         if (balance == null)
@@ -72,13 +72,13 @@ public sealed class PeriodEntityQueryService(
         Guid fundId,
         CancellationToken cancellationToken = default)
     {
-        AccountingPeriodId periodId = new(accountingPeriodId);
+        Guid periodId = accountingPeriodId;
         AccountingPeriod? period = await accountingPeriodQueryRepository.GetByIdAsync(periodId, cancellationToken);
         if (period == null)
         {
             return null;
         }
-        FundId id = new(fundId);
+        Guid id = fundId;
         AccountingPeriodBalanceHistory history = accountingPeriodBalanceHistoryRepository.GetForAccountingPeriod(periodId);
         AccountingPeriodFundBalanceHistory? balance = history.FundBalances.SingleOrDefault(item => item.Fund.Id == id);
         if (balance == null)

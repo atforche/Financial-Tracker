@@ -1,12 +1,7 @@
-# Authoritative environment-variable contract for the application and its
-# repository orchestrator. Values belong in dotenv files or secret stores;
-# this file contains names, ownership, validation rules, and generated-profile
-# defaults. Values belonging to secrets or deployments remain empty by design.
-
-[profiles.debug]
-
-[profiles.production]
-https_origins = ["PUBLIC_ORIGIN"]
+# The suite-wide part of the environment-variable contract: settings for CI, releases, deployment, and backups,
+# which no single app owns. Each app's own settings, and its local and deployed profiles, are in
+# apps/<app>/config/environment.toml, and every read combines this file with one app's. Values belong in dotenv files
+# or secret stores; this file contains names, ownership, validation rules, and generated-profile defaults.
 
 [profiles.ci]
 
@@ -14,149 +9,15 @@ https_origins = ["PUBLIC_ORIGIN"]
 
 [profiles.deployment]
 
+# The suite's deployed instance: one Compose project with the public proxy, the hub's identity service and launcher,
+# and every app. Its dotenv file holds these values. The apps page is at PUBLIC_ORIGIN, the root domain, and the
+# identity service and each app are on subdomains of it.
+[profiles.production]
+https_origins = ["PUBLIC_ORIGIN"]
+
 [variables.INSTANCE_PATH]
 description = "Absolute path to a deployed instance."
 required_in = ["deployment"]
-
-[variables.INSTANCE_NAME]
-description = "Stable name used for a deployed instance and Compose project."
-required_in = ["production"]
-defaults = { production = "" }
-
-[variables.INSTANCE_DIR]
-description = "Derived deployed instance directory written to the instance dotenv file."
-derived = true
-required_in = ["production"]
-defaults = { production = "" }
-
-[variables.ENVIRONMENT]
-description = "ASP.NET environment name for a deployed instance."
-required_in = ["production"]
-defaults = { production = "Production" }
-
-[variables.PUBLIC_ORIGIN]
-description = "Public HTTPS origin of the application."
-required_in = ["debug", "production"]
-defaults = { debug = "http://localhost:3001", production = "" }
-
-[variables.PUBLIC_HOST]
-description = "Derived hostname used by the reverse proxy."
-derived = true
-required_in = ["production"]
-defaults = { production = "" }
-
-[variables.PUBLIC_PORT]
-description = "Derived public HTTPS port."
-derived = true
-required_in = ["production"]
-defaults = { production = "443" }
-
-[variables.BACKEND_IMAGE]
-description = "Immutable backend image reference."
-required_in = ["production"]
-defaults = { production = "" }
-
-[variables.FRONTEND_IMAGE]
-description = "Immutable frontend image reference."
-required_in = ["production"]
-defaults = { production = "" }
-
-[variables.MIGRATOR_IMAGE]
-description = "Immutable database migrator image reference."
-required_in = ["production"]
-defaults = { production = "" }
-
-[variables.CADDY_IMAGE]
-description = "Immutable Caddy reverse-proxy image reference derived from the repository toolchain."
-derived = true
-required_in = ["production"]
-defaults = { production = "" }
-
-[variables.GOOGLE_CLIENT_ID]
-description = "Google OAuth client identifier."
-required_in = ["production"]
-defaults = { production = "" }
-
-[variables.GOOGLE_CLIENT_SECRET]
-description = "Google OAuth client secret."
-secret = true
-required_in = ["production"]
-defaults = { production = "" }
-
-[variables.AUTH_SECRET]
-description = "Auth.js session encryption secret."
-secret = true
-required_in = ["debug", "production"]
-defaults = { debug = "", production = "" }
-
-[variables.TZ]
-description = "IANA timezone the frontend server uses to determine the current date. Compose defaults it to America/New_York."
-render_in = ["debug"]
-defaults = { debug = "America/New_York" }
-
-[variables.AUTH_URL]
-description = "Auth.js callback origin."
-required_in = ["debug"]
-defaults = { debug = "http://localhost:3001" }
-
-[variables.AUTH_TRUST_HOST]
-description = "Whether Auth.js trusts the proxy host header."
-
-[variables.AUTH_MODE]
-description = "Authentication mode: development or google."
-required_in = ["debug", "production"]
-defaults = { debug = "development", production = "google" }
-
-[variables.DEVELOPMENT_AUTH_SUBJECT]
-description = "Primary deterministic development identity."
-required_in = ["debug"]
-defaults = { debug = "local-developer" }
-
-[variables.DEVELOPMENT_AUTH_ADDITIONAL_SUBJECTS]
-description = "Additional comma-separated development identities."
-render_in = ["debug"]
-defaults = { debug = "local-standard,local-read-only" }
-
-[variables.DEVELOPMENT_AUTH_READ_ONLY_SUBJECTS]
-description = "Comma-separated development identities with read-only access."
-render_in = ["debug"]
-defaults = { debug = "local-read-only" }
-
-[variables.DEVELOPMENT_AUTH_EMAIL]
-description = "Email assigned to a development identity by the migrator."
-
-[variables.DEVELOPMENT_AUTH_ROLE]
-description = "Optional role assigned to a development identity."
-
-[variables.ASPNETCORE_ENVIRONMENT]
-description = "ASP.NET Core environment name."
-required_in = ["debug"]
-defaults = { debug = "Development" }
-
-[variables.ASPNETCORE_HTTP_PORTS]
-description = "Backend HTTP port."
-required_in = ["debug"]
-defaults = { debug = "8081" }
-
-[variables.DATABASE_PATH]
-description = "SQLite database path inside or outside the backend process."
-required_in = ["debug"]
-defaults = { debug = "" }
-
-[variables.FRONTEND_ORIGIN]
-description = "Origin allowed to call the backend API."
-required_in = ["debug"]
-defaults = { debug = "http://localhost:3001" }
-
-[variables.API_URL]
-description = "Server-side frontend URL for the backend API."
-required_in = ["debug"]
-defaults = { debug = "http://localhost:8081" }
-
-[variables.LOG_DIRECTORY]
-description = "Directory where backend logs are written."
-required_in = ["debug"]
-defaults = { debug = "" }
 
 [variables.INITIAL_ADMIN_EMAIL]
 description = "Email invited as the initial production administrator."
@@ -215,6 +76,127 @@ description = "Docker build cache backend, currently empty or gha."
 [variables.E2E_BASE_URL]
 description = "Base URL used by Playwright smoke tests."
 
-[variables.E2E_AUTH_SECRET]
-description = "Temporary secret used by Playwright smoke tests."
+[variables.INSTANCE_NAME]
+description = "Stable name used for a deployed instance and Compose project."
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.INSTANCE_DIR]
+description = "Derived deployed instance directory written to the instance dotenv file."
+derived = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.ENVIRONMENT]
+description = "ASP.NET environment name for a deployed instance."
+required_in = ["production"]
+defaults = { production = "Production" }
+
+[variables.PUBLIC_HOST]
+description = "Derived host of the suite's root, where the apps page is."
+derived = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.AUTH_HOST]
+description = "Derived host of the hub's identity service: auth. on PUBLIC_HOST."
+derived = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.FINANCE_HOST]
+description = "Derived host of the Financial Tracker: finance. on PUBLIC_HOST."
+derived = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.AUTH_ORIGIN]
+description = "Derived public origin of the hub's identity service, its token issuer."
+derived = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.FINANCE_ORIGIN]
+description = "Derived public origin of the Financial Tracker."
+derived = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.PUBLIC_PORT]
+description = "Derived public HTTPS port."
+derived = true
+required_in = ["production"]
+defaults = { production = "443" }
+
+[variables.BACKEND_IMAGE]
+description = "Immutable Financial Tracker backend image reference."
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.FRONTEND_IMAGE]
+description = "Immutable Financial Tracker frontend image reference."
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.MIGRATOR_IMAGE]
+description = "Immutable Financial Tracker database migrator image reference."
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.HUB_IMAGE]
+description = "Immutable image reference of the hub's identity service."
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.HUB_MIGRATOR_IMAGE]
+description = "Immutable image reference of the hub's database migrator."
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.LAUNCHER_IMAGE]
+description = "Immutable image reference of the hub's launcher, the apps page."
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.CADDY_IMAGE]
+description = "Immutable Caddy reverse-proxy image reference derived from the repository toolchain."
+derived = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.GOOGLE_CLIENT_ID]
+description = "Google OAuth client identifier, used by the hub's identity service."
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.GOOGLE_CLIENT_SECRET]
+description = "Google OAuth client secret, used by the hub's identity service."
 secret = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.AUTH_MODE]
+description = "The hub's sign-in: google in production."
+required_in = ["production"]
+defaults = { production = "google" }
+
+[variables.LAUNCHER_AUTH_SECRET]
+description = "Secret that encrypts the launcher's Better Auth session cookies, generated when the instance has none."
+secret = true
+derived = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.FINANCE_CLIENT_SECRET]
+description = "The Financial Tracker's client secret at the hub, generated when the instance has none."
+secret = true
+derived = true
+required_in = ["production"]
+defaults = { production = "" }
+
+[variables.LAUNCHER_CLIENT_SECRET]
+description = "The launcher's client secret at the hub, generated when the instance has none."
+secret = true
+derived = true
+required_in = ["production"]
+defaults = { production = "" }

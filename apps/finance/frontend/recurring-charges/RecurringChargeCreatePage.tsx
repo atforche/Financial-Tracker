@@ -4,7 +4,7 @@ import RecurringChargeForm from "@/recurring-charges/RecurringChargeForm";
 import { createSuggestionFromTransaction } from "@/recurring-charges/helpers";
 import getRecurringChargeFormData from "@/recurring-charges/getRecurringChargeFormData";
 import getRecurringChargeSuggestions from "@/recurring-charges/getRecurringChargeSuggestions";
-import { getReturnLinkTarget } from "@shared/ui/view/ReturnLink";
+import { getReturnLinkTarget } from "@/framework/routes/returnLinks";
 import { getTransactionById } from "@/transactions/workspace/getTransactionWorkspaceData";
 import isEntityId from "@shared/ui/data/isEntityId";
 

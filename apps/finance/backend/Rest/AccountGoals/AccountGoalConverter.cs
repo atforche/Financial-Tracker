@@ -15,7 +15,7 @@ public sealed class AccountGoalConverter(AccountConverter accountConverter)
     /// </summary>
     public AccountGoalModel ToModel(AccountGoal accountGoal) => new()
     {
-        Id = accountGoal.Id.Value,
+        Id = accountGoal.Id,
         Account = accountConverter.ToModel(accountGoal.Account),
         AccountingPeriod = accountGoal.AccountingPeriod == null
             ? null

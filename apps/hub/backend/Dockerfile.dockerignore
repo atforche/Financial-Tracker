@@ -1,0 +1,12 @@
+# The build context is the repository root, so everything is left out except what the image is built from.
+*
+!Directory.Build.props
+!Directory.Packages.props
+!apps/hub/backend
+
+apps/hub/backend/.artifacts
+apps/hub/backend/**/bin
+apps/hub/backend/**/obj
+apps/hub/backend/**/TestResults
+apps/hub/backend/**/*.db*
+apps/hub/backend/Tests

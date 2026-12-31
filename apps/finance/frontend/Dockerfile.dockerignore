@@ -2,8 +2,9 @@
 *
 !package.json
 !package-lock.json
-!packages
+!shared
 !apps/finance/frontend
+!apps/hub/frontend/package.json
 
 **/node_modules
 **/.next

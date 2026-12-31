@@ -1,11 +1,9 @@
-using Domain.AccountingPeriods;
-
 namespace Domain.Funds;
 
 /// <summary>
 /// Entity class representing a Fund
 /// </summary>
-public class Fund : Entity<FundId>
+public class Fund : Entity
 {
     /// <summary>
     /// Name for this Fund
@@ -20,7 +18,7 @@ public class Fund : Entity<FundId>
     /// <summary>
     /// Accounting Period that this Fund was opened in
     /// </summary>
-    public AccountingPeriodId? OpeningAccountingPeriodId { get; private set; }
+    public Guid? OpeningAccountingPeriodId { get; private set; }
 
     /// <summary>
     /// Balance assigned during onboarding before accounting periods exist
@@ -37,7 +35,7 @@ public class Fund : Entity<FundId>
     /// <summary>
     /// ID of the Unassigned Fund
     /// </summary>
-    public static readonly FundId UnassignedFundId = new(new("51A70FF9-49DA-4463-88FD-818B17ACF5C4"));
+    public static readonly Guid UnassignedFundId = new("51A70FF9-49DA-4463-88FD-818B17ACF5C4");
 
     /// <summary>
     /// Name of the Unassigned fund
@@ -59,8 +57,8 @@ public class Fund : Entity<FundId>
     /// <summary>
     /// Constructs a new instance of this class
     /// </summary>
-    internal Fund(string name, string description, AccountingPeriodId openingAccountingPeriodId)
-        : base(new FundId(Guid.NewGuid()))
+    internal Fund(string name, string description, Guid openingAccountingPeriodId)
+        : base(Guid.NewGuid())
     {
         Name = name;
         Description = description;
@@ -72,7 +70,7 @@ public class Fund : Entity<FundId>
     /// Constructs a new onboarded instance of this class
     /// </summary>
     internal Fund(string name, string description, decimal onboardedBalance)
-        : base(new FundId(Guid.NewGuid()))
+        : base(Guid.NewGuid())
     {
         Name = name;
         Description = description;
@@ -83,7 +81,7 @@ public class Fund : Entity<FundId>
     /// <summary>
     /// Constructs a new instance of this class representing the unassigned fund
     /// </summary>
-    internal Fund(AccountingPeriodId openingAccountingPeriodId)
+    internal Fund(Guid openingAccountingPeriodId)
         : base(UnassignedFundId)
     {
         Name = UnassignedFundName;
@@ -113,19 +111,5 @@ public class Fund : Entity<FundId>
         Name = "";
         Description = "";
         OpeningAccountingPeriodId = null;
-    }
-}
-
-/// <summary>
-/// Value object class representing the ID of an <see cref="Fund"/>
-/// </summary>
-public record FundId : EntityId
-{
-    /// <summary>
-    /// Constructs a new instance of this class. 
-    /// </summary>
-    internal FundId(Guid value)
-        : base(value)
-    {
     }
 }

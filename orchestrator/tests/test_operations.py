@@ -4,23 +4,38 @@ import io
 import json
 import sqlite3
 from datetime import UTC, datetime
+from email.message import Message
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.error import HTTPError
 from urllib.request import Request
 
 import pytest
 
 from orchestrator.operations import container_smoke, debug_restore, migrator
 from orchestrator.operations.backup import BackupOperations
-from orchestrator.operations.configuration import Configuration, Environment
-from orchestrator.operations.deployment import apply_migrations, validate_deploy_request
+from orchestrator.operations.configuration import Configuration, Environment, Images
+from orchestrator.operations.deployment import (
+    apply_migrations,
+    prepare_database_directory,
+    validate_deploy_request,
+)
 from orchestrator.operations.instance import resolve_instance_path
 from orchestrator.operations.release_manifest import ReleaseManifest
 from orchestrator.operations.restic import run_restic
 
+IMAGES = Images(
+    "backend-image",
+    "frontend-image",
+    "migrator-image",
+    "hub-image",
+    "hub-migrator-image",
+    "launcher-image",
+)
+
 
 def build_configuration(
-    public_origin: str = "https://tracker.example.com",
+    public_origin: str = "https://example.com",
 ) -> Configuration:
     return Configuration(
         "tracker",
@@ -30,34 +45,85 @@ def build_configuration(
         "client-id",
         "client-secret",
         "auth-secret",
-        "backend-image",
-        "frontend-image",
-        "migrator-image",
+        IMAGES,
+        "launcher-auth-secret",
+        "finance-client-secret",
+        "launcher-client-secret",
     )
+
+
+def manifest_values(**changes: str) -> dict[str, str]:
+    digest = "a" * 64
+    values = {
+        "commit": "abc123",
+        **{
+            key: f"ghcr.io/example/{key}@sha256:{digest}"
+            for key in (
+                "backendImage",
+                "frontendImage",
+                "migratorImage",
+                "hubImage",
+                "hubMigratorImage",
+                "launcherImage",
+            )
+        },
+    }
+    values.update(changes)
+    return values
 
 
 def test_configuration_writes_expected_environment_values(tmp_path: Path):
     environment_file = tmp_path / ".env"
-    build_configuration("https://tracker.example.com:8443").write_to_file(
-        str(environment_file)
-    )
+    build_configuration("https://example.com:8443").write_to_file(str(environment_file))
 
     assert environment_file.read_text(encoding="utf-8") == (
         'INSTANCE_NAME="tracker"\n'
         'INSTANCE_DIR="/srv/tracker"\n'
         'ENVIRONMENT="Production"\n'
-        'PUBLIC_ORIGIN="https://tracker.example.com:8443"\n'
-        'PUBLIC_HOST="tracker.example.com"\n'
+        'PUBLIC_HOST="example.com"\n'
+        'AUTH_HOST="auth.example.com"\n'
+        'FINANCE_HOST="finance.example.com"\n'
+        'AUTH_ORIGIN="https://auth.example.com:8443"\n'
+        'FINANCE_ORIGIN="https://finance.example.com:8443"\n'
         'PUBLIC_PORT="8443"\n'
         'BACKEND_IMAGE="backend-image"\n'
         'FRONTEND_IMAGE="frontend-image"\n'
         'MIGRATOR_IMAGE="migrator-image"\n'
+        'HUB_IMAGE="hub-image"\n'
+        'HUB_MIGRATOR_IMAGE="hub-migrator-image"\n'
+        'LAUNCHER_IMAGE="launcher-image"\n'
         'CADDY_IMAGE="caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0"\n'
         'GOOGLE_CLIENT_ID="client-id"\n'
         'GOOGLE_CLIENT_SECRET="client-secret"\n'
-        'AUTH_SECRET="auth-secret"\n'
         'AUTH_MODE="google"\n'
+        'LAUNCHER_AUTH_SECRET="launcher-auth-secret"\n'
+        'FINANCE_CLIENT_SECRET="finance-client-secret"\n'
+        'LAUNCHER_CLIENT_SECRET="launcher-client-secret"\n'
+        'PUBLIC_ORIGIN="https://example.com:8443"\n'
+        'AUTH_SECRET="auth-secret"\n'
     )
+
+
+def test_configuration_keeps_an_instance_from_before_the_hub(tmp_path: Path):
+    """An instance deployed before the hub lacks its images, hosts, and secrets; the deployment adds them."""
+
+    (tmp_path / ".env").write_text(
+        "INSTANCE_NAME=tracker\nINSTANCE_DIR=/old\nENVIRONMENT=Production\n"
+        "PUBLIC_ORIGIN=https://example.com\nPUBLIC_HOST=example.com\nPUBLIC_PORT=443\n"
+        "BACKEND_IMAGE=b\nFRONTEND_IMAGE=f\nMIGRATOR_IMAGE=m\nCADDY_IMAGE=c\n"
+        "GOOGLE_CLIENT_ID=id\nGOOGLE_CLIENT_SECRET=secret\nAUTH_SECRET=auth\nAUTH_MODE=google\n",
+        encoding="utf-8",
+    )
+
+    configuration = Configuration.build_from_existing_instance(str(tmp_path), False)
+    configuration.write_to_file()
+    again = Configuration.build_from_existing_instance(str(tmp_path), False)
+
+    assert configuration.images.hub == ""
+    assert configuration.finance_client_secret
+    assert configuration.finance_client_secret != configuration.launcher_client_secret
+    assert again.finance_client_secret == configuration.finance_client_secret
+    assert again.launcher_auth_secret == configuration.launcher_auth_secret
 
 
 @pytest.mark.parametrize(
@@ -80,9 +146,7 @@ def test_configuration_builds_bootstrap_values_from_environment(monkeypatch):
         lambda _length: "generated-auth-secret",
     )
 
-    configuration = Configuration.build_from_environment(
-        "/srv/tracker", "backend", "frontend", "migrator"
-    )
+    configuration = Configuration.build_from_environment("/srv/tracker", IMAGES)
 
     assert configuration.environment is Environment.PRODUCTION
     assert configuration.auth_secret == "generated-auth-secret"
@@ -122,19 +186,18 @@ def test_migrator_uses_hardened_container_contract(tmp_path: Path):
     assert captured["kwargs"] == {}
 
 
-def test_container_smoke_database_provisions_users(monkeypatch, tmp_path: Path):
-    calls: list[tuple[str, Path, dict[str, str]]] = []
+def test_container_smoke_database_is_migrated_twice(monkeypatch, tmp_path: Path):
+    calls: list[tuple[str, Path]] = []
 
-    def fake_run_migrator(image, data_directory, environment, **_kwargs):
-        calls.append((image, data_directory, environment))
+    def fake_run_migrator(image, data_directory, environment=None, **_kwargs):
+        assert environment is None
+        calls.append((image, data_directory))
 
     monkeypatch.setattr(container_smoke, "run_migrator", fake_run_migrator)
-    container_smoke.prepare_smoke_test_database(tmp_path)
+    container_smoke.prepare_smoke_test_database(tmp_path, "migrator-image")
 
-    assert len(calls) == 3
-    assert calls[0][1] == tmp_path
-    assert calls[0][2]["DEVELOPMENT_AUTH_SUBJECT"] == "container-smoke-test"
-    assert calls[2][2]["DEVELOPMENT_AUTH_ROLE"] == "Standard"
+    # The second run proves the migrator is idempotent.
+    assert calls == [("migrator-image", tmp_path), ("migrator-image", tmp_path)]
 
 
 def test_container_smoke_reads_created_account_from_current_list_endpoint(monkeypatch):
@@ -151,24 +214,17 @@ def test_container_smoke_reads_created_account_from_current_list_endpoint(monkey
 
     monkeypatch.setattr("orchestrator.operations.container_smoke.urlopen", fake_urlopen)
 
-    container_smoke.ContainerSmokeTest.create_and_read_account(49152, "abc")
+    container_smoke.ContainerSmokeTest.create_and_read_account(49152, "abc", "token")
 
     assert [request.get_method() for request in requests] == ["POST", "GET"]
+    assert requests[0].get_header("Authorization") == "Bearer token"
     assert requests[1].full_url.endswith("/accounts/with-balances")
 
 
 def test_release_manifest_rejects_mutable_images(tmp_path: Path):
     manifest_path = tmp_path / "release-manifest.json"
-    digest = "a" * 64
     manifest_path.write_text(
-        json.dumps(
-            {
-                "commit": "abc123",
-                "backendImage": f"ghcr.io/example/backend@sha256:{digest}",
-                "frontendImage": "ghcr.io/example/frontend:latest",
-                "migratorImage": f"ghcr.io/example/migrator@sha256:{digest}",
-            }
-        ),
+        json.dumps(manifest_values(frontendImage="ghcr.io/example/frontend:latest")),
         encoding="utf-8",
     )
 
@@ -180,14 +236,7 @@ def test_release_manifest_rejects_images_outside_registry(tmp_path: Path):
     manifest_path = tmp_path / "release-manifest.json"
     digest = "a" * 64
     manifest_path.write_text(
-        json.dumps(
-            {
-                "commit": "abc123",
-                "backendImage": f"financial-tracker-backend@sha256:{digest}",
-                "frontendImage": f"ghcr.io/example/frontend@sha256:{digest}",
-                "migratorImage": f"ghcr.io/example/migrator@sha256:{digest}",
-            }
-        ),
+        json.dumps(manifest_values(hubImage=f"forche-hub@sha256:{digest}")),
         encoding="utf-8",
     )
 
@@ -195,31 +244,93 @@ def test_release_manifest_rejects_images_outside_registry(tmp_path: Path):
         ReleaseManifest.read(manifest_path)
 
 
-def test_apply_migrations_passes_bootstrap_email(monkeypatch, tmp_path: Path):
+def migration_instance(tmp_path: Path) -> tuple[SimpleNamespace, Path, Path]:
     instance_path = tmp_path / "instance"
-    database_path = instance_path / "data" / "database.db"
-    database_path.parent.mkdir(parents=True)
-    database_path.touch()
-    captured: dict[str, object] = {}
+    instance_path.mkdir()
+    prepare_database_directory(instance_path)
+    finance = instance_path / "data" / "database.db"
+    hub = instance_path / "data" / "hub" / "database.db"
+    finance.write_text("finance", encoding="utf-8")
+    hub.write_text("hub", encoding="utf-8")
+    configuration = SimpleNamespace(
+        path=str(instance_path),
+        images=IMAGES,
+        get_database_file_path=lambda: str(finance),
+        get_hub_database_file_path=lambda: str(hub),
+    )
+    return configuration, finance, hub
 
-    def fake_run_migrator(image, data_directory, environment):
-        captured["image"] = image
-        captured["data_directory"] = data_directory
-        captured["environment"] = environment
+
+def test_apply_migrations_imports_finance_users_into_the_hub(
+    monkeypatch, tmp_path: Path
+):
+    configuration, finance, hub = migration_instance(tmp_path)
+    calls: list[dict[str, object]] = []
+
+    def fake_run_migrator(image, data_directory, environment=None, **options):
+        database = data_directory / "database.db"
+        calls.append(
+            {
+                "image": image,
+                "database": database.read_text(encoding="utf-8"),
+                "environment": environment,
+                "read_only": {
+                    target: source.read_text(encoding="utf-8")
+                    for source, target in (options.get("read_only_files") or {}).items()
+                },
+            }
+        )
+        database.write_text(
+            f"{database.read_text(encoding='utf-8')} migrated", encoding="utf-8"
+        )
 
     monkeypatch.setattr(
         "orchestrator.operations.deployment.run_migrator", fake_run_migrator
     )
-    configuration = SimpleNamespace(
-        path=str(instance_path),
-        migrator_image="registry.example/migrator@sha256:abc",
-        get_database_file_path=lambda: str(database_path),
+
+    apply_migrations(configuration, "owner@example.com", runner=SimpleNamespace())
+
+    assert calls == [
+        {
+            "image": "migrator-image",
+            "database": "finance",
+            "environment": None,
+            "read_only": {},
+        },
+        {
+            "image": "hub-migrator-image",
+            "database": "hub",
+            "environment": {
+                "FINANCE_DATABASE_PATH": "/finance/database.db",
+                "BOOTSTRAP_ADMIN_EMAIL": "owner@example.com",
+            },
+            "read_only": {"/finance/database.db": "finance migrated"},
+        },
+    ]
+    assert finance.read_text(encoding="utf-8") == "finance migrated"
+    assert hub.read_text(encoding="utf-8") == "hub migrated"
+
+
+def test_apply_migrations_changes_neither_database_when_the_hub_migrator_fails(
+    monkeypatch, tmp_path: Path
+):
+    configuration, finance, hub = migration_instance(tmp_path)
+
+    def fake_run_migrator(image, data_directory, environment=None, **_options):
+        if image == "hub-migrator-image":
+            raise RuntimeError("hub migration failed")
+        (data_directory / "database.db").write_text("migrated", encoding="utf-8")
+
+    monkeypatch.setattr(
+        "orchestrator.operations.deployment.run_migrator", fake_run_migrator
     )
 
-    apply_migrations(configuration, "owner@example.com")
+    with pytest.raises(RuntimeError, match="hub migration failed"):
+        apply_migrations(configuration, None, runner=SimpleNamespace())
 
-    assert captured["image"] == "registry.example/migrator@sha256:abc"
-    assert captured["environment"] == {"BOOTSTRAP_ADMIN_EMAIL": "owner@example.com"}
+    assert finance.read_text(encoding="utf-8") == "finance"
+    assert hub.read_text(encoding="utf-8") == "hub"
+    assert not list(Path(configuration.path).glob(".migration-*"))
 
 
 def test_deploy_validation_accepts_missing_instance_path(tmp_path: Path):
@@ -242,35 +353,21 @@ def test_instance_path_validation_rejects_the_runner_workspace(
         resolve_instance_path(str(tmp_path / "instance"))
 
 
-def test_backup_restoration_uses_hardened_runtime_and_persists_data(
+def test_backup_restoration_uses_hardened_runtime_and_refuses_unsigned_requests(
     monkeypatch, tmp_path: Path
 ):
     commands: list[list[str]] = []
-    requests: list[Request] = []
+    requested: list[str] = []
 
     class RecordingRunner:
         def run(self, command: list[str], **_kwargs):
             commands.append(command)
             return SimpleNamespace(stdout="127.0.0.1:49152\n", returncode=0)
 
-    def fake_urlopen(request, timeout: int):
-        assert timeout in {3, 30}
-        if isinstance(request, Request):
-            requests.append(request)
-            if request.full_url.endswith("/users/me"):
-                return io.BytesIO(b'{"email":"backup-restore-smoke-test@example.test"}')
-            if request.get_method() == "POST":
-                body = json.loads(request.data)
-                return io.BytesIO(json.dumps({"id": "account-id", **body}).encode())
-            if request.full_url.endswith("/accounts/with-balances"):
-                return io.BytesIO(
-                    b'{"items":[{"id":"account-id","name":"Restored backup smoke account"}],'
-                    b'"totalCount":1}'
-                )
-            return io.BytesIO(
-                b'{"id":"account-id","name":"Restored backup smoke account"}'
-            )
-        return io.BytesIO(b"")
+    def fake_urlopen(url, timeout: int):
+        assert timeout == 30
+        requested.append(url)
+        raise HTTPError(url, 401, "Unauthorized", Message(), None)
 
     monkeypatch.setattr("orchestrator.operations.backup.urlopen", fake_urlopen)
     monkeypatch.setattr(BackupOperations, "get_published_port", lambda *_args: 49152)
@@ -278,16 +375,33 @@ def test_backup_restoration_uses_hardened_runtime_and_persists_data(
     operations = BackupOperations.__new__(BackupOperations)
     operations.runner = RecordingRunner()
 
-    operations.verify_restored_backend(
-        SimpleNamespace(backend_image="backend-image"), tmp_path
-    )
+    operations.verify_restored_backend(SimpleNamespace(images=IMAGES), tmp_path)
 
     assert "--read-only" in commands[0]
     assert "--cap-drop" in commands[0]
     assert "no-new-privileges:true" in commands[0]
     assert commands[0][-1] == "backend-image"
     assert commands[-1][:4] == ["docker", "container", "rm", "--force"]
-    assert [request.get_method() for request in requests] == ["GET", "GET", "POST"]
+    assert requested == ["http://127.0.0.1:49152/locations"]
+
+
+def test_backup_restoration_fails_when_an_unsigned_request_is_answered(
+    monkeypatch, tmp_path: Path
+):
+    class RecordingRunner:
+        def run(self, command: list[str], **_kwargs):
+            return SimpleNamespace(stdout="", returncode=0)
+
+    monkeypatch.setattr(
+        "orchestrator.operations.backup.urlopen", lambda *_args, **_kwargs: io.BytesIO()
+    )
+    monkeypatch.setattr(BackupOperations, "get_published_port", lambda *_args: 49152)
+    monkeypatch.setattr(BackupOperations, "wait_for_url", lambda *_args: None)
+    operations = BackupOperations.__new__(BackupOperations)
+    operations.runner = RecordingRunner()
+
+    with pytest.raises(RuntimeError, match="carried no token"):
+        operations.verify_restored_backend(SimpleNamespace(images=IMAGES), tmp_path)
 
 
 def test_restic_password_is_not_put_in_command_arguments(monkeypatch, tmp_path: Path):
@@ -320,9 +434,7 @@ def test_debug_restore_stages_migrates_and_replaces_database(
     debug_data = tmp_path / "debug" / "data"
     debug_data.mkdir(parents=True)
     debug_environment = debug_data.parent / ".env"
-    debug_environment.write_text(
-        "DEVELOPMENT_AUTH_SUBJECT=local-developer\n", encoding="utf-8"
-    )
+    debug_environment.write_text("API_URL=http://localhost:8081\n", encoding="utf-8")
     database_path = debug_data / "database.db"
     database_path.write_text("previous database", encoding="utf-8")
     repository = tmp_path / "repository"

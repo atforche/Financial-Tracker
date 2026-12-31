@@ -152,7 +152,7 @@ public class AccountTransactionService(
             return [new ValidationError(path, "The date that the recurring charge was due is required")];
         }
         bool isSaved = transaction?.RecurringChargeId == recurringCharge.Id && transaction.RecurringChargeDate == date;
-        var partyIds = details.Destinations.Select(destination => destination.Account?.Id.Value ?? destination.Location?.Id.Value).ToHashSet();
+        var partyIds = details.Destinations.Select(destination => destination.Account?.Id ?? destination.Location?.Id).ToHashSet();
         // A saved transaction keeps its link when the charge has gone elsewhere since, as long as the transaction hasn't
         if (type != TransactionType.Spending ||
             (!recurringCharge.Destinations.All(destination => partyIds.Contains(destination.PartyId)) &&
@@ -180,8 +180,8 @@ public class AccountTransactionService(
         AccountTransactionDetails details,
         TransactionType? type,
         decimal amount,
-        AccountingPeriodId accountingPeriodId,
-        ExpectedIncomeSourceId? currentExpectedIncomeSourceId)
+        Guid accountingPeriodId,
+        Guid? currentExpectedIncomeSourceId)
     {
         List<ValidationError> errors = ValidateParties(details);
         if (errors.Count == 0)
@@ -328,8 +328,8 @@ public class AccountTransactionService(
     private List<ValidationError> ValidateIncome(
         AccountTransactionDetails details,
         decimal amount,
-        AccountingPeriodId accountingPeriodId,
-        ExpectedIncomeSourceId? currentExpectedIncomeSourceId)
+        Guid accountingPeriodId,
+        Guid? currentExpectedIncomeSourceId)
     {
         List<ValidationError> errors = [];
         foreach ((int index, IncomeLine line) in details.IncomeLines.Index())
@@ -354,8 +354,8 @@ public class AccountTransactionService(
         }
         // A saved transaction keeps its link to a source that was deleted after it was entered
         if (details.ExpectedIncomeSourceId is Guid id
-            && id != currentExpectedIncomeSourceId?.Value
-            && AccountingPeriodRepository.GetById(accountingPeriodId).ExpectedIncomeSources.All(source => source.Id.Value != id))
+            && id != currentExpectedIncomeSourceId
+            && AccountingPeriodRepository.GetById(accountingPeriodId).ExpectedIncomeSources.All(source => source.Id != id))
         {
             errors.Add(new ValidationError(
                 DetailsPath.Append(nameof(AccountTransactionDetails.ExpectedIncomeSourceId)),

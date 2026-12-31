@@ -4,10 +4,13 @@ from orchestrator.cli import build_parser
 def test_cli_registers_leaf_commands():
     parser = build_parser()
 
-    assert parser.parse_args(["debug", "stack-up"]).handler is not None
+    stack_up = parser.parse_args(["finance", "debug", "stack-up"])
+    assert stack_up.handler is not None
+    assert stack_up.app == "finance"
     assert (
         parser.parse_args(
             [
+                "finance",
                 "debug",
                 "restore",
                 "--repository",
@@ -20,12 +23,13 @@ def test_cli_registers_leaf_commands():
     )
     assert (
         parser.parse_args(
-            ["debug", "restore", "--repository", "/tmp/repository"]
+            ["finance", "debug", "restore", "--repository", "/tmp/repository"]
         ).repository
         == "/tmp/repository"
     )
     assert (
-        parser.parse_args(["backend", "create-migration", "initial"]).name == "initial"
+        parser.parse_args(["finance", "backend", "create-migration", "initial"]).name
+        == "initial"
     )
     assert (
         parser.parse_args(["env", "validate", "--profile", "debug"]).profile == "debug"

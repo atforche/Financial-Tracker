@@ -3,6 +3,7 @@
 !Directory.Build.props
 !Directory.Packages.props
 !apps/finance/backend
+!shared/dotnet/Shared.Authentication
 
 apps/finance/backend/.artifacts
 apps/finance/backend/**/bin
@@ -10,3 +11,5 @@ apps/finance/backend/**/obj
 apps/finance/backend/**/TestResults
 apps/finance/backend/**/*.db*
 apps/finance/backend/Tests
+shared/dotnet/**/bin
+shared/dotnet/**/obj

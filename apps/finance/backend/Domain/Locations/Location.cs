@@ -3,7 +3,7 @@ namespace Domain.Locations;
 /// <summary>
 /// Entity representing an external party used by a Transaction endpoint.
 /// </summary>
-public sealed class Location : Entity<LocationId>
+public sealed class Location : Entity
 {
     /// <summary>
     /// Canonical display name for this Location.
@@ -24,7 +24,7 @@ public sealed class Location : Entity<LocationId>
     /// Constructs a new Location.
     /// </summary>
     internal Location(string name, string normalizedName)
-        : base(new LocationId(Guid.NewGuid()))
+        : base(Guid.NewGuid())
     {
         Name = name;
         NormalizedName = normalizedName;
@@ -43,19 +43,5 @@ public sealed class Location : Entity<LocationId>
     {
         Name = "";
         NormalizedName = "";
-    }
-}
-
-/// <summary>
-/// Value object representing the ID of a <see cref="Location"/>.
-/// </summary>
-public sealed record LocationId : EntityId
-{
-    /// <summary>
-    /// Constructs a Location ID.
-    /// </summary>
-    internal LocationId(Guid value)
-        : base(value)
-    {
     }
 }

@@ -8,6 +8,7 @@ using Domain.RecurringCharges;
 using Domain.Transactions;
 using Domain.Users;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace Data;
 
@@ -102,11 +103,6 @@ public class DatabaseContext(DbContextOptions<DatabaseContext> options) : DbCont
     internal DbSet<UserAdministrationAuditEvent> UserAdministrationAuditEvents { get; set; } = default!;
 
     /// <summary>
-    /// Gets the database path for this Database Context
-    /// </summary>
-    protected virtual string DatabasePath => EnvironmentManager.Instance.DatabasePath;
-
-    /// <summary>
     /// Run a health check to ensure the database is in the correct state
     /// </summary>
     public void RunHealthCheck()
@@ -140,18 +136,31 @@ public class DatabaseContext(DbContextOptions<DatabaseContext> options) : DbCont
         transaction.Rollback();
     }
 
-    /// <inheritdoc/>
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    /// <summary>
+    /// Configures a context for a SQLite database file.
+    /// </summary>
+    public static void Configure(DbContextOptionsBuilder options, string databasePath)
     {
-        if (!optionsBuilder.IsConfigured)
-        {
-            _ = optionsBuilder.UseSqlite(
-                $"Data Source={DatabasePath}",
-                options => options.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery));
-        }
+        ArgumentNullException.ThrowIfNull(options);
+        _ = options.UseSqlite(
+            $"Data Source={databasePath}",
+            sqlite => sqlite.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery));
     }
 
     /// <inheritdoc/>
-    protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(DatabaseContext).Assembly);
+
+        // Entities create their own identifiers. Left to the default, EF Core would treat a Guid key as generated, and
+        // take a new entity reached through a navigation, whose key is already set, for an existing row to update.
+        foreach (IMutableProperty key in modelBuilder.Model.GetEntityTypes()
+            .Select(entityType => entityType.FindPrimaryKey())
+            .OfType<IMutableKey>()
+            .SelectMany(primaryKey => primaryKey.Properties)
+            .Where(property => property.ClrType == typeof(Guid)))
+        {
+            key.ValueGenerated = ValueGenerated.Never;
+        }
+    }
 }

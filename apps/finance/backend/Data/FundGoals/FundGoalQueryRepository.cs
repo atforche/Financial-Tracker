@@ -1,8 +1,6 @@
 using Domain;
-using Domain.AccountingPeriods;
 using Domain.FundGoals;
 using Domain.FundGoals.Queries;
-using Domain.Funds;
 using Microsoft.EntityFrameworkCore;
 
 namespace Data.FundGoals;
@@ -13,7 +11,7 @@ namespace Data.FundGoals;
 public sealed class FundGoalQueryRepository(DatabaseContext databaseContext) : IFundGoalQueryRepository
 {
     /// <inheritdoc/>
-    public Task<FundGoal?> GetByIdAsync(FundGoalId id, CancellationToken cancellationToken = default) =>
+    public Task<FundGoal?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
         databaseContext.FundGoals.AsNoTracking().SingleOrDefaultAsync(fundGoal => fundGoal.Id == id, cancellationToken);
 
     /// <inheritdoc/>
@@ -38,12 +36,12 @@ public sealed class FundGoalQueryRepository(DatabaseContext databaseContext) : I
         }
         if (filter.FundIds.Count > 0)
         {
-            var fundIds = filter.FundIds.Select(id => new FundId(id)).ToList();
+            var fundIds = filter.FundIds.Select(id => id).ToList();
             query = query.Where(fundGoal => fundIds.Contains(fundGoal.Fund.Id));
         }
         if (filter.AccountingPeriodIds.Count > 0)
         {
-            var accountingPeriodIds = filter.AccountingPeriodIds.Select(id => new AccountingPeriodId(id)).ToList();
+            var accountingPeriodIds = filter.AccountingPeriodIds.Select(id => id).ToList();
             query = query.Where(fundGoal => fundGoal.AccountingPeriod != null && accountingPeriodIds.Contains(fundGoal.AccountingPeriod.Id));
         }
         if (filter.IncludeOnboarded == false)

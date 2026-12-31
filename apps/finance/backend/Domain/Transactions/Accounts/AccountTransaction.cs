@@ -1,4 +1,3 @@
-using Domain.AccountingPeriods;
 using Domain.Accounts;
 using Domain.FundGoals;
 using Domain.Funds;
@@ -43,12 +42,12 @@ public class AccountTransaction : Transaction
     /// <summary>
     /// ID of the Expected Income Source this income was planned as, or null when it is unplanned or not income
     /// </summary>
-    public ExpectedIncomeSourceId? ExpectedIncomeSourceId { get; private set; }
+    public Guid? ExpectedIncomeSourceId { get; private set; }
 
     /// <summary>
     /// ID of the Recurring Charge that this spending pays, or null when it doesn't pay any
     /// </summary>
-    public RecurringChargeId? RecurringChargeId { get; private set; }
+    public Guid? RecurringChargeId { get; private set; }
 
     /// <summary>
     /// Date that the Recurring Charge being paid was due, which can be different from when it was paid
@@ -56,7 +55,7 @@ public class AccountTransaction : Transaction
     public DateOnly? RecurringChargeDate { get; private set; }
 
     /// <inheritdoc/>
-    public override IEnumerable<AccountId> GetAllAffectedAccountIds()
+    public override IEnumerable<Guid> GetAllAffectedAccountIds()
     {
         if (Source.Account != null)
         {
@@ -72,14 +71,14 @@ public class AccountTransaction : Transaction
     }
 
     /// <inheritdoc/>
-    public override IEnumerable<LocationId> GetAllAffectedLocationIds() => _destinations
+    public override IEnumerable<Guid> GetAllAffectedLocationIds() => _destinations
         .Select(destination => destination.Location?.Id)
         .Prepend(Source.Location?.Id)
-        .OfType<LocationId>()
+        .OfType<Guid>()
         .Distinct();
 
     /// <inheritdoc/>
-    public override DateOnly? GetPostedDateForAccount(AccountId accountId) => accountId == Source.Account?.Id
+    public override DateOnly? GetPostedDateForAccount(Guid accountId) => accountId == Source.Account?.Id
         ? Source.PostedDate
         : FindDestination(accountId)?.PostedDate;
 
@@ -91,12 +90,12 @@ public class AccountTransaction : Transaction
         destination.Account == null ? Source.PostedDate : destination.PostedDate;
 
     /// <inheritdoc/>
-    public override IEnumerable<FundId> GetAllAffectedFundIds(AccountId? accountId) => GetFundAssignments(accountId)
+    public override IEnumerable<Guid> GetAllAffectedFundIds(Guid? accountId) => GetFundAssignments(accountId)
         .Select(assignment => assignment.FundId)
         .Distinct();
 
     /// <inheritdoc/>
-    public override decimal GetExpectedContribution(FundId fundId) =>
+    public override decimal GetExpectedContribution(Guid fundId) =>
         ExpectedIncomeSourceId == null ? 0 : GetFundAmount(null, fundId);
 
     /// <summary>
@@ -131,7 +130,7 @@ public class AccountTransaction : Transaction
         ReplaceAll(_destinations, details.Destinations);
         ReplaceAll(_incomeLines, details.IncomeLines);
         ReplaceAll(_incomeDeductions, details.IncomeDeductions);
-        ExpectedIncomeSourceId = details.ExpectedIncomeSourceId is Guid id ? new ExpectedIncomeSourceId(id) : null;
+        ExpectedIncomeSourceId = details.ExpectedIncomeSourceId is Guid id ? id : null;
         RecurringChargeId = details.RecurringCharge?.Id;
         RecurringChargeDate = details.RecurringCharge == null ? null : details.RecurringChargeDate;
         if (type != TransactionType.Income)
@@ -147,7 +146,7 @@ public class AccountTransaction : Transaction
     /// <summary>
     /// Records that this spending paid a Recurring Charge
     /// </summary>
-    internal void LinkToRecurringCharge(RecurringChargeId recurringChargeId, DateOnly date) =>
+    internal void LinkToRecurringCharge(Guid recurringChargeId, DateOnly date) =>
         (RecurringChargeId, RecurringChargeDate) = (recurringChargeId, date);
 
     /// <summary>
@@ -156,7 +155,7 @@ public class AccountTransaction : Transaction
     internal void UnlinkFromRecurringCharge() => (RecurringChargeId, RecurringChargeDate) = (null, null);
 
     /// <inheritdoc/>
-    internal override void SetPostedDate(AccountId accountId, DateOnly? postedDate)
+    internal override void SetPostedDate(Guid accountId, DateOnly? postedDate)
     {
         if (accountId == Source.Account?.Id)
         {
@@ -189,7 +188,7 @@ public class AccountTransaction : Transaction
     /// <inheritdoc/>
     protected override AccountBalance PostToAccountBalance(AccountBalance existingAccountBalance, bool reverse)
     {
-        AccountId accountId = existingAccountBalance.Account.Id;
+        Guid accountId = existingAccountBalance.Account.Id;
         AccountTransactionDestination? destination = FindDestination(accountId);
         if (destination != null)
         {
@@ -204,7 +203,7 @@ public class AccountTransaction : Transaction
     protected override FundBalance AddToFundBalance(FundBalance existingFundBalance, bool reverse) => existingFundBalance;
 
     /// <inheritdoc/>
-    protected override FundBalance PostToFundBalance(FundBalance existingFundBalance, AccountId accountId, bool reverse)
+    protected override FundBalance PostToFundBalance(FundBalance existingFundBalance, Guid accountId, bool reverse)
     {
         decimal amount = GetFundAmount(accountId, existingFundBalance.Fund.Id);
         if (amount == 0)
@@ -221,7 +220,7 @@ public class AccountTransaction : Transaction
     protected override FundGoalTotals AddToFundGoalTotals(FundGoalTotals existingTotals, bool reverse) => existingTotals;
 
     /// <inheritdoc/>
-    protected override FundGoalTotals PostToFundGoalTotals(FundGoalTotals existingTotals, AccountId accountId, bool reverse)
+    protected override FundGoalTotals PostToFundGoalTotals(FundGoalTotals existingTotals, Guid accountId, bool reverse)
     {
         decimal amount = GetFundAmount(accountId, existingTotals.FundId);
         if (amount == 0)
@@ -268,17 +267,17 @@ public class AccountTransaction : Transaction
         ReplaceAll(_destinations, destinations);
     }
 
-    private AccountTransactionDestination? FindDestination(AccountId accountId) =>
+    private AccountTransactionDestination? FindDestination(Guid accountId) =>
         _destinations.FirstOrDefault(destination => destination.Account?.Id == accountId);
 
     /// <summary>
     /// Gets the fund assignments that post with the provided account, or all of them when it is null
     /// </summary>
-    private IEnumerable<FundAmount> GetFundAssignments(AccountId? accountId) => _destinations
+    private IEnumerable<FundAmount> GetFundAssignments(Guid? accountId) => _destinations
         .Where(destination => accountId == null || (destination.Account?.Id ?? Source.Account?.Id) == accountId)
         .SelectMany(destination => destination.FundAssignments);
 
-    private decimal GetFundAmount(AccountId? accountId, FundId fundId) => GetFundAssignments(accountId)
+    private decimal GetFundAmount(Guid? accountId, Guid fundId) => GetFundAssignments(accountId)
         .Where(assignment => assignment.FundId == fundId)
         .Sum(assignment => assignment.Amount);
 

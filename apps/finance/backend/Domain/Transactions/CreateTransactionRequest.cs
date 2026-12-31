@@ -1,5 +1,3 @@
-using Domain.AccountingPeriods;
-
 namespace Domain.Transactions;
 
 /// <summary>
@@ -10,7 +8,7 @@ public abstract record CreateTransactionRequest
     /// <summary>
     /// Accounting Period ID for the Transaction
     /// </summary>
-    public required AccountingPeriodId AccountingPeriodId { get; init; }
+    public required Guid AccountingPeriodId { get; init; }
 
     /// <summary>
     /// Date for the Transaction

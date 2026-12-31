@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using Domain.AccountingPeriods;
 
 namespace Domain.Funds;
 
@@ -16,12 +15,12 @@ public interface IFundRepository
     /// <summary>
     /// Gets all the Funds that were added in the specified accounting period.
     /// </summary>
-    IReadOnlyCollection<Fund> GetAllFundsAddedInPeriod(AccountingPeriodId accountingPeriodId);
+    IReadOnlyCollection<Fund> GetAllFundsAddedInPeriod(Guid accountingPeriodId);
 
     /// <summary>
     /// Gets the Fund with the specified ID.
     /// </summary>
-    Fund GetById(FundId id);
+    Fund GetById(Guid id);
 
     /// <summary>
     /// Attempts to get the Fund with the specified ID.

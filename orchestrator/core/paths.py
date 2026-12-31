@@ -8,43 +8,52 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class RepoPaths:
-    """Filesystem locations relative to the repository root."""
+    """Filesystem locations relative to the repository root.
+
+    Paths inside an app (its backend, frontend, and local debug data) belong to the
+    app named by ``app``.
+    """
 
     root: Path
+    app: str = "finance"
 
     @classmethod
-    def discover(cls) -> RepoPaths:
+    def discover(cls, app: str = "finance") -> RepoPaths:
         """Discover the repository root from this installed source tree."""
 
-        return cls(Path(__file__).resolve().parents[2])
+        return cls(Path(__file__).resolve().parents[2], app)
 
     @property
     def orchestrator(self) -> Path:
         return self.root / "orchestrator"
 
     @property
-    def packages(self) -> Path:
-        return self.root / "packages"
+    def shared(self) -> Path:
+        return self.root / "shared"
 
     @property
-    def finance(self) -> Path:
-        return self.root / "apps" / "finance"
+    def app_root(self) -> Path:
+        return self.root / "apps" / self.app
 
     @property
     def backend(self) -> Path:
-        return self.finance / "backend"
+        return self.app_root / "backend"
 
     @property
     def frontend(self) -> Path:
-        return self.finance / "frontend"
+        return self.app_root / "frontend"
 
     @property
     def debug(self) -> Path:
         return self.root / "debug"
 
     @property
+    def debug_app(self) -> Path:
+        return self.debug / self.app
+
+    @property
     def debug_data(self) -> Path:
-        return self.debug / "data"
+        return self.debug_app / "data"
 
     @property
     def debug_database(self) -> Path:
@@ -52,11 +61,11 @@ class RepoPaths:
 
     @property
     def debug_logs(self) -> Path:
-        return self.debug / "logs"
+        return self.debug_app / "logs"
 
     @property
     def compose_dev(self) -> Path:
-        return self.finance / "compose.dev.yaml"
+        return self.app_root / "compose.dev.yaml"
 
     @property
     def artifacts(self) -> Path:
@@ -92,7 +101,7 @@ class RepoPaths:
 
     @property
     def openapi_contract(self) -> Path:
-        return self.backend_artifacts / "obj" / "Rest" / "Financial-Tracker-API.json"
+        return self.backend_artifacts / "obj" / "Rest" / "API.json"
 
     @property
     def frontend_api_models(self) -> Path:
@@ -111,8 +120,17 @@ class RepoPaths:
         return self.debug / ".env"
 
     @property
-    def environment_schema(self) -> Path:
-        return self.root / "config" / "environment.toml"
+    def environment_schemas(self) -> tuple[Path, ...]:
+        """The suite's environment schema, then the app's, when it has one."""
+
+        app_schema = self.app_config / "environment.toml"
+        return (self.root / "config" / "environment.toml",) + (
+            (app_schema,) if app_schema.is_file() else ()
+        )
+
+    @property
+    def app_config(self) -> Path:
+        return self.app_root / "config"
 
     @property
     def toolchain(self) -> Path:
@@ -120,7 +138,7 @@ class RepoPaths:
 
     @property
     def production_template(self) -> Path:
-        return self.root / ".env.example"
+        return self.root / "config" / "profiles" / "production.env.example"
 
     @property
     def pyproject(self) -> Path:

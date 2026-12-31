@@ -35,7 +35,7 @@ def test_frontend_models_reads_openapi_contract_from_backend_artifacts(
             / ".artifacts"
             / "obj"
             / "Rest"
-            / "Financial-Tracker-API.json"
+            / "API.json"
         ),
         "--output",
         "framework/data/api.ts",

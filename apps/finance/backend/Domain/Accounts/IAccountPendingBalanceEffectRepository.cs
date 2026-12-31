@@ -1,5 +1,3 @@
-using Domain.Transactions;
-
 namespace Domain.Accounts;
 
 /// <summary>
@@ -10,12 +8,12 @@ public interface IAccountPendingBalanceEffectRepository
     /// <summary>
     /// Gets pending effects for the provided Accounts.
     /// </summary>
-    IReadOnlyCollection<PendingAccountBalanceEffect> GetAllByAccountIds(IReadOnlyCollection<AccountId> accountIds);
+    IReadOnlyCollection<PendingAccountBalanceEffect> GetAllByAccountIds(IReadOnlyCollection<Guid> accountIds);
 
     /// <summary>
     /// Gets pending effects for the provided Transaction.
     /// </summary>
-    IReadOnlyCollection<PendingAccountBalanceEffect> GetAllByTransactionId(TransactionId transactionId);
+    IReadOnlyCollection<PendingAccountBalanceEffect> GetAllByTransactionId(Guid transactionId);
 
     /// <summary>
     /// Adds the provided pending Account Balance effect.

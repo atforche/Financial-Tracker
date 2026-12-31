@@ -1,26 +1,25 @@
+using Microsoft.Extensions.Configuration;
+
 namespace Data;
 
 /// <summary>
-/// Class for managing environment variables required by the Data assembly
+/// The environment variables the Data assembly needs, read from configuration and registered as a service.
 /// </summary>
-public class EnvironmentManager : EnvironmentVariableManager
+public sealed class EnvironmentManager(IConfiguration configuration)
 {
-    private static readonly Lazy<EnvironmentManager> _instance = new(() => new EnvironmentManager());
+    /// <summary>
+    /// Path to the database file.
+    /// </summary>
+    public string DatabasePath { get; } = Require(configuration, "DATABASE_PATH");
 
     /// <summary>
-    /// Environment variable that stores the path to the database file
+    /// Gets a required configuration value.
     /// </summary>
-    public string DatabasePath { get; } = GetEnvironmentVariable("DATABASE_PATH");
-
-    /// <summary>
-    /// Gets the singleton instance of EnvironmentManager
-    /// </summary>
-    public static EnvironmentManager Instance => _instance.Value;
-
-    /// <summary>
-    /// Constructs a new instance of this class
-    /// </summary>
-    private EnvironmentManager()
+    public static string Require(IConfiguration configuration, string name)
     {
+        ArgumentNullException.ThrowIfNull(configuration);
+        return configuration[name] is { Length: > 0 } value
+            ? value
+            : throw new InvalidOperationException($"Environment variable '{name}' is not set.");
     }
 }

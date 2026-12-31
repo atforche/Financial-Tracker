@@ -1,5 +1,4 @@
 using Domain.Funds;
-using Domain.Transactions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -14,13 +13,10 @@ internal sealed class PendingFundBalanceEffectConfiguration : IEntityTypeConfigu
     public void Configure(EntityTypeBuilder<PendingFundBalanceEffect> builder)
     {
         builder.HasKey(effect => effect.Id);
-        builder.Property(effect => effect.Id).HasConversion(id => id.Value, value => new PendingFundBalanceEffectId(value));
 
-        builder.Property<FundId>("FundId").IsRequired().HasConversion(id => id.Value, value => new FundId(value));
+        builder.Property<Guid>("FundId").IsRequired();
         builder.HasOne(effect => effect.Fund).WithMany().HasForeignKey("FundId");
         builder.Navigation(effect => effect.Fund).AutoInclude();
-
-        builder.Property(effect => effect.TransactionId).HasConversion(id => id.Value, value => new TransactionId(value));
 
         builder.HasIndex("FundId");
         builder.HasIndex(nameof(PendingFundBalanceEffect.TransactionId), "FundId").IsUnique();

@@ -12,6 +12,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - `framework/` holds code shared within this app that is about finance, or that the hub work will replace: the
   application shell, the API client and its error handling, authentication, balance trend charts, and goal history.
-  Generic code goes in `packages/ui` and is imported as `@shared/ui/...`.
+  Generic code goes in `shared/ui` and is imported as `@shared/ui/...`.
 - Server components and server actions call the backend through `createApiClient`
   (`framework/data/createApiClient.ts`), which adds the signed-in user's token.

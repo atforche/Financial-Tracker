@@ -34,7 +34,7 @@ public sealed class FundBalanceEventConverter
     public FundBalanceEventModel ToModel(FundBalanceEvent balanceEvent) => new()
     {
         AccountingPeriod = AccountingPeriodConverter.ToModel(balanceEvent.AccountingPeriod),
-        TransactionId = balanceEvent.TransactionId.Value,
+        TransactionId = balanceEvent.TransactionId,
         Note = balanceEvent.Note,
         TransactionDate = balanceEvent.TransactionDate,
         TransactionSequence = balanceEvent.TransactionSequence,
@@ -45,7 +45,7 @@ public sealed class FundBalanceEventConverter
         Amount = balanceEvent.Amount,
         Fund = new FundModel
         {
-            Id = balanceEvent.Fund.Id.Value,
+            Id = balanceEvent.Fund.Id,
             Name = balanceEvent.Fund.Name,
             Description = balanceEvent.Fund.Description,
         },

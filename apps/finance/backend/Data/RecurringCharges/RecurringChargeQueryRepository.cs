@@ -1,6 +1,3 @@
-using Domain.Accounts;
-using Domain.Funds;
-using Domain.Locations;
 using Domain.RecurringCharges;
 using Domain.RecurringCharges.Queries;
 using Domain.Transactions;
@@ -59,10 +56,10 @@ public sealed class RecurringChargeQueryRepository(DatabaseContext databaseConte
                 SourceId = item.transaction.Source.Account!.Id,
                 SourceName = item.transaction.Source.Account.Name,
                 DestinationId = EF.Property<int>(item.destination, "Id"),
-                AccountId = (AccountId?)item.destination.Account!.Id,
+                AccountId = (Guid?)item.destination.Account!.Id,
                 AccountName = item.destination.Account.Name,
                 IsAccountIgnored = (bool?)item.destination.Account.IgnoresRecurringChargeSuggestions,
-                LocationId = (LocationId?)item.destination.Location!.Id,
+                LocationId = (Guid?)item.destination.Location!.Id,
                 LocationName = item.destination.Location.Name,
                 IsLocationIgnored = (bool?)item.destination.Location.IgnoresRecurringChargeSuggestions,
                 item.destination.Amount,
@@ -70,7 +67,7 @@ public sealed class RecurringChargeQueryRepository(DatabaseContext databaseConte
                 AssignedAmount = assignment.Amount,
             })
             .ToListAsync(cancellationToken);
-        Dictionary<FundId, string> fundNames = await databaseContext.Funds
+        Dictionary<Guid, string> fundNames = await databaseContext.Funds
             .AsNoTracking()
             .ToDictionaryAsync(fund => fund.Id, fund => fund.Name, cancellationToken);
         return rows.GroupBy(row => row.Id)

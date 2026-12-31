@@ -1,9 +1,12 @@
-name: financial-tracker-dev
+name: finance-dev
 
 services:
   storage-init:
     image: "${ALPINE_IMAGE:?ALPINE_IMAGE must be configured}"
-    command: ["sh", "-c", "chown -R 1654:1654 /data /logs"]
+    command:
+      - sh
+      - -c
+      - mkdir -p /data/hub /logs/hub && chown -R 1654:1654 /data /logs
     volumes:
       - development_data:/data
       - development_logs:/logs
@@ -18,14 +21,61 @@ services:
         DOTNET_RUNTIME_IMAGE: "${DOTNET_RUNTIME_IMAGE:?DOTNET_RUNTIME_IMAGE must be configured}"
     environment:
       DATABASE_PATH: /data/database.db
-      AUTH_MODE: development
-      DEVELOPMENT_AUTH_SUBJECT: local-developer
-      DEVELOPMENT_AUTH_ADDITIONAL_SUBJECTS: local-standard,local-read-only
-      DEVELOPMENT_AUTH_READ_ONLY_SUBJECTS: local-read-only
     volumes:
       - development_data:/data
     depends_on:
       storage-init:
+        condition: service_completed_successfully
+
+  hub-migrator:
+    build:
+      context: ../..
+      dockerfile: apps/hub/backend/Dockerfile
+      target: migrator
+      args:
+        DOTNET_SDK_IMAGE: "${DOTNET_SDK_IMAGE:?DOTNET_SDK_IMAGE must be configured}"
+        DOTNET_RUNTIME_IMAGE: "${DOTNET_RUNTIME_IMAGE:?DOTNET_RUNTIME_IMAGE must be configured}"
+    environment:
+      DATABASE_PATH: /data/hub/database.db
+    volumes:
+      - development_data:/data
+    depends_on:
+      storage-init:
+        condition: service_completed_successfully
+
+  # The hub's identity service with development sign-in. Finance's backend and frontend share its network, so
+  # localhost is the same in every container and in the browser, and the hub's issuer is one localhost URL. Every
+  # port the stack publishes is therefore published here.
+  hub:
+    build:
+      context: ../..
+      dockerfile: apps/hub/backend/Dockerfile
+      target: backend
+      args:
+        DOTNET_SDK_IMAGE: "${DOTNET_SDK_IMAGE:?DOTNET_SDK_IMAGE must be configured}"
+        DOTNET_RUNTIME_IMAGE: "${DOTNET_RUNTIME_IMAGE:?DOTNET_RUNTIME_IMAGE must be configured}"
+    ports:
+      - "127.0.0.1:8082:8082"
+      - "127.0.0.1:${DEBUG_BACKEND_PORT:?DEBUG_BACKEND_PORT must be configured}:8080"
+      - "127.0.0.1:${DEBUG_FRONTEND_PORT:?DEBUG_FRONTEND_PORT must be configured}:3000"
+      - "127.0.0.1:3002:3002"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8082"
+      AUTH_MODE: development
+      HUB_ISSUER: http://localhost:8082/
+      DATABASE_PATH: /data/hub/database.db
+      KEYS_DIRECTORY: /data/hub/keys
+      LOG_DIRECTORY: /logs/hub
+      Apps__finance__Url: "http://localhost:${DEBUG_FRONTEND_PORT}/"
+      Apps__finance__ClientSecret: local-development-secret
+      Launcher__Url: http://localhost:3002/
+      Launcher__ClientSecret: local-development-secret
+    volumes:
+      - development_data:/data
+      - development_logs:/logs
+    depends_on:
+      hub-migrator:
         condition: service_completed_successfully
 
   backend:
@@ -36,15 +86,11 @@ services:
       args:
         DOTNET_SDK_IMAGE: "${DOTNET_SDK_IMAGE:?DOTNET_SDK_IMAGE must be configured}"
         DOTNET_RUNTIME_IMAGE: "${DOTNET_RUNTIME_IMAGE:?DOTNET_RUNTIME_IMAGE must be configured}"
-    ports:
-      - "127.0.0.1:${DEBUG_BACKEND_PORT:?DEBUG_BACKEND_PORT must be configured}:8080"
+    network_mode: service:hub
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_HTTP_PORTS: "8080"
-      AUTH_MODE: development
-      DEVELOPMENT_AUTH_SUBJECT: local-developer
-      DEVELOPMENT_AUTH_ADDITIONAL_SUBJECTS: local-standard,local-read-only
-      DEVELOPMENT_AUTH_READ_ONLY_SUBJECTS: local-read-only
+      HUB_ISSUER: http://localhost:8082/
       DATABASE_PATH: /data/database.db
       FRONTEND_ORIGIN: "http://localhost:${DEBUG_FRONTEND_PORT:?DEBUG_FRONTEND_PORT must be configured}"
       LOG_DIRECTORY: /logs
@@ -54,6 +100,8 @@ services:
     depends_on:
       migrator:
         condition: service_completed_successfully
+      hub:
+        condition: service_healthy
 
   frontend:
     build:
@@ -63,19 +111,38 @@ services:
         NODE_IMAGE: "${NODE_IMAGE:?NODE_IMAGE must be configured}"
     env_file:
       - ../../debug/.env
-    ports:
-      - "127.0.0.1:${DEBUG_FRONTEND_PORT:?DEBUG_FRONTEND_PORT must be configured}:3000"
+    network_mode: service:hub
     environment:
-      API_URL: http://backend:8080
-      AUTH_MODE: development
-      DEVELOPMENT_AUTH_SUBJECT: local-developer
-      DEVELOPMENT_AUTH_ADDITIONAL_SUBJECTS: local-standard,local-read-only
-      DEVELOPMENT_AUTH_READ_ONLY_SUBJECTS: local-read-only
+      API_URL: http://localhost:8080
       PUBLIC_ORIGIN: "http://localhost:${DEBUG_FRONTEND_PORT:?DEBUG_FRONTEND_PORT must be configured}"
-      AUTH_URL: "http://localhost:${DEBUG_FRONTEND_PORT:?DEBUG_FRONTEND_PORT must be configured}"
+      HUB_ISSUER: http://localhost:8082/
       TZ: "${TZ:-America/New_York}"
+      # Both frontends are on localhost, so each receives both apps' sign-in cookies.
+      NODE_OPTIONS: --max-http-header-size=65536
     depends_on:
       backend:
+        condition: service_healthy
+
+  # The apps page and its administration, on the address the identity service registers for it. It shares the
+  # network too, so it listens on 3002 beside finance's frontend on 3000.
+  launcher:
+    build:
+      context: ../..
+      dockerfile: apps/hub/frontend/Dockerfile
+      args:
+        NODE_IMAGE: "${NODE_IMAGE:?NODE_IMAGE must be configured}"
+    env_file:
+      - ../../debug/.env
+    network_mode: service:hub
+    environment:
+      PORT: "3002"
+      API_URL: http://localhost:8082
+      PUBLIC_ORIGIN: http://localhost:3002
+      HUB_ISSUER: http://localhost:8082/
+      TZ: "${TZ:-America/New_York}"
+      NODE_OPTIONS: --max-http-header-size=65536
+    depends_on:
+      hub:
         condition: service_healthy
 
 volumes:

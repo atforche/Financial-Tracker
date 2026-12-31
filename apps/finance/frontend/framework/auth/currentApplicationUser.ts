@@ -6,7 +6,7 @@ import createApiClient from "@/framework/data/createApiClient";
 /**
  * The application user for the current session.
  */
-type CurrentApplicationUser = components["schemas"]["UserModel"];
+type CurrentApplicationUser = components["schemas"]["CurrentUserModel"];
 
 /**
  * Result of loading the current application user.
@@ -17,7 +17,7 @@ interface CurrentApplicationUserResult {
 }
 
 /**
- * Loads the current database-backed application user for the server session.
+ * Loads the current signed-in user, with their role in the Financial Tracker, for the server session.
  */
 const getCurrentApplicationUser =
   async function (): Promise<CurrentApplicationUserResult> {

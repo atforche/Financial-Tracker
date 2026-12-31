@@ -6,7 +6,7 @@ namespace Domain.AccountGoals;
 /// <summary>
 /// Entity class representing the goal for an Account in an Accounting Period.
 /// </summary>
-public sealed class AccountGoal : Entity<AccountGoalId>
+public sealed class AccountGoal : Entity
 {
     /// <summary>
     /// Account associated with this Account Goal.
@@ -45,7 +45,7 @@ public sealed class AccountGoal : Entity<AccountGoalId>
         AccountingPeriod? accountingPeriod,
         decimal? minimumEndingBalance,
         decimal? maximumEndingBalance)
-        : base(new AccountGoalId(Guid.NewGuid()))
+        : base(Guid.NewGuid())
     {
         Account = account;
         AccountingPeriod = accountingPeriod;
@@ -59,15 +59,4 @@ public sealed class AccountGoal : Entity<AccountGoalId>
     {
         Account = null!;
     }
-}
-
-/// <summary>
-/// Value object class representing the ID of an <see cref="AccountGoal"/>.
-/// </summary>
-public sealed record AccountGoalId : EntityId
-{
-    /// <summary>
-    /// Constructs a new instance of this class.
-    /// </summary>
-    internal AccountGoalId(Guid value) : base(value) { }
 }

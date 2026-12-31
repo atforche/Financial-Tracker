@@ -32,7 +32,7 @@ public sealed class PendingAccountBalanceService(
     internal void SynchronizeTransaction(Transaction transaction)
     {
         DeleteEffectsForTransaction(transaction.Id);
-        foreach (AccountId accountId in transaction.GetAllAffectedAccountIds().Distinct()
+        foreach (Guid accountId in transaction.GetAllAffectedAccountIds().Distinct()
             .Where(accountId => transaction.GetPostedDateForAccount(accountId) == null))
         {
             Account account = accountRepository.GetById(accountId);
@@ -54,7 +54,7 @@ public sealed class PendingAccountBalanceService(
     /// <summary>
     /// Deletes all persisted pending effects for a Transaction.
     /// </summary>
-    internal void DeleteEffectsForTransaction(TransactionId transactionId)
+    internal void DeleteEffectsForTransaction(Guid transactionId)
     {
         foreach (PendingAccountBalanceEffect effect in pendingAccountBalanceEffectRepository
             .GetAllByTransactionId(transactionId))

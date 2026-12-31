@@ -5,7 +5,7 @@ namespace Domain.AccountingPeriods;
 /// <summary>
 /// Expected income from a named source during an Accounting Period.
 /// </summary>
-public sealed class ExpectedIncomeSource : Entity<ExpectedIncomeSourceId>
+public sealed class ExpectedIncomeSource : Entity
 {
     private List<IncomeLine> _incomeLines = [];
     private List<IncomeDeduction> _incomeDeductions = [];
@@ -98,7 +98,7 @@ public sealed class ExpectedIncomeSource : Entity<ExpectedIncomeSourceId>
         IEnumerable<IncomeDeduction> incomeDeductions,
         IEnumerable<ExpectedUntrackedIncomeTransfer> untrackedTransfers,
         IEnumerable<DateOnly> expectedDates)
-        : base(new ExpectedIncomeSourceId(Guid.NewGuid()))
+        : base(Guid.NewGuid())
     {
         AccountingPeriod = accountingPeriod;
         Name = name;
@@ -133,12 +133,4 @@ public sealed class ExpectedIncomeSource : Entity<ExpectedIncomeSourceId>
         Name = null!;
         AccountingPeriod = null!;
     }
-}
-
-/// <summary>
-/// Identifier for an <see cref="ExpectedIncomeSource"/>.
-/// </summary>
-public sealed record ExpectedIncomeSourceId : EntityId
-{
-    internal ExpectedIncomeSourceId(Guid value) : base(value) { }
 }

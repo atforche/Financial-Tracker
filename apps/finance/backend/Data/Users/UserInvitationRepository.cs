@@ -18,8 +18,8 @@ public sealed class UserInvitationRepository(DatabaseContext databaseContext) : 
     /// <inheritdoc/>
     public bool TryGetById(Guid id, [NotNullWhen(true)] out UserInvitation? invitation)
     {
-        invitation = databaseContext.UserInvitations.SingleOrDefault(candidate => candidate.Id == new UserInvitationId(id))
-            ?? databaseContext.UserInvitations.Local.SingleOrDefault(candidate => candidate.Id == new UserInvitationId(id));
+        invitation = databaseContext.UserInvitations.SingleOrDefault(candidate => candidate.Id == id)
+            ?? databaseContext.UserInvitations.Local.SingleOrDefault(candidate => candidate.Id == id);
         return invitation != null;
     }
 
