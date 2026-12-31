@@ -1,6 +1,6 @@
 # App suite: design notes
 
-Status: agreed (2026-12-30). Step 1 of the plan, the monorepo restructure, is done.
+Status: agreed (2026-12-30). Steps 1 and 2 of the plan are done, and step 3 partly.
 
 ## Problem
 
@@ -254,6 +254,11 @@ Moving to the 4 GB plan is the fallback, and nothing in the design depends on it
    `NavigationLinks`, which takes its menu as a prop), the API client (`createApiClient`), and the error helpers
    (`apiError`, `describeActionFailure`, `mapActionError`, `mapApiValidationError`). `packages/auth-client` is built on
    Better Auth, which finance's sign-in also moves to (see "Sign-in library" below).
+   **Partly done:** both libraries are built, finance's backend checks hub tokens, its frontend signs in through the
+   hub, its user pages are gone, and its local stack and smoke test run against a local hub. The framework code has
+   not moved to `packages/ui` yet. Finance's production settings still name Google until step 5, which replaces them
+   with the hub's, and the backup restore check, which can only see that the restored API refuses a request without a
+   token, reads data again once a hub is deployed to issue one.
 4. **Hub frontend.** Build the launcher and the redesigned admin pages.
 5. **Deployment.** Add the edge Caddy routing by host, the wildcard DNS record, a compose project per app, and the
    orchestrator changes, and the backup workflow for every app. Move Financial Tracker to its subdomain and redirect the

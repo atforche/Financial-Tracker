@@ -15,7 +15,6 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-from ..config.environment import read_dotenv
 from ..config.toolchain import Toolchain
 from ..core.paths import RepoPaths
 from ..core.runner import Runner
@@ -214,24 +213,6 @@ class DebugRestoreOperations:
         os.close(descriptor)
         return Path(path)
 
-    def get_migration_environment(self) -> dict[str, str]:
-        """Return guarded development authentication settings for migration."""
-
-        values = read_dotenv(self.paths.debug_environment)
-        return {
-            "AUTH_MODE": "development",
-            "DEVELOPMENT_AUTH_SUBJECT": values.get(
-                "DEVELOPMENT_AUTH_SUBJECT", "local-developer"
-            ),
-            "DEVELOPMENT_AUTH_ADDITIONAL_SUBJECTS": values.get(
-                "DEVELOPMENT_AUTH_ADDITIONAL_SUBJECTS",
-                "local-standard,local-read-only",
-            ),
-            "DEVELOPMENT_AUTH_READ_ONLY_SUBJECTS": values.get(
-                "DEVELOPMENT_AUTH_READ_ONLY_SUBJECTS", "local-read-only"
-            ),
-        }
-
     def list_snapshots(
         self, repository_path: Path, password: str
     ) -> list[ResticSnapshot]:
@@ -350,7 +331,6 @@ class DebugRestoreOperations:
                 run_migrator(
                     self.migrator_image,
                     restore_directory,
-                    self.get_migration_environment(),
                     runner=self.runner,
                 )
                 BackupOperations.validate_database(staged_database)

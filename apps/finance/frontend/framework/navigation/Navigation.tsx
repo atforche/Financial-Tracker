@@ -20,13 +20,6 @@ interface NavigationProps {
   readonly onClose?: () => void;
   readonly showBranding?: boolean;
   readonly visibility?: "desktop" | "mobile";
-  readonly user:
-    | {
-        readonly name?: string | null;
-        readonly email?: string | null;
-        readonly image?: string | null;
-      }
-    | undefined;
 }
 
 /**
@@ -39,7 +32,6 @@ const Navigation = function ({
   onClose,
   showBranding = true,
   visibility,
-  user,
 }: NavigationProps): JSX.Element {
   return (
     <Drawer
@@ -82,7 +74,6 @@ const Navigation = function ({
       <CurrentUserMenu
         applicationUser={applicationUser}
         onNavigate={variant === "temporary" ? onClose : undefined}
-        user={user}
       />
     </Drawer>
   );

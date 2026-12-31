@@ -27,6 +27,11 @@ interface HubAuth {
   readonly getUser: () => Promise<HubUser | null>;
 
   /**
+   * Ends the app's session without signing out of the hub. For a route handler or server action.
+   */
+  readonly clearSession: () => Promise<void>;
+
+  /**
    * Signs the user out of the app and of the hub. For a server action.
    */
   readonly signOut: () => Promise<never>;

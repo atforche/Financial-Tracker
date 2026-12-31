@@ -4,8 +4,8 @@ import createClient, { type Client, type Middleware } from "openapi-fetch";
 import getCallbackPath, {
   currentPathHeader,
 } from "@/framework/auth/callbackPath";
-import getGoogleIdToken from "@/framework/data/getGoogleIdToken";
 import { headers } from "next/headers";
+import hubAuth from "@/auth";
 import type { paths } from "@/framework/data/api";
 import { redirect } from "next/navigation";
 
@@ -58,14 +58,14 @@ const createApiClient = async function (): Promise<Client<paths>> {
     throw new Error("API_URL must be configured before using the API client.");
   }
 
-  const idToken = await getGoogleIdToken();
-  if (idToken === null || idToken === "") {
+  const accessToken = await hubAuth.getAccessToken();
+  if (accessToken === null || accessToken === "") {
     return redirectToLogin();
   }
 
   const client = createClient<paths>({
     baseUrl: apiUrl,
-    headers: { Authorization: `Bearer ${idToken}` },
+    headers: { Authorization: `Bearer ${accessToken}` },
   });
   client.use(redirectOnUnauthorized, describeEmptyErrors);
   return client;

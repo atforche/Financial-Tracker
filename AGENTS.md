@@ -43,6 +43,10 @@ app.
 - Inside a package, files import each other by relative path.
 - Lint toolchain dependencies (ESLint, its plugins, Prettier) are development dependencies of the root `package.json`.
   A dependency listed by a workspace counts as a production dependency, and would reach the production image.
+- A runtime dependency that a shared package and the apps all import, such as `better-auth`, is also a dependency of
+  the root `package.json`, so npm installs one copy at the root, where every workspace resolves it. The root's
+  `overrides` for `better-auth` pin optional peers it never loads (SvelteKit and React Native), whose newest releases
+  would otherwise clash with the suite's TypeScript and React and keep npm from placing it there.
 - The frontend Dockerfile copies the `package.json` of every workspace, because `npm ci` needs them all. A new app or
   package adds a line there.
 

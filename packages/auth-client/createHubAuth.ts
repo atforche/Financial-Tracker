@@ -41,12 +41,13 @@ const isServerAction = function (request: NextRequest): boolean {
 };
 
 /**
- * Creates the hub sign-in for one app: the route handlers, the proxy that signs users in and keeps their access token
- * fresh, and the server functions that read the user and the token.
+ * Configures Better Auth for one app: the hub as its OpenID Connect provider, and stateless sessions in encrypted
+ * cookies.
  */
-const createHubAuth = function (options: HubAuthOptions): HubAuth {
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type -- Better Auth's type depends on its plugins, and only inference names it.
+const buildAuth = function (options: HubAuthOptions) {
   const appUrl = new URL(options.appUrl);
-  const auth = betterAuth({
+  return betterAuth({
     baseURL: appUrl.origin,
     secret: options.secret,
     session: {
@@ -85,6 +86,25 @@ const createHubAuth = function (options: HubAuthOptions): HubAuth {
       nextCookies(),
     ],
   });
+};
+
+/**
+ * Creates the hub sign-in for one app: the route handlers, the proxy that signs users in and keeps their access token
+ * fresh, and the server functions that read the user and the token. The options are read, and Better Auth set up, on
+ * first use: an app's settings exist only when it runs, not while it is built.
+ */
+const createHubAuth = function (getOptions: () => HubAuthOptions): HubAuth {
+  let configured: {
+    readonly options: HubAuthOptions;
+    readonly auth: ReturnType<typeof buildAuth>;
+  } | null = null;
+  const current = function (): NonNullable<typeof configured> {
+    if (configured === null) {
+      const options = getOptions();
+      configured = { options, auth: buildAuth(options) };
+    }
+    return configured;
+  };
 
   /**
    * Returns the hub's end-session endpoint, read once from its discovery document.
@@ -93,7 +113,7 @@ const createHubAuth = function (options: HubAuthOptions): HubAuth {
   const getEndSessionEndpoint = async function (): Promise<string> {
     endSessionEndpoint ??= (async (): Promise<string> => {
       const response = await fetch(
-        new URL(".well-known/openid-configuration", options.hubUrl),
+        new URL(".well-known/openid-configuration", current().options.hubUrl),
       );
       const document: unknown = await response.json();
       const endpoint: unknown =
@@ -115,11 +135,11 @@ const createHubAuth = function (options: HubAuthOptions): HubAuth {
     request: NextRequest,
     clearedCookies: readonly string[],
   ): Promise<NextResponse> {
-    const { headers, response } = await auth.api.signInSocial({
+    const { headers, response } = await current().auth.api.signInSocial({
       body: {
         provider: providerId,
         callbackURL: `${request.nextUrl.pathname}${request.nextUrl.search}`,
-        errorCallbackURL: options.accessDeniedPath,
+        errorCallbackURL: current().options.accessDeniedPath,
       },
       returnHeaders: true,
     });
@@ -139,21 +159,23 @@ const createHubAuth = function (options: HubAuthOptions): HubAuth {
    */
   const proxy = async function (request: NextRequest): Promise<NextResponse> {
     const isPublic =
-      request.nextUrl.pathname === options.accessDeniedPath ||
+      request.nextUrl.pathname === current().options.accessDeniedPath ||
       isServerAction(request);
-    const session = await auth.api.getSession({ headers: request.headers });
+    const session = await current().auth.api.getSession({
+      headers: request.headers,
+    });
     if (session === null) {
       return isPublic ? NextResponse.next() : startSignIn(request, []);
     }
 
     let setCookies: string[] = [];
     try {
-      const token = await auth.api.getAccessToken({
+      const token = await current().auth.api.getAccessToken({
         body: { useAccountCookie: true },
         headers: request.headers,
       });
       if (shouldRefreshAccessToken(token.accessTokenExpiresAt, new Date())) {
-        const refreshed = await auth.api.refreshToken({
+        const refreshed = await current().auth.api.refreshToken({
           body: { useAccountCookie: true },
           headers: request.headers,
           returnHeaders: true,
@@ -161,7 +183,7 @@ const createHubAuth = function (options: HubAuthOptions): HubAuth {
         setCookies = refreshed.headers.getSetCookie();
       }
     } catch {
-      const signedOut = await auth.api.signOut({
+      const signedOut = await current().auth.api.signOut({
         headers: request.headers,
         returnHeaders: true,
       });
@@ -192,7 +214,7 @@ const createHubAuth = function (options: HubAuthOptions): HubAuth {
    */
   const getAccessToken = async function (): Promise<string | null> {
     try {
-      const token = await auth.api.getAccessToken({
+      const token = await current().auth.api.getAccessToken({
         body: { useAccountCookie: true },
         headers: await requestHeaders(),
       });
@@ -206,7 +228,7 @@ const createHubAuth = function (options: HubAuthOptions): HubAuth {
    * Returns the signed-in user, or null without a session.
    */
   const getUser = async function (): Promise<HubUser | null> {
-    const session = await auth.api.getSession({
+    const session = await current().auth.api.getSession({
       headers: await requestHeaders(),
     });
     return session === null
@@ -215,19 +237,31 @@ const createHubAuth = function (options: HubAuthOptions): HubAuth {
   };
 
   /**
+   * Ends the app's session without signing out of the hub, for a session the backend no longer accepts. The next
+   * page starts sign-in again, which the hub completes without asking while its own session lasts. For a route
+   * handler or server action, which can clear cookies.
+   */
+  const clearSession = async function (): Promise<void> {
+    await current().auth.api.signOut({ headers: await requestHeaders() });
+  };
+
+  /**
    * Signs the user out of the app and then of the hub, which signs them out of every app. For a server action.
    */
   const signOut = async function (): Promise<never> {
     const headers = await requestHeaders();
-    const idToken = await auth.api
-      .getAccessToken({ body: { useAccountCookie: true }, headers })
+    const idToken = await current()
+      .auth.api.getAccessToken({ body: { useAccountCookie: true }, headers })
       .then((token) => token.idToken)
       // Without a token, the hub asks the user to confirm signing out instead.
       .catch(() => undefined);
-    await auth.api.signOut({ headers });
+    await current().auth.api.signOut({ headers });
     const url = new URL(await getEndSessionEndpoint());
-    url.searchParams.set("client_id", options.appId);
-    url.searchParams.set("post_logout_redirect_uri", appUrl.toString());
+    url.searchParams.set("client_id", current().options.appId);
+    url.searchParams.set(
+      "post_logout_redirect_uri",
+      new URL(current().options.appUrl).toString(),
+    );
     if (typeof idToken === "string") {
       url.searchParams.set("id_token_hint", idToken);
     }
@@ -235,10 +269,13 @@ const createHubAuth = function (options: HubAuthOptions): HubAuth {
   };
 
   return {
-    handlers: toNextJsHandler(auth),
+    handlers: toNextJsHandler(async (request: Request): Promise<Response> =>
+      current().auth.handler(request),
+    ),
     proxy,
     getAccessToken,
     getUser,
+    clearSession,
     signOut,
   };
 };

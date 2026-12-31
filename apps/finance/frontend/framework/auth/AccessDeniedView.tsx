@@ -4,7 +4,7 @@ import { Button, Stack, Typography } from "@mui/material";
 import ContentSurface from "@shared/ui/view/ContentSurface";
 import type { JSX } from "react";
 import PageLayout from "@shared/ui/view/PageLayout";
-import { signOut } from "next-auth/react";
+import signOutAction from "@/framework/auth/signOutAction";
 
 /**
  * Displays the access-denied state for an authenticated identity without application access.
@@ -25,10 +25,10 @@ const AccessDeniedView = function (): JSX.Element {
             color="error"
             variant="contained"
             onClick={() => {
-              signOut({ redirectTo: "/login" }).catch(() => undefined);
+              signOutAction().catch(() => undefined);
             }}
           >
-            Return to sign in
+            Sign in as someone else
           </Button>
         </Stack>
       </ContentSurface>

@@ -27,18 +27,24 @@ public sealed class DevelopmentUsers(DatabaseContext databaseContext, IAppCatalo
     public const string ReadOnlyRole = "read-only";
 
     /// <summary>
-    /// Creates any missing development identity, with a grant for every app.
+    /// Creates any missing development identity, and gives each one a grant for every app it has none for.
     /// </summary>
     public async Task EnsureAsync(DateTime now, CancellationToken cancellationToken = default)
     {
         await using IDbContextTransaction transaction =
             await databaseContext.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
         UserRepository users = new(databaseContext);
-        foreach (DevelopmentIdentity identity in Identities.Where(identity => users.GetByGoogleSubject(identity.Subject) == null))
+        foreach (DevelopmentIdentity identity in Identities)
         {
-            string email = $"{identity.Subject}@example.test";
-            User user = new(identity.Subject, email, email, identity.DisplayName, identity.IsAdministrator, now);
-            foreach (App app in appCatalog.Apps)
+            User? user = users.GetByGoogleSubject(identity.Subject);
+            if (user == null)
+            {
+                string email = $"{identity.Subject}@example.test";
+                user = new(identity.Subject, email, email, identity.DisplayName, identity.IsAdministrator, now);
+                users.Add(user);
+                databaseContext.Add(new AuditEvent(AuditAction.DevelopmentUserBootstrapped, null, user.Id, null, null, null, null, now));
+            }
+            foreach (App app in appCatalog.Apps.Where(app => user.GetGrant(app.Id) == null))
             {
                 string? role = identity.ReadOnly ? app.Roles.FirstOrDefault(role => role == ReadOnlyRole) : app.Roles.Count > 0 ? app.Roles[0] : null;
                 if (role != null)
@@ -46,8 +52,6 @@ public sealed class DevelopmentUsers(DatabaseContext databaseContext, IAppCatalo
                     user.SetGrant(app.Id, role, now, null);
                 }
             }
-            users.Add(user);
-            databaseContext.Add(new AuditEvent(AuditAction.DevelopmentUserBootstrapped, null, user.Id, null, null, null, null, now));
         }
         _ = await databaseContext.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);

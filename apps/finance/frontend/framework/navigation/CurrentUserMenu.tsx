@@ -1,12 +1,11 @@
 "use client";
 
 import { Avatar, Box, Button, Stack, Typography } from "@mui/material";
-import { AdminPanelSettings } from "@mui/icons-material";
+import Apps from "@mui/icons-material/Apps";
 import ColorSchemeSelector from "@shared/ui/navigation/ColorSchemeSelector";
 import type { CurrentApplicationUser } from "@/framework/auth/currentApplicationUser";
 import type { JSX } from "react";
-import { UserRoleModel } from "@/framework/data/api";
-import { signOut } from "next-auth/react";
+import signOutAction from "@/framework/auth/signOutAction";
 
 /**
  * Props for the CurrentUserMenu component.
@@ -14,70 +13,55 @@ import { signOut } from "next-auth/react";
 interface CurrentUserMenuProps {
   readonly applicationUser: CurrentApplicationUser | null;
   readonly onNavigate?: (() => void) | undefined;
-  readonly user:
-    | {
-        readonly name?: string | null;
-        readonly email?: string | null;
-        readonly image?: string | null;
-      }
-    | undefined;
 }
 
 /**
- * Displays the signed-in user's identity and account actions.
+ * Displays the signed-in user's identity, a link to the suite's other apps, and signing out.
  */
 const CurrentUserMenu = function ({
   applicationUser,
   onNavigate,
-  user,
 }: CurrentUserMenuProps): JSX.Element | null {
-  if (user === undefined) {
+  if (applicationUser === null) {
     return null;
   }
 
   const name =
-    applicationUser?.displayName ?? user.name ?? user.email ?? "Signed in user";
-  const email = applicationUser?.email ?? user.email;
+    applicationUser.name === "" ? applicationUser.email : applicationUser.name;
 
   return (
     <Box sx={{ mt: "auto", p: 2 }}>
       <Stack direction="row" spacing={1.5} alignItems="center">
-        <Avatar src={user.image ?? undefined} alt="">
-          {name.slice(0, 1).toUpperCase()}
-        </Avatar>
+        <Avatar alt="">{name.slice(0, 1).toUpperCase()}</Avatar>
         <Box sx={{ minWidth: 0 }}>
           <Typography noWrap variant="body2">
             {name}
           </Typography>
-          {email !== null && email !== undefined && email !== "" ? (
-            <Typography noWrap color="text.secondary" variant="caption">
-              {email}
-            </Typography>
-          ) : null}
+          <Typography noWrap color="text.secondary" variant="caption">
+            {applicationUser.email}
+          </Typography>
         </Box>
       </Stack>
       <ColorSchemeSelector />
-      {applicationUser?.role === UserRoleModel.Admin ? (
-        <Button
-          fullWidth
-          href="/admin/users"
-          startIcon={<AdminPanelSettings />}
-          sx={{ mt: 2 }}
-          variant="outlined"
-          {...(onNavigate === undefined ? {} : { onClick: onNavigate })}
-        >
-          Manage users
-        </Button>
-      ) : null}
+      <Button
+        fullWidth
+        href="/launcher"
+        startIcon={<Apps />}
+        sx={{ mt: 2 }}
+        variant="outlined"
+        {...(onNavigate === undefined ? {} : { onClick: onNavigate })}
+      >
+        All apps
+      </Button>
       <Button
         fullWidth
         sx={{ mt: 1 }}
         variant="outlined"
         onClick={() => {
-          signOut({ redirectTo: "/login" }).catch(() => undefined);
+          signOutAction().catch(() => undefined);
         }}
       >
-        Log out
+        Sign out
       </Button>
     </Box>
   );

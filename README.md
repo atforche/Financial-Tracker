@@ -19,9 +19,8 @@ progress over time.
 - Organize money into funds and fund goals.
 - Set up recurring charges, see which ones are due but not entered yet, and compare them with fund goals.
 - Review balances, progress, assignments, and trends by accounting period.
-- Manage users, invitations, administrator access, and read-only access.
+- Sign in through the suite's hub, which manages users, invitations, and each user's role in each app.
 - Use deterministic local identities during development.
-- Authenticate production users through invited Google accounts.
 
 ## Architecture
 
@@ -77,16 +76,18 @@ forche finance debug stack-up
 ```
 
 The command creates the ignored `debug/.env` file, generates a local
-authentication secret, builds the images, applies database migrations, and waits
-for the services to become healthy.
+authentication secret, builds the images, including the hub's identity service,
+applies database migrations, and waits for the services to become healthy.
 
 Open the application at [http://localhost:3001](http://localhost:3001). The API
 and its development Swagger UI are available at
 [http://localhost:8081/swagger](http://localhost:8081/swagger).
 
-The local login page provides three identities:
+The Financial Tracker signs users in through the hub, at
+[http://localhost:8082](http://localhost:8082), whose development sign-in page
+offers three identities in place of Google:
 
-- Administrator
+- Administrator, with the `standard` role in finance
 - Standard user
 - Read-only user
 
@@ -108,8 +109,10 @@ you are ready to recreate the local data.
 ## Running the hub locally
 
 The hub's identity service runs natively beside the Financial Tracker, on port
-8082, with the development sign-in page instead of Google. Create its database
-once; when finance's native debug database exists, its users are imported:
+8082, with the development sign-in page instead of Google. The native debug
+frontend signs in through it, so start it before the frontend. Create its
+database once; when finance's native debug database exists, its users are
+imported:
 
 ```sh
 forche hub debug create
@@ -220,15 +223,14 @@ are generated from that schema:
   local development.
 - [`.env.example`](.env.example) for production deployment values.
 
-Local development uses `AUTH_MODE=development`. This mode is accepted only by
-an API running with `ASPNETCORE_ENVIRONMENT=Development`, and it does not
-require Google credentials. The debug environment generates its own Auth.js
-session secret.
-
-Production uses `AUTH_MODE=google`. Users must be invited through the
-database-backed user-management flow and sign in with the invited Google
-account. Production requires `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and
+The Financial Tracker signs users in through the hub. Its frontend needs
+`HUB_ISSUER`, `HUB_CLIENT_SECRET`, and `AUTH_SECRET`, which encrypts its session
+cookies; its backend checks the hub's access tokens against `HUB_ISSUER`. The
+debug environment has local values for all of them, and generates its own
 `AUTH_SECRET`.
+
+Production deployment through the hub comes with the hub's own deployment. Until
+then the production settings still name the Google sign-in.
 
 Never commit OAuth credentials, authentication secrets, backup credentials, or
 real financial data. Use ignored local environment files or an approved secret

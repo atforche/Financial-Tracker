@@ -7,13 +7,11 @@ from argparse import Namespace
 
 from ..core.context import Context
 from ..core.paths import RepoPaths
+from ..operations.hub import development_settings
 from .common import add_command, ensure_directory
 
 #: Port of the local identity service, beside finance's backend (8081) and frontend (3001).
 HUB_PORT = 8082
-
-#: Client secret shared by the local identity service and the apps that sign in through it. Local only.
-DEVELOPMENT_CLIENT_SECRET = "local-development-secret"
 
 
 def register(commands: object) -> None:
@@ -34,19 +32,13 @@ def environment(context: Context) -> dict[str, str]:
 
     paths = context.paths
     finance_database = RepoPaths(root=paths.root, app="finance").debug_database
-    values = {
-        "ASPNETCORE_ENVIRONMENT": "Development",
-        "ASPNETCORE_HTTP_PORTS": str(HUB_PORT),
-        "AUTH_MODE": "development",
-        "HUB_ISSUER": f"http://localhost:{HUB_PORT}/",
-        "DATABASE_PATH": str(paths.debug_data / "hub.db"),
-        "KEYS_DIRECTORY": str(paths.debug_data / "keys"),
-        "LOG_DIRECTORY": str(paths.debug_logs),
-        "Apps__finance__Url": "http://localhost:3001/",
-        "Apps__finance__ClientSecret": DEVELOPMENT_CLIENT_SECRET,
-        "Launcher__Url": "http://localhost:3002/",
-        "Launcher__ClientSecret": DEVELOPMENT_CLIENT_SECRET,
-    }
+    values = development_settings(
+        port=HUB_PORT,
+        finance_url="http://localhost:3001/",
+        database_path=str(paths.debug_data / "hub.db"),
+        keys_directory=str(paths.debug_data / "keys"),
+        log_directory=str(paths.debug_logs),
+    )
     if finance_database.is_file():
         values["FINANCE_DATABASE_PATH"] = str(finance_database)
     return values

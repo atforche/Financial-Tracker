@@ -84,7 +84,7 @@ required_in = ["production"]
 defaults = { production = "" }
 
 [variables.AUTH_SECRET]
-description = "Auth.js session encryption secret."
+description = "Secret that encrypts the frontend's Better Auth session cookies."
 secret = true
 required_in = ["debug", "production"]
 defaults = { debug = "", production = "" }
@@ -94,39 +94,26 @@ description = "IANA timezone the frontend server uses to determine the current d
 render_in = ["debug"]
 defaults = { debug = "America/New_York" }
 
-[variables.AUTH_URL]
-description = "Auth.js callback origin."
-required_in = ["debug"]
-defaults = { debug = "http://localhost:3001" }
-
-[variables.AUTH_TRUST_HOST]
-description = "Whether Auth.js trusts the proxy host header."
-
 [variables.AUTH_MODE]
-description = "Authentication mode: development or google."
-required_in = ["debug", "production"]
-defaults = { debug = "development", production = "google" }
+description = "The hub's sign-in: development, or google in production."
+required_in = ["production"]
+defaults = { production = "google" }
 
-[variables.DEVELOPMENT_AUTH_SUBJECT]
-description = "Primary deterministic development identity."
+[variables.HUB_ISSUER]
+description = "Public issuer URL of the hub's identity service, which the frontend signs in through and the backend checks tokens against."
 required_in = ["debug"]
-defaults = { debug = "local-developer" }
+defaults = { debug = "http://localhost:8082/" }
 
-[variables.DEVELOPMENT_AUTH_ADDITIONAL_SUBJECTS]
-description = "Additional comma-separated development identities."
-render_in = ["debug"]
-defaults = { debug = "local-standard,local-read-only" }
+[variables.HUB_CLIENT_SECRET]
+description = "The Financial Tracker's client secret at the hub."
+secret = true
+required_in = ["debug"]
+defaults = { debug = "local-development-secret" }
 
-[variables.DEVELOPMENT_AUTH_READ_ONLY_SUBJECTS]
-description = "Comma-separated development identities with read-only access."
-render_in = ["debug"]
-defaults = { debug = "local-read-only" }
-
-[variables.DEVELOPMENT_AUTH_EMAIL]
-description = "Email assigned to a development identity by the migrator."
-
-[variables.DEVELOPMENT_AUTH_ROLE]
-description = "Optional role assigned to a development identity."
+[variables.LAUNCHER_URL]
+description = "URL of the suite's launcher, which the user menu links to."
+required_in = ["debug"]
+defaults = { debug = "http://localhost:3002/" }
 
 [variables.ASPNETCORE_ENVIRONMENT]
 description = "ASP.NET Core environment name."
@@ -214,7 +201,3 @@ description = "Docker build cache backend, currently empty or gha."
 
 [variables.E2E_BASE_URL]
 description = "Base URL used by Playwright smoke tests."
-
-[variables.E2E_AUTH_SECRET]
-description = "Temporary secret used by Playwright smoke tests."
-secret = true

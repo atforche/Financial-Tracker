@@ -12,8 +12,8 @@ import InitColorSchemeScript from "@mui/material/InitColorSchemeScript";
 import type { Metadata } from "next";
 import NavigationTransitionProvider from "@shared/ui/routes/NavigationTransitionProvider";
 import PageRestoration from "@shared/ui/routes/PageRestoration";
-import { auth } from "@/auth";
 import getCurrentApplicationUser from "@/framework/auth/currentApplicationUser";
+import hubAuth from "@/auth";
 
 /**
  * Metadata for the application, including title and description.
@@ -31,18 +31,15 @@ const RootLayout = async function ({
 }: Readonly<{
   children: JSX.Element;
 }>): Promise<JSX.Element> {
-  const session = await auth();
+  // Only the access-denied page is shown without a session; the proxy signs in every other request.
   const currentApplicationUser =
-    session === null
+    (await hubAuth.getUser()) === null
       ? { accessDenied: false, user: null }
       : await getCurrentApplicationUser();
   const content = currentApplicationUser.accessDenied ? (
     <AccessDeniedView />
   ) : (
-    <ApplicationShell
-      applicationUser={currentApplicationUser.user}
-      user={session?.user}
-    >
+    <ApplicationShell applicationUser={currentApplicationUser.user}>
       {children}
     </ApplicationShell>
   );
@@ -69,4 +66,11 @@ const RootLayout = async function ({
 };
 
 export default RootLayout;
+/*
+ * Every page reads the session, so none is rendered when the app is built. Next.js reads this setting only from a
+ * literal export, which can't join the grouped one.
+ */
+/* eslint-disable import/group-exports */
 export { metadata };
+export const dynamic = "force-dynamic";
+/* eslint-enable import/group-exports */

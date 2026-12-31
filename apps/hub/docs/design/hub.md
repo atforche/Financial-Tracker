@@ -1,8 +1,8 @@
 # Hub: design notes
 
 Status: agreed (2026-12-30). The identity service, step 2 of the plan in
-[app-suite.md](../../../../docs/design/app-suite.md), is implemented. Finance on the hub and the hub frontend, steps 3
-and 4, are not built yet.
+[app-suite.md](../../../../docs/design/app-suite.md), is implemented. Finance signs in through the hub locally, the main part of step 3; the hub
+frontend, step 4, is not built yet.
 
 ## What the hub is
 
@@ -176,11 +176,13 @@ refresh and consent code.
   of Google: Administrator, Standard user, and Read-only user. It still issues real tokens for them, so apps run the
   same code as in production.
 - The development identities are fixed (`local-developer`, `local-standard`, `local-read-only`, the subjects finance
-  uses now) and created on first start. The administrator and standard user get each app's first role, and the
+  used) and created on start, along with any grant one of them lacks for an app added since. The administrator and standard user get each app's first role, and the
   read-only user gets `read-only` where an app has it, and no grant where it does not.
 - `forche hub debug create` and `forche hub debug backend` run the identity service natively on port 8082, beside
   finance's local stack. Its database is under `debug/hub`, and it imports finance's native debug users the first
-  time. The container stack gains the identity service with deployment, in step 5 of the suite plan.
+  time. Finance's local container stack runs the identity service too, from its own image. Finance's containers share
+  the hub container's network, so `localhost:8082` is the same issuer to the browser, the frontend, and the backend,
+  and the stack publishes every port on the hub container. The container smoke test runs the same way.
 - Browser tests sign in through the development page, so they cover the real sign-in flow.
 
 ## Admin API

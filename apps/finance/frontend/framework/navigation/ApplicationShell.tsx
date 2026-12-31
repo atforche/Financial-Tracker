@@ -14,7 +14,6 @@ import type { CurrentApplicationUser } from "@/framework/auth/currentApplication
 import Image from "next/image";
 import Menu from "@mui/icons-material/Menu";
 import Navigation from "@/framework/navigation/Navigation";
-import { usePathname } from "next/navigation";
 
 /**
  * Props for the ApplicationShell component.
@@ -22,13 +21,6 @@ import { usePathname } from "next/navigation";
 interface ApplicationShellProps {
   readonly children: ReactNode;
   readonly applicationUser: CurrentApplicationUser | null;
-  readonly user:
-    | {
-        readonly name?: string | null;
-        readonly email?: string | null;
-        readonly image?: string | null;
-      }
-    | undefined;
 }
 
 /**
@@ -37,13 +29,11 @@ interface ApplicationShellProps {
 const ApplicationShell = function ({
   applicationUser,
   children,
-  user,
 }: ApplicationShellProps): JSX.Element {
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
-  const pathname = usePathname();
-  const isLoginPage = pathname === "/login";
 
-  if (isLoginPage) {
+  // Without a signed-in user, as on the access-denied page, there is nothing to navigate.
+  if (applicationUser === null) {
     return (
       <Box component="main" sx={{ minHeight: "100vh" }}>
         {children}
@@ -87,14 +77,9 @@ const ApplicationShell = function ({
             </Typography>
           </Toolbar>
         </AppBar>
+        <Navigation applicationUser={applicationUser} visibility="desktop" />
         <Navigation
           applicationUser={applicationUser}
-          user={user}
-          visibility="desktop"
-        />
-        <Navigation
-          applicationUser={applicationUser}
-          user={user}
           variant="temporary"
           open={mobileNavigationOpen}
           onClose={() => {

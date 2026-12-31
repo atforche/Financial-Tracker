@@ -14,7 +14,7 @@
     "@forche-apps/eslint-config": "*",
     "@forche-apps/tsconfig": "*",
     "@playwright/test": "^1.62.1",
-    "typescript": "^5",
-    "better-auth": "^1.7.32"
+    "better-auth": "^1.7.32",
+    "typescript": "^5"
   }
 }

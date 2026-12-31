@@ -41,6 +41,8 @@ def run(context: Context, _args: Namespace) -> int:
         toolchain.require_image("backend"),
         toolchain.require_image("frontend"),
         toolchain.require_image("migrator"),
+        toolchain.require_image("hub"),
+        toolchain.require_image("hub_migrator"),
     ):
         command = [
             trivy,

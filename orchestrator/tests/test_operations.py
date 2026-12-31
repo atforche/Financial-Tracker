@@ -4,8 +4,10 @@ import io
 import json
 import sqlite3
 from datetime import UTC, datetime
+from email.message import Message
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.error import HTTPError
 from urllib.request import Request
 
 import pytest
@@ -122,19 +124,18 @@ def test_migrator_uses_hardened_container_contract(tmp_path: Path):
     assert captured["kwargs"] == {}
 
 
-def test_container_smoke_database_provisions_users(monkeypatch, tmp_path: Path):
-    calls: list[tuple[str, Path, dict[str, str]]] = []
+def test_container_smoke_database_is_migrated_twice(monkeypatch, tmp_path: Path):
+    calls: list[tuple[str, Path]] = []
 
-    def fake_run_migrator(image, data_directory, environment, **_kwargs):
-        calls.append((image, data_directory, environment))
+    def fake_run_migrator(image, data_directory, environment=None, **_kwargs):
+        assert environment is None
+        calls.append((image, data_directory))
 
     monkeypatch.setattr(container_smoke, "run_migrator", fake_run_migrator)
-    container_smoke.prepare_smoke_test_database(tmp_path)
+    container_smoke.prepare_smoke_test_database(tmp_path, "migrator-image")
 
-    assert len(calls) == 3
-    assert calls[0][1] == tmp_path
-    assert calls[0][2]["DEVELOPMENT_AUTH_SUBJECT"] == "container-smoke-test"
-    assert calls[2][2]["DEVELOPMENT_AUTH_ROLE"] == "Standard"
+    # The second run proves the migrator is idempotent.
+    assert calls == [("migrator-image", tmp_path), ("migrator-image", tmp_path)]
 
 
 def test_container_smoke_reads_created_account_from_current_list_endpoint(monkeypatch):
@@ -151,9 +152,10 @@ def test_container_smoke_reads_created_account_from_current_list_endpoint(monkey
 
     monkeypatch.setattr("orchestrator.operations.container_smoke.urlopen", fake_urlopen)
 
-    container_smoke.ContainerSmokeTest.create_and_read_account(49152, "abc")
+    container_smoke.ContainerSmokeTest.create_and_read_account(49152, "abc", "token")
 
     assert [request.get_method() for request in requests] == ["POST", "GET"]
+    assert requests[0].get_header("Authorization") == "Bearer token"
     assert requests[1].full_url.endswith("/accounts/with-balances")
 
 
@@ -242,35 +244,21 @@ def test_instance_path_validation_rejects_the_runner_workspace(
         resolve_instance_path(str(tmp_path / "instance"))
 
 
-def test_backup_restoration_uses_hardened_runtime_and_persists_data(
+def test_backup_restoration_uses_hardened_runtime_and_refuses_unsigned_requests(
     monkeypatch, tmp_path: Path
 ):
     commands: list[list[str]] = []
-    requests: list[Request] = []
+    requested: list[str] = []
 
     class RecordingRunner:
         def run(self, command: list[str], **_kwargs):
             commands.append(command)
             return SimpleNamespace(stdout="127.0.0.1:49152\n", returncode=0)
 
-    def fake_urlopen(request, timeout: int):
-        assert timeout in {3, 30}
-        if isinstance(request, Request):
-            requests.append(request)
-            if request.full_url.endswith("/users/me"):
-                return io.BytesIO(b'{"email":"backup-restore-smoke-test@example.test"}')
-            if request.get_method() == "POST":
-                body = json.loads(request.data)
-                return io.BytesIO(json.dumps({"id": "account-id", **body}).encode())
-            if request.full_url.endswith("/accounts/with-balances"):
-                return io.BytesIO(
-                    b'{"items":[{"id":"account-id","name":"Restored backup smoke account"}],'
-                    b'"totalCount":1}'
-                )
-            return io.BytesIO(
-                b'{"id":"account-id","name":"Restored backup smoke account"}'
-            )
-        return io.BytesIO(b"")
+    def fake_urlopen(url, timeout: int):
+        assert timeout == 30
+        requested.append(url)
+        raise HTTPError(url, 401, "Unauthorized", Message(), None)
 
     monkeypatch.setattr("orchestrator.operations.backup.urlopen", fake_urlopen)
     monkeypatch.setattr(BackupOperations, "get_published_port", lambda *_args: 49152)
@@ -287,7 +275,28 @@ def test_backup_restoration_uses_hardened_runtime_and_persists_data(
     assert "no-new-privileges:true" in commands[0]
     assert commands[0][-1] == "backend-image"
     assert commands[-1][:4] == ["docker", "container", "rm", "--force"]
-    assert [request.get_method() for request in requests] == ["GET", "GET", "POST"]
+    assert requested == ["http://127.0.0.1:49152/locations"]
+
+
+def test_backup_restoration_fails_when_an_unsigned_request_is_answered(
+    monkeypatch, tmp_path: Path
+):
+    class RecordingRunner:
+        def run(self, command: list[str], **_kwargs):
+            return SimpleNamespace(stdout="", returncode=0)
+
+    monkeypatch.setattr(
+        "orchestrator.operations.backup.urlopen", lambda *_args, **_kwargs: io.BytesIO()
+    )
+    monkeypatch.setattr(BackupOperations, "get_published_port", lambda *_args: 49152)
+    monkeypatch.setattr(BackupOperations, "wait_for_url", lambda *_args: None)
+    operations = BackupOperations.__new__(BackupOperations)
+    operations.runner = RecordingRunner()
+
+    with pytest.raises(RuntimeError, match="carried no token"):
+        operations.verify_restored_backend(
+            SimpleNamespace(backend_image="backend-image"), tmp_path
+        )
 
 
 def test_restic_password_is_not_put_in_command_arguments(monkeypatch, tmp_path: Path):
@@ -320,9 +329,7 @@ def test_debug_restore_stages_migrates_and_replaces_database(
     debug_data = tmp_path / "debug" / "data"
     debug_data.mkdir(parents=True)
     debug_environment = debug_data.parent / ".env"
-    debug_environment.write_text(
-        "DEVELOPMENT_AUTH_SUBJECT=local-developer\n", encoding="utf-8"
-    )
+    debug_environment.write_text("API_URL=http://localhost:8081\n", encoding="utf-8")
     database_path = debug_data / "database.db"
     database_path.write_text("previous database", encoding="utf-8")
     repository = tmp_path / "repository"

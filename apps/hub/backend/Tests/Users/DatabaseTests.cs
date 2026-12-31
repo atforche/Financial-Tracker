@@ -2,6 +2,7 @@ using Data.Users;
 using Domain.Users;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Rest.Apps;
 
 namespace Tests.Users;
 
@@ -51,6 +52,25 @@ public sealed class DatabaseTests
         await bootstrap.CreateAsync("someone-else@example.com");
         _ = Assert.Single(store.Invitations.GetAll());
 
+    }
+
+    /// <summary>
+    /// Development seeding creates each identity once, and grants it the apps it has no grant for, even when it was
+    /// created before those apps existed.
+    /// </summary>
+    [Fact]
+    public async Task DevelopmentUsersGainGrantsForNewApps()
+    {
+        await using TestStore store = await TestStore.CreateAsync();
+        await new DevelopmentUsers(store.Context, new ConfiguredAppCatalog(new Dictionary<string, AppSettings>())).EnsureAsync(TestStore.Now);
+        Assert.All(store.Users.GetAll(), user => Assert.Empty(user.Grants));
+
+        await new DevelopmentUsers(store.Context, TestStore.Catalog).EnsureAsync(TestStore.Now);
+        await new DevelopmentUsers(store.Context, TestStore.Catalog).EnsureAsync(TestStore.Now);
+
+        Assert.Equal(DevelopmentUsers.Identities.Count, store.Users.GetAll().Count);
+        Assert.Equal("standard", store.Users.GetByGoogleSubject("local-standard")?.GetGrant("finance")?.Role);
+        Assert.Equal(DevelopmentUsers.ReadOnlyRole, store.Users.GetByGoogleSubject("local-read-only")?.GetGrant("finance")?.Role);
     }
 
     /// <summary>
