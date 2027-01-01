@@ -980,6 +980,10 @@ namespace Data.Migrations
                                 .HasColumnType("TEXT")
                                 .HasColumnName("SourceAccountId");
 
+                            b1.Property<string>("BuiltInParty")
+                                .HasColumnType("TEXT")
+                                .HasColumnName("SourceBuiltInParty");
+
                             b1.Property<Guid?>("LocationId")
                                 .HasColumnType("TEXT")
                                 .HasColumnName("SourceLocationId");
@@ -1075,6 +1079,9 @@ namespace Data.Migrations
                                 .HasColumnType("TEXT");
 
                             b1.Property<decimal>("Amount")
+                                .HasColumnType("TEXT");
+
+                            b1.Property<string>("BuiltInParty")
                                 .HasColumnType("TEXT");
 
                             b1.Property<Guid?>("LocationId")

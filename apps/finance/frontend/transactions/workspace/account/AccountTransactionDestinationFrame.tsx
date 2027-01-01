@@ -15,11 +15,11 @@ import type { JSX, ReactNode } from "react";
 import { type Transaction, TransactionType } from "@/transactions/types";
 import { Box } from "@mui/material";
 import CurrencyEntryField from "@shared/ui/forms/CurrencyEntryField";
-import type { FundBalancesOnDate } from "@/funds/useFundBalancesOnDate";
 import IncomeFundAssignmentPlanner from "@/funds/assignmentPlanner/IncomeFundAssignmentPlanner";
 import SpendingFundAssignmentPlanner from "@/funds/assignmentPlanner/SpendingFundAssignmentPlanner";
 import TransactionAccountOrLocationFrame from "@/transactions/workspace/TransactionAccountOrLocationFrame";
 import TransactionSourceOrDestinationFrame from "@/transactions/workspace/TransactionSourceOrDestinationFrame";
+import { builtInDestinations } from "@/transactions/builtInParties";
 import { isTrackedAccount } from "@/accounts/helpers";
 
 /**
@@ -56,7 +56,6 @@ interface AccountTransactionDestinationFrameProps {
     ((changes: Partial<AccountTransactionDestinationDraft>) => void) | null;
   readonly isAmountReadOnly?: boolean;
   readonly balances: DestinationBalances | null;
-  readonly fundBalancesOnDate?: FundBalancesOnDate | null;
 
   /**
    * The funds to offer first for spending and refunds.
@@ -75,7 +74,7 @@ const emptyFundBalanceEvents: FundBalanceEvent[] = [];
 const emptyFundGoalBalanceEvents: FundGoalBalanceEvent[] = [];
 
 /**
- * Displays an account or location that an account transaction sends money to, and the funds that go with it.
+ * Displays an account, location, or built-in party that an account transaction sends money to, and the funds that go with it.
  */
 const AccountTransactionDestinationFrame = function ({
   type,
@@ -87,7 +86,6 @@ const AccountTransactionDestinationFrame = function ({
   onChange = null,
   isAmountReadOnly = false,
   balances,
-  fundBalancesOnDate = null,
   recentFundIds,
   isPlanned,
   remainingContributions,
@@ -116,19 +114,11 @@ const AccountTransactionDestinationFrame = function ({
           <TransactionAccountOrLocationFrame
             accounts={accounts}
             transaction={transaction}
-            account={destination.account}
-            setAccount={(account): void => {
-              onChange?.({ account });
-            }}
-            location={destination.location}
-            setLocation={(location): void => {
-              onChange?.({ location });
-            }}
-            accountCaption="Account"
-            locationCaption="Location"
-            entryCaption="To"
+            party={destination}
+            onChange={onChange}
+            builtInParties={builtInDestinations}
+            label="To"
             balanceEvent={balances?.account ?? null}
-            readOnly={readOnly}
             autoFocus={autoFocus}
           />
         </Box>
@@ -179,7 +169,6 @@ const AccountTransactionDestinationFrame = function ({
         <SpendingFundAssignmentPlanner
           funds={funds}
           fundGoals={fundGoals}
-          fundBalancesOnDate={fundBalancesOnDate}
           recentFundIds={recentFundIds}
           fundBalanceEvents={fundBalanceEvents}
           totalAmountToAssign={destination.amount}

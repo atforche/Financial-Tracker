@@ -149,7 +149,11 @@ const paycheck = createSaved(90, {
   expectedIncomeSourceId: "source-of-another-period",
 });
 
-const nobody: TransactionParty = { account: null, location: null };
+const nobody: TransactionParty = {
+  account: null,
+  location: null,
+  builtInParty: null,
+};
 const visa: TransactionParty = {
   account: {
     accountId: "visa",
@@ -158,14 +162,17 @@ const visa: TransactionParty = {
     postedDate: null,
   },
   location: null,
+  builtInParty: null,
 };
 const market: TransactionParty = {
   account: null,
   location: { id: "market", name: "Market" },
+  builtInParty: null,
 };
 const employer: TransactionParty = {
   account: null,
   location: { id: "employer", name: "Employer" },
+  builtInParty: null,
 };
 
 /**
@@ -257,6 +264,7 @@ test.describe("when to look for the last transaction", () => {
         createDraft(visa, {
           account: null,
           location: { id: null, name: "New" },
+          builtInParty: null,
         }),
       ),
     ).toBeNull();
@@ -308,7 +316,11 @@ test.describe("using the last transaction", () => {
 
   test("the fund changes with the location unless the user chose another", () => {
     const filled = applyLastTime(createDraft(nobody, market), createSaved(20));
-    const cafe = { account: null, location: { id: "cafe", name: "Cafe" } };
+    const cafe = {
+      account: null,
+      location: { id: "cafe", name: "Cafe" },
+      builtInParty: null,
+    };
     const getFunds = ({ destinations }: AccountTransactionDraft): string[] =>
       destinations.flatMap(({ spendingFundAssignments }) =>
         spendingFundAssignments.map(({ fundId }) => fundId),

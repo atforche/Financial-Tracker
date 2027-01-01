@@ -3,6 +3,7 @@ using Domain.AccountingPeriods;
 using Domain.Accounts;
 using Domain.FundGoals;
 using Domain.Funds;
+using Domain.Locations;
 using Domain.RecurringCharges;
 using Domain.Validation;
 
@@ -152,11 +153,11 @@ public class AccountTransactionService(
             return [new ValidationError(path, "The date that the recurring charge was due is required")];
         }
         bool isSaved = transaction?.RecurringChargeId == recurringCharge.Id && transaction.RecurringChargeDate == date;
-        var partyIds = details.Destinations.Select(destination => destination.Account?.Id ?? destination.Location?.Id).ToHashSet();
+        var partyIds = details.Destinations.Select(destination => destination.PartyId).ToHashSet();
         // A saved transaction keeps its link when the charge has gone elsewhere since, as long as the transaction hasn't
         if (type != TransactionType.Spending ||
             (!recurringCharge.Destinations.All(destination => partyIds.Contains(destination.PartyId)) &&
-                !(isSaved && partyIds.SetEquals(transaction!.Destinations.Select(destination => (Guid?)destination.PartyId)))))
+                !(isSaved && partyIds.SetEquals(transaction!.Destinations.Select(destination => destination.PartyId)))))
         {
             return [new ValidationError(path, "Only spending at each of the recurring charge's accounts and locations can pay it")];
         }
@@ -207,9 +208,18 @@ public class AccountTransactionService(
     private static List<ValidationError> ValidateParties(AccountTransactionDetails details)
     {
         List<ValidationError> errors = [];
-        if (details.Source.Account == null == (details.Source.Location == null))
+        if (CountParties(details.Source.Account, details.Source.Location, details.Source.BuiltInParty) != 1)
         {
-            errors.Add(new ValidationError(SourcePath, "Money must come from either an account or a location"));
+            errors.Add(new ValidationError(SourcePath, "Money must come from exactly one account, location, or built-in choice"));
+        }
+        if (details.Source.BuiltInParty == BuiltInParty.Fees)
+        {
+            errors.Add(new ValidationError(SourcePath, "Money cannot come from fees"));
+        }
+        if (details.Source.BuiltInParty == BuiltInParty.InterestOrDividends
+            && details.Destinations.Any(destination => destination.Account?.Type is AccountType.Debt or AccountType.CreditCard))
+        {
+            errors.Add(new ValidationError(SourcePath, "Interest or dividends cannot go to a debt or credit card account"));
         }
         if (details.Destinations.Count == 0)
         {
@@ -220,17 +230,23 @@ public class AccountTransactionService(
             ValidationErrorPath path = GetDestinationPath(index);
             ValidationErrorPath accountPath = path.Append(nameof(AccountTransactionDestination.Account));
             ValidationErrorPath locationPath = path.Append(nameof(AccountTransactionDestination.Location));
-            if (destination.Account == null == (destination.Location == null))
+            if (CountParties(destination.Account, destination.Location, destination.BuiltInParty) != 1)
             {
-                errors.Add(new ValidationError(path, "Money must go to either an account or a location"));
+                errors.Add(new ValidationError(path, "Money must go to exactly one account, location, or built-in choice"));
+            }
+            if (destination.BuiltInParty is not (null or BuiltInParty.Fees))
+            {
+                errors.Add(new ValidationError(path, "Money can only go to fees, an account, or a location"));
             }
             if (destination.Account != null && destination.Account.Id == details.Source.Account?.Id)
             {
                 errors.Add(new ValidationError(accountPath, "Source and destination accounts cannot be the same"));
             }
-            if (destination.Location != null && details.Source.Location != null)
+            if (destination.Account == null && details.Source.Account == null)
             {
-                errors.Add(new ValidationError(locationPath, "Money cannot move from one location to another"));
+                errors.Add(new ValidationError(
+                    destination.Location == null ? path : locationPath,
+                    "Money must come from or go to one of your accounts"));
             }
             IEnumerable<AccountTransactionDestination> others = details.Destinations.Where((_, otherIndex) => otherIndex != index).ToList();
             if (destination.Account != null && others.Any(other => other.Account?.Id == destination.Account.Id))
@@ -241,14 +257,25 @@ public class AccountTransactionService(
             {
                 errors.Add(new ValidationError(locationPath, "Duplicate destination locations are not allowed"));
             }
+            if (destination.BuiltInParty != null && others.Any(other => other.BuiltInParty == destination.BuiltInParty))
+            {
+                errors.Add(new ValidationError(path, "Fees can only be entered once"));
+            }
         }
         return errors;
     }
+
+    private static int CountParties(Account? account, Location? location, BuiltInParty? builtInParty) =>
+        new object?[] { account, location, builtInParty }.Count(party => party != null);
 
     private static List<ValidationError> ValidateType(AccountTransactionDetails details, TransactionType? type)
     {
         ValidationErrorPath incomingMoneyPath = DetailsPath.Append(nameof(AccountTransactionDetails.IncomingMoney));
         ValidationErrorPath destinationsPath = DetailsPath.Append(nameof(AccountTransactionDetails.Destinations));
+        if (details.Source.BuiltInParty != null && details.IncomingMoney == IncomingMoney.Refund)
+        {
+            return [new ValidationError(incomingMoneyPath, "Interest, dividends, cash back, and gifts cannot be refunds")];
+        }
         bool isFromTracked = details.Source.Account?.Type.IsTracked() == true;
         if (type == null)
         {

@@ -62,6 +62,21 @@ public sealed class BalanceAdjustmentTests
     }
 
     /// <summary>
+    /// An Escrow account can be corrected without the money going anywhere.
+    /// </summary>
+    [Fact]
+    public async Task EscrowAccountCanBeAdjusted()
+    {
+        await using FinancialTrackerTestContext test = await FinancialTrackerTestContext.CreateAsync();
+        AccountHandle escrow = await test.Accounts.Onboard("Escrow").WithType(AccountTypeModel.Escrow).WithOpeningBalance(500m).CreateAsync();
+        AccountingPeriodHandle july = await test.Periods.Create(2026, 7).CreateAsync();
+
+        _ = await test.Transactions.BalanceAdjustment().In(july).On(new DateOnly(2026, 7, 15)).For(-30m).Of(escrow).CreateAsync();
+
+        await test.AssertBalanceAsync(escrow, 470m, 470m);
+    }
+
+    /// <summary>
     /// Updating an earlier adjustment replays later posted balances without recalculating later adjustments.
     /// </summary>
     [Fact]

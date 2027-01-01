@@ -4,8 +4,9 @@ import type {
   AccountBalanceEventDraft,
   AccountWithBalance,
 } from "@/accounts/types";
+import { type JSX, useMemo } from "react";
 import BalanceAdjustmentFrame from "@/transactions/workspace/balance-adjustment/BalanceAdjustmentFrame";
-import type { JSX } from "react";
+import StartingBalancesContext from "@/balance-events/StartingBalancesContext";
 import type { TransactionEditorFormProps } from "@/transactions/workspace/useTransactionEditor";
 import TransactionForm from "@/transactions/workspace/TransactionForm";
 import { asBalanceAdjustment } from "@/transactions/types";
@@ -41,29 +42,42 @@ const BalanceAdjustmentForm = function <RequestPayload>({
   isPreviewStale,
   ...formProps
 }: BalanceAdjustmentFormProps<RequestPayload>): JSX.Element {
+  const accountId = account?.accountId ?? null;
+  const startingBalances = useMemo(
+    () => ({
+      accounts:
+        accountId === null || postedBalance === null
+          ? null
+          : { [accountId]: postedBalance },
+      funds: null,
+    }),
+    [accountId, postedBalance],
+  );
   const date = (formProps.date ?? formProps.defaultDate)?.format("YYYY-MM-DD");
   return (
     <TransactionForm<RequestPayload>
       {...formProps}
       balancesUpdating={isPreviewStale}
       content={
-        <BalanceAdjustmentFrame
-          accounts={accounts}
-          account={account}
-          setAccount={setAccount}
-          balanceEvent={
-            preview === null
-              ? null
-              : (asBalanceAdjustment(preview)?.account ?? null)
-          }
-          institutionBalance={institutionBalance}
-          setInstitutionBalance={setInstitutionBalance}
-          date={date ?? null}
-          postedBalance={postedBalance}
-          postedBalanceFailed={postedBalanceFailed}
-          change={change}
-          incomplete={account === null || change === null || change === 0}
-        />
+        <StartingBalancesContext.Provider value={startingBalances}>
+          <BalanceAdjustmentFrame
+            accounts={accounts}
+            account={account}
+            setAccount={setAccount}
+            balanceEvent={
+              preview === null
+                ? null
+                : (asBalanceAdjustment(preview)?.account ?? null)
+            }
+            institutionBalance={institutionBalance}
+            setInstitutionBalance={setInstitutionBalance}
+            date={date ?? null}
+            postedBalance={postedBalance}
+            postedBalanceFailed={postedBalanceFailed}
+            change={change}
+            incomplete={account === null || change === null || change === 0}
+          />
+        </StartingBalancesContext.Provider>
       }
     />
   );

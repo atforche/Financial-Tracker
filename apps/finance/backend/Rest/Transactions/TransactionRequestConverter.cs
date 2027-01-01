@@ -276,7 +276,7 @@ public sealed class TransactionRequestConverter(
         }
         return new AccountTransactionDetails
         {
-            Source = new AccountTransactionSource(account, location),
+            Source = new AccountTransactionSource(account, location, BuiltInPartyConverter.ToDomain(model.Source.BuiltInParty)),
             Destinations = destinations,
             IncomingMoney = model.IncomingMoney switch
             {
@@ -304,7 +304,12 @@ public sealed class TransactionRequestConverter(
             return null;
         }
         List<FundAmount>? fundAssignments = GetAll(model.FundAssignments, $"{errorKeyPrefix}.FundAssignments", errors, GetFundAmount);
-        return fundAssignments == null ? null : new AccountTransactionDestination(account, location, model.Amount, fundAssignments);
+        return fundAssignments == null ? null : new AccountTransactionDestination(
+            account,
+            location,
+            BuiltInPartyConverter.ToDomain(model.BuiltInParty),
+            model.Amount,
+            fundAssignments);
     }
 
     private FundTransactionSource? GetFundSource(

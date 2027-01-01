@@ -9,12 +9,17 @@ namespace Models.Transactions.Types;
 public sealed class AccountTransactionSourceModel
 {
     /// <summary>
-    /// Account for this source, or null when the money comes from a location
+    /// Account for this source, or null when the money comes from elsewhere
     /// </summary>
     public AccountBalanceEventModel? Account { get; init; }
 
     /// <summary>
-    /// Location for this source, or null when the money comes from an account
+    /// Location for this source, or null when the money comes from elsewhere
     /// </summary>
     public LocationWithAmountModel? Location { get; init; }
+
+    /// <summary>
+    /// Built-in party, or null when the money comes from an account or a location
+    /// </summary>
+    public BuiltInPartyModel? BuiltInParty { get; init; }
 }

@@ -1,6 +1,5 @@
 using Domain.AccountingPeriods;
 using Domain.AccountingPeriods.Queries;
-using Domain.Accounts;
 using Domain.BalanceEvents;
 using Domain.Funds;
 using Domain.Transactions;
@@ -208,11 +207,11 @@ public sealed class FundGoalBalanceEventQueryService(
                     accountTransaction.GetFundPostedDate(destination),
                     amount.Amount,
                     accountTransaction.Type == TransactionType.Spending ? BalanceEventType.Debit : BalanceEventType.Credit,
-                    ToParty(accountTransaction.Source.Account, accountTransaction.Source.Location?.Name, null),
+                    new(accountTransaction.Source.Name, null),
                     accountTransaction.Destinations
                         // Money coming in is assigned per account, so only the account it went to is relevant
                         .Where(item => accountTransaction.Type == TransactionType.Spending || item == destination)
-                        .Select(item => ToParty(item.Account, item.Location?.Name, item.Amount))
+                        .Select(item => new FundGoalBalanceEventParty(item.Name, item.Amount))
                         .ToList(),
                     histories))),
             FundTransaction fund => new[] { Create(
@@ -282,13 +281,6 @@ public sealed class FundGoalBalanceEventQueryService(
                 : (type == BalanceEventType.Debit ? [source] : destinations).Select(party => party.DisplayName).Distinct().ToList(),
         };
     }
-
-    /// <summary>
-    /// Creates a displayable source or destination party from its account and location.
-    /// </summary>
-    private static FundGoalBalanceEventParty ToParty(Account? account, string? location, decimal? amount) => new(
-        account?.Name ?? location ?? "Unspecified",
-        amount);
 
     /// <summary>
     /// Creates Fund Goal totals from a history entry.

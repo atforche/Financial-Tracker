@@ -4248,6 +4248,7 @@ export interface components {
         AccountTransactionDestinationModel: {
             account?: null | components["schemas"]["AccountBalanceEventModel"];
             location?: null | components["schemas"]["LocationWithAmountModel"];
+            builtInParty?: null | components["schemas"]["BuiltInPartyModel"];
             /**
              * Format: double
              * @description Amount for this destination
@@ -4267,6 +4268,7 @@ export interface components {
         AccountTransactionSourceModel: {
             account?: null | components["schemas"]["AccountBalanceEventModel"];
             location?: null | components["schemas"]["LocationWithAmountModel"];
+            builtInParty?: null | components["schemas"]["BuiltInPartyModel"];
         };
         /** @description Model representing the total posted balance for an Account Type. */
         AccountTypeBalanceModel: {
@@ -4403,6 +4405,8 @@ export interface components {
          * @enum {unknown}
          */
         BalanceGranularityModel: BalanceGranularityModel;
+        /** @enum {unknown} */
+        BuiltInPartyModel: BuiltInPartyModel | null;
         /** @description Model used to represent a collection of items, along with the total count of items in the collection. */
         CollectionModelOfAccountingPeriodModel: {
             /** @description The collection of items. */
@@ -4601,6 +4605,7 @@ export interface components {
              */
             accountId?: null | string;
             location?: null | components["schemas"]["LocationInputModel"];
+            builtInParty?: null | components["schemas"]["BuiltInPartyModel"];
             /**
              * Format: double
              * @description Amount for this destination
@@ -4635,6 +4640,7 @@ export interface components {
              */
             accountId?: null | string;
             location?: null | components["schemas"]["LocationInputModel"];
+            builtInParty?: null | components["schemas"]["BuiltInPartyModel"];
         };
         /** @description Model representing a request to create a Fund Amount */
         CreateFundAmountModel: {
@@ -6485,6 +6491,12 @@ export enum BalanceGranularityModel {
     Day = "Day",
     Week = "Week",
     Month = "Month"
+}
+export enum BuiltInPartyModel {
+    InterestOrDividends = "InterestOrDividends",
+    CashBack = "CashBack",
+    Gift = "Gift",
+    Fees = "Fees"
 }
 export enum CreateTransactionModelCreateAccountTransactionModelType {
     Account = "Account"

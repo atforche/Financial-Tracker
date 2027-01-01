@@ -9,6 +9,7 @@ import type { Transaction } from "@/transactions/types";
 import TransactionAccountOrLocationFrame from "@/transactions/workspace/TransactionAccountOrLocationFrame";
 import type { TransactionParty } from "@/transactions/workspace/account/helpers";
 import TransactionSourceOrDestinationFrame from "@/transactions/workspace/TransactionSourceOrDestinationFrame";
+import { builtInSources } from "@/transactions/builtInParties";
 
 /**
  * Props for the AccountTransactionSourceFrame component.
@@ -23,9 +24,9 @@ interface AccountTransactionSourceFrameProps {
   readonly source: TransactionParty;
 
   /**
-   * Applies changes to the source, or null while viewing.
+   * Changes the source, or null while viewing.
    */
-  readonly onChange?: ((changes: Partial<TransactionParty>) => void) | null;
+  readonly onChange?: ((party: TransactionParty) => void) | null;
   readonly balanceEvent: AccountBalanceEvent | null;
 
   /**
@@ -39,7 +40,7 @@ interface AccountTransactionSourceFrameProps {
 const emptyAccounts: AccountWithBalance[] = [];
 
 /**
- * Displays the account or location that an account transaction takes money from.
+ * Displays the account, location, or built-in party that an account transaction takes money from.
  */
 const AccountTransactionSourceFrame = function ({
   accounts = emptyAccounts,
@@ -62,19 +63,11 @@ const AccountTransactionSourceFrame = function ({
           <TransactionAccountOrLocationFrame
             accounts={accounts}
             transaction={transaction}
-            account={source.account}
-            setAccount={(account): void => {
-              onChange?.({ account });
-            }}
-            location={source.location}
-            setLocation={(location): void => {
-              onChange?.({ location });
-            }}
-            accountCaption="Account"
-            locationCaption="Location"
-            entryCaption="From"
+            party={source}
+            onChange={onChange}
+            builtInParties={builtInSources}
+            label="From"
             balanceEvent={balanceEvent}
-            readOnly={readOnly}
           />
         </Box>
         {amount === null ? null : (

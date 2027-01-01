@@ -199,6 +199,7 @@ const createInitialDraft = function (
           source: {
             account: createTransactionAccountDraftFromAccount(account),
             location: null,
+            builtInParty: null,
           },
         };
   if (occurrence === null || recurringCharge === null) {

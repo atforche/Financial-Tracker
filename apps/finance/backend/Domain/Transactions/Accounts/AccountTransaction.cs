@@ -7,7 +7,7 @@ using Domain.RecurringCharges;
 namespace Domain.Transactions.Accounts;
 
 /// <summary>
-/// Entity class representing money moving from one account or location to others.
+/// Entity class representing money moving from one account, location, or built-in party to others.
 /// </summary>
 /// <remarks>
 /// Its <see cref="Transaction.Type"/> follows from the accounts on each side, plus whether incoming money is income or
@@ -244,11 +244,11 @@ public class AccountTransaction : Transaction
     {
         if (Source.Location == source)
         {
-            Source = new AccountTransactionSource(null, null, target);
+            Source = new AccountTransactionSource(null, target, null);
         }
         var destinations = _destinations
             .Select(destination => destination.Location == source
-                ? new AccountTransactionDestination(null, null, target, destination.Amount, destination.FundAssignments)
+                ? new AccountTransactionDestination(null, target, null, destination.Amount, destination.FundAssignments)
                 : destination)
             .ToList();
         var targetDestinations = destinations.Where(destination => destination.Location == target).ToList();
@@ -257,8 +257,8 @@ public class AccountTransaction : Transaction
             _ = destinations.RemoveAll(destination => destination.Location == target);
             destinations.Add(new AccountTransactionDestination(
                 null,
-                null,
                 target,
+                null,
                 targetDestinations.Sum(destination => destination.Amount),
                 targetDestinations.SelectMany(destination => destination.FundAssignments)
                     .GroupBy(assignment => assignment.FundId)

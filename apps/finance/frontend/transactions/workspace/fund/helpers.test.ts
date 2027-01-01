@@ -5,6 +5,7 @@ import {
   buildDestinationFundFilter,
   buildSourceFundFilter,
   buildUpdateRequest,
+  getBalancesWithoutTransaction,
 } from "@/transactions/workspace/fund/helpers";
 import { expect, test } from "@playwright/test";
 import type { AccountingPeriod } from "@/accounting-periods/types";
@@ -108,4 +109,41 @@ test("offers only funds that aren't used elsewhere in the transaction", () => {
     "dining",
     "gas",
   ]);
+});
+
+test("takes the transaction being edited out of the balances it is posted in", () => {
+  const transaction = {
+    date: "2026-07-05",
+    source: {
+      fund: {
+        fund: { id: "groceries" },
+        previousBalance: { postedBalance: 100 },
+        newBalance: { postedBalance: 89.9 },
+      },
+    },
+    destinations: [
+      {
+        fund: {
+          fund: { id: "dining" },
+          previousBalance: { postedBalance: 20 },
+          newBalance: { postedBalance: 30.1 },
+        },
+      },
+    ],
+  };
+  const balances = { groceries: 89.9, dining: 40.1, gas: 5 };
+
+  expect(getBalancesWithoutTransaction(balances, date, transaction)).toEqual({
+    groceries: 100,
+    dining: 30,
+    gas: 5,
+  });
+  expect(
+    getBalancesWithoutTransaction(
+      balances,
+      date.subtract(1, "day"),
+      transaction,
+    ),
+  ).toEqual(balances);
+  expect(getBalancesWithoutTransaction(balances, date, null)).toEqual(balances);
 });

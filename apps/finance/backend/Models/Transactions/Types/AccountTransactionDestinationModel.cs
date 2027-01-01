@@ -11,14 +11,19 @@ namespace Models.Transactions.Types;
 public sealed class AccountTransactionDestinationModel
 {
     /// <summary>
-    /// Account for this destination, or null when the money goes to a location
+    /// Account for this destination, or null when the money goes elsewhere
     /// </summary>
     public AccountBalanceEventModel? Account { get; init; }
 
     /// <summary>
-    /// Location for this destination, or null when the money goes to an account
+    /// Location for this destination, or null when the money goes elsewhere
     /// </summary>
     public LocationWithAmountModel? Location { get; init; }
+
+    /// <summary>
+    /// Built-in party, or null when the money goes to an account or a location
+    /// </summary>
+    public BuiltInPartyModel? BuiltInParty { get; init; }
 
     /// <summary>
     /// Amount for this destination

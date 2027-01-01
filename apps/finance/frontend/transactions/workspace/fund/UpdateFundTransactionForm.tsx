@@ -57,6 +57,7 @@ const UpdateFundTransactionForm = function ({
   return (
     <FundTransactionForm<UpdateTransactionRequest>
       {...formProps}
+      savedTransaction={transaction}
       funds={funds}
       source={source}
       setSource={setSource}
