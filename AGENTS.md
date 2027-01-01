@@ -117,6 +117,14 @@ without a comment saying why.
 - Use the .NET SDK pinned in `global.json`.
 - Never put the production domain, subdomains, or other deployment values in the repository. They are set at deploy
   time.
+- The repository is public, so nothing from anyone's real data goes in it: code, migrations, tests, fixtures, design
+  notes, commit messages, and pull requests. That covers names of people, employers, schools, financial institutions,
+  accounts, and places, and personal notes. Amounts that nothing ties to a person or place are fine.
+  - A migration that corrects real data finds it by ID, and its comments and errors describe it in general terms.
+  - Tests, examples, and mockups use made-up names, never ones copied from a restored backup.
+  - Scripts and query results that show real data stay out of the repository, including its ignored folders once they are
+    no longer needed.
+  - Before committing work that used a restored backup, search the changes for names from that database.
 - A cleanup that only removes duplication should leave less code than it found. Before extracting a helper, check
   that its call sites come out shorter. Changes that cut network calls, database work, or wasted work are judged on
   those goals instead.

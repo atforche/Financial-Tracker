@@ -23,6 +23,7 @@ import { expect, test } from "@playwright/test";
 import { AccountType } from "@/accounts/types";
 import type { AccountingPeriod } from "@/accounting-periods/types";
 import { BalanceEventTypeModel } from "@/framework/data/api";
+import { BuiltInParty } from "@/transactions/builtInParties";
 import type { Fund } from "@/funds/types";
 import createOccurrence from "@/recurring-charges/testOccurrence";
 import dayjs from "dayjs";
@@ -54,6 +55,7 @@ const createAccount = function (
       postedDate: null,
     },
     location: null,
+    builtInParty: null,
   };
 };
 
@@ -61,7 +63,18 @@ const createAccount = function (
  * Creates a choice of saved location.
  */
 const createLocation = function (name: string): TransactionParty {
-  return { account: null, location: { id: name.toLowerCase(), name } };
+  return {
+    account: null,
+    location: { id: name.toLowerCase(), name },
+    builtInParty: null,
+  };
+};
+
+/**
+ * Creates a choice of built-in party.
+ */
+const createBuiltIn = function (builtInParty: BuiltInParty): TransactionParty {
+  return { account: null, location: null, builtInParty };
 };
 
 /**
@@ -77,7 +90,11 @@ const createPeriod = function (month: number): AccountingPeriod {
   };
 };
 
-const nobody: TransactionParty = { account: null, location: null };
+const nobody: TransactionParty = {
+  account: null,
+  location: null,
+  builtInParty: null,
+};
 const checking = createAccount("Checking", AccountType.Standard);
 const visa = createAccount("Visa", AccountType.CreditCard);
 const mortgage = createAccount("Mortgage", AccountType.Debt);
@@ -86,6 +103,9 @@ const market = createLocation("Market");
 const cafe = createLocation("Cafe");
 const kiosk = createLocation("Kiosk");
 const employer = createLocation("Employer Inc");
+const interest = createBuiltIn(BuiltInParty.InterestOrDividends);
+const gift = createBuiltIn(BuiltInParty.Gift);
+const fees = createBuiltIn(BuiltInParty.Fees);
 
 const unassigned = createFund("Unassigned");
 const groceries = createFund("Groceries");
@@ -283,6 +303,37 @@ test.describe("transaction type", () => {
       type: TransactionType.Income,
     },
     {
+      name: "a built-in source to a budgeted account is income without asking",
+      source: gift,
+      destinations: [checking],
+      type: TransactionType.Income,
+    },
+    {
+      name: "a built-in source ignores an answer that was given for a location",
+      source: gift,
+      destinations: [checking],
+      incomingMoney: IncomingMoney.Refund,
+      type: TransactionType.Income,
+    },
+    {
+      name: "dividends to an account outside the budget are a transfer",
+      source: interest,
+      destinations: [brokerage],
+      type: TransactionType.Transfer,
+    },
+    {
+      name: "fees from a budgeted account are spending",
+      source: checking,
+      destinations: [fees],
+      type: TransactionType.Spending,
+    },
+    {
+      name: "fees from an account outside the budget are a transfer",
+      source: brokerage,
+      destinations: [fees],
+      type: TransactionType.Transfer,
+    },
+    {
       name: "an unfinished destination doesn't change the type",
       source: checking,
       destinations: [market, nobody],
@@ -342,7 +393,31 @@ test.describe("unsupported combinations", () => {
       name: "an account outside the budget to a budgeted account and a location",
       source: brokerage,
       destinations: [checking, market],
-      problem: /part of it goes to a location/u,
+      problem: /part of it goes somewhere else/u,
+    },
+    {
+      name: "a built-in source without an account",
+      source: gift,
+      destinations: [market],
+      problem: /Choose one of your accounts/u,
+    },
+    {
+      name: "interest into a loan",
+      source: interest,
+      destinations: [mortgage],
+      problem: /can't go into a loan or credit card/u,
+    },
+    {
+      name: "interest into a credit card",
+      source: interest,
+      destinations: [visa],
+      problem: /can't go into a loan or credit card/u,
+    },
+    {
+      name: "fees twice",
+      source: checking,
+      destinations: [fees, fees],
+      problem: /Fees are used more than once/u,
     },
     {
       name: "a refund to an account outside the budget",
@@ -427,7 +502,11 @@ test.describe("suggested fund", () => {
 
   test("leaves the fund blank for a new location or an account", () => {
     for (const party of [
-      { account: null, location: { id: null, name: "Market" } },
+      {
+        account: null,
+        location: { id: null, name: "Market" },
+        builtInParty: null,
+      },
       mortgage,
     ]) {
       const resolved = resolveAccountTransaction(
@@ -809,7 +888,11 @@ test.describe("create request", () => {
     const request = buildRequest(
       createDraft(checking, [
         createDestination(
-          { account: null, location: { id: null, name: " Bakery " } },
+          {
+            account: null,
+            location: { id: null, name: " Bakery " },
+            builtInParty: null,
+          },
           { amount: 4.5, spendingFundAssignments: [assign(dining, 4.5)] },
         ),
         createDestination(mortgage, {
@@ -826,17 +909,19 @@ test.describe("create request", () => {
       note: "Note",
       amount: 104.5,
       details: {
-        source: { accountId: "checking", location: null },
+        source: { accountId: "checking", location: null, builtInParty: null },
         destinations: [
           {
             accountId: null,
             location: { newLocationName: "Bakery" },
+            builtInParty: null,
             amount: 4.5,
             fundAssignments: [{ fundId: "dining", amount: 4.5 }],
           },
           {
             accountId: "mortgage",
             location: null,
+            builtInParty: null,
             amount: 100,
             fundAssignments: [
               { fundId: "groceries", amount: 60 },
@@ -849,6 +934,23 @@ test.describe("create request", () => {
         incomeDeductions: [],
         expectedIncomeSourceId: null,
         recurringCharge: null,
+      },
+    });
+  });
+
+  test("has the built-in party that money comes from", () => {
+    const draft = createDraft(gift, [
+      createDestination(checking, { amount: 20 }),
+    ]);
+
+    expect(resolveAccountTransaction(draft, options)).toMatchObject({
+      asksIncomingMoney: false,
+      showsIncomeDetails: true,
+    });
+    expect(buildRequest(draft)).toMatchObject({
+      details: {
+        source: { accountId: null, location: null, builtInParty: "Gift" },
+        incomingMoney: "Income",
       },
     });
   });
@@ -1060,11 +1162,16 @@ test("saving a transaction without changing it keeps everything", () => {
     note: "Paycheck",
     amount: 90,
     details: {
-      source: { accountId: null, location: { locationId: "employer" } },
+      source: {
+        accountId: null,
+        location: { locationId: "employer" },
+        builtInParty: null,
+      },
       destinations: [
         {
           accountId: "checking",
           location: null,
+          builtInParty: null,
           amount: 90,
           fundAssignments: [{ fundId: "groceries", amount: 30 }],
         },

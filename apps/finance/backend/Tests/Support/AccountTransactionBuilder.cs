@@ -12,9 +12,10 @@ namespace Tests.Support;
 internal sealed class AccountTransactionBuilder(TestApiClient apiClient, IncomingMoneyModel? incomingMoney = null)
     : TransactionBuilder<AccountTransactionBuilder>(apiClient)
 {
-    private readonly List<(AccountHandle? Account, string? Location, decimal? Amount, IReadOnlyCollection<(FundHandle Fund, decimal? Amount)> Funds)> _destinations = [];
+    private readonly List<(AccountHandle? Account, string? Location, BuiltInPartyModel? BuiltInParty, decimal? Amount, IReadOnlyCollection<(FundHandle Fund, decimal? Amount)> Funds)> _destinations = [];
     private AccountHandle? _sourceAccount;
     private string? _sourceLocation;
+    private BuiltInPartyModel? _sourceBuiltInParty;
     private IncomingMoneyModel? _incomingMoney = incomingMoney;
     private IReadOnlyCollection<CreateIncomeLineModel> _incomeLines = [];
     private IReadOnlyCollection<CreateIncomeDeductionModel> _incomeDeductions = [];
@@ -27,7 +28,7 @@ internal sealed class AccountTransactionBuilder(TestApiClient apiClient, Incomin
     /// </summary>
     public AccountTransactionBuilder From(AccountHandle account)
     {
-        (_sourceAccount, _sourceLocation) = (account, null);
+        (_sourceAccount, _sourceLocation, _sourceBuiltInParty) = (account, null, null);
         return this;
     }
 
@@ -36,7 +37,16 @@ internal sealed class AccountTransactionBuilder(TestApiClient apiClient, Incomin
     /// </summary>
     public AccountTransactionBuilder From(string location)
     {
-        (_sourceAccount, _sourceLocation) = (null, location);
+        (_sourceAccount, _sourceLocation, _sourceBuiltInParty) = (null, location, null);
+        return this;
+    }
+
+    /// <summary>
+    /// Sets the built-in source.
+    /// </summary>
+    public AccountTransactionBuilder From(BuiltInPartyModel builtInParty)
+    {
+        (_sourceAccount, _sourceLocation, _sourceBuiltInParty) = (null, null, builtInParty);
         return this;
     }
 
@@ -46,7 +56,7 @@ internal sealed class AccountTransactionBuilder(TestApiClient apiClient, Incomin
     /// </summary>
     public AccountTransactionBuilder To(AccountHandle account, FundHandle? fund = null, decimal? amount = null, decimal? assigned = null)
     {
-        _destinations.Add((account, null, amount, fund is null ? [] : [(fund, assigned)]));
+        _destinations.Add((account, null, null, amount, fund is null ? [] : [(fund, assigned)]));
         return this;
     }
 
@@ -55,7 +65,16 @@ internal sealed class AccountTransactionBuilder(TestApiClient apiClient, Incomin
     /// </summary>
     public AccountTransactionBuilder To(string location, FundHandle? fund = null, decimal? amount = null)
     {
-        _destinations.Add((null, location, amount, fund is null ? [] : [(fund, null)]));
+        _destinations.Add((null, location, null, amount, fund is null ? [] : [(fund, null)]));
+        return this;
+    }
+
+    /// <summary>
+    /// Adds a built-in destination and its fund, if any. It receives the transaction amount unless given its own amount.
+    /// </summary>
+    public AccountTransactionBuilder To(BuiltInPartyModel builtInParty, FundHandle? fund = null, decimal? amount = null)
+    {
+        _destinations.Add((null, null, builtInParty, amount, fund is null ? [] : [(fund, null)]));
         return this;
     }
 
@@ -64,7 +83,7 @@ internal sealed class AccountTransactionBuilder(TestApiClient apiClient, Incomin
     /// </summary>
     public AccountTransactionBuilder ToSplit(string location, params (FundHandle Fund, decimal? Amount)[] funds)
     {
-        _destinations.Add((null, location, null, funds));
+        _destinations.Add((null, location, null, null, funds));
         return this;
     }
 
@@ -145,11 +164,17 @@ internal sealed class AccountTransactionBuilder(TestApiClient apiClient, Incomin
 
     private CreateAccountTransactionDetailsModel CreateDetails() => new()
     {
-        Source = new CreateAccountTransactionSourceModel { AccountId = _sourceAccount?.Id, Location = ToLocation(_sourceLocation) },
+        Source = new CreateAccountTransactionSourceModel
+        {
+            AccountId = _sourceAccount?.Id,
+            Location = ToLocation(_sourceLocation),
+            BuiltInParty = _sourceBuiltInParty,
+        },
         Destinations = _destinations.Select(destination => new CreateAccountTransactionDestinationModel
         {
             AccountId = destination.Account?.Id,
             Location = ToLocation(destination.Location),
+            BuiltInParty = destination.BuiltInParty,
             Amount = destination.Amount ?? Amount,
             FundAssignments = destination.Funds.Select(assignment => new CreateFundAmountModel
             {

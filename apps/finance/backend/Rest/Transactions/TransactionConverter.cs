@@ -154,6 +154,7 @@ public sealed class TransactionConverter(
                     accountTransaction.Amount,
                     BalanceEventType.Debit)),
                 Location = accountTransaction.Source.Location == null ? null : locationConverter.ToModel(accountTransaction.Source.Location, accountTransaction.Amount),
+                BuiltInParty = BuiltInPartyConverter.ToModel(accountTransaction.Source.BuiltInParty),
             },
             Destinations = accountTransaction.Destinations.Select(destination => ToModel(details, accountTransaction, destination)).ToList(),
             IncomeLines = accountTransaction.IncomeLines.Select(line => new IncomeLineModel
@@ -239,6 +240,7 @@ public sealed class TransactionConverter(
                 destination.Amount,
                 BalanceEventType.Credit)),
             Location = destination.Location == null ? null : locationConverter.ToModel(destination.Location, -destination.Amount),
+            BuiltInParty = BuiltInPartyConverter.ToModel(destination.BuiltInParty),
             Amount = destination.Amount,
             PostedDate = destination.PostedDate,
             FundAssignments = destination.FundAssignments.Select(amount =>

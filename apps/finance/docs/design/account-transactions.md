@@ -1,6 +1,6 @@
 # Account transactions: design notes
 
-Status: implemented (2026-12-29), uncommitted.
+Status: implemented (2026-12-29). Built-in choices implemented (2027-01-01).
 
 ## Problem
 
@@ -19,7 +19,7 @@ Spending, Income, Refund, and Transfer (previously called Account) are all an `A
 
 The user says where the money came from and where it went. The form asks one question at most: whether money arriving
 from outside the budget is income or a refund, because nothing else tells them apart. It answers that itself when the
-source is one of the period's expected income sources.
+source is one of the period's expected income sources, or a built-in choice.
 
 | From                | To                                  | Type             |
 | ------------------- | ----------------------------------- | ---------------- |
@@ -28,12 +28,33 @@ source is one of the period's expected income sources.
 | Untracked account   | Untracked accounts or locations     | Transfer         |
 | Location            | Untracked accounts                  | Transfer         |
 | Location, untracked | At least one tracked account        | Income or Refund |
+| Built-in choice     | At least one tracked account        | Income           |
+| Built-in choice     | Untracked accounts                  | Transfer         |
+| Tracked account     | Fees                                | Spending         |
+| Untracked account   | Fees                                | Transfer         |
 
 Tracked accounts are Standard and Credit Card. Income can also go partly to untracked accounts, such as a paycheck with a
 retirement contribution. Combinations that would be two things at once, such as spending and a transfer, are rejected
 with an explanation.
 
 Reassigning money between funds and adjusting an account's balance stay separate, since no money moves in either of them.
+
+### Built-in choices for money without a real location
+
+Some money has no real place on its other side: interest, cash back, a gift, or a fee that an institution takes. Entering
+these used to need a location named after the bank, or one called "Gifts", which then showed up among the places that money
+is spent at. Each side is now an account, a location, or one of these built-in choices:
+
+- **From:** Interest or dividends, Cash back, or Gift. They are always income in a tracked account, so the form doesn't ask.
+- **To:** Fees.
+
+They are fixed values (`BuiltInParty`) and not rows in the locations table, so they never appear on the Locations pages.
+They appear by name wherever a transaction's From and To do.
+
+- **Interest and dividends are one choice.** Telling them apart doesn't change anything in the app.
+- **Interest or dividends can't go into a loan or credit card.** That would be interest charged, not earned. Interest charged
+  on a loan is a balance adjustment.
+- **Fees are only for dated statement entries.** Other changes in an investment account's value stay balance adjustments.
 
 ### One source, many destinations
 
@@ -65,3 +86,9 @@ Income lines used to be required, so it also removes those that only repeat the 
 deductions. Its description becomes the transaction's note when there isn't one.
 
 The API changes with it, so the backend and frontend have to be deployed together.
+
+`AddBuiltInParties` replaces the locations that only stood in for an institution or for gifts with built-in choices, and
+deletes them. It also turns interest, dividends, and fees that `AddBalanceAdjustments` had made into adjustments back into
+transactions, and corrects a few transactions that were entered wrong, with the fund balances that follow from them. Like
+the migration above, it can't be reversed, changes nothing if it finds money that it can't identify, and needs the backend
+and frontend to be deployed together.

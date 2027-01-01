@@ -16,4 +16,9 @@ public sealed class CreateAccountTransactionSourceModel
     /// Location, when the money comes from a location
     /// </summary>
     public LocationInputModel? Location { get; init; }
+
+    /// <summary>
+    /// Built-in party, when the money comes from neither an account nor a location
+    /// </summary>
+    public BuiltInPartyModel? BuiltInParty { get; init; }
 }

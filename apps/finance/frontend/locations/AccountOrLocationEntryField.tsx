@@ -8,59 +8,79 @@ import type { JSX } from "react";
 import createNewLocationOption from "@/locations/createNewLocationOption";
 
 /**
- * What the user can choose: an account, a location, or a new location with the name that they entered.
+ * What can be chosen instead when there is no real account or location.
  */
-type AccountOrLocationOption =
+interface BuiltInChoice<BuiltIn extends string> {
+  readonly value: BuiltIn;
+  readonly label: string;
+}
+
+/**
+ * What the user can choose: an account, a location, a new location with the name that they entered, or a built-in choice.
+ */
+type AccountOrLocationOption<BuiltIn extends string> =
   | { readonly kind: "account"; readonly account: Account }
   | { readonly kind: "location"; readonly location: Location }
-  | { readonly kind: "new-location"; readonly name: string };
+  | { readonly kind: "new-location"; readonly name: string }
+  | { readonly kind: "built-in"; readonly choice: BuiltInChoice<BuiltIn> };
 
 /**
  * Props for the AccountOrLocationEntryField component.
  */
-interface AccountOrLocationEntryFieldProps {
+interface AccountOrLocationEntryFieldProps<BuiltIn extends string> {
   readonly label: string;
   readonly accounts: readonly Account[];
   readonly locations: readonly Location[];
   readonly account: Account | null;
   readonly location: LocationDraft | null;
+  readonly builtInChoices?: readonly BuiltInChoice<BuiltIn>[];
+  readonly builtInChoice?: BuiltIn | null;
 
   /**
-   * Changes both, since choosing one clears the other.
+   * Changes all of them, since choosing one clears the others.
    */
   readonly onChange: (
     account: Account | null,
     location: LocationDraft | null,
+    builtInChoice: BuiltIn | null,
   ) => void;
   readonly autoFocus?: boolean;
 }
 
 /**
- * Lets the user choose one of the accounts or locations, or add a new location.
+ * Lets the user choose one of the accounts, locations, or built-in choices, or add a new location.
  */
-const AccountOrLocationEntryField = function ({
+const AccountOrLocationEntryField = function <BuiltIn extends string = never>({
   label,
   accounts,
   locations,
   account,
   location,
+  builtInChoices,
+  builtInChoice = null,
   onChange,
   autoFocus = false,
-}: AccountOrLocationEntryFieldProps): JSX.Element {
+}: AccountOrLocationEntryFieldProps<BuiltIn>): JSX.Element {
   const toAccountOption = (
     candidate: Account,
-  ): ComboBoxOption<AccountOrLocationOption> => ({
+  ): ComboBoxOption<AccountOrLocationOption<BuiltIn>> => ({
     label: candidate.name,
     secondaryLabel: "Account",
     value: { kind: "account", account: candidate },
   });
   const toLocationOption = (
     candidate: Location,
-  ): ComboBoxOption<AccountOrLocationOption> => ({
+  ): ComboBoxOption<AccountOrLocationOption<BuiltIn>> => ({
     label: candidate.name,
     secondaryLabel: "Location",
     value: { kind: "location", location: candidate },
   });
+  const builtInOptions = (builtInChoices ?? []).map(
+    (choice): ComboBoxOption<AccountOrLocationOption<BuiltIn>> => ({
+      label: choice.label,
+      value: { kind: "built-in", choice },
+    }),
+  );
   const savedLocation = locations.find(({ id }) => id === location?.id);
   const selected =
     account !== null
@@ -68,16 +88,21 @@ const AccountOrLocationEntryField = function ({
       : savedLocation !== undefined
         ? toLocationOption(savedLocation)
         : location === null
-          ? null
+          ? (builtInOptions.find(
+              ({ value }) =>
+                value?.kind === "built-in" &&
+                value.choice.value === builtInChoice,
+            ) ?? null)
           : {
               label: location.name,
               value: { kind: "new-location", name: location.name } as const,
             };
 
   return (
-    <ComboBoxEntryField<AccountOrLocationOption>
+    <ComboBoxEntryField<AccountOrLocationOption<BuiltIn>>
       label={label}
       options={[
+        ...builtInOptions,
         ...accounts.map(toAccountOption),
         ...[...locations]
           .sort((left, right) => left.name.localeCompare(right.name))
@@ -94,6 +119,7 @@ const AccountOrLocationEntryField = function ({
             : choice?.kind === "new-location"
               ? { id: null, name: choice.name }
               : null,
+          choice?.kind === "built-in" ? choice.choice.value : null,
         );
       }}
       createOption={(inputValue) =>

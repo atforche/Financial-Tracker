@@ -31,9 +31,11 @@ import AccountEntryField from "@/accounts/AccountEntryField";
 import BalanceEventChip from "@/balance-events/BalanceEventChip";
 import DateEntryField from "@shared/ui/forms/DateEntryField";
 import ErrorAlert from "@shared/ui/alerts/ErrorAlert";
+import StartingBalancesContext from "@/balance-events/StartingBalancesContext";
 import UnpostTransactionForm from "@/transactions/workspace/UnpostTransactionForm";
 import { buildUrl } from "@shared/ui/routes/helpers";
 import { createPortal } from "react-dom";
+import getBalanceEventOrUnchanged from "@/balance-events/getBalanceEventOrUnchanged";
 import getPostedBalanceChange from "@/balance-events/getPostedBalanceChange";
 import { getSelectedTransactionAccountDraft } from "@/transactions/workspace/accountBalanceEventDraft";
 import { isNotNullOrUndefined } from "@shared/ui/nullHelpers";
@@ -63,7 +65,7 @@ const emptyAccounts: AccountWithBalance[] = [];
 
 /**
  * Displays a transaction account and, when applicable, its posting controls. Shows the balance change
- * from the provided balance event once it has posted.
+ * from the provided balance event once it has posted, and the starting balance until then while choosing the account.
  */
 const AccountBalanceEventFrame = function ({
   accounts = emptyAccounts,
@@ -109,6 +111,14 @@ const AccountBalanceEventFrame = function ({
   // Balances from before the last edit can belong to an account that is no longer the one chosen
   const matchingEvent =
     balanceEvent?.account.id === account?.accountId ? balanceEvent : null;
+  const startingBalances = useContext(StartingBalancesContext).accounts;
+  const displayedEvent =
+    setAccount === null
+      ? matchingEvent
+      : getBalanceEventOrUnchanged(
+          matchingEvent,
+          startingBalances?.[account?.accountId ?? ""],
+        );
   const reportPostingDate = usePostingDateReporter();
   const postingAccountId =
     postedDate === null && canWrite && setAccount === null
@@ -251,7 +261,7 @@ const AccountBalanceEventFrame = function ({
     />
   );
 
-  const hasBalances = getPostedBalanceChange(matchingEvent) !== null;
+  const hasBalances = getPostedBalanceChange(displayedEvent) !== null;
   const balanceContent = (
     <Stack
       spacing={1}
@@ -265,7 +275,7 @@ const AccountBalanceEventFrame = function ({
         spacing={0.75}
         alignItems="center"
       >
-        <BalanceEventChip balanceEvent={matchingEvent} />
+        <BalanceEventChip balanceEvent={displayedEvent} />
         {postedDate !== null ? helperContent : null}
       </Stack>
       {postedDate === null ? helperContent : null}

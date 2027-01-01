@@ -52,6 +52,9 @@ internal sealed class TransactionConfiguration :
                 .HasColumnName("SourcePostedDate");
             sourceBuilder.Property<Guid?>("LocationId")
                 .HasColumnName("SourceLocationId");
+            sourceBuilder.Property(source => source.BuiltInParty)
+                .HasColumnName("SourceBuiltInParty")
+                .HasConversion<string>();
             sourceBuilder.HasOne(source => source.Account).WithMany().HasForeignKey("AccountId");
             sourceBuilder.Navigation(source => source.Account).AutoInclude();
             sourceBuilder.HasOne(source => source.Location).WithMany().HasForeignKey("LocationId").OnDelete(DeleteBehavior.Restrict);
@@ -68,6 +71,7 @@ internal sealed class TransactionConfiguration :
             destinationBuilder.Property<Guid?>("AccountId");
             destinationBuilder.Property(destination => destination.PostedDate);
             destinationBuilder.Property<Guid?>("LocationId");
+            destinationBuilder.Property(destination => destination.BuiltInParty).HasConversion<string>();
             destinationBuilder.Property(destination => destination.Amount);
             destinationBuilder.HasOne(destination => destination.Account).WithMany().HasForeignKey("AccountId");
             destinationBuilder.Navigation(destination => destination.Account).AutoInclude();

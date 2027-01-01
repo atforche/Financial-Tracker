@@ -213,9 +213,9 @@ public sealed class AccountBalanceEventQueryService(
         AccountTransaction accountTransaction,
         IReadOnlyDictionary<Guid, List<AccountBalanceHistory>> histories)
     {
-        AccountBalanceEventParty source = ToParty(accountTransaction.Source.Account, accountTransaction.Source.Location?.Name, null);
+        AccountBalanceEventParty source = new(accountTransaction.Source.Name, null);
         var destinations = accountTransaction.Destinations
-            .Select(destination => ToParty(destination.Account, destination.Location?.Name, destination.Amount))
+            .Select(destination => new AccountBalanceEventParty(destination.Name, destination.Amount))
             .ToList();
         IEnumerable<AccountBalanceEvent> sourceEvents = accountTransaction.Source.Account == null
             ? []
@@ -251,7 +251,7 @@ public sealed class AccountBalanceEventQueryService(
         BalanceAdjustment adjustment,
         IReadOnlyDictionary<Guid, List<AccountBalanceHistory>> histories)
     {
-        AccountBalanceEventParty party = ToParty(null, BalanceAdjustmentPartyName, null);
+        AccountBalanceEventParty party = new(BalanceAdjustmentPartyName, null);
         return Create(
             adjustment,
             period,
@@ -298,13 +298,6 @@ public sealed class AccountBalanceEventQueryService(
             postedDate == null ? null : ToBalance(account, previous, account.OnboardedBalance ?? 0),
             postedDate == null ? null : ToBalance(account, current));
     }
-
-    /// <summary>
-    /// Creates a displayable source or destination party from its account and location.
-    /// </summary>
-    private static AccountBalanceEventParty ToParty(Account? account, string? location, decimal? amount) => new(
-        account?.Name ?? location ?? "Unspecified",
-        amount);
 
     /// <summary>
     /// Creates an Account balance from an Account and its history.

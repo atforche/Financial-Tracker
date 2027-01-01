@@ -61,7 +61,7 @@ public record AccountTransactionDetails
         }
         if (hasTracked)
         {
-            return IncomingMoney switch
+            return Source.BuiltInParty != null ? TransactionType.Income : IncomingMoney switch
             {
                 Accounts.IncomingMoney.Income => TransactionType.Income,
                 Accounts.IncomingMoney.Refund => TransactionType.Refund,

@@ -47,7 +47,8 @@ public sealed class RecurringChargeQueryRepository(DatabaseContext databaseConte
             .Where(transaction => transaction.Type == TransactionType.Spending
                 && transaction.RecurringChargeId == null
                 && transaction.Date >= since
-                && transaction.Source.Account != null)
+                && transaction.Source.Account != null
+                && transaction.Destinations.All(destination => destination.BuiltInParty == null))
             .SelectMany(transaction => transaction.Destinations, (transaction, destination) => new { transaction, destination })
             .SelectMany(item => item.destination.FundAssignments, (item, assignment) => new
             {

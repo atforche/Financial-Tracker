@@ -1,16 +1,15 @@
-import type {
-  Account,
-  AccountBalanceEvent,
-  AccountBalanceEventDraft,
-  AccountWithBalance,
-} from "@/accounts/types";
-import type { Location, LocationDraft } from "@/locations/types";
+import type { AccountBalanceEvent, AccountWithBalance } from "@/accounts/types";
+import {
+  type BuiltInParty,
+  getBuiltInPartyLabel,
+} from "@/transactions/builtInParties";
 import AccountBalanceEventFrame from "@/transactions/workspace/AccountBalanceEventFrame";
 import AccountOrLocationEntryField from "@/locations/AccountOrLocationEntryField";
 import type { JSX } from "react";
 import { Stack } from "@mui/material";
 import StringEntryField from "@shared/ui/forms/StringEntryField";
 import type { Transaction } from "@/transactions/types";
+import type { TransactionParty } from "@/transactions/workspace/account/helpers";
 import { getSelectedTransactionAccountDraft } from "@/transactions/workspace/accountBalanceEventDraft";
 import { useLocations } from "@/locations/LocationProvider";
 
@@ -18,65 +17,57 @@ import { useLocations } from "@/locations/LocationProvider";
  * Props for the TransactionAccountOrLocationFrame component.
  */
 interface TransactionAccountOrLocationFrameProps {
+  readonly label: string;
   readonly accounts: AccountWithBalance[];
   readonly transaction?: Transaction | null;
-  readonly account: AccountBalanceEventDraft | null;
-  readonly setAccount:
-    ((account: AccountBalanceEventDraft | null) => void) | null;
-  readonly accountCaption?: string;
-  readonly locationCaption: string;
-  readonly entryCaption?: string;
-  readonly locations?: readonly Location[] | undefined;
-  readonly location: LocationDraft | null;
-  readonly setLocation: ((location: LocationDraft | null) => void) | null;
-  readonly accountFilter?: ((account: Account) => boolean) | null;
+  readonly party: TransactionParty;
+
+  /**
+   * Changes the account, location, or built-in party, or null while viewing.
+   */
+  readonly onChange: ((party: TransactionParty) => void) | null;
+
+  /**
+   * What can be chosen besides accounts and locations.
+   */
+  readonly builtInParties: readonly BuiltInParty[];
   readonly balanceEvent?: AccountBalanceEvent | null;
-  readonly readOnly?: boolean;
   readonly autoFocus?: boolean;
 }
 
 /**
- * Displays a shared framed account-or-location entry block for transaction forms.
+ * Displays what one side of an account transaction is, along with the balance of an account.
  */
 const TransactionAccountOrLocationFrame = function ({
+  label,
   accounts,
   transaction = null,
-  account,
-  setAccount,
-  accountCaption = "Account",
-  locationCaption,
-  entryCaption = "Destination",
-  locations,
-  location,
-  setLocation,
-  accountFilter = null,
+  party: { account, location, builtInParty },
+  onChange,
+  builtInParties,
   balanceEvent = null,
-  readOnly = false,
   autoFocus = false,
 }: TransactionAccountOrLocationFrameProps): JSX.Element {
-  const contextLocations = useLocations();
-  const hasAccount = account !== null;
-  const hasLocation = (location?.name ?? "").trim() !== "";
+  const locations = useLocations();
 
-  if (readOnly && hasAccount && !hasLocation) {
-    return (
+  if (onChange === null) {
+    return account !== null ? (
       <AccountBalanceEventFrame
         accounts={accounts}
         transaction={transaction}
         account={account}
         setAccount={null}
-        accountFilter={accountFilter}
-        label={accountCaption}
+        label="Account"
         balanceEvent={balanceEvent}
       />
-    );
-  }
-
-  if (readOnly && !hasAccount) {
-    return (
+    ) : (
       <StringEntryField
-        label={locationCaption}
-        value={location?.name ?? null}
+        label={builtInParty === null ? "Location" : label}
+        value={
+          builtInParty === null
+            ? (location?.name ?? null)
+            : getBuiltInPartyLabel(builtInParty)
+        }
         setValue={null}
       />
     );
@@ -84,39 +75,42 @@ const TransactionAccountOrLocationFrame = function ({
 
   return (
     <Stack spacing={1}>
-      <AccountOrLocationEntryField
-        label={entryCaption}
-        accounts={accounts.filter(
-          (candidate) => accountFilter?.(candidate) ?? true,
-        )}
-        locations={locations ?? contextLocations}
-        account={
-          accounts.find((candidate) => candidate.id === account?.accountId) ??
-          null
-        }
+      <AccountOrLocationEntryField<BuiltInParty>
+        label={label}
+        accounts={accounts}
+        locations={locations}
+        account={accounts.find(({ id }) => id === account?.accountId) ?? null}
         location={location}
-        onChange={(newAccount, newLocation): void => {
-          setAccount?.(
-            newAccount === null
-              ? null
-              : getSelectedTransactionAccountDraft(accounts, newAccount),
-          );
-          setLocation?.(newLocation);
+        builtInChoices={builtInParties.map((value) => ({
+          value,
+          label: getBuiltInPartyLabel(value),
+        }))}
+        builtInChoice={builtInParty}
+        onChange={(newAccount, newLocation, newBuiltInParty): void => {
+          onChange({
+            account:
+              newAccount === null
+                ? null
+                : getSelectedTransactionAccountDraft(accounts, newAccount),
+            location: newLocation,
+            builtInParty: newBuiltInParty,
+          });
         }}
         autoFocus={autoFocus}
       />
-      {hasAccount ? (
+      {account === null ? null : (
         <AccountBalanceEventFrame
           accounts={accounts}
           transaction={transaction}
           account={account}
-          setAccount={setAccount}
-          accountFilter={accountFilter}
-          label={accountCaption}
+          setAccount={(newAccount): void => {
+            onChange({ account: newAccount, location, builtInParty });
+          }}
+          label="Account"
           balanceEvent={balanceEvent}
           showAccountEntry={false}
         />
-      ) : null}
+      )}
     </Stack>
   );
 };

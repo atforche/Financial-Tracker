@@ -130,9 +130,9 @@ public class BalanceAdjustmentService(
 
     private static IEnumerable<ValidationError> ValidateAccount(Account account, ValidationErrorPath accountPath)
     {
-        if (account.Type is not (AccountType.Investment or AccountType.Retirement or AccountType.Debt))
+        if (account.Type is not (AccountType.Investment or AccountType.Retirement or AccountType.Debt or AccountType.Escrow))
         {
-            yield return new ValidationError(accountPath, "Balance adjustments can only be made to Investment, Retirement, or Debt accounts.");
+            yield return new ValidationError(accountPath, "Balance adjustments can only be made to Investment, Retirement, Debt, or Escrow accounts.");
         }
     }
 }

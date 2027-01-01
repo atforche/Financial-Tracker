@@ -20,7 +20,7 @@ import {
   isDestinationComplete,
 } from "@/transactions/workspace/account/helpers";
 import { Alert, Chip, Stack } from "@mui/material";
-import type { Dispatch, JSX, SetStateAction } from "react";
+import { type Dispatch, type JSX, type SetStateAction, useMemo } from "react";
 import {
   type FundAssignmentDraft,
   getRemainingContributions,
@@ -43,13 +43,16 @@ import IncomeItemSection from "@/transactions/workspace/account/IncomeItemSectio
 import LastTimeOffer from "@/transactions/workspace/account/LastTimeOffer";
 import RecurringChargeEntryField from "@/recurring-charges/RecurringChargeEntryField";
 import SegmentedControl from "@shared/ui/view/SegmentedControl";
+import StartingBalancesContext from "@/balance-events/StartingBalancesContext";
 import type { TransactionEditorFormProps } from "@/transactions/workspace/useTransactionEditor";
 import TransactionForm from "@/transactions/workspace/TransactionForm";
 import TransactionSourceDestinationLayout from "@/transactions/workspace/TransactionSourceDestinationLayout";
 import dayjs from "dayjs";
 import { formatCurrency } from "@shared/ui/currencyHelpers";
+import getAccountBalancesOnDate from "@/accounts/getAccountBalancesOnDate";
+import getFundBalancesOnDate from "@/funds/getFundBalancesOnDate";
 import { getTransactionTypeLabel } from "@/transactions/transactionTypeLabels";
-import useFundBalancesOnDate from "@/funds/useFundBalancesOnDate";
+import useBalancesOnDate from "@/balance-events/useBalancesOnDate";
 
 /**
  * Props for the AccountTransactionForm component.
@@ -101,17 +104,22 @@ const AccountTransactionForm = function <RequestPayload>({
   const currentFundGoals = fundGoals.filter(
     (fundGoal) => fundGoal.accountingPeriod?.id === accountingPeriod?.id,
   );
-  const fundBalancesOnDate = useFundBalancesOnDate(
-    (date ?? defaultDate)?.format("YYYY-MM-DD") ?? null,
+  const balanceDate = date ?? defaultDate;
+  const accountBalances = useBalancesOnDate(
+    balanceDate,
+    getAccountBalancesOnDate,
+  );
+  const fundBalances = useBalancesOnDate(balanceDate, getFundBalancesOnDate);
+  // Only unposted transactions can be edited, so these never include the one being edited
+  const startingBalances = useMemo(
+    () => ({ accounts: accountBalances, funds: fundBalances }),
+    [accountBalances, fundBalances],
   );
   const previewedTransaction =
     preview === null ? null : asAccountTransaction(preview);
 
   const isPlanned = resolved.expectedIncomeSourceId !== null;
-  // Ends the question while the answer can't matter, but keeps the answer in case it does again
-  const showsIncomeDetails =
-    resolved.asksIncomingMoney &&
-    resolved.incomingMoney === IncomingMoney.Income;
+  const { showsIncomeDetails } = resolved;
 
   // One destination takes the whole net amount, so there is nothing to add up
   const showsSummary =
@@ -305,7 +313,6 @@ const AccountTransactionForm = function <RequestPayload>({
           }}
           isAmountReadOnly={resolved.isAmountFromPayDetails}
           balances={previewedTransaction?.destinations[index] ?? null}
-          fundBalancesOnDate={fundBalancesOnDate}
           recentFundIds={destination.recentFundIds}
           isPlanned={isPlanned}
           // Destinations share one set of goals, so each only fills what the others leave over
@@ -343,10 +350,12 @@ const AccountTransactionForm = function <RequestPayload>({
       balancesUpdating={isPreviewStale}
       content={
         <Stack spacing={2}>
-          <TransactionSourceDestinationLayout
-            sourceFrame={sourceFrame}
-            destinationFrames={destinationFrames}
-          />
+          <StartingBalancesContext.Provider value={startingBalances}>
+            <TransactionSourceDestinationLayout
+              sourceFrame={sourceFrame}
+              destinationFrames={destinationFrames}
+            />
+          </StartingBalancesContext.Provider>
           {problem === null ? null : (
             <Alert severity="warning">{problem}</Alert>
           )}

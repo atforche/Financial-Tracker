@@ -12,7 +12,7 @@ public class AccountTransactionDestination
     private readonly List<FundAmount> _fundAssignments = [];
 
     /// <summary>
-    /// Account for this destination, or null when the money goes to a location
+    /// Account for this destination, or null when the money goes elsewhere
     /// </summary>
     public Account? Account { get; private set; }
 
@@ -22,14 +22,24 @@ public class AccountTransactionDestination
     public DateOnly? PostedDate { get; internal set; }
 
     /// <summary>
-    /// Location for this destination, or null when the money goes to an account
+    /// Location for this destination, or null when the money goes elsewhere
     /// </summary>
     public Location? Location { get; private set; }
 
     /// <summary>
-    /// ID of the account or location
+    /// Built-in party for this destination, or null when the money goes to an account or a location
     /// </summary>
-    internal Guid PartyId => Account?.Id ?? Location!.Id;
+    public BuiltInParty? BuiltInParty { get; private set; }
+
+    /// <summary>
+    /// Name of whichever the money goes to
+    /// </summary>
+    public string Name => Account?.Name ?? Location?.Name ?? BuiltInParty!.Value.GetName();
+
+    /// <summary>
+    /// ID of the account or location, or null when the money goes to neither
+    /// </summary>
+    internal Guid? PartyId => Account?.Id ?? Location?.Id;
 
     /// <summary>
     /// Amount for this destination
@@ -44,9 +54,15 @@ public class AccountTransactionDestination
     /// <summary>
     /// Constructs a new instance of this class
     /// </summary>
-    public AccountTransactionDestination(Account? account, Location? location, decimal amount, IEnumerable<FundAmount> fundAssignments)
+    public AccountTransactionDestination(
+        Account? account,
+        Location? location,
+        BuiltInParty? builtInParty,
+        decimal amount,
+        IEnumerable<FundAmount> fundAssignments)
         : this(account, null, location, amount, fundAssignments)
     {
+        BuiltInParty = builtInParty;
     }
 
     /// <summary>

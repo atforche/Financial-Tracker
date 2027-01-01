@@ -1,3 +1,4 @@
+import { type AccountBalanceEventDraft, AccountType } from "@/accounts/types";
 import {
   type AccountTransaction,
   type CreateTransactionRequest,
@@ -50,18 +51,19 @@ import {
   hasIncompleteFundAssignments,
   isUnassignedFund,
 } from "@/funds/helpers";
-import type { AccountBalanceEventDraft } from "@/accounts/types";
+import { BuiltInParty } from "@/transactions/builtInParties";
 import type { Fund } from "@/funds/types";
 import { getTransactionAccountDraftFromTransactionAccount } from "@/transactions/workspace/accountBalanceEventDraft";
 import { isTrackedAccount } from "@/accounts/helpers";
 import { validateDetails } from "@/transactions/workspace/helpers";
 
 /**
- * An account or location that money moves from or to.
+ * An account, location, or built-in party that money moves from or to.
  */
 interface TransactionParty {
   readonly account: AccountBalanceEventDraft | null;
   readonly location: LocationDraft | null;
+  readonly builtInParty: BuiltInParty | null;
 }
 
 /**
@@ -145,7 +147,16 @@ interface ResolvedAccountTransaction {
    * Why the transaction can't be recorded as a single transaction, if it can't be.
    */
   readonly problem: string | null;
+
+  /**
+   * Whether the user has to say what incoming money is, which a built-in party already does.
+   */
   readonly asksIncomingMoney: boolean;
+
+  /**
+   * Whether to offer the details of income. They are kept but hidden while they can't matter.
+   */
+  readonly showsIncomeDetails: boolean;
   readonly incomingMoney: IncomingMoney | null;
   readonly expectedIncomeSourceId: string | null;
 
@@ -179,6 +190,7 @@ const createEmptyDestination = function (): AccountTransactionDestinationDraft {
   return {
     account: null,
     location: null,
+    builtInParty: null,
     amount: null,
     spendingFundAssignments: [],
     incomeFundAssignments: [],
@@ -190,7 +202,7 @@ const createEmptyDestination = function (): AccountTransactionDestinationDraft {
  */
 const createEmptyAccountTransaction = function (): AccountTransactionDraft {
   return {
-    source: { account: null, location: null },
+    source: { account: null, location: null, builtInParty: null },
     destinations: [createEmptyDestination()],
     incomingMoney: null,
     expectedIncomeSourceId: undefined,
@@ -221,9 +233,11 @@ const createAccountTransactionDraft = function (
   const toParty = ({
     account,
     location,
+    builtInParty,
   }: AccountTransaction["source"]): TransactionParty => ({
     account: getTransactionAccountDraftFromTransactionAccount(account),
     location: toLocationDraft(location ?? null),
+    builtInParty: builtInParty ?? null,
   });
   return {
     source: toParty(accountTransaction.source),
@@ -276,10 +290,18 @@ const getPlannedFundAssignments = function (
 };
 
 /**
- * Determines whether an account or location has been chosen.
+ * Determines whether an account, location, or built-in party has been chosen.
  */
-const isChosen = function ({ account, location }: TransactionParty): boolean {
-  return account !== null || (location?.name.trim() ?? "") !== "";
+const isChosen = function ({
+  account,
+  location,
+  builtInParty,
+}: TransactionParty): boolean {
+  return (
+    account !== null ||
+    builtInParty !== null ||
+    (location?.name.trim() ?? "") !== ""
+  );
 };
 
 /**
@@ -318,6 +340,16 @@ const findMatchingIncomeSource = function (
 };
 
 /**
+ * Determines whether a party is an account that interest is charged on instead of earned.
+ */
+const isChargedInterest = function ({ account }: TransactionParty): boolean {
+  return (
+    account?.accountType === AccountType.Debt ||
+    account?.accountType === AccountType.CreditCard
+  );
+};
+
+/**
  * Finds why the chosen accounts and locations can't be one transaction, or null when they can.
  */
 const findProblem = function (
@@ -331,6 +363,17 @@ const findProblem = function (
   if (new Set(accountIds).size !== accountIds.length) {
     return "The same account is used more than once.";
   }
+  if (
+    destinations.filter(({ builtInParty }) => builtInParty !== null).length > 1
+  ) {
+    return "Fees are used more than once.";
+  }
+  if (
+    source.builtInParty === BuiltInParty.InterestOrDividends &&
+    destinations.some(isChargedInterest)
+  ) {
+    return "Interest or dividends can't go into a loan or credit card. Record interest charged on a loan as a balance adjustment.";
+  }
   const hasTracked = destinations.some(isTracked);
   const hasLocation = destinations.some(({ account }) => account === null);
   if (isTracked(source)) {
@@ -339,10 +382,17 @@ const findProblem = function (
       : null;
   }
   if (source.account === null && hasLocation) {
+    if (
+      [source, ...destinations].some(
+        ({ builtInParty }) => builtInParty !== null,
+      )
+    ) {
+      return "Choose one of your accounts for From or To.";
+    }
     return "Money can't move from one location to another. Choose one of your accounts for From or To.";
   }
   if (hasTracked && hasLocation) {
-    return "Part of this goes into a budgeted account and part of it goes to a location. Record them separately.";
+    return "Part of this goes into a budgeted account and part of it goes somewhere else. Record them separately.";
   }
   return hasTracked &&
     incomingMoney === IncomingMoney.Refund &&
@@ -664,18 +714,21 @@ const resolveAccountTransaction = function (
   const chosen = draft.destinations.filter(isChosen);
   const isIncoming =
     isChosen(source) && !isTracked(source) && chosen.some(isTracked);
+  const isFromBuiltInParty = source.builtInParty !== null;
   // Money from a location almost always goes to a tracked account, so ask in order instead of after the destination
   const asksIncomingMoney =
-    isIncoming ||
-    (source.account === null && isChosen(source) && chosen.length === 0);
+    !isFromBuiltInParty &&
+    (isIncoming ||
+      (source.account === null && isChosen(source) && chosen.length === 0));
 
   const matchingSource = findMatchingIncomeSource(
     source.location,
     expectedIncomeSources,
   );
-  const incomingMoney =
-    draft.incomingMoney ??
-    (matchingSource === null ? null : IncomingMoney.Income);
+  const incomingMoney = isFromBuiltInParty
+    ? IncomingMoney.Income
+    : (draft.incomingMoney ??
+      (matchingSource === null ? null : IncomingMoney.Income));
   const hasBothSides = isChosen(source) && chosen.length > 0;
   const problem = hasBothSides
     ? findProblem(source, chosen, incomingMoney)
@@ -732,6 +785,9 @@ const resolveAccountTransaction = function (
     type,
     problem,
     asksIncomingMoney,
+    showsIncomeDetails:
+      (asksIncomingMoney || (isFromBuiltInParty && isIncoming)) &&
+      incomingMoney === IncomingMoney.Income,
     incomingMoney,
     expectedIncomeSourceId,
     isAmountFromPayDetails,
@@ -864,9 +920,11 @@ const buildRequestFields = function (
   const toPartyRequest = ({
     account,
     location,
+    builtInParty,
   }: TransactionParty): components["schemas"]["CreateAccountTransactionSourceModel"] => ({
     accountId: account?.accountId ?? null,
     location: account === null ? toLocationInput(location) : null,
+    builtInParty,
   });
   const toItemRequest = ({
     description,

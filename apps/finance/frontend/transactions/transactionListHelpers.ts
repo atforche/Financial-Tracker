@@ -6,7 +6,9 @@ import {
   asBalanceAdjustment,
   asFundTransaction,
 } from "@/transactions/types";
+import { getBuiltInPartyLabel } from "@/transactions/builtInParties";
 import { getTransactionTypeLabel } from "@/transactions/transactionTypeLabels";
+import { isNotNullOrUndefined } from "@shared/ui/nullHelpers";
 
 /**
  * Summarizes the provided values.
@@ -23,13 +25,20 @@ const summarizeValues = function (values: string[]): string {
 };
 
 /**
- * Gets the name of an account or location that money moves from or to.
+ * Gets the name of the account, location, or built-in party that money moves from or to.
  */
 const getPartyName = function ({
   account,
   location,
+  builtInParty,
 }: AccountTransaction["source"]): string {
-  return account?.account.name ?? location?.name ?? "";
+  return (
+    account?.account.name ??
+    location?.name ??
+    (isNotNullOrUndefined(builtInParty)
+      ? getBuiltInPartyLabel(builtInParty)
+      : "")
+  );
 };
 
 /**

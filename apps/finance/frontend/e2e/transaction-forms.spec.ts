@@ -495,6 +495,44 @@ test("income keeps its lines and deductions when it is edited", async ({
   });
 });
 
+test("money with no real location comes from or goes to a built-in choice", async ({
+  page,
+}) => {
+  const { checking, brokerage, groceries } = await getTestData();
+  await choose(page, "From", "Gift");
+  await choose(page, "To", checking.name);
+  await expect(page.getByText("What is this money?")).toBeHidden();
+  await enterAmount(page, "Amount", "20");
+  expect(await save(page, "Create")).toMatchObject({
+    transactionType: "Income",
+    source: { builtInParty: "Gift" },
+    destinations: [{ account: { account: { id: checking.id } } }],
+  });
+  await expect(page.getByText("Gift", { exact: true }).first()).toBeVisible();
+
+  await openEdit(page);
+  await choose(page, "From", "Interest or dividends");
+  await choose(page, "To", brokerage.name);
+  expect(await save(page, "Update")).toMatchObject({
+    transactionType: "Transfer",
+    source: { builtInParty: "InterestOrDividends" },
+  });
+
+  await openEdit(page);
+  await choose(page, "From", checking.name);
+  await choose(page, "To", "Fees");
+  await choose(page, "Fund Assignment", groceries.name);
+  expect(await save(page, "Update")).toMatchObject({
+    transactionType: "Spending",
+    destinations: [
+      {
+        builtInParty: "Fees",
+        fundAssignments: [{ fund: { id: groceries.id }, amount: 20 }],
+      },
+    ],
+  });
+});
+
 test("a refund is still a refund when it is edited", async ({ page }) => {
   const { checking, groceries, market } = await getTestData();
   await choose(page, "From", market);

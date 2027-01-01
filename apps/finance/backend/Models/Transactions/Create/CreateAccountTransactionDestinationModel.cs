@@ -19,6 +19,11 @@ public sealed class CreateAccountTransactionDestinationModel
     public LocationInputModel? Location { get; init; }
 
     /// <summary>
+    /// Built-in party, when the money goes to neither an account nor a location
+    /// </summary>
+    public BuiltInPartyModel? BuiltInParty { get; init; }
+
+    /// <summary>
     /// Amount for this destination
     /// </summary>
     public required decimal Amount { get; init; }

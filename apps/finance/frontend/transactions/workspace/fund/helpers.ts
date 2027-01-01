@@ -12,11 +12,15 @@ import {
   compareCurrencyAmounts,
   getCurrencyTotal,
 } from "@shared/ui/currencyHelpers";
+import getPostedBalanceChange, {
+  type PostedBalanceEvent,
+} from "@/balance-events/getPostedBalanceChange";
 import {
   validateDetails,
   validateSummary,
 } from "@/transactions/workspace/helpers";
 import type { AccountingPeriod } from "@/accounting-periods/types";
+import type { BalancesById } from "@/balance-events/StartingBalancesContext";
 import type { Dayjs } from "dayjs";
 import { getTransactionFundDraftFromTransactionFund } from "@/transactions/workspace/fundBalanceEventDraft";
 import { isNotNullOrUndefined } from "@shared/ui/nullHelpers";
@@ -234,6 +238,66 @@ const getDestinationsFromTransaction = function (
   }));
 };
 
+/**
+ * How a transaction changed the balance of one fund.
+ */
+interface FundBalanceChange extends PostedBalanceEvent {
+  readonly fund: { readonly id: string };
+}
+
+/**
+ * The parts of a saved fund transaction that tell what it changed.
+ */
+interface SavedFundChanges {
+  readonly date: string;
+  readonly source: { readonly fund: FundBalanceChange };
+  readonly destinations: readonly { readonly fund: FundBalanceChange }[];
+}
+
+/**
+ * Takes what a saved fund transaction changed out of fund balances on a date, so editing it starts from the balances
+ * without it.
+ */
+const getBalancesWithoutTransaction = function (
+  balances: BalancesById | null,
+  date: Dayjs | null,
+  transaction: SavedFundChanges | null,
+): BalancesById | null {
+  if (
+    balances === null ||
+    date === null ||
+    transaction === null ||
+    transaction.date > date.format("YYYY-MM-DD")
+  ) {
+    return balances;
+  }
+  const events = [
+    transaction.source.fund,
+    ...transaction.destinations.map(({ fund }) => fund),
+  ];
+  return {
+    ...balances,
+    ...Object.fromEntries(
+      events.flatMap((event) => {
+        const balance = balances[event.fund.id];
+        const change = getPostedBalanceChange(event);
+        return balance === undefined || change === null
+          ? []
+          : [
+              [
+                event.fund.id,
+                getCurrencyTotal([
+                  balance,
+                  change.previousValue,
+                  -change.newValue,
+                ]),
+              ],
+            ];
+      }),
+    ),
+  };
+};
+
 export type { FundSourceDraft, FundDestinationDraft };
 export {
   buildCreateRequest,
@@ -242,6 +306,7 @@ export {
   buildUpdateRequest,
   createEmptySource,
   createEmptyDestination,
+  getBalancesWithoutTransaction,
   getDestinationsFromTransaction,
   getSourceFromTransaction,
   validateSource,

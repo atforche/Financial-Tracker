@@ -17,12 +17,14 @@ import type {
   FundGoalBalanceEvent,
   FundGoalWithProgress,
 } from "@/fund-goals/types";
-import { type JSX, useState } from "react";
+import { type JSX, useContext, useState } from "react";
 import BalanceChangeChip from "@/framework/view/BalanceChangeChip";
 import BalanceEventChip from "@/balance-events/BalanceEventChip";
 import FundAssignmentPlanner from "@/funds/assignmentPlanner/FundAssignmentPlanner";
+import StartingBalancesContext from "@/balance-events/StartingBalancesContext";
 import Toast from "@shared/ui/alerts/Toast";
 import { compareCurrencyAmounts } from "@shared/ui/currencyHelpers";
+import getBalanceEventOrUnchanged from "@/balance-events/getBalanceEventOrUnchanged";
 import getPostedBalanceChange from "@/balance-events/getPostedBalanceChange";
 import { getUnassignedFund } from "@/funds/helpers";
 
@@ -49,7 +51,7 @@ const emptyFundGoalBalanceEvents: FundGoalBalanceEvent[] = [];
 
 /**
  * Displays the fund assignment planner for income transactions. Shows each fund's balance and goal
- * changes from its balance events once they have posted. Only planned income can be assigned automatically, since
+ * changes from its balance events once they have posted, and its starting balance until then while choosing funds. Only planned income can be assigned automatically, since
  * only it counts toward fund goals.
  */
 const IncomeFundAssignmentPlanner = function ({
@@ -67,6 +69,7 @@ const IncomeFundAssignmentPlanner = function ({
   const [autoAssignMessage, setAutoAssignMessage] = useState<string | null>(
     null,
   );
+  const startingBalances = useContext(StartingBalancesContext).funds;
   const unassignedFund = getUnassignedFund(funds);
   const storedUnassignedAssignment = fundAssignments.find(
     (assignment) => assignment.fundId === unassignedFund?.id,
@@ -207,9 +210,15 @@ const IncomeFundAssignmentPlanner = function ({
     if (assignment.fundId === "") {
       return null;
     }
-    const balanceEvent = fundBalanceEvents.find(
+    const matchingEvent = fundBalanceEvents.find(
       (candidate) => candidate.fund.id === assignment.fundId,
     );
+    const balanceEvent = readOnly
+      ? matchingEvent
+      : getBalanceEventOrUnchanged(
+          matchingEvent,
+          startingBalances?.[assignment.fundId],
+        );
     const goalEvent = fundGoalBalanceEvents.find(
       (candidate) => candidate.fund.id === assignment.fundId,
     );

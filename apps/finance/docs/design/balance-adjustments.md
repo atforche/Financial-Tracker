@@ -1,6 +1,6 @@
 # Balance adjustments: design notes
 
-Status: implemented (2026-11-12).
+Status: implemented (2026-11-12). Escrow accounts added, and statement entries moved out (2027-01-01).
 
 ## Problem
 
@@ -13,8 +13,8 @@ Today this is painful in two ways:
 1. **Entry needs a calculator.** The user looks up the app's balance, subtracts it from the institution's balance, and
    types the difference.
 2. **The data model forces a fake counterparty.** These are entered as Account transactions, which need something on
-   the other side, so "mirror" locations exist purely to fill it (a Example Bank A location for the Example Bank A accounts, a
-   location named after the loan for the loan). The account also has to switch sides depending on whether the value
+   the other side, so "mirror" locations exist purely to fill it (one named after the institution for its accounts,
+   one named after the loan for the loan). The account also has to switch sides depending on whether the value
    went up or down. Those locations then show up as places money went on the Locations pages.
 
 ## Decisions so far
@@ -25,7 +25,7 @@ A sixth transaction type alongside Spending, Income, Account, Fund, and Refund.
 
 | Field        | Notes                                                                       |
 | ------------ | --------------------------------------------------------------------------- |
-| Account      | Exactly one account; Investment, Retirement, or Debt only                    |
+| Account      | Exactly one account; Investment, Retirement, Debt, or Escrow only            |
 | Date         | The transaction date, which is also its posted date                         |
 | Amount       | Signed change to the displayed balance (see below)                          |
 | Description  | Free text, for example "Change in value" or "Interest"                      |
@@ -49,6 +49,11 @@ A sixth transaction type alongside Spending, Income, Account, Fund, and Refund.
   posted event in that history, the same as any other transaction. If something later posts backdated, the next
   reconcile absorbs the difference, as it does today.
 
+- **Not for dated statement entries.** Interest, dividends, and fees that the institution lists with a date are account
+  transactions with a built-in choice on the other side (see the account transactions note). Interest charged on a loan is an
+  adjustment, because it only raises what is owed.
+- **Escrow accounts can be adjusted** to record a correction such as a tax shortfall, which isn't a payment to anyone.
+
 ### Entry: the normal Add Transaction flow
 
 No separate action. Balance adjustment is one more type in the regular Add Transaction flow, with a form of its own.
@@ -56,7 +61,7 @@ Create and edit share that form: you always enter the balance you want, and the 
 
 ```
 Balance adjustment
-  Account                  [Brokerage          ]   (Investment, Retirement, Debt only)
+  Account                  [Brokerage          ]   (Investment, Retirement, Debt, Escrow only)
   Date                     [Nov 11, 2026      ]
   Balance at institution   [$ 48,213.07       ]
   Description              [Change in value   ]
@@ -81,73 +86,24 @@ Balance adjustment
 
 ### Existing data: migrate and remove the mirror locations
 
-There is a single deployment, so a data migration targeted at this data is acceptable.
+There is a single deployment, so `AddBalanceAdjustments` also converted its data. Mirror locations can't be identified by a
+pattern, because real employer and pension contributions also look like "location to retirement account". So the migration
+used an explicit list of locations:
 
-Mirror locations can't be identified by a pattern. Real employer and pension contributions also look like
-"location to retirement account". So the migration uses an **explicit list of location names**.
+1. Every Account transaction between a listed location and an Investment, Retirement, or Debt account became a Balance
+   adjustment. Its sign came from the effect it had on the displayed balance, not from which side the account was on.
+2. Listed locations were deleted, except one that was also a real counterparty.
+3. The whole migration failed, rather than skipping anything, if a location to be deleted was used by another transaction, or
+   if a matching transaction was pending or had several destinations.
 
-The list from the debug database (the latest production backup, via the query below) is **Example Servicer, Example Bank B, Example Bank A,
-Example Bank C**, which are converted and deleted. **Example Lender** is a real counterparty: 3 Escrow to Example Lender
-payments use it. So its 4 Mortgage (Debt) transactions are converted, and the location is kept. **Example Employer**
-and **Example Pension Payer** fit the pattern but are real contributions, so they are excluded entirely.
+That step was removed once it had run in production (2027-01-01). Migrations that correct real data
+now identify it by ID, and design notes don't name real accounts, institutions, employers, or locations.
 
-| Location            | Account(s)                                      | Txns       | Used elsewhere |
-| ------------------- | ----------------------------------------------- | ---------- | -------------- |
-| Example Servicer                 | Example Loan (Debt)                    | 14         | 0              |
-| Example Bank B           | Example Retirement A                                  | 14         | 0              |
-| Example Bank A            | Example Retirement B, Example Retirement C, Example Investment  | 14, 19, 19 | 0              |
-| Example Lender     | Mortgage (Debt)                                 | 4          | 0              |
-| Example Bank C                | Example Retirement D, Example Retirement E                             | 14, 14     | 0              |
-| Example Employer | Example Retirement A, Example Retirement D, Example Retirement E             | 1, 2, 2    | 7              |
-| Example Pension Payer   | Example Pension                                      | 1          | 1              |
-
-Planned migration steps:
-
-1. Add the Balance adjustment type to the schema.
-2. Convert every Account transaction between a listed location and an Investment, Retirement, or Debt account into a
-   Balance adjustment. Keep its id, description, and amount. The sign comes from the effect the transaction had on the displayed balance,
-   not from which side the account was on. For Investment and Retirement accounts, location to account is positive and
-   account to location is negative. For Debt accounts it is reversed: location to account (for example Example Servicer to Federal
-   Student Loans) lowered the amount owed, so it becomes negative. The date becomes the account side's
-   posted date.
-3. Delete the listed locations, except Example Lender.
-4. **Fail the whole migration, rather than skipping anything, if** a location to be deleted is used by any other
-   transaction,
-   a matching transaction is still pending, or a matching transaction has more than one destination.
-
-Balances and history are unchanged, because each adjustment hits the same account, on the same posted date, by the same
-amount.
-
-Candidate query (read-only). Run against production to confirm the list:
-
-```sql
-WITH pairs AS (
-  -- Location -> account (increase)
-  SELECT t.Id AS TransactionId, t.AccountTransaction_SourceLocationId AS LocationId, d.CreditAccountId AS AccountId
-  FROM Transactions t JOIN AccountTransactionDestinations d ON d.AccountTransactionId = t.Id
-  WHERE t.AccountTransaction_SourceLocationId IS NOT NULL AND d.CreditAccountId IS NOT NULL
-  UNION ALL
-  -- Account -> location (decrease)
-  SELECT t.Id, d.LocationId, t.AccountTransaction_DebitAccountId
-  FROM Transactions t JOIN AccountTransactionDestinations d ON d.AccountTransactionId = t.Id
-  WHERE d.LocationId IS NOT NULL AND t.AccountTransaction_DebitAccountId IS NOT NULL
-)
-SELECT l.Name AS Location, a.Name AS Account, a.Type AS AccountType,
-       COUNT(DISTINCT p.TransactionId) AS Transactions,
-       (SELECT COUNT(*) FROM Transactions WHERE IncomeTransaction_SourceLocationId = l.Id)
-     + (SELECT COUNT(*) FROM RefundTransactionSources WHERE LocationId = l.Id)
-     + (SELECT COUNT(*) FROM SpendingTransactionDestinations WHERE LocationId = l.Id) AS OtherUses
-FROM pairs p
-JOIN Locations l ON l.Id = p.LocationId
-JOIN Accounts a ON a.Id = p.AccountId
-WHERE a.Type IN ('Investment', 'Retirement', 'Debt')
-GROUP BY l.Id, a.Id
-ORDER BY l.Name, a.Name;
-```
+A later migration, `AddBuiltInParties`, turned a remaining payment for mortgage interest into an adjustment, and turned dated
+interest, dividends, and fees back into transactions.
 
 ## Resolved questions
 
-- The dev database is the latest production backup, so the location list stands.
 - The name is "Balance adjustment".
 - Editing uses the same enter-the-balance flow as creating.
 

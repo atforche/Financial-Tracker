@@ -20,6 +20,7 @@ const adjustableAccountTypes: readonly AccountType[] = [
   AccountType.Investment,
   AccountType.Retirement,
   AccountType.Debt,
+  AccountType.Escrow,
 ];
 
 /**

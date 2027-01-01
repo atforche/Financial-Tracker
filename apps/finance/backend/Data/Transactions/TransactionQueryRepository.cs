@@ -257,7 +257,7 @@ public sealed class TransactionQueryRepository(DatabaseContext databaseContext) 
     /// </summary>
     private static string? GetSource(Transaction transaction) => transaction switch
     {
-        AccountTransaction accountTransaction => accountTransaction.Source.Account?.Name ?? accountTransaction.Source.Location?.Name,
+        AccountTransaction accountTransaction => accountTransaction.Source.Name,
         FundTransaction fund => fund.Source.Fund.Name,
         BalanceAdjustment => "Balance adjustment",
         _ => null,
@@ -268,7 +268,7 @@ public sealed class TransactionQueryRepository(DatabaseContext databaseContext) 
     /// </summary>
     private static string GetDestination(Transaction transaction) => transaction switch
     {
-        AccountTransaction accountTransaction => string.Join(", ", accountTransaction.Destinations.Select(destination => destination.Account?.Name ?? destination.Location?.Name).Distinct(StringComparer.OrdinalIgnoreCase)),
+        AccountTransaction accountTransaction => string.Join(", ", accountTransaction.Destinations.Select(destination => destination.Name).Distinct(StringComparer.OrdinalIgnoreCase)),
         FundTransaction fund => string.Join(", ", fund.Destinations.Select(destination => destination.Fund.Name).Distinct(StringComparer.OrdinalIgnoreCase)),
         BalanceAdjustment adjustment => adjustment.Account.Name,
         _ => string.Empty,
