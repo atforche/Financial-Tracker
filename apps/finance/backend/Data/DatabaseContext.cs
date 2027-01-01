@@ -6,7 +6,6 @@ using Domain.Funds;
 using Domain.Locations;
 using Domain.RecurringCharges;
 using Domain.Transactions;
-using Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 
@@ -86,21 +85,6 @@ public class DatabaseContext(DbContextOptions<DatabaseContext> options) : DbCont
     /// Collection of Recurring Charges in the database.
     /// </summary>
     internal DbSet<RecurringCharge> RecurringCharges { get; set; } = default!;
-
-    /// <summary>
-    /// Collection of application users in the database.
-    /// </summary>
-    internal DbSet<User> Users { get; set; } = default!;
-
-    /// <summary>
-    /// Collection of user invitations in the database.
-    /// </summary>
-    internal DbSet<UserInvitation> UserInvitations { get; set; } = default!;
-
-    /// <summary>
-    /// Collection of user-management audit events in the database.
-    /// </summary>
-    internal DbSet<UserAdministrationAuditEvent> UserAdministrationAuditEvents { get; set; } = default!;
 
     /// <summary>
     /// Run a health check to ensure the database is in the correct state

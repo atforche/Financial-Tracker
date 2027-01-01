@@ -262,25 +262,13 @@ def migration_instance(tmp_path: Path) -> tuple[SimpleNamespace, Path, Path]:
     return configuration, finance, hub
 
 
-def test_apply_migrations_imports_finance_users_into_the_hub(
-    monkeypatch, tmp_path: Path
-):
+def test_apply_migrations_migrates_finance_then_the_hub(monkeypatch, tmp_path: Path):
     configuration, finance, hub = migration_instance(tmp_path)
-    calls: list[dict[str, object]] = []
+    calls: list[tuple[str, str, object]] = []
 
-    def fake_run_migrator(image, data_directory, environment=None, **options):
+    def fake_run_migrator(image, data_directory, environment=None, **_options):
         database = data_directory / "database.db"
-        calls.append(
-            {
-                "image": image,
-                "database": database.read_text(encoding="utf-8"),
-                "environment": environment,
-                "read_only": {
-                    target: source.read_text(encoding="utf-8")
-                    for source, target in (options.get("read_only_files") or {}).items()
-                },
-            }
-        )
+        calls.append((image, database.read_text(encoding="utf-8"), environment))
         database.write_text(
             f"{database.read_text(encoding='utf-8')} migrated", encoding="utf-8"
         )
@@ -292,21 +280,12 @@ def test_apply_migrations_imports_finance_users_into_the_hub(
     apply_migrations(configuration, "owner@example.com", runner=SimpleNamespace())
 
     assert calls == [
-        {
-            "image": "migrator-image",
-            "database": "finance",
-            "environment": None,
-            "read_only": {},
-        },
-        {
-            "image": "hub-migrator-image",
-            "database": "hub",
-            "environment": {
-                "FINANCE_DATABASE_PATH": "/finance/database.db",
-                "BOOTSTRAP_ADMIN_EMAIL": "owner@example.com",
-            },
-            "read_only": {"/finance/database.db": "finance migrated"},
-        },
+        ("migrator-image", "finance", None),
+        (
+            "hub-migrator-image",
+            "hub",
+            {"BOOTSTRAP_ADMIN_EMAIL": "owner@example.com"},
+        ),
     ]
     assert finance.read_text(encoding="utf-8") == "finance migrated"
     assert hub.read_text(encoding="utf-8") == "hub migrated"

@@ -114,8 +114,7 @@ you are ready to recreate the local data.
 The hub's identity service runs natively beside the Financial Tracker, on port
 8082, with the development sign-in page instead of Google. The native debug
 frontend signs in through it, so start it before the frontend. Create its
-database once; when finance's native debug database exists, its users are
-imported:
+database once:
 
 ```sh
 forche hub debug create
@@ -316,10 +315,8 @@ the ID of a successful release workflow run. A new instance is created when
 `INSTANCE_PATH` does not exist; an existing valid instance is updated
 transactionally and retains its previous release.
 
-Each deployment migrates finance's database and then the hub's. While the hub
-has no users, its migrator imports the Financial Tracker's users, invitations,
-and audit events, read-only, so everyone keeps their access and signs in once
-more. When there is no active administrator, `INITIAL_ADMIN_EMAIL` receives the
+Each deployment migrates finance's database and then the hub's, and replaces
+neither until both succeed. When there is no active administrator, `INITIAL_ADMIN_EMAIL` receives the
 bootstrap administrator invitation. Further users are invited by an
 administrator from the apps page.
 

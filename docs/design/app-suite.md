@@ -1,6 +1,6 @@
 # App suite: design notes
 
-Status: agreed (2026-12-30). Steps 1 to 4 of the plan are done.
+Status: implemented (2026-12-31). Every step of the plan is done and deployed.
 
 ## Problem
 
@@ -240,23 +240,25 @@ once after the switch.
 
 ## Memory budget
 
-Measured on 2026-12-30, `free -m` on the server shows about 1,000 MB available with the Financial Tracker running, so
-the current stack and the system use about 900 MB of the 2 GB. Per container, these are still estimates:
+Measured on 2026-12-31 on the server, shortly after the suite was deployed, with `docker stats --no-stream` and
+`free -m`. The 2 GB plan shows 1,906 MB, of which 871 MB stays available with the whole suite running, against about
+1,000 MB with only the Financial Tracker before the hub. The server has no swap.
 
-| Piece               | Estimate                                               |
-| ------------------- | ------------------------------------------------------ |
-| Caddy               | ~30 MB                                                 |
-| Each .NET backend   | ~100-150 MB, less with workstation GC and a heap limit |
-| Each Next.js server | ~150-250 MB                                            |
-| System, Docker      | ~300 MB                                                |
+| Container                        | Used   | Limit  |
+| -------------------------------- | ------ | ------ |
+| Caddy                            | 16 MB  | 96 MB  |
+| Identity service (.NET)          | 126 MB | 256 MB |
+| Financial Tracker backend (.NET) | 101 MB | 256 MB |
+| Launcher (Next.js)               | 68 MB  | 320 MB |
+| Financial Tracker frontend       | 71 MB  | 320 MB |
 
-The hub adds about 250-400 MB, leaving roughly 600-750 MB with both running. Each further app with its own backend and frontend adds
-about 300-400 MB. To make room:
+The containers use about 380 MB together, and every one is under half its limit, so the limits stay as they are. These
+are light-use figures: each container grows with traffic and cached data, up to its limit. An app with a backend and
+frontend adds about 170 MB at this level of use, so two or three more fit before the server runs short.
 
-- Set a memory limit on every container. Done: 96 MB for Caddy, 256 MB for each backend, and 320 MB for each Next.js
-  server, to be checked against `docker stats` once deployed.
-- Run .NET with workstation GC. Done; .NET already limits its heap to 75% of the container's limit.
-- Add a swap file.
+To make more room:
+
+- Add a swap file, so a spike slows the server down rather than stopping a container.
 - Build small apps as Next.js only, with no separate backend.
 
 Moving to the 4 GB plan is the fallback, and nothing in the design depends on it.
@@ -266,8 +268,8 @@ Moving to the 4 GB plan is the fallback, and nothing in the design depends on it
 1. **Restructure. Done.** The Financial Tracker is under `apps/finance`, generic frontend code is in `shared/ui`, the
    lint and TypeScript configs are shared packages, and the .NET props are at the root. CI, deployment, and backups
    work as before. The repository is renamed `forche-apps` once the change merges.
-2. **Hub backend. Done.** OpenIddict, Google sign-in, the data model, the admin API, development sign-in, and the
-   import of finance's users, as [hub.md](../../apps/hub/docs/design/hub.md) describes.
+2. **Hub backend. Done.** OpenIddict, Google sign-in, the data model, the admin API, development sign-in, and a
+   one-time import of finance's users (since removed), as [hub.md](../../apps/hub/docs/design/hub.md) describes.
 3. **Finance on the hub.** Add `Shared.Authentication` and `shared/auth-client`, and remove the Users domain from the
    Financial Tracker. Move to `shared/ui` the framework code that step 1 left in finance because it depends on the
    finance API or the Google token: the application shell (`ApplicationShell`, `Navigation`, `CurrentUserMenu`, and
@@ -291,17 +293,17 @@ Moving to the 4 GB plan is the fallback, and nothing in the design depends on it
 5. **Deployment.** Add the edge Caddy routing by host, the wildcard DNS record, the suite's Compose project, and the
    orchestrator changes, and the backup workflow for every app. Move Financial Tracker to its subdomain and redirect the
    old URL.
-   **Done** in the repository, not yet deployed: the suite runs as one Compose project (`config/compose.yaml`, see
+   **Done** and deployed on 2026-12-31: the suite runs as one Compose project (`config/compose.yaml`, see
    "One deployed instance" below), and Caddy routes the root domain to the launcher, `auth.` to the identity service,
    and `finance.` to the Financial Tracker, redirecting finance's old links at the root. The release publishes all six
-   images in one manifest. A deployment migrates finance's database and then the hub's, whose migrator imports
-   finance's users, and replaces neither until both succeed. Backups hold both databases, but not the hub's signing keys, which only its container user can read; deploys and rollbacks leave the keys in place. Left for
-   the switch-over: the DNS record, the hub's redirect URI in Google's OAuth client, and the first deployment. The
-   backup restore check still only sees that the restored API refuses a request without a token; reading data needs a
+   images in one manifest. A deployment migrates finance's database and then the hub's, whose migrator imported
+   finance's users on the first deployment, and replaces neither until both succeed. Backups hold both databases, but not the hub's signing keys, which only its container user can read; deploys and rollbacks leave the keys in place. The apps
+   start only once the proxy is healthy, since each reads the identity service's discovery document through it when it
+   starts. The backup restore check still only sees that the restored API refuses a request without a token; reading data needs a
    token, and so a user's sign-in.
 
-Steps 2 to 5 go live together, because the Financial Tracker can't switch to the hub until the hub can be deployed.
-They can be built and tested locally in that order.
+Steps 2 to 5 went live together, because the Financial Tracker couldn't switch to the hub until the hub could be
+deployed.
 
 ## Sign-in library
 
@@ -321,7 +323,6 @@ Every app frontend signs in through the hub with Better Auth (decided 2026-12-31
 
 ## Follow-ups from the restructure
 
-- Measure memory per container on the server with `sudo docker stats --no-stream`, to replace the per-container estimates.
 - Check that Dependabot's NuGet job finds `Directory.Packages.props` at the root.
 - Add a unit test runner to `shared/ui` with its first test.
 - Find a way to check for unused exports in packages. `import/no-unused-modules` is off there, because a package's
